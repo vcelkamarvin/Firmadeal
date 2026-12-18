@@ -14,17 +14,18 @@ const BUYERS: { label: string; sub: string }[] = [
 ];
 
 const FEATURES: string[] = [
-  "Aufnahme in unser privates Investoren-Netzwerk",
-  "Gezielte Ansprache passender Käufer (PE, Family Offices, Search Funds, Strategen)",
+  "Ein Inserat für Ihr Unternehmen",
+  "Angaben zu Branche, Region und Unternehmensgröße",
   "Optional: kuratierte öffentliche Listung für mehr Reichweite",
-  "Anonymes Profil — Ihre Daten bleiben geschützt",
+  "Firmenname optional",
   "Automatische Unternehmensbewertung",
   "0 % Provision auf den Verkaufspreis",
 ];
 
 const FAQ: { q: string; a: string }[] = [
-  { q: "Wie funktioniert das Käufer-Matching genau?", a: "Unser Team analysiert Branche, Standort und Unternehmensgröße und spricht passende Käufer aus unserem privaten Netzwerk direkt an." },
-  { q: "Bleibt mein Inserat vollständig anonym?", a: "Ja. Ihr Name, Ihre Kontaktdaten und alle Unternehmensinformationen bleiben bis zu Ihrer ausdrücklichen Freigabe vollständig geschützt." },
+  { q: "Welche Angaben brauche ich?", a: "Für die ersten drei Schritte benötigen Sie Branche, Umsatzspanne und einen Titel für Ihr Inserat." },
+  { q: "Wie kann ich meine Firma diskret inserieren?", a: "Bei öffentlichen Inseraten können Titel, Branche, Ort und Finanzangaben schon vor dem ersten Kontakt sichtbar sein. Lassen Sie den Firmennamen weg und vermeiden Sie identifizierende Angaben im Text. Bei freigegebener Telefonnummer können Interessenten die Nummer direkt anzeigen lassen." },
+  { q: "Warum 87 € zahlen, wenn nexxt change kostenlos ist?", a: "Bei nexxt change können Sie kostenlos inserieren. Firmadeal ist eine weitere Möglichkeit, Ihr Unternehmen ohne Makler zum Verkauf anzubieten. Hier zahlen Sie einmalig 87 € pro Inserat, ohne Abo und ohne Verkaufsprovision." },
   { q: "Gibt es ein Abo oder versteckte Kosten?", a: "Nein. Sie zahlen einmalig 87 € — kein Abo, keine Verlängerung, keine Provision auf den Verkaufspreis." },
   { q: "Warum sehe ich nur wenige öffentliche Inserate?", a: "Die meisten Mandate sind vertraulich und werden nicht öffentlich gezeigt — das schützt Verkäufer und Mitarbeiter. Öffentlich erscheint nur eine kuratierte Auswahl." },
 ];
@@ -64,11 +65,11 @@ export default function PricingPage() {
           <div className="fp-wrap" style={{ textAlign: "center" }}>
             <span className="fp-eyebrow">Preise · Transparent</span>
             <h1 className="fp-h1">Vertrauliche Einreichung — <em>einmalig 87 €</em></h1>
-            <p className="fp-sub">Eine Einmalzahlung. 0 % Provision auf den Verkaufspreis, kein Abo, anonym bis zum Abschluss.</p>
+            <p className="fp-sub">Kein Abo, keine Provision auf den Verkaufspreis. Der Firmenname ist optional.</p>
             <div className="fp-pills">
               <span className="fp-pill"><CheckIcon /> 0 % Provision</span>
               <span className="fp-pill"><CheckIcon /> Kein Abo</span>
-              <span className="fp-pill"><CheckIcon /> Anonym bis zum Abschluss</span>
+              <span className="fp-pill"><CheckIcon /> Firmenname optional</span>
             </div>
           </div>
         </section>
@@ -80,7 +81,7 @@ export default function PricingPage() {
             <div className="fp-price"><span className="fp-amount">87 €</span><span className="fp-once">einmalig</span></div>
             <p className="fp-price-note">Einmalzahlung · Kein Abo · Keine versteckten Kosten</p>
             <div className="fp-tags">
-              {["Gezielte Käufer-Ansprache", "Privates Netzwerk", "0 % Provision"].map((p) => (
+              {["Einmalzahlung", "Kein Abo", "0 % Provision"].map((p) => (
                 <span key={p} className="fp-tag">{p}</span>
               ))}
             </div>
@@ -95,7 +96,7 @@ export default function PricingPage() {
           <aside className="fp-side">
             <div className="fp-side-box">
               <h3 className="fp-side-h">Wer kauft auf Firmadeal?</h3>
-              <p className="fp-side-p">Wir gleichen Ihr Profil gezielt ab.</p>
+              <p className="fp-side-p">Diese Käufergruppen kommen infrage.</p>
               <div className="fp-buyers">
                 {BUYERS.map((b) => (
                   <div key={b.label} className="fp-buyer">
@@ -109,7 +110,7 @@ export default function PricingPage() {
               </div>
             </div>
             <div className="fp-side-box fp-side-trust">
-              <p>Diskret, ohne Makler und ohne Provision — wir bringen Ihr Unternehmen gezielt vor passende Käufer.</p>
+              <p>Sie entscheiden, mit wem Sie ins Gespräch kommen.</p>
             </div>
           </aside>
         </section>
@@ -135,7 +136,7 @@ export default function PricingPage() {
         <section className="fp-news">
           <div className="fp-wrap" style={{ maxWidth: 600, textAlign: "center" }}>
             <h2 className="fp-news-h">Neue Kaufgesuche direkt in Ihr Postfach</h2>
-            <p className="fp-news-p">Wöchentlich passende Käufer für Unternehmen wie Ihres — kostenlos und jederzeit abmeldbar.</p>
+            <p className="fp-news-p">Kaufgesuche per E-Mail — kostenlos und jederzeit abmeldbar.</p>
             {newsletterState === "success" ? (
               <p className="fp-news-ok">✓ Sie sind angemeldet!</p>
             ) : (

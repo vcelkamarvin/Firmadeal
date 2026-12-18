@@ -10,13 +10,13 @@ interface PricingCardsProps {
 }
 
 const FEATURES = [
-  "Vertrauliche Einreichung — Ihr Name bleibt anonym",
-  "Aktives Matching mit geprüften Käufern aus unserem Netzwerk",
-  "Private Equity, Family Offices, Search Funds & strategische Investoren",
+  "Firmenname optional",
+  "Ein Inserat für Ihr Unternehmen",
+  "Angaben zu Branche, Region und Unternehmensgröße",
   "Indikativer Unternehmenswert sofort berechnet",
-  "0% Provision auf den Verkaufspreis",
-  "Direktes Käufer-Matching nach Branche, Region & Größe",
-  "NDA-Prozess für Detailunterlagen inklusive",
+  "0 % Provision auf den Verkaufspreis",
+  "Kein Abo und keine automatische Verlängerung",
+  "Inserieren ohne Makler",
   "Käuferanfragen direkt in Ihr Dashboard",
 ];
 
@@ -65,7 +65,7 @@ export default function PricingCards({ onSelectPlan, loadingPlan }: PricingCards
 
         <div className="flex items-baseline gap-1 mb-1">
           <span className="font-sans text-[64px] font-bold text-[var(--ink)] tracking-tight leading-none tabular-nums">
-            €87
+            87 €
           </span>
           <span className="font-sans text-[15px] text-[var(--muted)]">einmalig</span>
         </div>
@@ -75,7 +75,7 @@ export default function PricingCards({ onSelectPlan, loadingPlan }: PricingCards
 
         {/* Stats pills */}
         <div className="flex flex-wrap gap-1.5 mb-6">
-          {["Privates Netzwerk", "Ø 60–120 Tage", "0% Provision"].map((p) => (
+          {["Privates Netzwerk", "Ø 60–120 Tage", "0 % Provision"].map((p) => (
             <span
               key={p}
               className="font-sans text-[11px] font-bold px-3 py-1.5 rounded-full text-white"
@@ -98,7 +98,7 @@ export default function PricingCards({ onSelectPlan, loadingPlan }: PricingCards
         {cta}
 
         <p className="font-sans text-[11px] text-[var(--muted)] text-center mt-3 leading-snug">
-          Kein Newsletter-Zwang · Jederzeit kündbar · 0% Provision
+          Kein Newsletter-Zwang · Kein Abo · 0 % Provision
         </p>
 
         <div className="mt-3 flex items-center justify-center gap-2">

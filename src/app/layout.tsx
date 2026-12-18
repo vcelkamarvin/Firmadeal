@@ -19,7 +19,7 @@ export const metadata: Metadata = {
     template: "%s | Firmadeal.de",
   },
   description:
-    "Übergeben Sie Ihr Lebenswerk in die richtigen Hände. Firmadeal hilft Ihnen diskret, den passenden Nachfolger zu finden — aus einem Netzwerk geprüfter Käufer. Nachfolgern helfen wir beim Zugang zu Übernahmefinanzierung. Ohne Makler, 0 % Provision, €87 einmalig.",
+    "Unternehmen vertraulich verkaufen, ohne Makler. Einmalig 87 € pro Inserat. Kein Abo, keine Verkaufsprovision.",
   keywords: [
     "Unternehmensnachfolge",
     "Nachfolger finden",
@@ -49,7 +49,7 @@ export const metadata: Metadata = {
   },
   openGraph: {
     title: "Firmadeal.de — Unternehmensnachfolge: den richtigen Nachfolger finden",
-    description: "Ihr Lebenswerk in die richtigen Hände: diskret den passenden Nachfolger finden — Netzwerk geprüfter Käufer, Finanzierungshilfe für Nachfolger. Ohne Makler, 0 % Provision.",
+    description: "Unternehmen vertraulich verkaufen, ohne Makler. Einmalig 87 € pro Inserat. Kein Abo, keine Verkaufsprovision.",
     url: "https://www.firmadeal.de",
     siteName: "Firmadeal.de",
     locale: "de_DE",

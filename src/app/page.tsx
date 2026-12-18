@@ -34,9 +34,9 @@ const LISTINGS: { cat: string; loc: string; title: string; umsatz: string; marge
 ];
 
 const STEPS: { n: string; h: string; p: string }[] = [
-  { n: "1", h: "Vertraulich einreichen", p: "Eckdaten in wenigen Minuten anonym einreichen. Einmalig 87 € — keine Erfolgsprovision." },
-  { n: "2", h: "Wir matchen", p: "Wir stellen Ihr Unternehmen passenden Nachfolgern aus unserem geprüften Netzwerk vor — Unternehmer, Investoren, Family Offices." },
-  { n: "3", h: "Anonym in Kontakt", p: "Interessenten erreichen Sie direkt — Sie geben Details für jeden einzeln frei." },
+  { n: "1", h: "Eckdaten angeben", p: "Geben Sie Branche und Umsatz an. Der Firmenname ist optional." },
+  { n: "2", h: "Inserat erstellen", p: "Beschreiben Sie Ihren Betrieb ohne Namen und Kontaktdaten. Ein Inserat kostet einmalig 87 €." },
+  { n: "3", h: "Anfragen prüfen", p: "Prüfen Sie, ob der Interessent zu Ihrem Betrieb und Ihren Vorstellungen passt." },
   { n: "4", h: "Übergabe", p: "Due Diligence, Vertrag, Übergabe. Vom Kontakt bis zur Unterschrift behalten Sie das Steuer." },
 ];
 
@@ -46,13 +46,14 @@ const TESTIMONIALS: { quote: string; initials: string; name: string; role: strin
 ];
 
 const FAQ: { q: string; a: string }[] = [
-  { q: "Wie findet Firmadeal den passenden Nachfolger?", a: "Wir gleichen Ihr Profil aktiv mit geprüften Käufern aus unserem DACH-Netzwerk ab — Investoren, Nachfolger und strategische Käufer — und stellen Ihr Unternehmen passenden Interessenten gezielt vor. Das ist mehr als nur ein Inserat. Eine Garantie für einen Abschluss ist es nicht: Das hängt von Branche, Preisvorstellung und Marktlage ab." },
+  { q: "Wie finde ich einen Nachfolger?", a: "Beschreiben Sie Branche, Region und Größe Ihres Betriebs. So können Interessenten einschätzen, ob Ihr Unternehmen zu ihnen passt. Ein Verkauf ist nicht garantiert." },
   { q: "Begleiten Sie auch die Finanzierung?", a: "Ja — Nachfolger unterstützen wir dabei, die Übernahme zu finanzieren. Wir verbinden sie mit etablierten Finanzierungswegen wie KfW, Bürgschaftsbanken sowie Haus- und Förderbanken. Wir sind selbst kein Kreditvermittler und vergeben keine Kredite; wir zeigen die Wege und stellen Kontakte her." },
-  { q: "Gibt es eine Provision?", a: "Nein. Firmadeal arbeitet ohne Erfolgsprovision. Sie zahlen einmalig 87 € für das Inserat — kein Makler, keine versteckten Kosten. Beim Makler werden sonst 5–10 % des Verkaufspreises fällig." },
-  { q: "Bleibt mein Inserat anonym?", a: "Ja. Wir veröffentlichen weder Firmenname noch Standort, bis Sie es ausdrücklich freigeben. Sie entscheiden für jeden Interessenten einzeln." },
+  { q: "Was kostet ein Inserat?", a: "Ein Inserat kostet einmalig 87 €. Es gibt kein Abo und keine Provision auf den Verkaufspreis." },
+  { q: "Wie kann ich meine Firma diskret inserieren?", a: "Bei öffentlichen Inseraten können Titel, Branche, Ort und Finanzangaben schon vor dem ersten Kontakt sichtbar sein. Lassen Sie den Firmennamen weg und vermeiden Sie identifizierende Angaben im Text. Bei freigegebener Telefonnummer können Interessenten die Nummer direkt anzeigen lassen." },
+  { q: "Warum 87 € zahlen, wenn nexxt change kostenlos ist?", a: "Bei nexxt change können Sie kostenlos inserieren. Firmadeal ist eine weitere Möglichkeit, Ihr Unternehmen ohne Makler zum Verkauf anzubieten. Hier zahlen Sie einmalig 87 € pro Inserat, ohne Abo und ohne Verkaufsprovision." },
   { q: "Wie lange dauert ein Verkauf?", a: "Das hängt von Branche, Größe und Preisvorstellung ab. Erste qualifizierte Anfragen erreichen viele Inserenten in den ersten Wochen." },
-  { q: "Welche Unterlagen brauche ich?", a: "Fürs Inserat genügen Eckdaten wie Branche, Region, Umsatz und EBITDA. Detaillierte Unterlagen teilen Sie erst nach einer NDA." },
-  { q: "Warum sehe ich nur wenige öffentliche Inserate?", a: "Die meisten Mandate laufen vertraulich off-market und werden gezielt passenden Käufern vorgestellt — nicht öffentlich ausgeschrieben." },
+  { q: "Welche Unterlagen brauche ich?", a: "Fürs Inserat genügen Eckdaten wie Branche, Region, Umsatz und EBITDA. Nehmen Sie keine vertraulichen Unterlagen in ein öffentliches Inserat auf." },
+  { q: "Warum sehe ich nur wenige öffentliche Inserate?", a: "Ein Teil der Verkäufer möchte den Verkauf vertraulich behandeln. Öffentlich erscheint nur eine Auswahl." },
 ];
 
 const fmt = (n: number) => new Intl.NumberFormat("de-DE").format(Math.round(n));
@@ -127,12 +128,10 @@ export default function Home() {
             <div className="fd-reveal">
               <span className="fd-eyebrow">Unternehmensnachfolge · DACH</span>
               <h1 className="fd-h1">
-                Übergeben Sie Ihr Lebenswerk <em>in gute Hände.</em>
+                Unternehmen vertraulich verkaufen, <em>ohne Makler</em>
               </h1>
               <p className="fd-sub">
-                Wir helfen Ihnen in aller Ruhe, den passenden Nachfolger zu finden —
-                aus einem geprüften Netzwerk. Vertraulich und anonym bis zum Abschluss.
-                0 % Provision, einmalig 87 €.
+                Einmalig 87 € pro Inserat. Kein Abo, keine Verkaufsprovision.
               </p>
               <div className="fd-cta-row">
                 <Link href="/sell" className="fd-btn fd-btn-cta">Nachfolger finden →</Link>
@@ -141,13 +140,13 @@ export default function Home() {
               <div className="fd-hero-trust">
                 <div className="fd-gbadge">
                   <span style={{ fontSize: 24, fontWeight: 700, color: "var(--fd-accent)", letterSpacing: "-0.03em" }}>40+</span>
-                  <span className="fd-gr">aktive Mandate<small>geprüfte Nachfolger im DACH-Raum</small></span>
+                  <span className="fd-gr">aktive Mandate<small>im DACH-Raum</small></span>
                 </div>
-                <span className="fd-trust-text">0 % Provision · anonym bis zum Abschluss</span>
+                <span className="fd-trust-text">0 % Provision · Kein Abo</span>
               </div>
               <div className="fd-pills">
                 <span className="fd-pill"><CheckIcon /> 0 % Erfolgsprovision</span>
-                <span className="fd-pill"><LockIcon /> Anonym bis zum Abschluss</span>
+                <span className="fd-pill"><LockIcon /> Firmenname optional</span>
               </div>
             </div>
 
@@ -195,7 +194,7 @@ export default function Home() {
                 </Link>
                 <div className="fd-disc">Indikative Schätzung · keine Finanzberatung · Marktdaten 2025</div>
               </div>
-              <div className="fd-hero-proof"><ShieldIcon /> Geprüfte Nachfolger im Netzwerk · diskret &amp; anonym bis zum Abschluss</div>
+              <div className="fd-hero-proof"><ShieldIcon /> Für das Inserat ist kein Firmenname erforderlich.</div>
             </div>
           </div>
         </header>
@@ -282,12 +281,12 @@ export default function Home() {
           <div className="fd-wrap">
             <div className="fd-sec-head fd-reveal">
               <span className="fd-eyebrow fd-eyebrow-light">Warum Firmadeal</span>
-              <h2 className="fd-h2 fd-h2-light">Der richtige Nachfolger. Volle Kontrolle. Keine versteckten Kosten.</h2>
+              <h2 className="fd-h2 fd-h2-light">Unternehmensnachfolge ohne Makler und ohne Verkaufsprovision.</h2>
             </div>
             <div className="fd-stats3 fd-reveal">
               <div className="fd-vitem"><div className="fd-bignum">0 %</div><p>Erfolgsprovision. Einmalig 87 € zum Inserieren — sonst nichts.</p></div>
-              <div className="fd-vitem"><div className="fd-bignum">DE · AT · CH</div><p>Geprüftes Netzwerk aus Nachfolgern im gesamten DACH-Raum.</p></div>
-              <div className="fd-vitem"><div className="fd-bignum">100 %</div><p>Anonym, bis Sie sich für ein Gespräch entscheiden.</p></div>
+              <div className="fd-vitem"><div className="fd-bignum">DE · AT · CH</div><p>Unternehmensnachfolge in Deutschland, Österreich und der Schweiz.</p></div>
+              <div className="fd-vitem"><div className="fd-bignum">Diskret</div><p>Lassen Sie den Firmennamen weg. Auch Branche und Ort können auf Ihren Betrieb hinweisen.</p></div>
             </div>
           </div>
         </section>
@@ -317,7 +316,7 @@ export default function Home() {
           <div className="fd-wrap">
             <span className="fd-eyebrow fd-eyebrow-cta">Bereit?</span>
             <h2 className="fd-h2 fd-h2-light">Finden Sie den richtigen Nachfolger — vertraulich.</h2>
-            <p className="fd-final-p">Einmalig 87 € · Anonym · 0 % Provision · Kein Makler</p>
+            <p className="fd-final-p">Einmalig 87 € · Kein Abo · 0 % Provision</p>
             <div className="fd-cta-row fd-center-row">
               <Link href="/sell" className="fd-btn fd-btn-cta">Nachfolger finden →</Link>
               <Link href="/pricing" className="fd-btn fd-btn-ghost fd-btn-ghost-dark">Preise ansehen</Link>

@@ -184,7 +184,7 @@ function Step0Auth({ onComplete, defaultEmail = "" }: { onComplete: () => void; 
 
       {mode === "register" && (
         <div style={{ marginTop: 24, padding: "14px 16px", background: "#f5faf7", borderRadius: 10, display: "flex", flexDirection: "column", gap: 5 }}>
-          {["Kein Spam — nur Käuferanfragen", "Jederzeit kündbar", "0% Provision beim Verkauf", "Ihre Daten sind verschlüsselt (SSL)"].map((item) => (
+          {["Kein Spam — nur Käuferanfragen", "Kein Abo", "0 % Provision beim Verkauf", "Ihre Daten sind verschlüsselt (SSL)"].map((item) => (
             <p key={item} style={{ fontSize: 12, color: "#2d5a3d", margin: 0, fontFamily: "inherit" }}>✓ {item}</p>
           ))}
         </div>
@@ -225,7 +225,7 @@ function AnonBadge() {
     <div className="mt-8 flex items-center gap-2 text-[var(--muted)]">
       <span className="text-[16px]">🔒</span>
       <p className="font-sans text-[12px]">
-        Ihr Firmenname bleibt verborgen, bis Sie einen Kontakt einzeln freigeben.
+        Der Firmenname ist optional. Bei öffentlichen Inseraten können Titel, Branche, Ort und Finanzangaben schon vor dem ersten Kontakt sichtbar sein.
       </p>
     </div>
   );
@@ -251,7 +251,7 @@ function Step1() {
   return (
     <div>
       <h2 className="font-sans text-[26px] font-bold text-[var(--ink)] tracking-tight mb-1">Ihr Unternehmen</h2>
-      <p className="font-sans text-[14px] text-[var(--muted)] mb-8">Ein paar Grunddaten — dauert 60 Sekunden.</p>
+      <p className="font-sans text-[14px] text-[var(--muted)] mb-8">Ein Inserat kostet einmalig 87 € · Kein Abo · 0 % Provision</p>
 
       {/* Transaction type */}
       <div className="mb-7">
@@ -386,7 +386,7 @@ function Step2() {
       <div className="flex items-center gap-2 bg-[var(--accent-light)] border border-[var(--accent)]/20 rounded-xl px-4 py-3 mb-6">
         <span className="text-[16px]">🔒</span>
         <p className="font-sans text-[12px] text-[var(--accent)] font-medium">
-          Diese Angaben sind nie öffentlich sichtbar — nur für Ihre Bewertung und das Käufer-Matching.
+          Für die erste Bewertung genügen ungefähre Angaben.
         </p>
       </div>
 
@@ -642,7 +642,7 @@ function Step4() {
       {/* Email capture */}
       <div className="bg-[var(--surface2)] border border-[var(--border)] rounded-xl p-5 mb-6">
         <p className="font-sans text-[14px] font-semibold text-[var(--ink)] mb-1">
-          Wohin sollen wir die detaillierte Bewertung und passende Käufer senden?
+          Wohin sollen wir die detaillierte Bewertung senden?
         </p>
         <p className="font-sans text-[12px] text-[var(--muted)] mb-4">Kostenlos · kein Spam · DSGVO-konform</p>
 
@@ -666,7 +666,7 @@ function Step4() {
               disabled={sending || !userEmail}
               className="px-5 py-3 bg-[var(--accent)] text-white font-sans font-semibold rounded-xl hover:bg-[var(--accent-hover)] transition-colors disabled:opacity-50 whitespace-nowrap"
             >
-              {sending ? "Wird gesendet…" : "Bewertung + Käufer-Matching erhalten →"}
+              {sending ? "Wird gesendet…" : "Bewertung erhalten →"}
             </button>
           </div>
         )}
@@ -679,7 +679,7 @@ function Step4() {
             onClick={() => { try { if (userEmail) localStorage.setItem("firmadeal_lead_email", userEmail); } catch {} trackStep(4, "bewertung_email"); setStep(5); }}
             className="wizard-nav-next flex items-center gap-2 bg-[var(--accent)] text-white font-sans font-semibold px-6 py-3 rounded-full hover:bg-[var(--accent-hover)] transition-colors"
           >
-            Aktiv vor Investoren bringen →
+            Weiter zum Inserat →
           </button>
         </div>
       </div>
@@ -773,10 +773,10 @@ function Step5() {
   return (
     <div>
       <h2 className="font-sans text-[26px] font-bold text-[var(--ink)] tracking-tight mb-2">
-        Aktiv vor unsere Investoren bringen
+        Unternehmen vertraulich inserieren
       </h2>
       <p className="font-sans text-[14px] text-[var(--muted)] mb-4">
-        Einmalig €87 · 0% Provision · keine Verlängerung
+        Einmalig 87 € · Kein Abo · 0 % Provision
       </p>
 
       {/* Risk reversal */}
@@ -785,7 +785,7 @@ function Step5() {
           14 Tage Geld-zurück, wenn kein Käuferkontakt zustande kommt.
         </p>
         <p className="font-sans text-[13px] text-[var(--muted)]">
-          Einmalig €87 · Kein Abo · 0% Provision · Anonym bis zum Abschluss
+          Bei öffentlichen Inseraten können Titel, Branche, Ort und Finanzangaben schon vor dem ersten Kontakt sichtbar sein.
         </p>
       </div>
 
@@ -795,9 +795,9 @@ function Step5() {
         <ol className="space-y-2">
           {[
             "Sofortige Bestätigung per E-Mail nach Zahlung",
-            "Ihr Profil geht diskret in unser Investoren-Netzwerk",
-            "Passende Käufer erhalten Ihr anonymisiertes Profil",
-            "Interessenten kontaktieren Sie direkt über Ihr Dashboard",
+            "Ihr Inserat ist im Dashboard zu finden",
+            "Dort können Sie Anfragen prüfen",
+            "Prüfen Sie die Anfrage, bevor Sie antworten",
           ].map((step, i) => (
             <li key={i} className="flex items-start gap-3">
               <span className="font-mono text-[11px] font-bold text-white bg-[var(--accent)] rounded-full w-5 h-5 flex items-center justify-center flex-shrink-0 mt-0.5">{i + 1}</span>
@@ -823,7 +823,7 @@ function Step5() {
 
       {/* Trust row */}
       <div className="flex flex-wrap items-center justify-center gap-4 mt-6 pt-4 border-t border-[var(--border)]">
-        {["🔒 Sichere Zahlung", "Stripe", "Anonym bis Abschluss", "0% Provision", "Kein Abo"].map((item) => (
+        {["🔒 Sichere Zahlung", "Stripe", "Firmenname optional", "0 % Provision", "Kein Abo"].map((item) => (
           <span key={item} className="font-sans text-[12px] text-[var(--muted)]">{item}</span>
         ))}
       </div>
