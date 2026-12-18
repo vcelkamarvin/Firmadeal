@@ -107,7 +107,7 @@ export default function Home() {
         {/* HERO */}
         <header className="fd-hero">
           <div className="fd-wrap fd-hero-grid">
-            <div className="fd-reveal">
+            <div>
               <span className="fd-eyebrow">Unternehmensnachfolge · DACH</span>
               <h1 className="fd-h1">
                 Unternehmen vertraulich verkaufen, <em>ohne Makler</em>
@@ -132,14 +132,9 @@ export default function Home() {
               </div>
             </div>
 
-            <div className="fd-hero-visual fd-reveal">
+            <div className="fd-hero-visual">
               {/* Working valuation calculator — hero centerpiece */}
               <div className="fd-calc" id="bewertung">
-                <div className="fd-calc-h">
-                  <span className="fd-calc-t">Kostenlose Bewertung</span>
-                  <span className="fd-calc-free">60 Sek. · ohne Anmeldung</span>
-                </div>
-                <h3 className="fd-calc-title">Was ist Ihr Unternehmen wert?</h3>
                 <Rechner compact />
               </div>
               <div className="fd-hero-proof"><ShieldIcon /> Für das Inserat ist kein Firmenname erforderlich.</div>
@@ -311,7 +306,7 @@ const cssString = `
 .fd-btn-ghost:hover{border-color:var(--fd-accent);}
 .fd-btn-ghost-dark{background:transparent;color:#fff;border-color:rgba(255,255,255,.3);}
 .fd-hero{position:relative;overflow:hidden;}
-.fd-hero::before{content:"";position:absolute;top:-180px;right:-160px;width:560px;height:560px;border-radius:50%;background:radial-gradient(circle,var(--fd-g50),transparent 68%);}
+.fd-hero::before{content:"";position:absolute;inset:-12%;pointer-events:none;background:radial-gradient(ellipse 55% 76% at 68% 42%,rgba(40,94,66,.085),transparent 85%);}
 .fd-hero-grid{display:grid;grid-template-columns:1.05fr .95fr;gap:54px;align-items:center;padding:60px 0 76px;position:relative;z-index:1;}
 .fd-h1{font-size:clamp(34px,4.6vw,56px);margin:18px 0 18px;}
 .fd-h1 em{font-style:normal;color:var(--fd-cta);}
@@ -329,12 +324,8 @@ const cssString = `
 .fd-pill svg{width:15px;height:15px;color:var(--fd-cta);}
 .fd-hero-visual{position:relative;display:flex;flex-direction:column;}
 .fd-calc{position:relative;width:100%;max-width:450px;margin:0 auto;background:#fff;border:1px solid var(--fd-border);border-radius:var(--fd-r-lg);box-shadow:0 24px 50px -22px rgba(13,31,23,.4);padding:24px;z-index:5;}
-.fd-calc-title{font-size:20px;margin:2px 0 16px;color:var(--fd-accent);}
 .fd-hero-proof{display:flex;align-items:center;justify-content:center;gap:8px;margin:16px auto 0;font-size:13px;color:var(--fd-n600);max-width:450px;text-align:center;}
 .fd-hero-proof svg{width:15px;height:15px;color:var(--fd-cta);flex-shrink:0;}
-.fd-calc-h{display:flex;align-items:center;justify-content:space-between;margin-bottom:14px;}
-.fd-calc-t{font-size:13px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;color:var(--fd-cta);}
-.fd-calc-free{font-size:11px;font-weight:600;color:var(--fd-muted);}
 .fd-disc{margin-top:9px;font-size:11px;color:var(--fd-muted);text-align:center;}
 .fd-press{background:#fff;border-top:1px solid var(--fd-border);border-bottom:1px solid var(--fd-border);padding:24px 0;}
 .fd-press-inner{display:flex;align-items:center;gap:30px;flex-wrap:wrap;justify-content:center;}
@@ -404,8 +395,9 @@ const cssString = `
 @media(max-width:820px){.fd-steps{grid-template-columns:1fr;gap:8px;}.fd-step{padding:0 0 0 56px;}.fd-step:not(:last-child)::after{display:none;}.fd-step-n{position:absolute;left:0;top:0;}}
 @media(max-width:640px){.fd-stats3{grid-template-columns:1fr;gap:26px;}}
 @media(max-width:560px){.fd-grid{grid-template-columns:1fr;}}
-@keyframes fd-drift{0%,100%{transform:translate(0,0) scale(1);}50%{transform:translate(-26px,18px) scale(1.07);}}
-.fd-hero::before{animation:fd-drift 16s ease-in-out infinite;}
+@keyframes fd-drift{0%,100%{transform:translate(0,0) scale(1);}50%{transform:translate(-5%,3%) scale(1.025);}}
+@media(prefers-reduced-motion:no-preference){.fd-hero::before{animation:fd-drift 16s ease-in-out infinite;}}
+.fd-hero .fd-btn-cta::after{content:none;}
 .fd-btn-cta{position:relative;overflow:hidden;}
 @keyframes fd-sheen{0%{transform:translateX(-150%) skewX(-18deg);}55%,100%{transform:translateX(260%) skewX(-18deg);}}
 .fd-btn-cta::after{content:"";position:absolute;top:0;left:0;width:36%;height:100%;background:linear-gradient(100deg,transparent,rgba(255,255,255,.4),transparent);animation:fd-sheen 5s ease-in-out infinite;pointer-events:none;}

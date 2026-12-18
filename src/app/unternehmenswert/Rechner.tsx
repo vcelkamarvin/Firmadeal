@@ -24,7 +24,7 @@ export default function Rechner({ initialBranche, initialRegion, hideHero, compa
   const ready = sector && valid;
   const panel = compact ? "min-w-0" : "min-w-0 rounded-2xl bg-white p-5 sm:p-8 shadow-sm";
   return (
-    <div data-clarity-mask="true" className={compact ? "text-[#1a3329] mt-4" : "bg-[#f5f3ed] text-[#1a3329] py-6 sm:py-12 px-4"}>
+    <div data-clarity-mask="true" className={compact ? "text-[#1a3329]" : "bg-[#f5f3ed] text-[#1a3329] py-6 sm:py-12 px-4"}>
       <div className="max-w-5xl mx-auto">
         {!hideHero && !compact && (
           <header className="mb-6 sm:mb-9">
@@ -40,42 +40,44 @@ export default function Rechner({ initialBranche, initialRegion, hideHero, compa
               <option value="">Branche auswählen</option>
               {BRANCHEN.map(b => <option key={b.slug} value={b.slug}>{b.calc}</option>)}
             </select>
-            <label htmlFor="earnings" className="block font-semibold mb-2 mt-4">Nachhaltiges EBITDA pro Jahr (€)</label>
+            <label htmlFor="earnings" className="block font-semibold mb-2 mt-4">{compact ? "EBITDA pro Jahr (€)" : "Nachhaltiges EBITDA pro Jahr (€)"}</label>
             <input id="earnings" inputMode="numeric" autoComplete="off" placeholder="z. B. 120.000"
               value={input} onChange={e => { setInput(e.target.value.trim()); setConsent(false); }}
               aria-invalid={!!input && !valid} aria-describedby="hint estimate" className={field} />
-            <p id="hint" className="text-sm mt-2">Betriebsergebnis eines typischen Jahres vor Zinsen, Steuern und Abschreibungen. Lassen Sie Einmaleffekte weg. Der Jahresüberschuss nach Steuern ist dafür ungeeignet.</p>
+            <p id="hint" className={compact ? "sr-only" : "text-sm mt-2"}>Betriebsergebnis eines typischen Jahres vor Zinsen, Steuern und Abschreibungen. Lassen Sie Einmaleffekte weg. Der Jahresüberschuss nach Steuern ist dafür ungeeignet.</p>
             {!compact && <details className="mt-4 text-sm">
               <summary className="cursor-pointer font-semibold">Wie finde ich einen passenden Wert?</summary>
               <p className="mt-2">Vergleichen Sie das EBITDA der letzten drei Jahre. Bei geschätzten Angaben ist die Spanne entsprechend unsicher. Fragen Sie im Zweifel Ihre Steuerberatung.</p>
             </details>}
           </div>
           <div className={compact ? "min-w-0" : panel}>
-            <div className="rounded-xl bg-[#eff2ef] p-4">
+            <div className={compact && !input ? "sr-only" : "rounded-xl bg-[#eff2ef] p-4"}>
               <div id="estimate" role="status" aria-atomic="true">
-                <p className="uppercase tracking-widest text-xs font-bold">Grobe Wertspanne</p>
+                {(!compact || ready) && <p className="uppercase tracking-widest text-xs font-bold">
+                  {compact ? "Unverbindliche Schätzung" : "Grobe Wertspanne"}
+                </p>}
                 {ready ? <>
                   <p className="text-2xl font-semibold tracking-tight my-2 break-words">
                     {euro(base * sector.m[0])} – {euro(base * sector.m[1])}
                   </p>
-                  <p className="text-sm">{euro(amount)} × {number.format(sector.m[0])} bis {number.format(sector.m[1])}
-                    {region && <> · Region {region.name} × {number.format(region.f)}</>}</p>
+                  {!compact && <p className="text-sm">{euro(amount)} × {number.format(sector.m[0])} bis {number.format(sector.m[1])}
+                    {region && <> · Region {region.name} × {number.format(region.f)}</>}</p>}
                 </> : <p className="mt-2 text-sm">{input && !valid
                   ? Number(input) <= 0 ? "Bei null oder Verlust ist diese Methode ungeeignet." : "Bitte geben Sie einen gültigen Betrag in ganzen Euro ein."
                   : !sector ? "Wählen Sie Ihre Branche und geben Sie Ihr EBITDA ein." : "Geben Sie ein positives EBITDA ein."}</p>}
               </div>
-              {(ready || !compact) && <p className="mt-3 text-sm">Die Faktoren sind Modellannahmen von Firmadeal ohne geprüfte Verkaufsdaten. Schulden, Bargeld und separate Immobilien bleiben außen vor.</p>}
+              {!compact && <p className="mt-3 text-sm">Die Faktoren sind Modellannahmen von Firmadeal ohne geprüfte Verkaufsdaten. Schulden, Bargeld und separate Immobilien bleiben außen vor.</p>}
             </div>
-            <div className="mt-4 text-sm">
+            <div className={compact && !input ? "text-sm" : "mt-4 text-sm"}>
               {ready && category && <label className="flex items-start gap-3 mb-4 cursor-pointer">
                 <input type="checkbox" className="mt-0.5 h-5 w-5 shrink-0 accent-[#1a3329]" checked={consent} onChange={e => setConsent(e.target.checked)} />
-                Nur die Branche „{category}“ in einen neuen Entwurf übernehmen. Den Wunschpreis lege ich selbst fest.
+                {compact ? `Nur Branche „${category}“ übernehmen` : `Nur die Branche „${category}“ in einen neuen Entwurf übernehmen. Den Wunschpreis lege ich selbst fest.`}
               </label>}
               <Link href="/sell" onNavigate={() => prepareCategory(ready && consent ? category : undefined)}
                 className="block rounded-xl bg-[#1a3329] text-white text-center font-bold px-3 py-3 hover:bg-[#0d1f17] focus-visible:outline-offset-4">
                 Unternehmen zum Verkauf einreichen
               </Link>
-              <p className="mt-3">Berechnung und Entwurf sind kostenlos. Erst wenn Sie die Zahlung im letzten Schritt bestätigen, kostet das Inserat einmalig 87 €. Kein Abo, keine Provision.</p>
+              {!compact && <p className="mt-3">Berechnung und Entwurf sind kostenlos. Erst wenn Sie die Zahlung im letzten Schritt bestätigen, kostet das Inserat einmalig 87 €. Kein Abo, keine Provision.</p>}
             </div>
           </div>
         </div>
