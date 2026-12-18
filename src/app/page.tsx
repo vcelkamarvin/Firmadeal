@@ -13,16 +13,7 @@ import type { Listing } from "@/lib/types";
    Listings section uses live Supabase data (real photos) via ListingGridCard.
    ────────────────────────────────────────────────────────────────────────── */
 
-const SECTORS: { label: string; m: number }[] = [
-  { label: "Branche wählen…", m: 0 },
-  { label: "Gastronomie", m: 2.6 },
-  { label: "IT & Software", m: 4.6 },
-  { label: "Handwerk", m: 3.0 },
-  { label: "Gesundheit", m: 4.1 },
-  { label: "E-Commerce", m: 3.6 },
-  { label: "Produktion", m: 3.8 },
-  { label: "Dienstleistungen", m: 3.3 },
-];
+import Rechner from "./unternehmenswert/Rechner";
 
 const LISTINGS: { cat: string; loc: string; title: string; umsatz: string; marge: string; price: string }[] = [
   { cat: "IT & Tech", loc: "Hannover · Niedersachsen", title: "SEO-Agentur mit 18 Retainer-Kunden", umsatz: "620k €", marge: "35 %", price: "825k €" },
@@ -56,11 +47,7 @@ const FAQ: { q: string; a: string }[] = [
   { q: "Warum sehe ich nur wenige öffentliche Inserate?", a: "Ein Teil der Verkäufer möchte den Verkauf vertraulich behandeln. Öffentlich erscheint nur eine Auswahl." },
 ];
 
-const fmt = (n: number) => new Intl.NumberFormat("de-DE").format(Math.round(n));
-
 export default function Home() {
-  const [sector, setSector] = useState<number>(0);
-  const [ebitda, setEbitda] = useState<number>(120000);
   const [openFaq, setOpenFaq] = useState<number>(0);
   const [listings, setListings] = useState<Listing[]>([]);
   const [showBar, setShowBar] = useState<boolean>(false);
@@ -78,13 +65,8 @@ export default function Home() {
       });
   }, []);
 
-  const m = SECTORS[sector].m;
-  const result = m
-    ? `${fmt((ebitda * (m - 0.5)) / 1000)}k – ${fmt((ebitda * (m + 0.5)) / 1000)}k €`
-    : "Branche wählen";
-
   useEffect(() => {
-    const onScroll = () => setShowBar(window.scrollY > 480);
+    const onScroll = () => setShowBar((document.getElementById("bewertung")?.getBoundingClientRect().bottom ?? Infinity) < 0);
     onScroll();
     window.addEventListener("scroll", onScroll, { passive: true });
     return () => window.removeEventListener("scroll", onScroll);
@@ -158,41 +140,7 @@ export default function Home() {
                   <span className="fd-calc-free">60 Sek. · ohne Anmeldung</span>
                 </div>
                 <h3 className="fd-calc-title">Was ist Ihr Unternehmen wert?</h3>
-                <div className="fd-field">
-                  <label htmlFor="fd-branche">Branche</label>
-                  <select
-                    id="fd-branche"
-                    value={sector}
-                    onChange={(e) => setSector(Number(e.target.value))}
-                  >
-                    {SECTORS.map((s, i) => (
-                      <option key={i} value={i}>{s.label}</option>
-                    ))}
-                  </select>
-                </div>
-                <div className="fd-field">
-                  <div className="fd-ebrow">
-                    <label htmlFor="fd-ebitda">EBITDA / Jahresgewinn</label>
-                    <span className="fd-eval">{fmt(ebitda)} €</span>
-                  </div>
-                  <input
-                    id="fd-ebitda"
-                    type="range"
-                    min={20000}
-                    max={2000000}
-                    step={10000}
-                    value={ebitda}
-                    onChange={(e) => setEbitda(Number(e.target.value))}
-                  />
-                </div>
-                <div className="fd-calc-out">
-                  <span className="fd-calc-lbl">Indikativer Unternehmenswert</span>
-                  <span className="fd-calc-num">{result}</span>
-                </div>
-                <Link href="/sell" className="fd-btn fd-btn-cta fd-calc-go">
-                  Genaue Bewertung erhalten →
-                </Link>
-                <div className="fd-disc">Indikative Schätzung · keine Finanzberatung · Marktdaten 2025</div>
+                <Rechner compact />
               </div>
               <div className="fd-hero-proof"><ShieldIcon /> Für das Inserat ist kein Firmenname erforderlich.</div>
             </div>
@@ -349,7 +297,7 @@ function ShieldIcon() {
 
 /* ── Styles (scoped under .fd-home) ──────────────────────────────────────── */
 const cssString = `
-.fd-home{--fd-accent:#1a3329;--fd-accent2:#0d1f17;--fd-cta:#16a34a;--fd-cta-h:#128a3e;--fd-g50:#f2faf5;--fd-g100:#e8f5ed;--fd-g400:#6dbf87;--fd-g500:#4e9a66;--fd-g700:#2d5a3d;--fd-bg:#fafaf8;--fd-ink:#141414;--fd-muted:#777;--fd-n600:#555;--fd-n700:#2a2a2a;--fd-border:#e7e7e3;--fd-gold:#f5a623;--fd-r-sm:8px;--fd-r-md:12px;--fd-r-lg:18px;--fd-r-xl:26px;background:var(--fd-bg);color:var(--fd-ink);}
+.fd-home{--fd-accent:#1a3329;--fd-accent2:#0d1f17;--fd-cta:var(--accent);--fd-cta-h:var(--accent-hover);--fd-g50:#f2faf5;--fd-g100:#e8f5ed;--fd-g400:#6dbf87;--fd-g500:#4e9a66;--fd-g700:#2d5a3d;--fd-bg:#fafaf8;--fd-ink:#141414;--fd-muted:#777;--fd-n600:#555;--fd-n700:#2a2a2a;--fd-border:#e7e7e3;--fd-gold:#f5a623;--fd-r-sm:8px;--fd-r-md:12px;--fd-r-lg:18px;--fd-r-xl:26px;background:var(--fd-bg);color:var(--fd-ink);}
 .fd-home *{box-sizing:border-box;}
 .fd-wrap{max-width:1200px;margin:0 auto;padding:0 28px;}
 .fd-home h1,.fd-home h2,.fd-home h3{font-weight:700;letter-spacing:-0.035em;line-height:1.04;color:var(--fd-accent);margin:0;}
@@ -357,7 +305,7 @@ const cssString = `
 .fd-eyebrow-light{color:#fff;}.fd-eyebrow-cta{color:var(--fd-g400);}
 .fd-btn{display:inline-flex;align-items:center;justify-content:center;gap:9px;font-weight:600;border:none;cursor:pointer;border-radius:100px;font-size:15px;transition:transform .15s cubic-bezier(.16,1,.3,1),background .18s;text-decoration:none;}
 .fd-btn:active{transform:translateY(1px) scale(.99);}
-.fd-btn-cta{background:var(--fd-cta);color:#fff;padding:15px 28px;box-shadow:0 6px 18px -6px rgba(22,163,74,.5);}
+.fd-btn-cta{background:var(--fd-cta);color:#fff;padding:15px 28px;box-shadow:0 6px 18px -6px rgba(13,31,23,.5);}
 .fd-btn-cta:hover{background:var(--fd-cta-h);transform:translateY(-1px);}
 .fd-btn-ghost{background:#fff;color:var(--fd-accent);padding:14px 26px;border:1.5px solid var(--fd-border);}
 .fd-btn-ghost:hover{border-color:var(--fd-accent);}
@@ -387,18 +335,6 @@ const cssString = `
 .fd-calc-h{display:flex;align-items:center;justify-content:space-between;margin-bottom:14px;}
 .fd-calc-t{font-size:13px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;color:var(--fd-cta);}
 .fd-calc-free{font-size:11px;font-weight:600;color:var(--fd-muted);}
-.fd-field{margin-bottom:13px;}
-.fd-field label{display:block;font-size:12px;font-weight:600;color:var(--fd-n600);margin-bottom:6px;}
-.fd-field select{width:100%;height:42px;border:1px solid var(--fd-border);border-radius:var(--fd-r-sm);padding:0 12px;font-size:14px;background:#fff;color:var(--fd-ink);}
-.fd-ebrow{display:flex;justify-content:space-between;align-items:baseline;}
-.fd-eval{font-size:14px;font-weight:700;color:var(--fd-accent);font-variant-numeric:tabular-nums;}
-.fd-field input[type=range]{width:100%;-webkit-appearance:none;appearance:none;height:6px;border-radius:3px;background:#e5e5e5;outline:none;cursor:pointer;}
-.fd-field input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;appearance:none;width:20px;height:20px;border-radius:50%;background:var(--fd-cta);cursor:pointer;box-shadow:0 1px 5px rgba(0,0,0,.25);}
-.fd-field input[type=range]::-moz-range-thumb{width:20px;height:20px;border:none;border-radius:50%;background:var(--fd-cta);cursor:pointer;}
-.fd-calc-out{margin-top:6px;background:var(--fd-g50);border:1px solid var(--fd-g100);border-radius:var(--fd-r-md);padding:13px 15px;display:flex;align-items:center;justify-content:space-between;gap:10px;}
-.fd-calc-lbl{font-size:12px;color:var(--fd-n600);font-weight:600;}
-.fd-calc-num{font-size:23px;font-weight:700;color:var(--fd-accent);font-variant-numeric:tabular-nums;letter-spacing:-0.02em;}
-.fd-calc-go{margin-top:13px;width:100%;}
 .fd-disc{margin-top:9px;font-size:11px;color:var(--fd-muted);text-align:center;}
 .fd-press{background:#fff;border-top:1px solid var(--fd-border);border-bottom:1px solid var(--fd-border);padding:24px 0;}
 .fd-press-inner{display:flex;align-items:center;gap:30px;flex-wrap:wrap;justify-content:center;}
@@ -410,7 +346,7 @@ const cssString = `
 .fd-sec-head.fd-center{text-align:center;}
 .fd-sec-head.fd-row{display:flex;justify-content:space-between;align-items:flex-end;gap:20px;flex-wrap:wrap;}
 .fd-h2{font-size:clamp(26px,3.2vw,38px);margin-top:9px;}
-.fd-h2-light{color:#fff;}
+.fd-home .fd-h2-light{color:#fff;}
 .fd-sec-p{color:var(--fd-n600);font-size:16px;max-width:540px;margin-top:9px;}
 .fd-link-more{font-weight:600;color:var(--fd-cta);font-size:15px;white-space:nowrap;text-decoration:none;}
 .fd-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:20px;}
@@ -459,6 +395,7 @@ const cssString = `
 .fd-faq-item.fd-open .fd-faq-a{display:block;}
 .fd-faq-item.fd-open .fd-ic{transform:rotate(45deg);}
 .fd-final{background:linear-gradient(165deg,#1a3329,#0d1f17);text-align:center;}
+.fd-final .fd-btn-cta{border:1px solid #d8e0db;}
 .fd-final-p{color:rgba(255,255,255,.74);margin:13px 0 28px;font-size:16px;}
 .fd-reveal{opacity:0;transform:translateY(16px);transition:opacity .6s ease,transform .6s cubic-bezier(.16,1,.3,1);}
 .fd-reveal.fd-in{opacity:1;transform:none;}
@@ -479,7 +416,7 @@ const cssString = `
 .fd-mobilebar{display:none;}
 @media(max-width:768px){
 .fd-mobilebar{display:block;position:fixed;left:0;right:0;bottom:0;z-index:120;background:rgba(255,255,255,.93);backdrop-filter:saturate(160%) blur(10px);-webkit-backdrop-filter:saturate(160%) blur(10px);border-top:1px solid var(--fd-border);padding:10px 16px calc(10px + env(safe-area-inset-bottom));box-shadow:0 -6px 22px -10px rgba(13,31,23,.3);animation:fd-barup .28s cubic-bezier(.16,1,.3,1) both;}
-.fd-mobilebar-btn{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;width:100%;background:var(--fd-cta);color:#fff;border-radius:12px;padding:11px 16px;font-size:16px;font-weight:700;text-decoration:none;line-height:1.15;box-shadow:0 6px 18px -6px rgba(22,163,74,.5);}
+.fd-mobilebar-btn{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;width:100%;background:var(--fd-cta);color:#fff;border-radius:12px;padding:11px 16px;font-size:16px;font-weight:700;text-decoration:none;line-height:1.15;box-shadow:0 6px 18px -6px rgba(13,31,23,.5);}
 .fd-mobilebar-note{font-size:11px;font-weight:500;opacity:.9;}
 .fd-home{padding-bottom:calc(74px + env(safe-area-inset-bottom));}
 }

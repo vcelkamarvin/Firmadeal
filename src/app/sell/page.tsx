@@ -1,7 +1,7 @@
 "use client";
 
 import { useState, useEffect } from "react";
-import { Check, ChevronRight, Info } from "lucide-react";
+import { ChevronRight, Info } from "lucide-react";
 import { ErrorBoundary } from "@/components/ErrorBoundary";
 import { WizardProvider, useWizard } from "@/context/WizardContext";
 import { CATEGORIES, DACH_REGIONS, OperationType } from "@/lib/types";
@@ -30,17 +30,6 @@ function trackEvent(name: string) {
 
 // ── Valuation helpers ─────────────────────────────────────────────────────────
 
-const CATEGORY_MULTIPLES: Record<string, { lo: number; hi: number }> = {
-  "Gastronomie & Lebensmittel": { lo: 2.5, hi: 4.0 },
-  "IT & Software":              { lo: 4.0, hi: 8.0 },
-  "Handwerk & Bau":             { lo: 2.0, hi: 3.5 },
-  "Gesundheit & Pflege":        { lo: 3.0, hi: 5.0 },
-  "E-Commerce & Retail":        { lo: 2.0, hi: 4.0 },
-  "Dienstleistungen":           { lo: 2.0, hi: 4.0 },
-  "Produktion & Industrie":     { lo: 3.0, hi: 5.0 },
-  "Immobilien":                 { lo: 3.0, hi: 6.0 },
-};
-
 const EBITDA_MIDPOINTS: Record<string, number> = {
   "< 50k":      35_000,
   "50k–150k":  100_000,
@@ -63,12 +52,6 @@ const EMPLOYEES_MIDPOINTS: Record<string, number> = {
   "1": 1, "2–5": 3, "6–15": 10, "16–50": 30, "51–200": 100, "> 200": 250,
 };
 
-function fmtEur(n: number): string {
-  if (n >= 1_000_000) return `${(n / 1_000_000).toFixed(1).replace(".", ",")} Mio. €`;
-  if (n >= 1_000)     return `${Math.round(n / 1_000)}k €`;
-  return `${n.toLocaleString("de-DE")} €`;
-}
-
 // ── Google SVG ─────────────────────────────────────────────────────────────────
 
 const GOOGLE_SVG = (
@@ -83,6 +66,7 @@ const GOOGLE_SVG = (
 // ── Step 0 — Auth gate ────────────────────────────────────────────────────────
 
 function Step0Auth({ onComplete, defaultEmail = "" }: { onComplete: () => void; defaultEmail?: string }) {
+  const { setStep } = useWizard();
   const [mode, setMode] = useState<"register" | "login">("register");
   const [name, setName] = useState("");
   const [email, setEmail] = useState(defaultEmail);
@@ -144,6 +128,7 @@ function Step0Auth({ onComplete, defaultEmail = "" }: { onComplete: () => void; 
         </p>
       </div>
 
+      <button className="mb-4 underline text-sm" onClick={() => setStep(4)}>← Zurück zum Entwurf</button>
       <button onClick={handleGoogle} disabled={loading} style={{ width: "100%", height: 52, display: "flex", alignItems: "center", justifyContent: "center", gap: 12, background: "white", border: "2px solid #1a3329", borderRadius: 10, fontSize: 16, fontWeight: 600, cursor: "pointer", marginBottom: 20, fontFamily: "inherit", color: "#1a3329" }}>
         {GOOGLE_SVG} Mit Google fortfahren
       </button>
@@ -195,7 +180,7 @@ function Step0Auth({ onComplete, defaultEmail = "" }: { onComplete: () => void; 
 
 // ── Progress bar — 5 steps ────────────────────────────────────────────────────
 
-const STEP_LABELS = ["Grunddaten", "Finanzen", "Titel & Preis", "Ihre Bewertung", "Einreichen"];
+const STEP_LABELS = ["Grunddaten", "Finanzen", "Titel & Preis", "Prüfen", "Einreichen"];
 const TOTAL_STEPS = 5;
 
 function ProgressBar({ step }: { step: number }) {
@@ -251,7 +236,7 @@ function Step1() {
   return (
     <div>
       <h2 className="font-sans text-[26px] font-bold text-[var(--ink)] tracking-tight mb-1">Ihr Unternehmen</h2>
-      <p className="font-sans text-[14px] text-[var(--muted)] mb-8">Ein Inserat kostet einmalig 87 € · Kein Abo · 0 % Provision</p>
+      <p className="font-sans text-[14px] text-[var(--muted)] mb-8">Entwurf kostenlos vorbereiten und ändern. Wenn möglich, speichern wir ihn in diesem Browser. Erst bei Zahlungsbestätigung im letzten Schritt kostet ein Inserat einmalig 87 € · Kein Abo · 0 % Provision</p>
 
       {/* Transaction type */}
       <div className="mb-7">
@@ -380,13 +365,13 @@ function Step2() {
   return (
     <div>
       <h2 className="font-sans text-[26px] font-bold text-[var(--ink)] tracking-tight mb-1">Finanzen</h2>
-      <p className="font-sans text-[14px] text-[var(--muted)] mb-8">Grobe Angaben genügen — wir berechnen sofort Ihren indikativen Wert.</p>
+      <p className="font-sans text-[14px] text-[var(--muted)] mb-8">Wählen Sie die passenden Bereiche für Ihr Inserat.</p>
 
       {/* Anon microcopy */}
       <div className="flex items-center gap-2 bg-[var(--accent-light)] border border-[var(--accent)]/20 rounded-xl px-4 py-3 mb-6">
         <span className="text-[16px]">🔒</span>
         <p className="font-sans text-[12px] text-[var(--accent)] font-medium">
-          Für die erste Bewertung genügen ungefähre Angaben.
+          Für das Inserat wird pro Bereich ein Beispielbetrag gespeichert.
         </p>
       </div>
 
@@ -409,16 +394,16 @@ function Step2() {
       <div className="mb-7">
         <div className="flex items-center mb-3">
           <label className="font-sans text-[11px] font-bold text-[var(--muted)] uppercase tracking-wide">
-            EBITDA / Jahresgewinn
+            Jährliches EBITDA
           </label>
-          <Tooltip text="Gewinn vor Zinsen, Steuern, Abschreibungen. Falls unbekannt: Ihr Jahresgewinn reicht als Näherung." />
+          <Tooltip text="Betriebsergebnis vor Zinsen, Steuern und Abschreibungen." />
         </div>
         <RangeButtons
           options={EBITDA_RANGES}
           value={data.ebitda_range}
           onSelect={(v) => updateData({ ebitda_range: v, ebitda: String(EBITDA_MIDPOINTS[v] ?? "") })}
         />
-        <p className="font-sans text-[11px] text-[var(--muted)] mt-2">Optional — aber wichtig für die Bewertung</p>
+        <p className="font-sans text-[11px] text-[var(--muted)] mt-2">Optional · bei Unsicherheit frei lassen</p>
       </div>
 
       {/* Employees */}
@@ -559,131 +544,33 @@ function Step3() {
   );
 }
 
-// ── Step 4 — Bewertung + E-Mail ───────────────────────────────────────────────
-
 function Step4() {
   const { data, setStep } = useWizard();
-  const [userEmail, setUserEmail] = useState("");
-  const [emailSent, setEmailSent] = useState(false);
-  const [sending, setSending] = useState(false);
-
-  // Prefill email from auth session
-  useEffect(() => {
-    createClient().auth.getUser().then(({ data: d }) => {
-      if (d.user?.email) setUserEmail(d.user.email);
-    });
-  }, []);
-
-  // Compute valuation
-  const m = CATEGORY_MULTIPLES[data.category] ?? { lo: 2.5, hi: 4.5 };
-  const ebitdaNum = EBITDA_MIDPOINTS[data.ebitda_range] ?? (data.ebitda ? parseInt(data.ebitda) : 0);
-  const hasValuation = ebitdaNum > 0;
-  const lo = Math.round(ebitdaNum * m.lo);
-  const hi = Math.round(ebitdaNum * m.hi);
-
-  const handleSend = async () => {
-    if (!userEmail) return;
-    setSending(true);
-    try {
-      await fetch("/api/newsletter", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ email: userEmail }),
-      });
-    } catch { /* ignore */ }
-    try { localStorage.setItem("firmadeal_lead_email", userEmail); } catch {} trackEvent("email_captured");
-    setEmailSent(true);
-    setSending(false);
-  };
-
   return (
     <div>
-      <h2 className="font-sans text-[28px] font-bold text-[var(--ink)] tracking-tight mb-2">
-        Ihre Bewertung ist fertig.
-      </h2>
-      <p className="font-sans text-[14px] text-[var(--muted)] mb-6">
-        Auf Basis Ihrer Angaben und Branchenmultiplikatoren für {data.category || "Ihr Segment"}.
-      </p>
-
-      {/* Valuation block */}
-      {hasValuation ? (
-        <div className="bg-[var(--accent)] rounded-2xl p-6 mb-6">
-          <p className="font-mono text-[11px] text-white/50 uppercase tracking-widest mb-2">Indikativer Unternehmenswert</p>
-          <div className="font-sans text-[36px] sm:text-[42px] font-bold text-white tracking-tight leading-none mb-2">
-            {fmtEur(lo)} – {fmtEur(hi)}
-          </div>
-          <p className="font-sans text-[12px] text-white/60">
-            Basis: {m.lo}×–{m.hi}× EBITDA · {data.category} · Indikative Schätzung, keine Finanzberatung
-          </p>
-        </div>
-      ) : (
-        <div className="bg-[var(--surface2)] border border-[var(--border)] rounded-2xl p-6 mb-6">
-          <p className="font-sans text-[14px] text-[var(--muted)]">
-            Für eine Bewertung bitte in Schritt 2 den EBITDA angeben. Wir schicken Ihnen eine manuelle Einschätzung per E-Mail.
-          </p>
-        </div>
-      )}
-
-      {/* Key details summary */}
-      <div className="bg-white border border-[var(--border)] rounded-xl px-5 py-4 mb-6 space-y-2">
+      <h2 className="text-2xl font-bold">Inserat prüfen</h2>
+      <p className="mt-2">Ihr Entwurf ist kostenlos. Sie können alle Angaben noch ändern.</p>
+      <dl className="my-6 rounded-xl bg-white px-5 divide-y">
         {[
-          { k: "Branche", v: data.category || "—" },
-          { k: "Umsatz", v: data.revenue_range || "—" },
-          { k: "EBITDA", v: data.ebitda_range || "—" },
-          { k: "Mitarbeiter", v: data.employees || "—" },
-        ].map((row) => (
-          <div key={row.k} className="flex justify-between">
-            <span className="font-sans text-[12px] text-[var(--muted)]">{row.k}</span>
-            <span className="font-sans text-[13px] font-semibold text-[var(--ink)]">{row.v}</span>
+          ["Branche", data.category, 1],
+          ["Umsatz", data.revenue_range, 2],
+          ["EBITDA", data.ebitda_range, 2],
+          ["Titel", data.title, 3],
+          ["Wunschpreis", data.price_confidential ? "Auf Anfrage" : data.asking_price && Number(data.asking_price).toLocaleString("de-DE") + " €", 3],
+        ].map(([label, value, target]) => (
+          <div className="flex flex-wrap gap-3 py-4" key={label}>
+            <dt className="font-semibold">{label}</dt>
+            <dd className="break-all">{value || "Keine Angabe"}</dd>
+            <dd className="ml-auto"><button className="underline" onClick={() => setStep(Number(target))}>{label} ändern</button></dd>
           </div>
         ))}
-      </div>
-
-      {/* Email capture */}
-      <div className="bg-[var(--surface2)] border border-[var(--border)] rounded-xl p-5 mb-6">
-        <p className="font-sans text-[14px] font-semibold text-[var(--ink)] mb-1">
-          Wohin sollen wir die detaillierte Bewertung senden?
-        </p>
-        <p className="font-sans text-[12px] text-[var(--muted)] mb-4">Kostenlos · kein Spam · DSGVO-konform</p>
-
-        {emailSent ? (
-          <div className="flex items-center gap-2 text-green-600">
-            <Check size={16} />
-            <p className="font-sans text-[14px] font-semibold">Wird zugestellt! Weiter zur Einreichung →</p>
-          </div>
-        ) : (
-          <div className="flex gap-3 flex-wrap">
-            <input
-              type="email"
-              value={userEmail}
-              onChange={(e) => setUserEmail(e.target.value)}
-              placeholder="ihre@email.de"
-              className="flex-1 min-w-[200px] px-4 py-3 border border-[var(--border)] rounded-xl font-sans outline-none focus:border-[var(--accent)]"
-              style={{ fontSize: 16 }}
-            />
-            <button
-              onClick={handleSend}
-              disabled={sending || !userEmail}
-              className="px-5 py-3 bg-[var(--accent)] text-white font-sans font-semibold rounded-xl hover:bg-[var(--accent-hover)] transition-colors disabled:opacity-50 whitespace-nowrap"
-            >
-              {sending ? "Wird gesendet…" : "Bewertung erhalten →"}
-            </button>
-          </div>
-        )}
-      </div>
-
-      <div className="wizard-nav">
-        <div className="flex items-center justify-between">
-          <button onClick={() => setStep(3)} className="wizard-nav-back font-sans text-sm text-[var(--muted)] hover:text-[var(--ink)] transition-colors">← Zurück</button>
-          <button
-            onClick={() => { try { if (userEmail) localStorage.setItem("firmadeal_lead_email", userEmail); } catch {} trackStep(4, "bewertung_email"); setStep(5); }}
-            className="wizard-nav-next flex items-center gap-2 bg-[var(--accent)] text-white font-sans font-semibold px-6 py-3 rounded-full hover:bg-[var(--accent-hover)] transition-colors"
-          >
-            Weiter zum Inserat →
-          </button>
-        </div>
-      </div>
+      </dl>
+      <p>Im letzten Schritt benötigen Sie ein Konto. Erst bei Zahlungsbestätigung zahlen Sie einmalig 87 € für Ihr Inserat. Kein Abo, keine Provision.</p>
       <AnonBadge />
+      <div className="wizard-nav mt-6">
+        <button className="wizard-nav-back" onClick={() => setStep(3)}>← Zurück</button>
+        <button className="wizard-nav-next rounded-full bg-[var(--accent)] text-white px-6 py-3 hover:bg-[var(--accent-hover)]" onClick={() => { trackStep(4, "bewertung_email"); setStep(5); }}>Weiter zum letzten Schritt →</button>
+      </div>
     </div>
   );
 }
@@ -870,7 +757,7 @@ function WizardShell() {
 
   return (
     <div className="bg-[var(--bg)] min-h-screen">
-      <div className="wizard-page-body max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
+      <div data-clarity-mask="true" className="wizard-page-body max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
         {
               <>
             {showResumeBanner && (

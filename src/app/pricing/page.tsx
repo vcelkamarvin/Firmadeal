@@ -164,7 +164,7 @@ export default function PricingPage() {
 }
 
 const cssString = `
-.fp{--a:#1a3329;--cta:#16a34a;--cta-h:#128a3e;--g50:#f2faf5;--g100:#e8f5ed;--g400:#6dbf87;--g700:#2d5a3d;--bg:#fafaf8;--ink:#141414;--muted:#777;--n600:#555;--border:#e7e7e3;background:var(--bg);color:var(--ink);}
+.fp{--a:#1a3329;--cta:var(--accent);--cta-h:var(--accent-hover);--g50:#f2faf5;--g100:#e8f5ed;--g400:#6dbf87;--g700:#2d5a3d;--bg:#fafaf8;--ink:#141414;--muted:#777;--n600:#555;--border:#e7e7e3;background:var(--bg);color:var(--ink);}
 .fp *{box-sizing:border-box;}
 .fp h1,.fp h2,.fp h3{font-weight:700;letter-spacing:-0.035em;line-height:1.05;color:var(--a);margin:0;}
 .fp-wrap{max-width:1080px;margin:0 auto;padding:0 28px;}

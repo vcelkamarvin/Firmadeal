@@ -47,8 +47,8 @@
   --accent:       #1a3329;
   --accent-hover: #0d1f17;
   --accent-light: #e8f5ed;
-  --cta:          #1db954;
-  --cta-hover:    #17a348;
+  --cta:          var(--accent);
+  --cta-hover:    var(--accent-hover);
   --danger:       #e63946;
 
   /* Aliases used throughout codebase */

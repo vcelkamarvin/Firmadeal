@@ -50,12 +50,12 @@ export default async function Page({ params }: { params: Promise<Params> }) {
   const exLo = exEbitda * b.m[0] * r.f;
   const exHi = exEbitda * b.m[1] * r.f;
   const regPct = Math.round((r.f - 1) * 100);
-  const regText = regPct === 0 ? "Bundesschnitt" : regPct > 0 ? `+${regPct} % über dem Schnitt` : `${regPct} % unter dem Schnitt`;
+  const regText = regPct === 0 ? "Modellbasis" : regPct > 0 ? `+${regPct} % über der Modellbasis` : `${regPct} % unter der Modellbasis`;
 
   const faqs: { q: string; a: string }[] = [
     {
       q: `Was ist ein ${b.label} in ${r.name} wert?`,
-      a: `Faustregel: ${num(b.m[0])}–${num(b.m[1])}× EBITDA, regional gewichtet für ${r.name} (${regText}). Beispiel: bei ${eur(exEbitda)} EBITDA rund ${eur(exLo)}–${eur(exHi)}.`,
+      a: `Modellannahme: ${num(b.m[0])}–${num(b.m[1])}× EBITDA, regional gewichtet für ${r.name} (${regText}). Beispiel: bei ${eur(exEbitda)} EBITDA rund ${eur(exLo)}–${eur(exHi)}.`,
     },
     {
       q: `Wie verkaufe ich meinen ${b.label} in ${r.name} ohne Makler?`,
@@ -63,7 +63,7 @@ export default async function Page({ params }: { params: Promise<Params> }) {
     },
     {
       q: `Welcher Multiplikator gilt für einen ${b.label}?`,
-      a: `${num(b.m[0])}–${num(b.m[1])}× EBITDA. Den oberen Wert erreichen Betriebe mit Wachstum, geringer Inhaberabhängigkeit und wiederkehrenden Umsätzen. Standort ${r.name}: Faktor ${num(r.f)}.`,
+      a: `${num(b.m[0])}–${num(b.m[1])}× EBITDA. Dies ist eine Modellannahme ohne geprüfte Transaktionsdaten. Standort ${r.name}: Faktor ${num(r.f)}.`,
     },
     {
       q: `Wie lange dauert ein Unternehmensverkauf?`,
@@ -118,7 +118,7 @@ export default async function Page({ params }: { params: Promise<Params> }) {
             {b.label} verkaufen in {r.name}: Was ist Ihr Betrieb wert?
           </h1>
           <p style={{ fontSize: 18, color: "#cfe3d7", marginTop: 16, maxWidth: 600, lineHeight: 1.6 }}>
-            Gewinn eingeben, Wert sehen — in Sekunden. {num(b.m[0])}–{num(b.m[1])}× EBITDA, regional gewichtet. Anonym & kostenlos.
+            EBITDA eingeben, Wert sehen — in Sekunden. {num(b.m[0])}–{num(b.m[1])}× EBITDA, regional gewichtet. Anonym & kostenlos.
           </p>
           <div style={{ display: "flex", gap: 10, flexWrap: "wrap", marginTop: 20 }}>
             {["0 % Provision", "Anonym bis zum Abschluss", "DACH-Käufernetzwerk", "Einmalig €87"].map((p) => (
@@ -134,7 +134,7 @@ export default async function Page({ params }: { params: Promise<Params> }) {
       {/* ── MARKET DATA PANEL ── */}
       <section style={{ maxWidth: 1040, margin: "8px auto 0", padding: "0 20px" }}>
         <h2 style={{ fontSize: 24, fontWeight: 700, letterSpacing: "-.5px", margin: "0 0 6px" }}>
-          Marktdaten: {b.label} in {r.name}
+          Modellannahmen für {b.label} in {r.name}
         </h2>
         <p style={{ fontSize: 15, color: "#52635a", margin: "0 0 18px", maxWidth: 700, lineHeight: 1.6 }}>
           So setzt sich der Wert eines {b.label} in {r.name} zusammen — die Kennzahlen hinter der Bewertung oben.
@@ -143,7 +143,7 @@ export default async function Page({ params }: { params: Promise<Params> }) {
           <div style={stat}>
             <div style={{ fontSize: 12, fontWeight: 700, letterSpacing: 1, color: "#2d5a3d", textTransform: "uppercase" }}>EBITDA-Multiplikator</div>
             <div style={{ fontSize: 30, fontWeight: 700, letterSpacing: "-1px", marginTop: 6 }}>{num(b.m[0])}–{num(b.m[1])}×</div>
-            <div style={{ fontSize: 13, color: "#6b7d72", marginTop: 4 }}>branchenüblich ({b.label})</div>
+            <div style={{ fontSize: 13, color: "#6b7d72", marginTop: 4 }}>Annahme ({b.label})</div>
           </div>
           <div style={stat}>
             <div style={{ fontSize: 12, fontWeight: 700, letterSpacing: 1, color: "#2d5a3d", textTransform: "uppercase" }}>Regionaler Faktor</div>
@@ -162,7 +162,7 @@ export default async function Page({ params }: { params: Promise<Params> }) {
           </div>
         </div>
         <p style={{ fontSize: 12, color: "#8a988f", marginTop: 12, lineHeight: 1.5, maxWidth: 760 }}>
-          Indikative Werte auf Basis branchenüblicher EBITDA-Multiplikatoren (DACH) und eines regionalen Faktors. Keine verbindliche Wertermittlung oder Finanzberatung.
+          Indikative Werte auf Basis angenommener EBITDA-Multiplikatoren und eines regionalen Faktors. Keine verbindliche Wertermittlung oder Finanzberatung.
         </p>
       </section>
 
