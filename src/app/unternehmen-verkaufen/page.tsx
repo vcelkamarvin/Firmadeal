@@ -10,7 +10,8 @@ export const metadata:Metadata = {
 
 export default function Page() {
   return <div className="fd-page">
-    <header className="fd-wrap fd-page-head fd-wizard-head"><h1>Unternehmen anbieten</h1>
+    <header className="fd-wrap fd-page-head fd-wizard-head"><h1>Unternehmen verkaufen</h1>
+      <p>Wenn Sie Ihren Betrieb zum ersten Mal verkaufen, starten Sie mit seinen Eckdaten und überlegen Sie, welche Übergabe zu Ihnen passt. Sie können den kostenlosen Entwurf jederzeit später fortsetzen.</p>
       <div className="fd-actions mt-5"><Link href="/sell?neu=1" className="fd-button">Neuen Entwurf starten <ArrowRight size={17}/></Link>
         <Link href="/sell" className="fd-button fd-button-outline">Entwurf fortsetzen</Link></div>
     </header>
@@ -27,10 +28,12 @@ export default function Page() {
       <aside className="fd-card fd-form">
         <h2 className="fd-small-title">Was ist öffentlich?</h2>
         <dl className="fd-form">
-          <div><dt><strong>Im Inserat bei Freigabe</strong></dt><dd>Titel, Beschreibung, Branche, Region und Ihre gewählten Eckdaten</dd></div>
+          <div><dt><strong>Im Inserat bei Freigabe</strong></dt><dd>Titel, Beschreibung, Branche, Region, freigegebene Fotos und Ihre gewählten Eckdaten</dd></div>
           <div><dt><strong>Bleibt intern</strong></dt><dd>Firmenname, Stadt, Kontaktdaten und EBITDA</dd></div>
         </dl>
-        <Link className="fd-text-link" href="/listings">Aktuelle Angebote ansehen <ArrowRight size={16}/></Link>
+        <Link className="fd-text-link" href="/unternehmenswert">Unternehmenswert berechnen <ArrowRight size={16}/></Link>
+        <Link className="fd-text-link" href="/kaufgesuche">Nachfolger und Investoren ansehen <ArrowRight size={16}/></Link>
+        <Link className="fd-text-link" href="/nachfolge-ratgeber">Ratgeber für die erste Übergabe <ArrowRight size={16}/></Link>
       </aside>
     </div>
   </div>;

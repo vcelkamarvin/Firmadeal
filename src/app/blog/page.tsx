@@ -18,7 +18,7 @@ interface BlogPost {
 }
 
 const CATEGORY_LABELS: Record<string, { de: string; en: string; color: string }> = {
-  verkauf: { de: "Unternehmen verkaufen", en: "Sell a business", color: "#2d5a3d" },
+  verkauf: { de: "Unternehmen verkaufen", en: "Sell a business", color: "#3c3c3c" },
   kauf: { de: "Unternehmen kaufen", en: "Buy a business", color: "#1d4ed8" },
   bewertung: { de: "Bewertung", en: "Valuation", color: "#7c3aed" },
   nachfolge: { de: "Nachfolge", en: "Succession", color: "#d97706" },
@@ -90,7 +90,7 @@ export default function BlogPage() {
                     ? "text-white border-transparent"
                     : "bg-white text-[var(--ink)] border-[var(--border)] hover:border-[var(--accent)]"
                 }`}
-                style={selectedCategory === cat ? { background: info?.color ?? "#2d5a3d" } : {}}
+                style={selectedCategory === cat ? { background: info?.color ?? "#3c3c3c" } : {}}
               >
                 {lang === "de" ? info?.de : info?.en} {info ? "" : cat}
               </button>
@@ -115,13 +115,13 @@ export default function BlogPage() {
                   className="group bg-white border border-[var(--border)] rounded-xl overflow-hidden hover:shadow-lg hover:border-[var(--accent)] transition-all flex flex-col"
                 >
                   {/* Color accent bar */}
-                  <div className="h-1.5" style={{ background: catInfo?.color ?? "#2d5a3d" }} />
+                  <div className="h-1.5" style={{ background: catInfo?.color ?? "#3c3c3c" }} />
 
                   <div className="p-5 flex flex-col flex-1">
                     {/* Category badge */}
                     <div className="flex items-center gap-1.5 mb-3">
-                      <Tag size={11} style={{ color: catInfo?.color ?? "#2d5a3d" }} />
-                      <span className="font-mono text-[10px] font-bold uppercase tracking-wider" style={{ color: catInfo?.color ?? "#2d5a3d" }}>
+                      <Tag size={11} style={{ color: catInfo?.color ?? "#3c3c3c" }} />
+                      <span className="font-mono text-[10px] font-bold uppercase tracking-wider" style={{ color: catInfo?.color ?? "#3c3c3c" }}>
                         {lang === "de" ? catInfo?.de : catInfo?.en}
                       </span>
                     </div>

@@ -2,7 +2,7 @@
 
 import type { AtlasRegion } from "@/lib/firmadeal-atlas";
 
-export const mapColors = ["#e8f0eb","#c9dfd1","#8eb8a1","#4b856a","#134d3a"];
+export const mapColors = ["#e7e7e7","#c8c8c8","#919191","#555555","#161616"];
 export const mapNumber = (value:number|null|undefined) => value == null ? "–" : value.toLocaleString("de-DE");
 const cities = [{id:"02",x:224,y:110,code:"HH"},{id:"04",x:170,y:137,code:"HB"},{id:"11",x:381,y:170,code:"BE"}];
 
@@ -20,8 +20,8 @@ export default function GermanyMap({rows,selected,onSelect,metric,comparison}: {
       const active = row.id === selected;
       const compared = row.id === comparison;
       const value = row[metric];
-      const color = value === null ? "#e5e7e6" : value === 0 ? "#f5f7f6" : mapColors[Math.min(4,Math.floor(value/maximum*5))];
-      return <path key={row.id} d={row.path} fill={color} fillRule="evenodd" stroke={active ? "#152820" : compared ? "#3a5984" : "#b9cec2"}
+      const color = value === null ? "#dddddd" : value === 0 ? "#f6f6f6" : mapColors[Math.min(4,Math.floor(value/maximum*5))];
+      return <path key={row.id} className={active ? "fd-map-current" : undefined} d={row.path} fill={color} fillRule="evenodd" stroke={active ? "#171717" : compared ? "#575757" : "#a7a7a7"}
         strokeWidth={active ? 2.8 : compared ? 2.6 : 1.05} strokeDasharray={compared ? "5 3" : undefined} opacity={active || compared ? 1 : .86} role="button" tabIndex={0} aria-pressed={active}
         aria-label={`${row.name}: ${mapNumber(value)}`} onClick={()=>onSelect(row.id)} onKeyDown={(event)=>{
           if(event.key==="Enter" || event.key===" "){event.preventDefault();onSelect(row.id);}
@@ -30,7 +30,7 @@ export default function GermanyMap({rows,selected,onSelect,metric,comparison}: {
       </path>;
     })}
     {cities.map(({id,x,y,code})=><g key={id} aria-hidden="true" onClick={()=>onSelect(id)}>
-      <circle cx={x} cy={y} r={13} fill={id===selected ? "#152820" : "#32654f"} stroke="#fff"/>
+      <circle cx={x} cy={y} r={13} fill={id===selected ? "#171717" : "#525252"} stroke="#fff"/>
       <text x={x} y={y+4} textAnchor="middle" fill="#fff" fontSize="10">{code}</text>
     </g>)}
   </svg>;

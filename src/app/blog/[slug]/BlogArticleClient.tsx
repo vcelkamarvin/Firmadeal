@@ -21,7 +21,7 @@ interface BlogPost {
 }
 
 const CATEGORY_LABELS: Record<string, { de: string; en: string; color: string }> = {
-  verkauf:   { de: "Unternehmen verkaufen", en: "Sell a business", color: "#2d5a3d" },
+  verkauf:   { de: "Unternehmen verkaufen", en: "Sell a business", color: "#3c3c3c" },
   kauf:      { de: "Unternehmen kaufen", en: "Buy a business", color: "#1d4ed8" },
   bewertung: { de: "Bewertung", en: "Valuation", color: "#7c3aed" },
   nachfolge: { de: "Nachfolge", en: "Succession", color: "#d97706" },
@@ -135,7 +135,7 @@ export default function BlogArticleClient() {
             <div className="flex flex-wrap items-center gap-3 mb-4">
               <span
                 className="flex items-center gap-1.5 font-mono text-[10px] font-bold uppercase tracking-wider px-3 py-1 rounded-full text-white"
-                style={{ background: catInfo?.color ?? "#2d5a3d" }}
+                style={{ background: catInfo?.color ?? "#3c3c3c" }}
               >
                 <Tag size={10} />
                 {lang === "de" ? catInfo?.de : catInfo?.en}
@@ -152,7 +152,7 @@ export default function BlogArticleClient() {
               {post.title}
             </h1>
 
-            <p className="font-sans text-[17px] text-[var(--muted)] leading-relaxed mb-9 border-l-4 pl-4" style={{ borderColor: catInfo?.color ?? "#2d5a3d" }}>
+            <p className="font-sans text-[17px] text-[var(--muted)] leading-relaxed mb-9 border-l-4 pl-4" style={{ borderColor: catInfo?.color ?? "#3c3c3c" }}>
               {post.excerpt}
             </p>
 
@@ -176,7 +176,7 @@ export default function BlogArticleClient() {
             </div>
 
             {/* ── AUTO: end-of-article CTA ── */}
-            <div className="mt-6 rounded-2xl p-6 sm:p-7 text-white" style={{ background: "#1a3329" }}>
+            <div className="mt-6 rounded-2xl p-6 sm:p-7 text-white" style={{ background: "#1c1c1c" }}>
               <div className="font-sans text-[19px] font-bold leading-snug mb-1.5">
                 {lang === "de" ? "Bereit, den Wert in einen Verkauf zu verwandeln?" : "Ready to turn that value into a sale?"}
               </div>
@@ -186,10 +186,10 @@ export default function BlogArticleClient() {
                   : "Free valuation in 60 seconds — then submit anonymously. 0% commission, one-time €87."}
               </p>
               <div className="flex flex-wrap gap-3">
-                <Link href={valHref} className="font-sans font-bold text-[14px] px-5 py-3 rounded-xl" style={{ background: "#f3ece0", color: "#15281e" }}>
+                <Link href={valHref} className="font-sans font-bold text-[14px] px-5 py-3 rounded-xl" style={{ background: "#f3ece0", color: "#171717" }}>
                   {lang === "de" ? "Unternehmenswert berechnen" : "Calculate company value"}
                 </Link>
-                <Link href="/sell" className="font-sans font-bold text-[14px] px-5 py-3 rounded-xl border" style={{ borderColor: "#3f6e54", color: "#fff" }}>
+                <Link href="/sell" className="font-sans font-bold text-[14px] px-5 py-3 rounded-xl border" style={{ borderColor: "#666666", color: "#fff" }}>
                   {lang === "de" ? "Unternehmen vertraulich einreichen →" : "Submit your business confidentially →"}
                 </Link>
               </div>

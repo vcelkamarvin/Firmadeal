@@ -22,15 +22,15 @@
 }
 
 :root {
-  /* Green scale */
-  --green-900: #0d1f17;
-  --green-800: #1a3329;
-  --green-700: #2d5a3d;
-  --green-600: #3d7a52;
-  --green-500: #4e9a66;
-  --green-400: #6dbf87;
-  --green-100: #e8f5ed;
-  --green-50:  #f2faf5;
+  /* Legacy accent tokens */
+  --green-900: #111111;
+  --green-800: #1c1c1c;
+  --green-700: #3c3c3c;
+  --green-600: #515151;
+  --green-500: #616161;
+  --green-400: #808080;
+  --green-100: #ececec;
+  --green-50:  #f7f7f7;
 
   /* Neutral scale */
   --neutral-950: #0a0a0a;
@@ -44,19 +44,19 @@
   --neutral-50:  #fafafa;
 
   /* Semantic */
-  --accent:       #1a3329;
-  --accent-hover: #0d1f17;
-  --accent-light: #e8f5ed;
+  --accent:       #1c1c1c;
+  --accent-hover: #111111;
+  --accent-light: #ececec;
   --cta:          var(--accent);
   --cta-hover:    var(--accent-hover);
-  --danger:       #e63946;
+  --danger:       #484848;
 
   /* Aliases used throughout codebase */
   --bg:      var(--neutral-50);
   --surface: #ffffff;
   --surface2: var(--neutral-100);
   --ink:     var(--neutral-900);
-  --muted:   #56635c;
+  --muted:   #555555;
   --border:  var(--neutral-200);
   --green:   var(--green-500);
   --red:     var(--danger);

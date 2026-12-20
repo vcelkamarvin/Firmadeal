@@ -7,12 +7,12 @@
 :root {
   /* Warm the cold gray base into the premium cream used on the value/buyer pages,
      so the whole site reads as one cohesive system. */
-  --bg: #f3efe7;
+  --bg: #f6f6f6;
   --surface: #ffffff;
   --surface2: #efe9dd;
   --border: #e4ddcf;          /* warm hairline instead of cold #e5e5e5 */
-  --muted: #6b7d72;           /* warmer, higher-contrast muted text */
-  --accent: #1a3329;
+  --muted: #666666;           /* warmer, higher-contrast muted text */
+  --accent: #1c1c1c;
   --accent-hover: #11241a;
   --accent-light: #eaf4ee;
 
@@ -30,7 +30,7 @@ h2 { letter-spacing: -.025em; }
 
 /* Refined focus + selection */
 ::selection { background: #cfe7d8; color: #11241a; }
-:focus-visible { outline: 2px solid #2d5a3d; outline-offset: 2px; border-radius: 8px; }
+:focus-visible { outline: 2px solid #3c3c3c; outline-offset: 2px; border-radius: 8px; }
 
 /* Slightly softer, warmer scrollbar */
 ::-webkit-scrollbar-thumb { background: #d8d0c0; }
@@ -55,7 +55,7 @@ h2 { letter-spacing: -.025em; }
 }
 .fd-btn:hover { background: var(--accent-hover); transform: translateY(-1px); box-shadow: 0 10px 26px rgba(26,51,41,.30); }
 .fd-btn:active { transform: translateY(0); }
-.fd-btn-ghost { background: #fff; color: #15281e; border: 1.5px solid var(--accent); box-shadow: var(--shadow-xs); }
+.fd-btn-ghost { background: #fff; color: #171717; border: 1.5px solid var(--accent); box-shadow: var(--shadow-xs); }
 .fd-btn-ghost:hover { background: var(--accent); color: #fff; }
 
 /* ── Navbar CTA lift (used by Navbar "Unternehmen einreichen") ────────────── */
