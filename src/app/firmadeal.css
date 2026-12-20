@@ -282,6 +282,7 @@
 }
 @media (max-width: 540px) {
   .fd-market-graphic { grid-template-columns: minmax(0,1fr); }
+  .fd-market-search select, .fd-region-controls select { min-height: 44px; }
   .fd-region-compare { border-left: 0; border-top: 1px solid var(--fd-rule); padding: 12px 0 0; }
   .fd-region-chart { max-height: 240px; }
 }

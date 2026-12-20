@@ -22,8 +22,8 @@ export default function MarketMap({rows,initial}: {rows:AtlasRegion[];initial:st
   return <aside id="deutschlandkarte" className="fd-card fd-market-map">
     <div className="fd-market-map-title"><h2>Deutschland im Vergleich</h2><Link href="/nachfolge-atlas">Atlas öffnen <ArrowRight size={14}/></Link></div>
     <div className="fd-region-controls">
-      <label>Bundesland<select value={region.id} onChange={(event)=>select(event.target.value)}>{rows.map(row=><option key={row.id} value={row.id}>{row.name}</option>)}</select></label>
-      <label>Vergleichen mit<select value={comparison?.id ?? ""} onChange={(event)=>setCompared(event.target.value)}>
+      <label>Bundesland<select aria-label="Bundesland" value={region.id} onChange={(event)=>select(event.target.value)}>{rows.map(row=><option key={row.id} value={row.id}>{row.name}</option>)}</select></label>
+      <label>Vergleichen mit<select aria-label="Vergleichen mit" value={comparison?.id ?? ""} onChange={(event)=>setCompared(event.target.value)}>
         <option value="">Kein Vergleich</option>
         {rows.filter(row=>row.id!==region.id).map(row=><option key={row.id} value={row.id}>{row.name}</option>)}</select></label>
     </div>
