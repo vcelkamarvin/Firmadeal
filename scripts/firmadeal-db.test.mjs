@@ -39,7 +39,7 @@ async function setup() {
     grant usage on schema auth to service_role;
 
   `);
-  for (const name of ["20261220215738_nachfolge_release","20261220221008_lock_down_marketplace","20261220223606_business_photos"]) {
+  for (const name of ["20261220215738_nachfolge_release","20261220221008_lock_down_marketplace","20261220223606_business_photos","20261220232119_original_listing_archive"]) {
     await db.exec(await readFile(new URL(`../supabase/migrations/${name}.sql`,import.meta.url),"utf8"));
   }
   return db;
@@ -101,5 +101,26 @@ test("durable submissions, explicit public visibility, one paid entitlement and 
     assert.equal((await query("select has_table_privilege('anon','public.firmadeal_messages','select') as ok"))[0].ok,false);
     assert.equal((await query("select has_function_privilege('anon','public.get_listing_seller_email(uuid)','execute') as ok"))[0].ok,false);
     assert.equal((await query("select has_column_privilege('authenticated','public.profiles','is_admin','update') as ok"))[0].ok,false);
+  } finally {await db.close();}
+});
+
+test("former public examples remain readable through the archive only",async()=>{
+  const db = await setup();
+  const id = "10000000-0000-4000-8000-000000000022";
+  const draft = "10000000-0000-4000-8000-000000000023";
+  const newer = "10000000-0000-4000-8000-000000000024";
+  try {
+    await db.query("insert into listings(id,status,visibility,created_at,is_example,category,description,price_confidential,asking_price,images) values ($1,'active','public','2026-05-01',true,'handwerk','Kontakt: help@example.invalid',true,700000,array['https://storage.example.invalid/original.jpg']),($2,'draft','public','2026-05-01',false,'Handwerk','Privat',false,700000,null),($3,'active','public','2026-12-01',true,'Handwerk','Späteres Beispiel',false,700000,null)",[id,draft,newer]);
+    await db.exec("set role anon");
+    const {rows:[row]} = await db.query("select * from firmadeal_public_listing_archive");
+    assert.equal(row.id,id);
+    assert.deepEqual(row.images,["https://storage.example.invalid/original.jpg"]);
+    assert.equal(row.category,"Handwerk");
+    assert.equal(row.description,null);
+    assert.equal(row.asking_price,null);
+    assert.equal(Object.hasOwn(row,"user_id"),false);
+    assert.equal((await db.query("select * from firmadeal_public_listing_archive")).rows.length,1);
+    assert.equal((await db.query("select * from firmadeal_public_listings")).rows.length,0);
+    assert.equal((await db.query("select has_table_privilege('anon','public.listings','select') as ok")).rows[0].ok,false);
   } finally {await db.close();}
 });

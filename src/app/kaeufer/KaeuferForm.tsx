@@ -9,8 +9,8 @@ import { money } from "@/lib/firmadeal-format";
 const storageKey = "firmadeal-successor-draft-v1";
 const initial = {role:"",sector:"",region:"",profession:"",years:"",months:"",budget_min:"",budget_max:"",private_note:"",visibility:"private"};
 
-export default function KaeuferForm({initialRegion}: {initialRegion: string}) {
-  const [values,setValues] = useState({...initial,region:initialRegion});
+export default function KaeuferForm({initialRegion,initialSector}: {initialRegion:string;initialSector:string}) {
+  const [values,setValues] = useState({...initial,region:initialRegion,sector:initialSector});
   const [current,setCurrent] = useState(1);
   const [consent,setConsent] = useState(false);
   const [loaded,setLoaded] = useState(false);
@@ -53,7 +53,7 @@ export default function KaeuferForm({initialRegion}: {initialRegion: string}) {
     setError("");
     if (current < 3) { setCurrent(current + 1); return; }
     if (!auth) {
-      window.location.assign("/login?redirect=%2Fkaeufer");
+      window.location.assign(`/login?redirect=${encodeURIComponent(location.pathname+location.search)}`);
       return;
     }
     setPending(true);
@@ -110,7 +110,7 @@ export default function KaeuferForm({initialRegion}: {initialRegion: string}) {
         </div>
         {values.visibility === "public" && <label className="fd-check"><input type="checkbox" checked={consent} required onChange={(e) => setConsent(e.target.checked)}/>Ich möchte die Angaben der Vorschau veröffentlichen. Die Karte läuft nach 90 Tagen aus und kann jederzeit ausgeblendet werden.</label>}
         {auth && <label>Private Notiz<textarea value={values.private_note} maxLength={2000} onChange={(e) => change("private_note",e.target.value)}/></label>}
-        {!auth && <p>Zum Speichern melden Sie sich mit bestätigter E-Mail-Adresse an. Ihre Suchkriterien bleiben in diesem Browser-Tab erhalten. Beträge und die Veröffentlichungswahl prüfen Sie nach Ihrer Rückkehr erneut.</p>}
+        {!auth && <p>Anmelden, dann Budget und Sichtbarkeit bestätigen.</p>}
       </fieldset>}
       {error && <p role="alert" className="fd-error">{error}</p>}
       <div className="fd-actions">{current > 1 && <button className="fd-button fd-button-outline" type="button" onClick={() => setCurrent(current-1)}>Zurück</button>}

@@ -401,3 +401,93 @@
 @media (max-width: 360px) {
   .fd-funding-banks { grid-template-columns: minmax(0,1fr); }
 }
+
+.fd-market-home .fd-start-hero { padding-block: clamp(32px,5vw,67px); gap: clamp(23px,5vw,70px); }
+.fd-market-home .fd-start-hero h1 { max-width: none; font-size: clamp(40px,5.25vw,73px); }
+.fd-market-home .fd-start-hero header > p { max-width: 39ch; }
+.fd-home-catalogue-proof { display: inline-flex; align-items: center; gap: 12px; margin-top: 21px; min-height: 46px; font-size: 14px; font-weight: 650; }
+.fd-home-catalogue-proof > div { display: flex; padding-right: 4px; }
+.fd-home-catalogue-proof figure { width: 43px; border: 2px solid #fff; margin-right: -6px; border-radius: 7px; }
+.fd-home-catalogue-proof img { aspect-ratio: 1; }
+.fd-home-catalogue-proof:hover { text-decoration: underline; text-underline-offset: 4px; }
+.fd-home-calculator-fields h2 { font-size: clamp(21px,2.4vw,27px); margin-bottom: 5px; }
+.fd-home-calculator-fields .fd-calc-hint { font-size: 12px; }
+.fd-market-home .fd-home-calculator-result strong { font-size: clamp(23px,3.2vw,40px); }
+.fd-market-home .fd-home-calculator-result { padding-block: 21px; }
+
+.fd-market-tile { min-width: 0; overflow: hidden; border: 1px solid var(--fd-rule); border-radius: 15px; background: #fff; }
+.fd-market-tile > a { display: block; height: 100%; }
+.fd-market-tile:focus-within,.fd-market-tile:hover { border-color: #616161; }
+.fd-market-tile-media { position: relative; overflow: hidden; background: #ededed; }
+.fd-market-tile-media figure { border-radius: 0; }
+.fd-market-tile-media img { aspect-ratio: 1.75; transition: transform .24s ease; }
+.fd-market-tile:hover img { transform: scale(1.035); }
+.fd-market-no-photo { display: flex; justify-content: center; align-items: center; gap: 8px; aspect-ratio: 1.75; font-size: 13px; color: var(--fd-muted); }
+.fd-market-tile-label { position: absolute; top: 9px; left: 9px; padding: 4px 8px; font-size: 11px; font-weight: 650; border-radius: 5px; background: white; }
+.fd-market-tile-copy { padding: clamp(12px,2vw,20px); }
+.fd-market-tile-copy h3 { margin-top: 7px; overflow-wrap: anywhere; }
+.fd-market-tile-copy .fd-meta { font-size: 13px; }
+.fd-market-tile-bottom { display: flex; align-items: end; justify-content: space-between; gap: 7px; }
+.fd-market-tile-bottom > svg { flex: 0 0 auto; margin-bottom: 2px; }
+.fd-market-tile-bottom .fd-facts { gap: 5px 16px; }
+.fd-archive-results { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: 14px; }
+.fd-market-choices { display: flex; align-items: center; flex-wrap: wrap; column-gap: 22px; margin-top: 10px; }
+.fd-market-choices > a { min-height: 44px; }
+.fd-sale-guide-note { margin-top: 14px; }
+.fd-map-controls { display: grid; grid-template-columns: minmax(0,1fr) minmax(0,1fr); align-items: end; gap: 17px; margin-bottom: 21px; }
+.fd-map-layers { display: flex; flex-wrap: wrap; gap: 5px; }
+.fd-map-layers button { padding: 8px 11px; border: 1px solid var(--fd-rule); border-radius: 8px; min-height: 42px; font-size: 13px; font-weight: 650; }
+.fd-map-layers button[aria-pressed="true"] { color: #fff; background: #161616; border-color: #161616; }
+.fd-map-layers button:hover:not([aria-pressed="true"]) { background: #f0f0f0; }
+.fd-start-map .fd-start-map-grid { align-items: start; gap: clamp(14px,3vw,34px); }
+.fd-start-map .fd-start-map-image { align-self: stretch; display: grid; align-content: center; }
+.fd-start-map .fd-start-map-counts { grid-template-columns: repeat(auto-fit,minmax(min(150px,100%),1fr)); gap: 8px; }
+.fd-start-map .fd-start-map-count h3 { font-size: 17px; }
+.fd-start-map .fd-start-map-analysis { border-top: 1px solid var(--fd-rule); padding: 14px 0 0; margin: 0; }
+.fd-start-map .fd-start-map-analysis .fd-region-chart { max-height: 175px; }
+.fd-funding-banks .fd-bank-card { min-height: 66px; padding: 10px 14px; align-items: center; gap: 6px; }
+.fd-funding-banks .fd-bank-mark { grid-column: 1; max-width: 100%; min-width: 0; }
+.fd-funding-banks .fd-bank-mark img { max-width: min(100%,125px); max-height: 37px; }
+.fd-funding-banks .fd-bank-card > svg { width: 15px; }
+.fd-acquisition { display: grid; grid-template-columns: minmax(0,1.08fr) minmax(0,.92fr); border: 1px solid var(--fd-rule); border-radius: 16px; overflow: hidden; margin-top: 15px; }
+.fd-acquisition-inputs,.fd-acquisition-output { padding: clamp(16px,2.6vw,28px); }
+.fd-acquisition-inputs { background: #fafafa; }
+.fd-acquisition-inputs h3 { margin-bottom: 12px; font-size: clamp(21px,2.8vw,30px); }
+.fd-acquisition-fields { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 12px; }
+.fd-acquisition-inputs > a { margin-top: 12px; font-size: 14px; }
+.fd-acquisition-output { background: #181818; color: #fff; }
+.fd-acquisition-output p { color: #cfcfcf; font-size: 13px; }
+.fd-acquisition-label { text-transform: uppercase; letter-spacing: .075em; font-weight: 700; }
+.fd-acquisition-output dl { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 9px; margin-top: 12px; }
+.fd-acquisition-output dt { font-size: 13px; color: #e4e4e4; }
+.fd-acquisition-output dd { font-size: clamp(23px,3vw,36px); letter-spacing: -.04em; font-weight: 700; overflow-wrap: anywhere; font-variant-numeric: tabular-nums; }
+.fd-acquisition-bar { display: flex; height: 7px; background: #777; overflow: hidden; border-radius: 50px; margin-block: 12px 6px; }
+.fd-acquisition-bar span { background: white; transition: width .34s; }
+.fd-acquisition-key { display: flex; justify-content: space-between; flex-wrap: wrap; gap: 5px; font-size: 12px; color: #dedede; margin-bottom: 10px; }
+.fd-acquisition-output > .fd-button { background: white; color: #171717; margin-top: 13px; }
+.fd-acquisition-output > .fd-button:hover { background: #eaeaea; }
+@media (max-width: 1020px) {
+  .fd-archive-results { grid-template-columns: repeat(2,minmax(0,1fr)); }
+}
+@media (max-width: 690px) {
+  .fd-acquisition,.fd-map-controls { grid-template-columns: minmax(0,1fr); }
+  .fd-market-home .fd-start-hero h1 { font-size: clamp(36px,8.5vw,59px); }
+  .fd-home-catalogue-proof { margin-top: 9px; }
+  .fd-start-map .fd-region-controls label,.fd-acquisition-fields label { font-size: 12px; }
+}
+@media (max-width: 440px) {
+  .fd-archive-results { grid-template-columns: minmax(0,1fr); }
+  .fd-market-tile-copy h3 { font-size: 18px; }
+  .fd-funding-banks { grid-template-columns: repeat(2,minmax(0,1fr)); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .fd-acquisition-bar span,.fd-market-tile-media img { transition: none; }
+}
+.fd-funding-banks .fd-bank-name { font-size: 11px; font-weight: 650; color: var(--fd-ink); }
+.fd-funding-banks .fd-bank-card > svg { grid-column: 2; grid-row: 1 / span 2; }
+.fd-catalogue-mobile-search { display: none; }
+@media (max-width: 760px) {
+  .fd-catalogue-mobile-search { display: block; }
+  .fd-catalogue-mobile-search .fd-search-query { grid-column: 1 / -1; }
+  .fd-catalogue-mobile-search .fd-search-bar { grid-template-columns: repeat(2,minmax(0,1fr)); margin-top: 0; gap: 9px; }
+}

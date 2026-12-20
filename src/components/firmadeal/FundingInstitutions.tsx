@@ -1,6 +1,6 @@
 import Image from "next/image";
-import Link from "next/link";
-import { ArrowRight, ArrowUpRight } from "lucide-react";
+import { ArrowUpRight } from "lucide-react";
+import AcquisitionCalculator from "./AcquisitionCalculator";
 
 const institutions = [
   {name:"Commerzbank",slug:"commerzbank",offer:"Investitionsfinanzierung",
@@ -15,29 +15,21 @@ const institutions = [
     url:"https://firmenkunden.dzbank.de/content/firmenkunden/de/homepage/leistungen/finanzierung/akquisitionsfinanzierung.html"},
 ];
 
-export default function FundingInstitutions() {
+export default function FundingInstitutions({initialPrice}: {initialPrice?:number}) {
   return <section className="fd-wrap fd-start-section" id="finanzierung" aria-labelledby="finanzierung-titel">
-    <header className="fd-start-section-head">
-      <div>
-        <h2 id="finanzierung-titel">Finanzierungspartner für die Übernahme</h2>
-        <p>Berechnen Sie den Kapitalbedarf für Ihren Kauf und fragen Sie über Firmadeal eine Finanzierung an. Informationen zu den Angeboten finden Sie bei unseren Partnerbanken.</p>
-      </div>
-      <div className="fd-actions">
-        <Link className="fd-text-link" href="/berater#finanzierungsbedarf">Bedarf berechnen <ArrowRight size={17}/></Link>
-        <a className="fd-button" href="mailto:info@firmadeal.de?subject=Finanzierungsanfrage%20%C3%BCber%20Firmadeal">Finanzierung anfragen <ArrowRight size={17}/></a>
-      </div>
-    </header>
+    <header className="fd-start-section-head"><h2 id="finanzierung-titel">Finanzierungspartner</h2></header>
     <ul className="fd-funding-banks">
       {institutions.map(({name,slug,offer,url})=><li key={slug}>
         <a className="fd-card fd-bank-card" href={url}>
           <div className="fd-bank-mark">
             <Image unoptimized src={`/firmadeal/banken/${slug}.png`} width={128} height={48} alt=""/>
           </div>
-          <div><h3>{name}</h3><span>{offer}</span></div>
+          <span className="fd-bank-name">{name}<span className="sr-only"> · {offer}</span></span>
           <ArrowUpRight size={17} aria-hidden="true"/>
         </a>
       </li>)}
     </ul>
+    <AcquisitionCalculator key={initialPrice ?? 0} initialPrice={initialPrice}/>
     <p className="fd-funding-disclosure">Bei erfolgreicher Vermittlung kann Firmadeal eine Vergütung von Finanzierungspartnern erhalten.</p>
   </section>;
 }

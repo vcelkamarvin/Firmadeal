@@ -12,14 +12,14 @@ export function MapAttribution() {
 }
 
 export default function GermanyMap({rows,selected,onSelect,metric,comparison}: {
-  rows:AtlasRegion[]; selected:string; comparison?:string; onSelect:(id:string)=>void; metric:keyof Pick<AtlasRegion,"transfers"|"rate"|"units"|"businesses"|"successors">;
+  rows:AtlasRegion[]; selected:string; comparison?:string; onSelect:(id:string)=>void; metric:keyof Pick<AtlasRegion,"transfers"|"rate"|"units"|"businesses"|"archive"|"successors">;
 }) {
   const maximum = Math.max(1,...rows.map(row=>row[metric] ?? 0));
   return <svg className="fd-germany-shapes" viewBox="0 0 450 530" aria-label="Interaktive Karte der 16 Bundesländer">
     {rows.map(row=>{
       const active = row.id === selected;
       const compared = row.id === comparison;
-      const value = row[metric];
+      const value = row[metric] ?? null;
       const color = value === null ? "#dddddd" : value === 0 ? "#f6f6f6" : mapColors[Math.min(4,Math.floor(value/maximum*5))];
       return <path key={row.id} className={active ? "fd-map-current" : undefined} d={row.path} fill={color} fillRule="evenodd" stroke={active ? "#171717" : compared ? "#575757" : "#a7a7a7"}
         strokeWidth={active ? 2.8 : compared ? 2.6 : 1.05} strokeDasharray={compared ? "5 3" : undefined} opacity={active || compared ? 1 : .86} role="button" tabIndex={0} aria-pressed={active}

@@ -11,7 +11,7 @@ import { BusinessPhoto } from "@/components/firmadeal/BusinessPhoto";
 import { AccountAction, Contact } from "@/components/firmadeal/Contact";
 
 export const dynamic = "force-dynamic";
-const lookup = cache((id:string) => uuid.test(id) ? getBusiness(id) : null);
+const lookup = cache((id:string) => uuid.test(id) ? getBusiness(id,true) : null);
 
 export async function generateMetadata({params}: {params:Promise<{id:string}>}): Promise<Metadata> {
   const {id} = await params;
@@ -24,9 +24,9 @@ export async function generateMetadata({params}: {params:Promise<{id:string}>}):
     ? excerpt.length > 158 ? excerpt.slice(0,157).replace(/\s+\S*$/,"") + "…" : excerpt
     : `Unternehmensangebot zur Übernahme in ${place}. Branche: ${item.category}. Details und Kontakt auf Firmadeal.`;
   const url = `/listings/${id}`;
-  const [cover] = listingPhotos(item.images);
+  const [cover] = listingPhotos(item.images,item.archived);
   return {title,description,alternates:{canonical:url},
-    robots:{index:process.env.VERCEL_ENV!=="preview",follow:true},
+    robots:{index:!item.archived && process.env.VERCEL_ENV!=="preview",follow:true},
     openGraph:{title,description,url,type:"website",images:cover ? [{url:cover,alt:"Foto zum Unternehmensangebot"}] : ["/opengraph-image"]},
   };
 }
@@ -38,19 +38,24 @@ export default async function Page({params,searchParams}: {
   const [item,user,query] = await Promise.all([lookup(id),confirmedUser(),searchParams]);
   if (!item) notFound();
   const currency = item.country === "CH" ? "CHF" : "EUR";
-  const [cover,...gallery] = listingPhotos(item.images);
+  const [cover,...gallery] = listingPhotos(item.images,item.archived);
   const overview = sectorOverview(item.category);
   return <div className="fd-page">
     <header className="fd-wrap fd-page-head">
-      <Link className="fd-crumb" href="/listings">← Unternehmen</Link>
-      <p className="fd-meta">{item.category} · {item.region || item.country}</p>
+      <Link className="fd-crumb" href={item.archived ? "/listings/archiv" : "/listings"}>{item.archived ? "← Frühere Inserate" : "← Unternehmen"}</Link>
+      <p className="fd-meta">{item.archived&&<span className="fd-tag">Archiv</span>}{item.category} · {item.region || item.country}</p>
       <h1>{item.title}</h1>
       <dl className="fd-facts">
-        <div><dt>Kaufpreis</dt><dd>{item.asking_price === null ? "Auf Anfrage" : money(item.asking_price,currency)}</dd></div>
+        <div><dt>{item.archived?"Früherer Angebotspreis":"Kaufpreis"}</dt><dd>{item.asking_price === null ? (item.archived?"Keine Angabe":"Auf Anfrage") : money(item.asking_price,currency)}</dd></div>
         <div><dt>Jahresumsatz</dt><dd>{item.revenue_range ? item.revenue_range + ` ${currency}` : "Keine Angabe"}</dd></div>
         <div><dt>Beschäftigte</dt><dd>{item.employees_range ?? "Keine Angabe"}</dd></div>
       </dl>
-      <a className="fd-button fd-detail-jump" href="#kontakt">Nachricht schreiben</a>
+      <div className="fd-actions">
+      {item.archived ? <Link className="fd-button fd-detail-jump" href={`/kaeufer?sector=${encodeURIComponent(item.category)}${item.region ? "&region="+encodeURIComponent(item.region):""}`}>Ähnlichen Betrieb suchen</Link>
+        : <a className="fd-button fd-detail-jump" href="#kontakt">Nachricht schreiben</a>}
+      {!item.archived && currency==="EUR" && item.asking_price && <Link className="fd-button fd-button-outline fd-detail-jump"
+        href={`/?kaufpreis=${item.asking_price}#finanzierung`}>Finanzierung berechnen</Link>}
+      </div>
     </header>
     <div className="fd-wrap fd-detail fd-company-detail">
       {cover && <div className="fd-detail-photos">
@@ -61,13 +66,18 @@ export default async function Page({params,searchParams}: {
           </a>)}
         </div>}
       </div>}
-      <aside className="fd-card fd-form fd-company-contact" id="kontakt">
+      {item.archived ? <aside className="fd-card fd-form fd-company-contact">
+        <h2 className="fd-small-title">Früheres Inserat</h2>
+        <p>Dieses Inserat stammt aus dem Archiv. Der Betrieb ist hier derzeit nicht als verfügbar bestätigt.</p>
+        <Link className="fd-text-link" href={`/listings?aktuell=1&sector=${encodeURIComponent(item.category)}`}>Aktuelle Angebote der Branche ansehen</Link>
+        <Link className="fd-text-link" href={`/listings/archiv?sector=${encodeURIComponent(item.category)}`}>Weitere frühere Inserate der Branche ansehen</Link>
+      </aside> : <aside className="fd-card fd-form fd-company-contact" id="kontakt">
         <h2 className="fd-small-title">Kontakt aufnehmen</h2>
         <Contact listing={id} signedIn={Boolean(user)} resume={query.kontakt==="1"}/>
         <AccountAction endpoint="/api/nachfolge/merken" payload={{id}} label="Betrieb merken" completion="Betrieb vorgemerkt." forward={`/listings/${id}`}/>
-      </aside>
+      </aside>}
       <div className="fd-form fd-company-description">
-        <article className="fd-card fd-prose"><h2>Über den Betrieb</h2><p>{item.description}</p></article>
+        {item.description&&<article className="fd-card fd-prose"><h2>Über den Betrieb</h2><p>{item.description}</p></article>}
         <section className="fd-card fd-prose"><h2>Branchenüberblick</h2>
           <p>{overview.text}</p><p>{overview.check}</p>
         </section>

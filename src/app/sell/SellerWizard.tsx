@@ -100,13 +100,13 @@ function Wizard({signedIn}: {signedIn:boolean}) {
           <Range label={`EBITDA (${currency}), intern`} options={ebitda} value={data.ebitda_range} change={(v)=>updateData({ebitda_range:v,ebitda:""})}/>
         </>}
         {step===3 && <><h2 className="fd-small-title">Ihr Inserat</h2>
-          <p>Schreiben Sie so, wie Interessenten nach einem Betrieb suchen. Nennen Sie Tätigkeit und Region, ohne Ihren Firmennamen zu veröffentlichen.</p>
+          <p>Tätigkeit und Region nennen. Firmennamen und Kontaktdaten weglassen.</p>
           <div className="fd-form">
             <label>Titel<input name="title" value={data.title} required maxLength={120} onChange={(e)=>updateData({title:e.target.value})} placeholder={suggestion}/></label>
             {!data.title && <button className="fd-text-link justify-self-start" type="button" onClick={()=>updateData({title:suggestion})}>Titelvorschlag übernehmen</button>}
             <label>Beschreibung<textarea name="description" value={data.description} maxLength={5000} onChange={(e)=>updateData({description:e.target.value})}
               aria-describedby="inserat-beschreibung" placeholder="Welche Leistungen bietet der Betrieb an? Was wird übergeben?"/></label>
-            <p className="fd-wizard-tip" id="inserat-beschreibung">Beginnen Sie mit dem Angebot des Betriebs. Ergänzen Sie Team, Kundengruppen und den gewünschten Übergabezeitraum, soweit Sie diese Angaben teilen möchten.</p>
+            <p className="fd-wizard-tip" id="inserat-beschreibung">Tätigkeit, Team und gewünschter Übergabezeitraum.</p>
           </div>
           <label>Kaufpreisvorstellung ({currency})<input type="number" min={1} max={1000000000} disabled={data.price_confidential} value={data.asking_price}
             onChange={(e)=>updateData({asking_price:e.target.value})} placeholder="Auf Anfrage"/></label>
@@ -114,17 +114,16 @@ function Wizard({signedIn}: {signedIn:boolean}) {
         </>}
         {step===4 && <><h2 className="fd-small-title">Wer darf den Betrieb sehen?</h2>
           <label className="fd-check"><input type="radio" name="visibility" checked={visibility==="private"||Boolean(successor)} onChange={()=>setVisibility("private")}/>Nur gezielt vorstellen</label>
-          <p className="fd-wizard-tip">Bei einer gezielten Vorstellung wählen Sie im Konto aus, welches Kaufgesuch Ihren Vorschlag erhält.</p>
+          <p className="fd-wizard-tip">Empfänger später im Konto auswählen.</p>
           {!successor && <label className="fd-check"><input type="radio" name="visibility" checked={visibility==="public"} onChange={()=>setVisibility("public")}/>Anonym im Marktplatz veröffentlichen</label>}
           <div className="fd-status">
             <strong>{data.title}</strong><p>{data.category}{data.region ? ` · ${data.region}` : ""}</p>
             <p>{data.asking_price && !data.price_confidential ? money(Number(data.asking_price),currency) : "Preis auf Anfrage"}</p>
-            <p>Firmenname, Stadt und Kontaktdaten bleiben intern. Lassen Sie diese Angaben auch im Inseratstext weg.</p>
+            <p>Firmenname, Stadt und Kontaktdaten bleiben intern.</p>
           </div>
         </>}
         {step===5 && <><h2 className="fd-small-title">Entwurf speichern</h2>
-          <p>{signedIn ? "In der Vorschau prüfen Sie den Eintrag und sehen, was die Einreichung umfasst." : "Melden Sie sich an, um den Entwurf kostenlos zu speichern und die Vorschau zu öffnen."}</p>
-          <p className="fd-wizard-tip">Die Zahlung startet erst, wenn Sie den Preis in der Vorschau bestätigen.</p>
+          <p>{signedIn ? "Entwurf speichern und Vorschau prüfen." : "Anmelden, um den Entwurf zu speichern."}</p>
         </>}
         {error && <p className="fd-error" role="alert">{error}</p>}
         <div className="fd-actions">
