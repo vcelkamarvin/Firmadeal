@@ -1,94 +1,36 @@
 import type { Metadata } from "next";
-import { createClient } from "@supabase/supabase-js";
-import ListingDetailClient from "./ListingDetailClient";
-import { ErrorBoundary } from "@/components/ErrorBoundary";
+import { cache } from "react";
+import Link from "next/link";
+import { notFound } from "next/navigation";
+import { getBusiness, money } from "@/lib/firmadeal-catalog";
+import { confirmedUser } from "@/lib/firmadeal-db";
+import { uuid } from "@/lib/firmadeal-input";
+import { AccountAction, Contact } from "@/components/firmadeal/Contact";
 
-function db() {
-  return createClient(
-    process.env.NEXT_PUBLIC_SUPABASE_URL!,
-    process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!
-  );
+export const dynamic = "force-dynamic";
+const lookup = cache((id:string) => uuid.test(id) ? getBusiness(id) : null);
+
+export async function generateMetadata({params}: {params:Promise<{id:string}>}): Promise<Metadata> {
+  const {id} = await params;
+  const item = await lookup(id);
+  return item ? {title:item.title,description:`Betriebsübernahme in ${item.region || item.country} · ${item.category}`,
+    alternates:{canonical:`/listings/${id}`}} : {title:"Inserat nicht gefunden",robots:{index:false}};
 }
 
-function fmt(n: number) {
-  return new Intl.NumberFormat("de-DE").format(n);
-}
-
-export async function generateMetadata(
-  { params }: { params: Promise<{ id: string }> }
-): Promise<Metadata> {
-  const { id } = await params;
-  const { data: l } = await db()
-    .from("listings")
-    .select("title, category, city, annual_revenue, asking_price, description, images")
-    .eq("id", id)
-    .single();
-
-  if (!l) return { title: "Inserat nicht gefunden | Firmadeal" };
-
-  const parts = [
-    `${l.category} in ${l.city} kaufen.`,
-    l.annual_revenue ? `Jahresumsatz: €${fmt(l.annual_revenue)}.` : null,
-    l.asking_price   ? `Kaufpreis: €${fmt(l.asking_price)}.`     : null,
-    "Direkt vom Eigentümer, 0% Provision.",
-  ].filter(Boolean).join(" ");
-
-  const ogImage = l.images?.[0] ?? "https://www.firmadeal.de/og-default.png";
-
-  return {
-    title: l.title,
-    description: parts,
-    openGraph: {
-      title:       l.title,
-      description: parts,
-      images:      [{ url: ogImage, width: 1200, height: 630, alt: l.title }],
-      type:        "website",
-      url:         `https://www.firmadeal.de/listings/${id}`,
-    },
-    alternates: { canonical: `https://www.firmadeal.de/listings/${id}` },
-  };
-}
-
-export default async function ListingDetailPage(
-  { params }: { params: Promise<{ id: string }> }
-) {
-  const { id } = await params;
-  const { data: l } = await db()
-    .from("listings")
-    .select("title, description, asking_price, category, city")
-    .eq("id", id)
-    .single();
-
-  const jsonLd = l
-    ? {
-        "@context": "https://schema.org",
-        "@type": "Product",
-        name: l.title,
-        description: l.description ?? undefined,
-        category: l.category,
-        offers: l.asking_price
-          ? {
-              "@type": "Offer",
-              price: l.asking_price,
-              priceCurrency: "EUR",
-              availability: "https://schema.org/InStock",
-              areaServed: l.city,
-            }
-          : undefined,
-      }
-    : null;
-
-  return (
-    <>
-      {jsonLd && (
-        <script
-          type="application/ld+json"
-          dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
-        />
-      )}
-      <ErrorBoundary>
-        <ListingDetailClient />
-      </ErrorBoundary>
-    </>
-  );
+export default async function Page({params}: {params:Promise<{id:string}>}) {
+  const {id} = await params;
+  const [item,user] = await Promise.all([lookup(id),confirmedUser()]);
+  if (!item) notFound();
+  const currency = item.country === "CH" ? "CHF" : "EUR";
+  return <div className="fd-page"><header className="fd-wrap fd-page-head">
+    <Link className="fd-crumb" href="/listings">← Unternehmen</Link>
+    <p className="fd-kicker">{item.category} · {item.region || item.country}</p><h1>{item.title}</h1>
+    <dl className="fd-facts"><div><dt>Kaufpreis</dt><dd>{item.asking_price === null ? "Auf Anfrage" : money(item.asking_price,currency)}</dd></div>
+      <div><dt>Jahresumsatz</dt><dd>{item.revenue_range ? item.revenue_range + ` ${currency}` : "Keine Angabe"}</dd></div>
+      <div><dt>Beschäftigte</dt><dd>{item.employees_range ?? "Keine Angabe"}</dd></div></dl></header>
+    <div className="fd-wrap fd-detail"><article className="fd-card fd-prose"><h2>Über den Betrieb</h2><p>{item.description}</p></article>
+      <aside className="fd-card fd-form"><h2 className="fd-small-title">Kontakt aufnehmen</h2>
+        {user ? <Contact listing={id}/> : <Link className="fd-button" href={`/login?redirect=%2Flistings%2F${id}`}>Anmelden und Anfrage schreiben</Link>}
+        <AccountAction endpoint="/api/nachfolge/merken" payload={{id}} label="Betrieb merken" completion="Betrieb vorgemerkt." forward={`/listings/${id}`}/></aside></div>
+  </div>;
 }

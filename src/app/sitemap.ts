@@ -1,69 +1,37 @@
 import type { MetadataRoute } from "next";
-import { createClient } from "@supabase/supabase-js";
-import { BRANCHEN, REGIONEN } from "./unternehmenswert/pseoData";
+import { guides } from "@/data/firmadeal/guides";
+import { publicDatabase } from "@/lib/firmadeal-db";
 
-const BASE = "https://www.firmadeal.de";
+const origin = "https://www.firmadeal.de";
+const pages = ["","/listings","/kaeufer","/kaufgesuche","/unternehmen-verkaufen","/unternehmenswert",
+  "/unternehmenswert/szenario","/nachfolge-atlas","/nachfolge-ratgeber","/berater","/pricing","/blog","/impressum","/datenschutz","/agb"];
 
-function db() {
-  return createClient(
-    process.env.NEXT_PUBLIC_SUPABASE_URL!,
-    process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!
-  );
-}
+export const dynamic = "force-dynamic";
 
-export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
-  let listings: Array<{ id: string; updated_at: string }> | null = null;
-  let posts: Array<{ slug: string; updated_at: string }> | null = null;
-
-  if (process.env.NEXT_PUBLIC_SUPABASE_URL && process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY) {
-    const supabase = db();
-    const [listingsRes, postsRes] = await Promise.all([
-      supabase.from("listings").select("id, updated_at").eq("status", "active"),
-      supabase.from("blog_posts").select("slug, updated_at").eq("published", true),
-    ]);
-    listings = listingsRes.data;
-    posts = postsRes.data;
-  }
-
-  const staticRoutes: MetadataRoute.Sitemap = [
-    { url: BASE,            lastModified: new Date(), changeFrequency: "daily",   priority: 1.0 },
-    { url: `${BASE}/listings`, lastModified: new Date(), changeFrequency: "hourly",  priority: 0.9 },
-    { url: `${BASE}/unternehmenswert`, lastModified: new Date(), changeFrequency: "weekly", priority: 0.9 },
-    { url: `${BASE}/kaeufer`,  lastModified: new Date(), changeFrequency: "weekly",  priority: 0.8 },
-    { url: `${BASE}/kaufgesuche`, lastModified: new Date(), changeFrequency: "daily", priority: 0.8 },
-    { url: `${BASE}/sell`,     lastModified: new Date(), changeFrequency: "weekly",  priority: 0.8 },
-    { url: `${BASE}/pricing`,  lastModified: new Date(), changeFrequency: "monthly", priority: 0.7 },
-    { url: `${BASE}/blog`,     lastModified: new Date(), changeFrequency: "weekly",  priority: 0.7 },
-    { url: `${BASE}/impressum`,   lastModified: new Date(), changeFrequency: "yearly",  priority: 0.3 },
-    { url: `${BASE}/datenschutz`, lastModified: new Date(), changeFrequency: "yearly",  priority: 0.3 },
-    { url: `${BASE}/agb`,         lastModified: new Date(), changeFrequency: "yearly",  priority: 0.3 },
+export default async function sitemap():Promise<MetadataRoute.Sitemap> {
+  if (process.env.VERCEL_ENV === "preview") return [];
+  const entries:MetadataRoute.Sitemap = pages.map(path => ({url:origin+path}));
+  entries.push(...Object.keys(guides).map(key=>({url:`${origin}/nachfolge-ratgeber/${key}`,lastModified:"2026-12-20"})));
+  const db = publicDatabase();
+  if (!db) return entries;
+  const tables = [
+    {prefix:"/listings/",published:false},
+    {prefix:"/blog/",published:true},
   ];
-
-  const listingRoutes: MetadataRoute.Sitemap = (listings ?? []).map((l) => ({
-    url:             `${BASE}/listings/${l.id}`,
-    lastModified:    new Date(l.updated_at ?? Date.now()),
-    changeFrequency: "daily",
-    priority:        0.8,
-  }));
-
-  const blogRoutes: MetadataRoute.Sitemap = (posts ?? []).map((p) => ({
-    url:             `${BASE}/blog/${p.slug}`,
-    lastModified:    new Date(p.updated_at ?? Date.now()),
-    changeFrequency: "weekly",
-    priority:        0.6,
-  }));
-
-  const pseoRoutes: MetadataRoute.Sitemap = [];
-  for (const b of BRANCHEN) {
-    for (const r of REGIONEN) {
-      pseoRoutes.push({
-        url:             `${BASE}/unternehmenswert/${b.slug}/${r.slug}`,
-        lastModified:    new Date(),
-        changeFrequency: "monthly",
-        priority:        0.7,
-      });
+  const feeds = await Promise.all(tables.map(async ({prefix,published}) => {
+    const result:MetadataRoute.Sitemap = [];
+    for (let start=0;;start+=500) {
+      const {data,error} = published
+        ? await db.from("blog_posts").select("slug,updated_at").eq("published",true).order("slug").range(start,start+499)
+        : await db.from("firmadeal_public_listings").select("id,updated_at").order("id").range(start,start+499);
+      if (error || !data?.length) break;
+      for (const row of data) {
+        const slug = "slug" in row ? row.slug : row.id;
+        result.push({url:origin+prefix+encodeURIComponent(slug),lastModified:row.updated_at ? new Date(row.updated_at) : undefined});
+      }
+      if (data.length < 500) break;
     }
-  }
-
-  return [...staticRoutes, ...pseoRoutes, ...listingRoutes, ...blogRoutes];
+    return result;
+  }));
+  return entries.concat(...feeds);
 }

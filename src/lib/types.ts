@@ -110,6 +110,7 @@ export interface WizardData {
   ebitda: string;
   employees: string;
   revenue_range: string;
+  employees_range: string;
   ebitda_range: string;
   // Step 3 - review only
   // Transferability sliders

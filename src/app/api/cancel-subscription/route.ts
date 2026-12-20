@@ -1,40 +1,19 @@
-export const dynamic = "force-dynamic";
-
-import { NextRequest, NextResponse } from "next/server";
+import { NextResponse } from "next/server";
 import { stripe } from "@/lib/stripe";
-import { createServerSupabaseClient } from "@/lib/supabase-server";
+import { confirmedUser, privateDatabase } from "@/lib/firmadeal-db";
+import { uuid } from "@/lib/firmadeal-input";
 
-export async function POST(req: NextRequest) {
-  const supabase = await createServerSupabaseClient();
-  const { data: { user } } = await supabase.auth.getUser();
-  if (!user) return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
-
-  const { listingId } = await req.json();
-
-  const { data: listing } = await supabase
-    .from("listings")
-    .select("stripe_subscription_id")
-    .eq("id", listingId)
-    .eq("user_id", user.id)
-    .single();
-
-  if (!listing?.stripe_subscription_id) {
-    return NextResponse.json({ error: "No subscription found" }, { status: 404 });
-  }
-
-  try {
-    await stripe.subscriptions.update(listing.stripe_subscription_id, {
-      cancel_at_period_end: true,
-    });
-  } catch (err) {
-    const message = err instanceof Error ? err.message : "Stripe error";
-    console.error("[cancel-subscription] Stripe error:", message);
-    return NextResponse.json({ error: message }, { status: 500 });
-  }
-
-  await supabase.from("listings")
-    .update({ status: "cancelling" })
-    .eq("id", listingId);
-
-  return NextResponse.json({ success: true });
+export async function POST(request:Request) {
+  const user = await confirmedUser();
+  if (!user) return NextResponse.json({error:"Nicht angemeldet."},{status:401});
+  const db = privateDatabase();
+  if (!db) return NextResponse.json({error:"Vorübergehend nicht verfügbar."},{status:503});
+  const {listingId} = await request.json().catch(() => ({}));
+  if (typeof listingId !== "string" || !uuid.test(listingId)) return NextResponse.json({error:"Ungültiges Inserat."},{status:400});
+  const {data:listing} = await db.from("listings").select("stripe_subscription_id").eq("id",listingId).eq("user_id",user.id).maybeSingle();
+  if (!listing?.stripe_subscription_id) return NextResponse.json({error:"Kein Abonnement gefunden."},{status:404});
+  try {await stripe.subscriptions.update(listing.stripe_subscription_id,{cancel_at_period_end:true});}
+  catch {return NextResponse.json({error:"Das Abonnement konnte derzeit nicht gekündigt werden."},{status:503});}
+  const {error} = await db.from("listings").update({status:"cancelling"}).eq("id",listingId).eq("user_id",user.id);
+  return NextResponse.json(error ? {error:"Der Kontostatus konnte nicht aktualisiert werden."} : {success:true},{status:error ? 503 : 200});
 }

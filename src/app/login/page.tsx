@@ -5,12 +5,13 @@ import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { useLanguage } from "@/context/LanguageContext";
 import { createClient } from "@/lib/supabase";
+import { safeReturn } from "@/lib/firmadeal-input";
 
 function LoginForm() {
   const { lang, t } = useLanguage();
   const router = useRouter();
   const searchParams = useSearchParams();
-  const redirect = searchParams.get("redirect") ?? "/dashboard";
+  const redirect = safeReturn(searchParams.get("redirect"));
 
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
@@ -40,7 +41,7 @@ function LoginForm() {
     await supabase.auth.signInWithOAuth({
       provider: "google",
       options: {
-        redirectTo: `${window.location.origin}/auth/callback?next=${redirect}`,
+        redirectTo: `${window.location.origin}/auth/callback?next=${encodeURIComponent(redirect)}`,
         queryParams: { prompt: "select_account" },
       },
     });
@@ -145,7 +146,7 @@ function LoginForm() {
 
           <p className="text-center font-sans text-sm text-[var(--muted)] mt-5">
             {t("auth.no_account")}{" "}
-            <Link href="/register" className="text-[var(--accent)] hover:underline font-medium">
+            <Link href={`/register?redirect=${encodeURIComponent(redirect)}`} className="text-[var(--accent)] hover:underline font-medium">
               {t("auth.register_link")}
             </Link>
           </p>

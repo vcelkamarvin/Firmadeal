@@ -1,11 +1,10 @@
 import type { Metadata, Viewport } from "next";
 import "./globals.css";
 import { LanguageProvider } from "@/context/LanguageContext";
-import Navbar from "@/components/Navbar";
+import Header from "@/components/firmadeal/Header";
+import "./firmadeal.css";
 import Footer from "@/components/Footer";
 import CookieBanner from "@/components/CookieBanner";
-import ClarityScript from "@/components/ClarityScript";
-import GA4Script from "@/components/GA4Script";
 
 export const viewport: Viewport = {
   width: "device-width",
@@ -37,7 +36,7 @@ export const metadata: Metadata = {
     "Firmadeal",
   ],
   robots: {
-    index: true,
+    index: process.env.VERCEL_ENV !== "preview",
     follow: true,
     googleBot: {
       index: true,
@@ -55,7 +54,7 @@ export const metadata: Metadata = {
     locale: "de_DE",
     type: "website",
     images: [{
-      url: "https://www.firmadeal.de/opengraph-image.png",
+      url: "https://www.firmadeal.de/opengraph-image",
       width: 1200,
       height: 630,
       alt: "Firmadeal — Unternehmensnachfolge, den richtigen Nachfolger finden",
@@ -65,21 +64,13 @@ export const metadata: Metadata = {
     card: "summary_large_image",
     title: "Firmadeal.de — Unternehmensnachfolge: den richtigen Nachfolger finden",
     description: "Ihr Lebenswerk in die richtigen Hände. Diskret den passenden Nachfolger finden — ohne Makler, 0 % Provision.",
-    images: ["https://www.firmadeal.de/opengraph-image.png"],
+    images: ["https://www.firmadeal.de/opengraph-image"],
   },
-  alternates: {
-    canonical: "https://www.firmadeal.de",
-    languages: {
-      "de-DE": "https://www.firmadeal.de",
-      "de-AT": "https://www.firmadeal.de",
-      "de-CH": "https://www.firmadeal.de",
-      "x-default": "https://www.firmadeal.de",
-    },
-  },
+  metadataBase: new URL("https://www.firmadeal.de"),
   icons: {
-    icon: [{ url: "/favicon.svg", type: "image/svg+xml" }],
+    icon: [{ url: "/favicon.svg", type: "image/svg+xml" }, { url: "/firmadeal/symbol-32.png", sizes: "32x32" }],
     shortcut: "/favicon.svg",
-    apple: "/favicon.svg",
+    apple: "/firmadeal/symbol-180.png",
   },
 };
 
@@ -106,7 +97,7 @@ export default function RootLayout({
     "@type": "Organization",
     name: "Firmadeal.de",
     url: "https://www.firmadeal.de",
-    logo: "https://www.firmadeal.de/logo.png",
+    logo: "https://www.firmadeal.de/firmadeal/logo.svg",
     description: "Marktplatz für Unternehmensnachfolge in DACH — Nachfolger finden, Unternehmen übergeben und übernehmen, ohne Provision.",
     contactPoint: {
       "@type": "ContactPoint",
@@ -118,20 +109,8 @@ export default function RootLayout({
   };
 
   return (
-    <html lang="de">
+    <html lang="de-DE">
       <head>
-        {/* GA4 Consent Mode v2 defaults — must run before gtag.js loads */}
-        <script dangerouslySetInnerHTML={{ __html: `
-          window.dataLayer = window.dataLayer || [];
-          function gtag(){dataLayer.push(arguments);}
-          gtag('consent', 'default', {
-            'analytics_storage': 'denied',
-            'ad_storage': 'denied',
-            'ad_user_data': 'denied',
-            'ad_personalization': 'denied',
-            'wait_for_update': 500
-          });
-        `}} />
         <script
           type="application/ld+json"
           dangerouslySetInnerHTML={{ __html: JSON.stringify(websiteJsonLd) }}
@@ -143,12 +122,10 @@ export default function RootLayout({
       </head>
       <body className="min-h-screen flex flex-col">
         <LanguageProvider>
-          <Navbar />
+          <Header />
           <main className="flex-1">{children}</main>
           <Footer />
           <CookieBanner />
-          <ClarityScript />
-          <GA4Script />
         </LanguageProvider>
       </body>
     </html>

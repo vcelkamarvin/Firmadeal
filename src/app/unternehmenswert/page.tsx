@@ -1,3 +1,4 @@
+import Link from "next/link";
 import type { Metadata } from "next";
 import Rechner from "./Rechner";
 
@@ -16,5 +17,8 @@ export const metadata: Metadata = {
 };
 
 export default function UnternehmenswertPage() {
-  return <Rechner />;
+  return <><Rechner />
+    <div className="fd-page" style={{minHeight:0,paddingBottom:24}}><div className="fd-wrap">
+      <Link className="fd-button fd-button-outline" href="/unternehmenswert/szenario">Genauer berechnen mit eigenen Szenarien →</Link>
+    </div></div></>;
 }

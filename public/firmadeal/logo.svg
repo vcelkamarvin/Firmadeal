@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="203" height="48" viewBox="0 0 203 48" role="img" aria-label="Firmadeal">
+  <rect x="4" y="4" width="40" height="40" rx="8" fill="#134d3a"/>
+  <path d="M16 36V14h17v5H21v4h9v5h-9v8h-5Z" fill="#f7f6f1"/>
+  <path d="m31 32 5-5v5h-5Z" fill="#bdae76"/>
+  <text x="54" y="35" fill="#14251f" font-family="Helvetica Neue,Arial,sans-serif" font-weight="700" font-size="32" letter-spacing="-1.65">Firmadeal<tspan fill="#a2492b">.</tspan></text>
+</svg>

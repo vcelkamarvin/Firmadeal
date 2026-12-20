@@ -1,0 +1,98 @@
+import assert from "node:assert/strict";
+import { readFile } from "node:fs/promises";
+import { test } from "node:test";
+import { PGlite } from "@electric-sql/pglite";
+
+const owner = "10000000-0000-4000-8000-000000000001";
+const buyer = "10000000-0000-4000-8000-000000000002";
+const other = "10000000-0000-4000-8000-000000000003";
+const listing = "10000000-0000-4000-8000-000000000004";
+const lead = "10000000-0000-4000-8000-000000000005";
+
+async function setup() {
+  const db = new PGlite();
+  await db.exec(`
+    create role anon; create role authenticated; create role service_role bypassrls;
+    create schema auth;
+    create table auth.users(id uuid primary key,email text,email_confirmed_at timestamptz);
+    create table public.listings(id uuid primary key,user_id uuid,status text,is_example boolean,
+      plan_expires_at timestamptz,title text,description text,category text,region text,country text,
+      type_of_operation text,price_confidential boolean,asking_price bigint,employees integer,
+      annual_revenue bigint,created_at timestamptz,updated_at timestamptz,plan text,plan_price integer,
+      stripe_customer_id text);
+    create table public.buyer_leads(email text,name text,buyer_type text,branchen text[],regionen text[],
+      budget_min bigint,budget_max bigint,note text,source text);
+    create table public.payments(id uuid default gen_random_uuid(),user_id uuid,listing_id uuid,stripe_session_id text unique,
+      stripe_payment_intent text,amount integer,plan text,status text,created_at timestamptz default now());
+    create table public.inquiries(id uuid);
+    create table public.profiles(id uuid,is_admin boolean,full_name text,company_name text,phone text);
+    create function public.activate_listing_after_payment(uuid,text,timestamptz,text,text,boolean)
+      returns integer language sql as 'select 1';
+    create function public.clear_trial_after_payment(text) returns integer language sql as 'select 1';
+    create function public.expire_listing_on_subscription_deleted(text) returns integer language sql as 'select 1';
+    create function public.get_listing_for_webhook(text) returns integer language sql as 'select 1';
+    create function public.get_listing_seller_email(uuid) returns integer language sql as 'select 1';
+    create function public.get_listing_user_id(uuid) returns integer language sql as 'select 1';
+    create function public.pause_listing_on_payment_failed(text) returns integer language sql as 'select 1';
+    create function public.increment_listing_views(uuid) returns integer language sql as 'select 1';
+    grant select on public.listings to anon; grant insert,update on public.profiles to authenticated;
+    grant usage on schema auth to service_role;
+
+  `);
+  for (const name of ["20261220215738_nachfolge_release","20261220220000_lock_down_marketplace"]) {
+    await db.exec(await readFile(new URL(`../supabase/migrations/${name}.sql`,import.meta.url),"utf8"));
+  }
+  return db;
+}
+
+test("durable submissions, explicit public visibility, one paid entitlement and two-party reply",async () => {
+  const db = await setup();
+  const query = async (sql, params = []) => (await db.query(sql,params)).rows;
+  try {
+    await query("insert into auth.users values ($1,'owner@example.invalid',now()),($2,'buyer@example.invalid',now()),($3,'other@example.invalid',now())",[owner,buyer,other]);
+    await query("insert into listings(id,user_id,status,is_example,title,visibility,checkout_session_id,country,region,type_of_operation,price_confidential,asking_price) values ($1,$2,'draft',false,'Synthetischer Betrieb','private','synthetic-session','DE','Bayern','unternehmensuebertragung',true,700000)",[listing,owner]);
+    const leadArgs = [lead,"lead@example.invalid","Testperson","operator",["Handwerk"],["Bayern"],null,null,"Privater Test"];
+    await query("select firmadeal_submit_lead($1,$2,$3,$4,$5,$6,$7,$8,$9)",leadArgs);
+    await query("select firmadeal_submit_lead($1,$2,$3,$4,$5,$6,$7,$8,$9)",leadArgs);
+    assert.equal((await query("select * from buyer_leads")).length,1);
+    assert.equal((await query("select * from firmadeal_mail_outbox")).length,1);
+
+    const [profile] = await query("insert into firmadeal_successors(user_id,role,sector,region,profession,currency,private_note) values ($1,'operator','Handwerk','Bayern','Fachkraft','EUR','Privater Test') returning id",[buyer]);
+    assert.deepEqual(await query("select * from firmadeal_public_successors"),[]);
+    await query("update firmadeal_successors set visibility='public',published_at=now() where id=$1",[profile.id]);
+    assert.equal((await query("select * from firmadeal_public_successors")).length,1);
+    assert.equal(Object.hasOwn((await query("select * from firmadeal_public_successors"))[0],"private_note"),false);
+
+    const paid = [listing,"synthetic-session","synthetic-payment",null,8700,owner,false];
+    assert.equal((await query("select firmadeal_fulfil_checkout($1,$2,$3,$4,$5,$6,$7) as outcome",paid))[0].outcome,"fulfilled");
+    assert.equal((await query("select firmadeal_fulfil_checkout($1,$2,$3,$4,$5,$6,$7) as outcome",paid))[0].outcome,"recorded");
+    assert.equal((await query("select * from payments")).length,1);
+    assert.equal((await query("select * from firmadeal_public_listings")).length,0);
+    const args = [owner,listing,profile.id,"Ich möchte einen Betrieb vorstellen."];
+    const [started] = await query("select firmadeal_contact($1,$2,$3,$4) as thread",args);
+    assert.ok(started.thread);
+    assert.equal((await query("select firmadeal_contact($1,$2,$3,$4) as thread",args))[0].thread,started.thread);
+    assert.equal((await query("select firmadeal_reply($1,$2,'reply','Fremde Nachricht.') as ok",[other,started.thread]))[0].ok,false);
+    assert.equal((await query("select firmadeal_reply($1,$2,'reply','Vielen Dank. Gerne sprechen wir.') as ok",[buyer,started.thread]))[0].ok,true);
+    assert.equal((await query("select * from firmadeal_messages")).length,2);
+    assert.equal((await query("select state from firmadeal_threads"))[0].state,"accepted");
+
+    await query("update firmadeal_successors set confirmed_at=now()-interval '91 days' where id=$1",[profile.id]);
+    await query("update listings set status='active',visibility='public',approved_at=now() where id=$1",[listing]);
+    const [business] = await query("select * from firmadeal_public_listings");
+    assert.equal(business.asking_price,null);
+    assert.equal(Object.hasOwn(business,"user_id"),false);
+    assert.equal((await query("select * from firmadeal_atlas()")).length,16);
+    await query("insert into firmadeal_searches(user_id,filters,alert_frequency) values($1,'{}','daily')",[buyer]);
+    assert.deepEqual((await query("select found_ids from firmadeal_due_searches()"))[0]?.found_ids,[listing]);
+    await query("update firmadeal_searches set alert_matches=array[$1::uuid] where user_id=$2",[listing,buyer]);
+    assert.equal((await query("select * from firmadeal_due_searches()")).length,0);
+    await db.exec("set role anon");
+    assert.equal((await query("select * from firmadeal_public_successors")).length,0);
+    assert.equal((await query("select * from firmadeal_public_listings")).length,1);
+    assert.equal((await query("select has_table_privilege('anon','public.listings','select') as ok"))[0].ok,false);
+    assert.equal((await query("select has_table_privilege('anon','public.firmadeal_messages','select') as ok"))[0].ok,false);
+    assert.equal((await query("select has_function_privilege('anon','public.get_listing_seller_email(uuid)','execute') as ok"))[0].ok,false);
+    assert.equal((await query("select has_column_privilege('authenticated','public.profiles','is_admin','update') as ok"))[0].ok,false);
+  } finally {await db.close();}
+});

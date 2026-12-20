@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 
 export const metadata: Metadata = {
+  robots: { index: false, follow: true },
   title: "Unternehmen vertraulich einreichen — Einmalig 87 €",
   description: "Unternehmen ohne Makler inserieren. Einmalig 87 € pro Inserat. Kein Abo, keine Verkaufsprovision. Der Firmenname ist optional.",
   alternates: { canonical: "https://www.firmadeal.de/sell" },
