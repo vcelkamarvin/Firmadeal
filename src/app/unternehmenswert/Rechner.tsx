@@ -1,17 +1,18 @@
 "use client";
 
-import { useState } from "react";
+import { useId, useState } from "react";
 import Link from "next/link";
 import { BRANCHEN, REGIONEN, getBranche } from "./pseoData";
 import { categoryBySlug, prepareCategory } from "@/lib/sellerHandoff";
 
 const number = new Intl.NumberFormat("de-DE");
 const euro = (value: number) => number.format(Math.round(value)) + " €";
-const field = "block w-full bg-white rounded-xl border border-[#899b91] px-3 h-12 text-base focus-visible:outline-offset-2 focus-visible:outline-[#1a3329]";
+const field = "block w-full bg-white rounded-xl border border-[#999999] px-3 h-12 text-base focus-visible:outline-offset-2 focus-visible:outline-[#1c1c1c]";
 
-type Props = { initialBranche?: string; initialRegion?: string; hideHero?: boolean; compact?: boolean };
+type Props = { initialBranche?: string; initialRegion?: string; hideHero?: boolean; compact?: boolean; home?: boolean };
 
-export default function Rechner({ initialBranche, initialRegion, hideHero, compact }: Props) {
+export default function Rechner({ initialBranche, initialRegion, hideHero, compact, home }: Props) {
+  const id = useId();
   const [slug, setSlug] = useState(BRANCHEN.find(b => b.calc === initialBranche)?.slug ?? "");
   const [input, setInput] = useState("");
   const [consent, setConsent] = useState(false);
@@ -23,12 +24,39 @@ export default function Rechner({ initialBranche, initialRegion, hideHero, compa
   const base = amount * (region?.f ?? 1);
   const ready = sector && valid;
   const panel = compact ? "min-w-0" : "min-w-0 rounded-2xl bg-white p-5 sm:p-8 shadow-sm";
+  if (home) return <div className="fd-home-calculator" data-clarity-mask="true">
+    <div className="fd-home-calculator-fields">
+      <label htmlFor={id+"-sector"}>Branche</label>
+      <select id={id+"-sector"} value={slug} onChange={(event)=>setSlug(event.target.value)}>
+        <option value="">Branche auswählen</option>
+        {BRANCHEN.map(b=><option key={b.slug} value={b.slug}>{b.calc}</option>)}
+      </select>
+      <label htmlFor={id+"-earnings"}>EBITDA pro Jahr in Euro</label>
+      <input id={id+"-earnings"} inputMode="numeric" autoComplete="off" placeholder="z. B. 120.000"
+        value={input} onChange={(event)=>setInput(event.target.value.trim())} aria-invalid={Boolean(input&&!valid)}
+        aria-describedby={id+"-hint"}/>
+      <details id={id+"-hint"}>
+        <summary>Wo finde ich das EBITDA?</summary>
+        <p>Gemeint ist das Betriebsergebnis vor Zinsen, Steuern und Abschreibungen. Nehmen Sie ein typisches Jahr und lassen Sie einmalige Einnahmen und Ausgaben weg.</p>
+      </details>
+    </div>
+    <div className="fd-home-calculator-result">
+      <div role="status" aria-atomic="true">
+        <p>Geschätzter Unternehmenswert</p>
+        {ready ? <strong key={slug+input}>{euro(base*sector.m[0])} – {euro(base*sector.m[1])}</strong>
+          : <p>{input&&!valid ? "Bitte geben Sie einen positiven Betrag in ganzen Euro ein." : "Nach Eingabe erscheint hier Ihre Wertspanne."}</p>}
+      </div>
+      <p>Orientierung anhand von Branchenfaktoren. Schulden, Bargeld und Immobilien fließen hier nicht ein.</p>
+      <Link href="/unternehmenswert/szenario">Mit eigenen Szenarien weiterrechnen →</Link>
+    </div>
+  </div>;
+
   return (
-    <div data-clarity-mask="true" className={compact ? "text-[#1a3329]" : "bg-[#f5f3ed] text-[#1a3329] py-6 sm:py-12 px-4"}>
+    <div data-clarity-mask="true" className={compact ? "text-[#1c1c1c]" : "bg-[#f5f5f5] text-[#1c1c1c] py-6 sm:py-12 px-4"}>
       <div className="max-w-5xl mx-auto">
         {!hideHero && !compact && (
           <header className="mb-6 sm:mb-9">
-            <p className="text-xs tracking-widest font-bold uppercase text-[#385945]">Kostenlose Ersteinschätzung</p>
+            <p className="text-xs tracking-widest font-bold uppercase text-[#515151]">Kostenlose Ersteinschätzung</p>
             <h1 className="text-3xl sm:text-5xl font-bold tracking-tight mt-2">Was ist Ihr Unternehmen wert?</h1>
             <p className="mt-3">Zwei Angaben genügen. Ohne E-Mail, Anmeldung oder Kreditkarte.</p>
           </header>
@@ -51,7 +79,7 @@ export default function Rechner({ initialBranche, initialRegion, hideHero, compa
             </details>}
           </div>
           <div className={compact ? "min-w-0" : panel}>
-            <div className={compact && !input ? "sr-only" : "rounded-xl bg-[#eff2ef] p-4"}>
+            <div className={compact && !input ? "sr-only" : "rounded-xl bg-[#eeeeee] p-4"}>
               <div id="estimate" role="status" aria-atomic="true">
                 {(!compact || ready) && <p className="uppercase tracking-widest text-xs font-bold">
                   {compact ? "Unverbindliche Schätzung" : "Grobe Wertspanne"}
@@ -70,18 +98,18 @@ export default function Rechner({ initialBranche, initialRegion, hideHero, compa
             </div>
             <div className={compact && !input ? "text-sm" : "mt-4 text-sm"}>
               {ready && category && <label className="flex items-start gap-3 mb-4 cursor-pointer">
-                <input type="checkbox" className="mt-0.5 h-5 w-5 shrink-0 accent-[#1a3329]" checked={consent} onChange={e => setConsent(e.target.checked)} />
+                <input type="checkbox" className="mt-0.5 h-5 w-5 shrink-0 accent-[#1c1c1c]" checked={consent} onChange={e => setConsent(e.target.checked)} />
                 {compact ? `Nur Branche „${category}“ übernehmen` : `Nur die Branche „${category}“ in einen neuen Entwurf übernehmen. Den Wunschpreis lege ich selbst fest.`}
               </label>}
               <Link href="/sell" onNavigate={() => prepareCategory(ready && consent ? category : undefined)}
-                className="block rounded-xl bg-[#1a3329] text-white text-center font-bold px-3 py-3 hover:bg-[#0d1f17] focus-visible:outline-offset-4">
+                className="block rounded-xl bg-[#1c1c1c] text-white text-center font-bold px-3 py-3 hover:bg-[#111111] focus-visible:outline-offset-4">
                 Unternehmen zum Verkauf einreichen
               </Link>
               {!compact && <p className="mt-3">Berechnung und Entwurf sind kostenlos. Erst wenn Sie die Zahlung im letzten Schritt bestätigen, kostet das Inserat einmalig 87 €. Kein Abo, keine Provision.</p>}
             </div>
           </div>
         </div>
-        {!compact && <nav className="mt-10 border-t border-[#ced9d0] pt-5">
+        {!compact && <nav className="mt-10 border-t border-[#d4d4d4] pt-5">
           <h2 className="font-semibold">Bewertung nach Branche und Bundesland</h2>
           <div className="flex flex-wrap gap-2 mt-3">
             {BRANCHEN.map(b => <Link className="rounded-full bg-white px-3 py-2 text-sm hover:underline" key={b.slug}

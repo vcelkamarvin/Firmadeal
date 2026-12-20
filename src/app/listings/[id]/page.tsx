@@ -16,8 +16,19 @@ const lookup = cache((id:string) => uuid.test(id) ? getBusiness(id) : null);
 export async function generateMetadata({params}: {params:Promise<{id:string}>}): Promise<Metadata> {
   const {id} = await params;
   const item = await lookup(id);
-  return item ? {title:item.title,description:`Betriebsübernahme in ${item.region || item.country} · ${item.category}`,
-    alternates:{canonical:`/listings/${id}`}} : {title:"Inserat nicht gefunden",robots:{index:false}};
+  if (!item) return {title:"Inserat nicht gefunden",robots:{index:false}};
+  const place = item.region || ({DE:"Deutschland",AT:"Österreich",CH:"Schweiz"}[item.country] ?? item.country);
+  const title = place && !item.title.toLocaleLowerCase("de").includes(place.toLocaleLowerCase("de")) ? `${item.title} · ${place}` : item.title;
+  const excerpt = (item.description ?? "").replace(/\s+/g," ").trim();
+  const description = excerpt
+    ? excerpt.length > 158 ? excerpt.slice(0,157).replace(/\s+\S*$/,"") + "…" : excerpt
+    : `Unternehmensangebot zur Übernahme in ${place}. Branche: ${item.category}. Details und Kontakt auf Firmadeal.`;
+  const url = `/listings/${id}`;
+  const [cover] = listingPhotos(item.images);
+  return {title,description,alternates:{canonical:url},
+    robots:{index:process.env.VERCEL_ENV!=="preview",follow:true},
+    openGraph:{title,description,url,type:"website",images:cover ? [{url:cover,alt:"Foto zum Unternehmensangebot"}] : ["/opengraph-image"]},
+  };
 }
 
 export default async function Page({params,searchParams}: {

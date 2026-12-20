@@ -6,16 +6,17 @@ import { Menu } from "lucide-react";
 import { useRef } from "react";
 
 const links = [
-  { href:"/", label:"Unternehmen" },
+  { href:"/#bewertung", label:"Unternehmenswert" },
+  { href:"/listings", label:"Unternehmen" },
   { href:"/kaufgesuche", label:"Kaufgesuche" },
-  { href:"/nachfolge-atlas", label:"Deutschlandkarte" },
+  { href:"/#deutschlandkarte", label:"Marktanalyse" },
 ];
 
 export default function Header() {
   const pathname = usePathname();
   const menu = useRef<HTMLDetailsElement>(null);
   const closeMenu = () => {if(menu.current) menu.current.open=false;};
-  const active = (href:string) => href==="/" ? pathname==="/" || pathname.startsWith("/listings") : pathname.startsWith(href);
+  const active = (href:string) => href==="/#bewertung" ? pathname==="/" || pathname.startsWith("/unternehmenswert") : href==="/#deutschlandkarte" ? pathname.startsWith("/nachfolge-atlas") : pathname.startsWith(href);
 
   return <header className="fd-header">
     <div className="fd-wrap fd-header-inner">
