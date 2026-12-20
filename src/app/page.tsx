@@ -51,7 +51,7 @@ export default async function HomePage({searchParams}: {searchParams:Promise<Que
           <div className="fd-market-sectors">{earlierPhotos.map(({category,url})=>{
             const overview = sectorOverview(category);
             return <details className="fd-sector-tile" key={category}>
-              <summary><BusinessPhoto src={url} alt=""/><span>{category}</span></summary>
+              <summary><BusinessPhoto src={url} alt=""/><span>{category === "Dienstleistungen" ? "Service" : category}</span></summary>
               <p>{overview.text}</p>
             </details>;
           })}</div>
