@@ -8,7 +8,10 @@ export async function POST(request:Request) {
   const user = await confirmedUser();
   if (!user) return NextResponse.json({error:"Bitte melden Sie sich an."},{status:401});
   const db = privateDatabase();
-  if (!db || !process.env.STRIPE_SECRET_KEY || process.env.VERCEL_ENV === "preview" && process.env.STRIPE_SECRET_KEY.startsWith("sk_live_")) {
+  const key = process.env.STRIPE_SECRET_KEY ?? "";
+  const live = /^(sk|rk)_live_/.test(key);
+  if (!db || !key || (process.env.VERCEL_ENV === "production" && !live) ||
+    (process.env.VERCEL_ENV === "preview" && live)) {
     return NextResponse.json({error:"Die Zahlung ist vorübergehend nicht verfügbar."},{status:503});
   }
   const {listingId} = await request.json().catch(() => ({}));

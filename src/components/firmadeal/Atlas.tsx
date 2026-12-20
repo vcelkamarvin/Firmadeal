@@ -50,9 +50,9 @@ export default function Atlas({rows,initial}: {rows:AtlasRegion[];initial:string
       </section>
       <aside className="fd-card fd-form">
         <label>Bundesland<select value={region.id} onChange={(e) => setRegion(e.target.value)}>{rows.map((row) => <option value={row.id} key={row.id}>{row.name}</option>)}</select></label>
-        <div aria-live="polite"><p className="fd-kicker">{region.name}</p><h2>{display(region[metric])}</h2><p>{metrics[metric]}{sourceIfm ? " · 2026–2030" : ""}</p></div>
+        <div aria-live="polite"><p className="fd-kicker">{region.name}</p><h2>{display(region[metric])}</h2><p>{metrics[metric]}{sourceIfm ? " · 2026–2030" : metric === "units" ? " · 2024" : ""}</p></div>
         {sourceIfm && <p>Schätzung des IfM Bonn für die Übergabe von Familienunternehmen über fünf Jahre. Deutschlandweit rund 186.000 Übergaben.</p>}
-        {metric === "units" && <p>Rechtliche Einheiten nach Unternehmensregister. Eine vollständig geprüfte Ländertabelle ist derzeit nicht hinterlegt.</p>}
+        {metric === "units" && <p>Rechtliche Einheiten mit Umsatzsteuervoranmeldung oder Beschäftigten und Sitz in Deutschland. Berichtsjahr 2024. <a className="fd-text-link" href="https://dserver.bundestag.de/btd/21/075/2107502.pdf">Unternehmensregister, Bundestagsdrucksache 21/7502</a></p>}
         {metric === "businesses" && <p>{region.median ? `Median der Angebotspreise: ${fmt.format(region.median)} € (${region.priced} Preise).` : "Für einen Median sind mindestens zehn vergleichbare öffentlich bepreiste Angebote nötig."}</p>}
         {metric === "successors" && <p>Bestätigte öffentliche Kaufgesuche für dieses Land. Deutschlandweite Suchen sind in diesem Wert nicht enthalten.</p>}
         <div className="fd-article-links">

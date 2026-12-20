@@ -16,7 +16,7 @@ export function BusinessCard({ item }: {item: Business}) {
       <h3><Link href={`/listings/${item.id}`}>{item.title}</Link></h3>
       <p className="fd-excerpt">{item.description}</p>
       <dl className="fd-facts"><div><dt>Kaufpreis</dt><dd>{item.asking_price === null ? "Auf Anfrage" : money(item.asking_price, currency)}</dd></div>
-        <div><dt>Beschäftigte</dt><dd>{item.employees ?? "Keine Angabe"}</dd></div></dl>
+        <div><dt>Beschäftigte</dt><dd>{item.employees_range ?? "Keine Angabe"}</dd></div></dl>
     </div>
     <Link aria-label={`Inserat öffnen: ${item.title}`} className="fd-arrow-button" href={`/listings/${item.id}`}><ArrowDownRight size={20}/></Link>
   </article>;

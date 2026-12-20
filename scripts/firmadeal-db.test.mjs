@@ -23,7 +23,7 @@ async function setup() {
     create table public.buyer_leads(email text,name text,buyer_type text,branchen text[],regionen text[],
       budget_min bigint,budget_max bigint,note text,source text);
     create table public.payments(id uuid default gen_random_uuid(),user_id uuid,listing_id uuid,stripe_session_id text unique,
-      stripe_payment_intent text,amount integer,plan text,status text);
+      stripe_payment_intent text,amount integer,plan text,status text,created_at timestamptz default now());
     create table public.inquiries(id uuid);
     create table public.profiles(id uuid,is_admin boolean,full_name text,company_name text,phone text);
     create function public.activate_listing_after_payment(uuid,text,timestamptz,text,text,boolean)
@@ -37,7 +37,7 @@ async function setup() {
     create function public.increment_listing_views(uuid) returns integer language sql as 'select 1';
     grant select on public.listings to anon; grant insert,update on public.profiles to authenticated;
     grant usage on schema auth to service_role;
-    grant select on auth.users to service_role;
+
   `);
   for (const name of ["20261220213206_nachfolge_release","20261220214439_lock_down_marketplace"]) {
     await db.exec(await readFile(new URL(`../supabase/migrations/${name}.sql`,import.meta.url),"utf8"));
@@ -83,6 +83,10 @@ test("durable submissions, explicit public visibility, one paid entitlement and 
     assert.equal(business.asking_price,null);
     assert.equal(Object.hasOwn(business,"user_id"),false);
     assert.equal((await query("select * from firmadeal_atlas()")).length,16);
+    await query("insert into firmadeal_searches(user_id,filters,alert_frequency) values($1,'{}','daily')",[buyer]);
+    assert.deepEqual((await query("select found_ids from firmadeal_due_searches()"))[0]?.found_ids,[listing]);
+    await query("update firmadeal_searches set alert_matches=array[$1::uuid] where user_id=$2",[listing,buyer]);
+    assert.equal((await query("select * from firmadeal_due_searches()")).length,0);
     await db.exec("set role anon");
     assert.equal((await query("select * from firmadeal_public_successors")).length,0);
     assert.equal((await query("select * from firmadeal_public_listings")).length,1);

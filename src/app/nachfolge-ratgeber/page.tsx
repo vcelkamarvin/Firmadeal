@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { guides } from "@/data/firmadeal/guides";
 
 export const metadata:Metadata = {title:"Ratgeber zur Betriebsübergabe",description:"Welche Unterlagen, Entscheidungen und Gespräche für eine Betriebsübergabe erforderlich sind.",alternates:{canonical:"/nachfolge-ratgeber"}};
 
@@ -15,5 +16,8 @@ export default function Page() {
     <Link className="fd-text-link" href="/unternehmenswert">Unternehmenswert berechnen</Link>
     <Link className="fd-text-link" href="/berater">Beratung und Finanzierung</Link>
     <Link className="fd-button" href="/sell">Entwurf beginnen</Link>
-  </aside></div></div>;
+  </aside></div><section className="fd-wrap fd-home-section">
+    <div className="fd-section-head"><h2>Branchen und Regionen</h2></div>
+    <div className="fd-three">{Object.entries(guides).map(([id,guide]) => <Link className="fd-card fd-tool" key={id} href={`/nachfolge-ratgeber/${id}`}><h3>{guide.title}</h3><p>{guide.intro}</p></Link>)}</div>
+  </section></div>;
 }

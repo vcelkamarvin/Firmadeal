@@ -25,7 +25,7 @@ export type Filters = ReturnType<typeof filters>;
 export type Business = {
   id: string; title: string; description: string; category: string; region: string | null;
   country: string; type_of_operation: string; asking_price: number | null;
-  employees: number | null; annual_revenue: number | null; updated_at: string;
+  employees_range: string | null; revenue_range: string | null; updated_at: string;
 };
 export type Successor = {
   id: string; role: keyof typeof roles; sector: string; region: string; profession: string;
@@ -34,7 +34,7 @@ export type Successor = {
 };
 
 export const pageSize = 12;
-const businesses = "id,title,description,category,region,country,type_of_operation,asking_price,employees,annual_revenue,updated_at";
+const businesses = "id,title,description,category,region,country,type_of_operation,asking_price,employees_range,revenue_range,updated_at";
 const successors = "id,role,sector,region,profession,years,months,budget_min,budget_max,currency,confirmed_at";
 
 export function budget(s: Successor) {

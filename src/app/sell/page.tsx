@@ -1,7 +1,7 @@
 "use client";
 
 import { useState, useEffect } from "react";
-import { ChevronRight, Info } from "lucide-react";
+import { ChevronRight } from "lucide-react";
 import { ErrorBoundary } from "@/components/ErrorBoundary";
 import { WizardProvider, useWizard } from "@/context/WizardContext";
 import { CATEGORIES, DACH_REGIONS, OperationType } from "@/lib/types";
@@ -18,43 +18,6 @@ function trackEvent(name: string, label?: string) {
   const analytics = window as Window & {gtag?: (kind:string, event:string, fields:Record<string,string>) => void};
   analytics.gtag?.("event",name,{event_category:"wizard", ...(label ? {event_label:label} : {})});
 }
-
-// ── Valuation helpers ─────────────────────────────────────────────────────────
-
-const EBITDA_MIDPOINTS: Record<string, number> = {
-  "< 50k":      35_000,
-  "50k–150k":  100_000,
-  "150k–300k": 225_000,
-  "300k–600k": 450_000,
-  "600k–1M":   800_000,
-  "> 1M":    1_500_000,
-};
-
-const REVENUE_MIDPOINTS: Record<string, number> = {
-  "< 250k":    150_000,
-  "250k–500k": 375_000,
-  "500k–1M":   750_000,
-  "1M–2,5M": 1_750_000,
-  "2,5M–5M": 3_750_000,
-  "> 5M":    7_000_000,
-};
-
-const EMPLOYEES_MIDPOINTS: Record<string, number> = {
-  "1": 1, "2–5": 3, "6–15": 10, "16–50": 30, "51–200": 100, "> 200": 250,
-};
-
-// ── Google SVG ─────────────────────────────────────────────────────────────────
-
-const GOOGLE_SVG = (
-  <svg width="18" height="18" viewBox="0 0 18 18" fill="none">
-    <path d="M17.64 9.2c0-.637-.057-1.251-.164-1.84H9v3.481h4.844a4.14 4.14 0 01-1.796 2.716v2.259h2.908c1.702-1.567 2.684-3.875 2.684-6.615z" fill="#4285F4"/>
-    <path d="M9 18c2.43 0 4.467-.806 5.956-2.184l-2.908-2.259c-.806.54-1.837.86-3.048.86-2.344 0-4.328-1.584-5.036-3.711H.957v2.332A8.997 8.997 0 009 18z" fill="#34A853"/>
-    <path d="M3.964 10.71A5.41 5.41 0 013.682 9c0-.593.102-1.17.282-1.71V4.958H.957A8.996 8.996 0 000 9c0 1.452.348 2.827.957 4.042l3.007-2.332z" fill="#FBBC05"/>
-    <path d="M9 3.58c1.321 0 2.508.454 3.44 1.345l2.582-2.58C13.463.891 11.426 0 9 0A8.997 8.997 0 00.957 4.958L3.964 7.29C4.672 5.163 6.656 3.58 9 3.58z" fill="#EA4335"/>
-  </svg>
-);
-
-// ── Step 0 — Auth gate ────────────────────────────────────────────────────────
 
 // ── Progress bar — 5 steps ────────────────────────────────────────────────────
 
@@ -109,7 +72,7 @@ const OPERATION_TYPES: Array<{ value: OperationType; de: string; icon: string; s
 
 function Step1() {
   const { data, updateData, setStep } = useWizard();
-  const canProceed = !!data.category;
+  const canProceed = Boolean(data.category && data.type_of_operation);
 
   return (
     <div>
@@ -220,121 +183,31 @@ function RangeButtons({ options, value, onSelect }: { options: string[]; value: 
   );
 }
 
-function Tooltip({ text }: { text: string }) {
-  const [open, setOpen] = useState(false);
-  return (
-    <span className="relative inline-flex">
-      <button type="button" onClick={() => setOpen(!open)} className="text-[var(--muted)] hover:text-[var(--accent)] transition-colors ml-1.5">
-        <Info size={14} />
-      </button>
-      {open && (
-        <span className="absolute left-6 top-0 z-20 bg-[var(--ink)] text-white font-sans text-[12px] rounded-lg px-3 py-2 w-56 shadow-xl" style={{ lineHeight: 1.5 }}>
-          {text}
-        </span>
-      )}
-    </span>
-  );
-}
-
 function Step2() {
   const { data, updateData, setStep } = useWizard();
-  const canProceed = !!data.revenue_range;
-
-  return (
-    <div>
-      <h2 className="font-sans text-[26px] font-bold text-[var(--ink)] tracking-tight mb-1">Finanzen</h2>
-      <p className="font-sans text-[14px] text-[var(--muted)] mb-8">Wählen Sie die passenden Bereiche für Ihr Inserat.</p>
-
-      {/* Anon microcopy */}
-      <div className="flex items-center gap-2 bg-[var(--accent-light)] border border-[var(--accent)]/20 rounded-xl px-4 py-3 mb-6">
-        <span className="text-[16px]">🔒</span>
-        <p className="font-sans text-[12px] text-[var(--accent)] font-medium">
-          Für das Inserat wird pro Bereich ein Beispielbetrag gespeichert.
-        </p>
-      </div>
-
-      {/* Revenue */}
-      <div className="mb-7">
-        <div className="flex items-center mb-3">
-          <label className="font-sans text-[11px] font-bold text-[var(--muted)] uppercase tracking-wide">
-            Jahresumsatz <span className="text-red-400">*</span>
-          </label>
-          <Tooltip text="Gesamtumsatz vor Abzug aller Kosten (Bruttoumsatz). Grobe Angabe reicht." />
-        </div>
-        <RangeButtons
-          options={REVENUE_RANGES}
-          value={data.revenue_range}
-          onSelect={(v) => updateData({ revenue_range: v, annual_revenue: String(REVENUE_MIDPOINTS[v] ?? "") })}
-        />
-      </div>
-
-      {/* EBITDA */}
-      <div className="mb-7">
-        <div className="flex items-center mb-3">
-          <label className="font-sans text-[11px] font-bold text-[var(--muted)] uppercase tracking-wide">
-            Jährliches EBITDA
-          </label>
-          <Tooltip text="Betriebsergebnis vor Zinsen, Steuern und Abschreibungen." />
-        </div>
-        <RangeButtons
-          options={EBITDA_RANGES}
-          value={data.ebitda_range}
-          onSelect={(v) => updateData({ ebitda_range: v, ebitda: String(EBITDA_MIDPOINTS[v] ?? "") })}
-        />
-        <p className="font-sans text-[11px] text-[var(--muted)] mt-2">Optional · bei Unsicherheit frei lassen</p>
-      </div>
-
-      {/* Employees */}
-      <div className="mb-7">
-        <label className="font-sans text-[11px] font-bold text-[var(--muted)] uppercase tracking-wide block mb-3">Mitarbeiter</label>
-        <div className="flex flex-wrap gap-2">
-          {EMPLOYEES_RANGES.map((opt) => (
-            <button
-              key={opt}
-              type="button"
-              onClick={() => updateData({ employees: String(EMPLOYEES_MIDPOINTS[opt] ?? opt) })}
-              style={{ minHeight: 48 }}
-              className={`px-5 py-2 rounded-xl border-2 font-sans text-[14px] font-semibold transition-all ${
-                data.employees === String(EMPLOYEES_MIDPOINTS[opt] ?? opt)
-                  ? "border-[var(--accent)] bg-[var(--accent)] text-white"
-                  : "border-[var(--border)] bg-white text-[var(--ink)] hover:border-[var(--accent)] hover:bg-[var(--accent-light)]"
-              }`}
-            >
-              {opt}
-            </button>
-          ))}
-        </div>
-      </div>
-
-      {/* Reason for sale */}
-      <div className="mb-8">
-        <label className="font-sans text-[11px] font-bold text-[var(--muted)] uppercase tracking-wide block mb-3">Verkaufsgrund (optional)</label>
-        <div className="flex flex-wrap gap-2">
-          {REASON_CHIPS.map((chip) => (
-            <button
-              key={chip}
-              type="button"
-              onClick={() => updateData({ reason_for_sale: data.reason_for_sale === chip ? "" : chip })}
-              style={{ minHeight: 44 }}
-              className={`px-4 py-2 rounded-full border font-sans text-[13px] transition-all ${data.reason_for_sale === chip ? "bg-[var(--accent)] text-white border-[var(--accent)]" : "bg-white text-[var(--ink)] border-[var(--border)] hover:border-[var(--accent)]"}`}
-            >
-              {data.reason_for_sale === chip && "✓ "}{chip}
-            </button>
-          ))}
-        </div>
-      </div>
-
-      <div className="wizard-nav">
-        <div className="flex items-center justify-between">
-          <button onClick={() => setStep(1)} className="wizard-nav-back font-sans text-sm text-[var(--muted)] hover:text-[var(--ink)] transition-colors">← Zurück</button>
-          <button onClick={() => { trackStep(2, "finanzen"); setStep(3); }} disabled={!canProceed} className="wizard-nav-next flex items-center gap-2 bg-[var(--accent)] text-white font-sans font-semibold px-6 py-3 rounded-full hover:bg-[var(--accent-hover)] transition-colors disabled:opacity-40 disabled:cursor-not-allowed">
-            Weiter <ChevronRight size={16} />
-          </button>
-        </div>
-      </div>
-      <AnonBadge />
-    </div>
-  );
+  return <section className="fd-form">
+    <h2>Wie groß ist Ihr Betrieb?</h2>
+    <p>Wählen Sie, wenn bekannt, eine Größenordnung. Die Vorschau zeigt die gewählten Spannen.</p>
+    <fieldset><legend>Jahresumsatz ({data.country === "CH" ? "CHF" : "EUR"})</legend>
+      <RangeButtons options={[...REVENUE_RANGES,"Keine Angabe"]} value={data.revenue_range}
+        onSelect={(value) => updateData({revenue_range:value,annual_revenue:""})}/>
+    </fieldset>
+    <fieldset><legend>Beschäftigte</legend>
+      <RangeButtons options={[...EMPLOYEES_RANGES,"Keine Angabe"]} value={data.employees_range}
+        onSelect={(value) => updateData({employees_range:value,employees:""})}/>
+    </fieldset>
+    <fieldset><legend>Jährliches EBITDA (optional)</legend>
+      <p>Betriebsergebnis vor Zinsen, Steuern und Abschreibungen.</p>
+      <RangeButtons options={[...EBITDA_RANGES,"Keine Angabe"]} value={data.ebitda_range}
+        onSelect={(value) => updateData({ebitda_range:value,ebitda:""})}/>
+    </fieldset>
+    <fieldset><legend>Grund für die Übergabe (optional)</legend>
+      <RangeButtons options={REASON_CHIPS} value={data.reason_for_sale}
+        onSelect={(value) => updateData({reason_for_sale:data.reason_for_sale === value ? "" : value})}/>
+    </fieldset>
+    <div className="fd-actions"><button className="fd-button fd-button-outline" onClick={() => setStep(1)}>Zurück</button>
+      <button className="fd-button" onClick={() => {trackStep(2,"finanzen");setStep(3);}}>Weiter <ChevronRight size={16}/></button></div>
+  </section>;
 }
 
 // ── Step 3 — Titel & Preis ────────────────────────────────────────────────────
@@ -422,6 +295,30 @@ function Step3() {
   );
 }
 
+type SuggestedSuccessor = {id:string;title:string;budget:string;reasons:string[]};
+
+function Suggestions({category,country,region,operation}: {category:string;country:string;region:string;operation:string}) {
+  const [results,setResults] = useState<SuggestedSuccessor[] | null>(null);
+  const [unavailable,setUnavailable] = useState(false);
+  useEffect(() => {
+    const controller = new AbortController();
+    const params = new URLSearchParams({sector:category,country,region,operation});
+    fetch(`/api/nachfolge/empfehlungen?${params}`,{signal:controller.signal}).then(async (response) => {
+      if (!response.ok) throw new Error();
+      const data = await response.json();
+      setResults(data.matches);
+    }).catch(() => {if (!controller.signal.aborted) setUnavailable(true);});
+    return () => controller.abort();
+  },[category,country,region,operation]);
+  return <section className="fd-card fd-form" aria-live="polite">
+    <h3>Passende öffentliche Kaufgesuche</h3>
+    {unavailable ? <p>Die Vorschläge sind derzeit nicht verfügbar.</p> : !results ? <p>Vorschläge werden geladen.</p>
+      : !results.length ? <p>Derzeit passt kein öffentliches Gesuch zu Branche, Region und Übernahmeart. Sie können den Entwurf kostenlos sichern.</p>
+      : results.map((item) => <div key={item.id}><Link target="_blank" rel="noopener" className="fd-text-link" href={`/kaufgesuche/${item.id}`}>{item.title}</Link>
+        <p>{item.reasons.join(" ")}</p><p>{item.budget}</p></div>)}
+  </section>;
+}
+
 function Step4() {
   const { data, setStep, visibility, setVisibility, successor, updateData } = useWizard();
   return (
@@ -432,8 +329,8 @@ function Step4() {
         {[
           ["Branche", data.category, 1],
           ["Region", data.region || data.country, 1],
-          ["Beschäftigte", data.employees, 2],
-          ["Öffentlicher Jahresumsatz", data.annual_revenue, 2],
+          ["Beschäftigte", data.employees_range, 2],
+          ["Öffentliche Umsatzspanne", data.revenue_range, 2],
           ["Titel", data.title, 3],
           ["Wunschpreis", data.price_confidential ? "Auf Anfrage" : data.asking_price && Number(data.asking_price).toLocaleString("de-DE") + (data.country === "CH" ? " CHF" : " €"), 3],
         ].map(([label, value, target]) => (
@@ -451,7 +348,8 @@ function Step4() {
         <p>Bei Freigabe sind Titel, Beschreibung, Branche, Region, Teamgröße und die oben gezeigten Finanzangaben sichtbar. Firmenname, Stadt und Kontakt bleiben verborgen.</p>
         <p>Sehen Sie sich vor der Zahlung die <Link className="underline" href="/kaufgesuche" target="_blank" rel="noopener">aktuellen Kaufgesuche</Link> an. Wenn Sie keinen passenden Nachfolger sehen, können Sie den Entwurf kostenlos speichern.</p>
       </div>
-      <p>Im letzten Schritt benötigen Sie ein Konto. Erst bei Zahlungsbestätigung zahlen Sie einmalig 87 € für Ihr Inserat. Kein Abo, keine Provision.</p>
+      <Suggestions category={data.category} country={data.country} region={data.region} operation={data.type_of_operation}/>
+      <p className="mt-4">Im letzten Schritt benötigen Sie ein Konto. Erst bei Zahlungsbestätigung zahlen Sie einmalig 87 € für Ihr Inserat. Kein Abo, keine Provision.</p>
       <AnonBadge />
       <div className="wizard-nav mt-6">
         <button className="wizard-nav-back" onClick={() => setStep(3)}>← Zurück</button>
@@ -475,7 +373,7 @@ function Step5() {
     setError("");
     try {
       let id = listingId;
-      if (!id) {
+      {
         const response = await fetch("/api/listings",{
           method:"POST",headers:{"Content-Type":"application/json"},
           body:JSON.stringify({...data,images:[],draft_key:draftKey,successor_id:successor,

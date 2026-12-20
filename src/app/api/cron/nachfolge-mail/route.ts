@@ -1,3 +1,4 @@
+import { createHash } from "node:crypto";
 import { NextResponse } from "next/server";
 import { Resend } from "resend";
 import { privateDatabase } from "@/lib/firmadeal-db";
@@ -12,7 +13,7 @@ export async function GET(request:Request) {
   if (!db || !process.env.RESEND_API_KEY || process.env.VERCEL_ENV !== "production") return NextResponse.json({error:"configuration"},{status:503});
 
   // Anonymous submissions remain stored without sending mail to an unverified address.
-  const {data,error} = await db.from("firmadeal_mail_outbox").select("id,address,dedupe_key,account_id")
+  const {data,error} = await db.from("firmadeal_mail_outbox").select("id,dedupe_key,account_id")
     .eq("template","thread_notice").is("sent_at",null).gte("created_at",new Date(Date.now()-86400000).toISOString())
     .order("created_at").limit(15);
   if (error) return NextResponse.json({error:"storage"},{status:503});
@@ -23,16 +24,41 @@ export async function GET(request:Request) {
   for (const message of data ?? []) {
     if (!message.account_id) continue;
     const {data:account} = await db.auth.admin.getUserById(message.account_id);
-    if (!account.user?.email_confirmed_at || account.user.email !== message.address) continue;
+    if (!account.user?.email_confirmed_at || !account.user.email) continue;
     try {
       const result = await resend.emails.send({
-        from:"Firmadeal <noreply@firmadeal.de>",to:message.address,
+        from:"Firmadeal <noreply@firmadeal.de>",to:account.user.email,
         subject:"Neue Nachricht bei Firmadeal",
         text:"In Ihrem Firmadeal-Konto wartet eine neue Nachricht. Melden Sie sich an, um sie zu lesen: https://www.firmadeal.de/konto",
       },{idempotencyKey:message.dedupe_key});
       if (result.error) {failed++;continue;}
       const {error:markError} = await db.from("firmadeal_mail_outbox").update({sent_at:new Date().toISOString()}).eq("id",message.id);
       if (markError) failed++;
+      else sent++;
+    } catch {failed++;}
+  }
+  const {data:due,error:dueError} = await db.rpc("firmadeal_due_searches");
+  if (dueError) failed++;
+  for (const search of (due ?? []) as {user_id:string;filters:Record<string,unknown>;found_ids:string[]}[]) {
+    const {data:setting} = await db.from("firmadeal_searches").select("alert_frequency,alert_matches")
+      .eq("user_id",search.user_id).filter("filters","eq",JSON.stringify(search.filters)).maybeSingle();
+    if (!setting || setting.alert_frequency === "off") continue;
+    const {data:recipient} = await db.auth.admin.getUserById(search.user_id);
+    if (!recipient.user?.email_confirmed_at || !recipient.user.email) continue;
+    const {data:eligible} = await db.from("firmadeal_public_listings").select("id").in("id",search.found_ids);
+    const fresh = (eligible ?? []).map(item=>item.id).filter(id=>!setting.alert_matches.includes(id)).sort();
+    if (!fresh.length) continue;
+    const key = createHash("sha256").update(search.user_id + JSON.stringify(search.filters) + fresh.join()).digest("hex");
+    try {
+      const result = await resend.emails.send({
+        from:"Firmadeal <noreply@firmadeal.de>",to:recipient.user.email,subject:"Neue Treffer zu Ihrer gespeicherten Firmadeal-Suche",
+        text:"Für Ihre gespeicherte Suche gibt es neue öffentliche Angebote. Öffnen Sie Ihr Konto, um die Suche aufzurufen oder Hinweise abzubestellen: https://www.firmadeal.de/konto",
+      },{idempotencyKey:"search:"+key});
+      if (result.error) {failed++;continue;}
+      const {error:seenError} = await db.from("firmadeal_searches").update({
+        last_alert_at:new Date().toISOString(),alert_matches:[...setting.alert_matches,...fresh],
+      }).eq("user_id",search.user_id).filter("filters","eq",JSON.stringify(search.filters));
+      if (seenError) failed++;
       else sent++;
     } catch {failed++;}
   }

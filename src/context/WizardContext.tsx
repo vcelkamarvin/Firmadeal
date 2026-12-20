@@ -2,6 +2,7 @@
 
 import React, { createContext, useContext, useState, useEffect } from "react";
 import { takeCategory } from "@/lib/sellerHandoff";
+import { sectors } from "@/lib/firmadeal-taxonomy";
 import { WizardData } from "@/lib/types";
 
 const DRAFT_KEY = "firmadeal_wizard_draft";
@@ -50,6 +51,7 @@ const defaultData: WizardData = {
   annual_revenue: "",
   ebitda: "",
   employees: "",
+  employees_range: "",
   revenue_range: "",
   ebitda_range: "",
   plan: "",
@@ -82,7 +84,8 @@ export function WizardProvider({ children }: { children: React.ReactNode }) {
     if (initialized.current) return;
     initialized.current = true;
     setRestored(true);
-    const category = takeCategory();
+    const candidate = new URLSearchParams(location.search).get("sector");
+    const category = takeCategory() || (candidate && sectors.includes(candidate) ? candidate : null);
     try {
       const incoming = new URLSearchParams(location.search);
       const raw = sessionStorage.getItem(SESSION_KEY) || localStorage.getItem(DRAFT_KEY);
@@ -115,7 +118,7 @@ export function WizardProvider({ children }: { children: React.ReactNode }) {
           setStep(_step);
         }
       } else if (category) {
-        setData({ ...defaultData, category });
+        setData((previous) => ({...previous,category}));
       }
     } catch {
       // Corrupt draft — ignore and start fresh

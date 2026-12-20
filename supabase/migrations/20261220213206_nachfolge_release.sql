@@ -42,11 +42,14 @@ create unique index firmadeal_listing_draft_key on public.listings(user_id, draf
 alter table public.listings add column if not exists successor_id uuid references public.firmadeal_successors on delete set null;
 alter table public.listings add column if not exists checkout_session_id text;
 alter table public.listings add column if not exists paid_at timestamptz;
+alter table public.listings add column if not exists revenue_range text;
+alter table public.listings add column if not exists employees_range text;
+alter table public.listings add column if not exists ebitda_range text;
 
 create view public.firmadeal_public_listings with (security_barrier = true) as
 select id, title, description, category, region, country, type_of_operation,
   case when price_confidential is not true then asking_price end as asking_price,
-  employees, annual_revenue, created_at, updated_at
+  employees_range, revenue_range, created_at, updated_at
 from public.listings where status = 'active' and visibility = 'public'
   and approved_at is not null and is_example is not true
   and (plan_expires_at is null or plan_expires_at > now());
@@ -155,8 +158,7 @@ begin
   else
     insert into public.firmadeal_messages(thread_id,author_id,body) values(thread,p_actor,p_body);
     insert into public.firmadeal_mail_outbox(dedupe_key,account_id,address,template)
-    select 'thread:' || thread, id, email, 'thread_notice' from auth.users
-    where id = (case when p_actor = buyer then l.user_id else buyer end) and email_confirmed_at is not null;
+    values('thread:' || thread, case when p_actor = buyer then l.user_id else buyer end,'','thread_notice');
   end if;
   return thread;
 end $$;
@@ -238,3 +240,72 @@ $$;
 
 revoke all on function public.firmadeal_atlas() from public;
 grant execute on function public.firmadeal_atlas() to anon,authenticated,service_role;
+
+alter table public.firmadeal_searches add column alert_frequency text not null default 'off'
+  check (alert_frequency in ('off','daily','weekly'));
+alter table public.firmadeal_searches add column last_alert_at timestamptz;
+alter table public.firmadeal_searches add column alert_matches uuid[] not null default '{}';
+
+create function public.firmadeal_due_searches()
+returns table(user_id uuid, filters jsonb, found_ids uuid[])
+language sql stable set search_path = '' as $$
+  select s.user_id,s.filters,matched.ids
+  from public.firmadeal_searches s
+  cross join lateral (
+    select array_agg(item.id order by item.id) ids from (
+      select l.id from public.firmadeal_public_listings l
+      where l.type_of_operation in ('vollstaendige_uebertragung','unternehmensuebertragung','anteilsuebertragung','unternehmensverpachtung')
+        and not(l.id=any(s.alert_matches))
+        and (nullif(s.filters->>'q','') is null or l.title ilike '%' || (s.filters->>'q') || '%'
+          or l.description ilike '%' || (s.filters->>'q') || '%')
+        and (nullif(s.filters->>'sector','') is null or l.category=s.filters->>'sector')
+        and (nullif(s.filters->>'region','') is null or
+          (case s.filters->>'region' when 'Ganz Deutschland' then l.country='DE'
+            when 'Österreich' then l.country='AT' when 'Schweiz' then l.country='CH'
+            else l.country='DE' and l.region=s.filters->>'region' end))
+        and (s.filters->>'max' is null or nullif(s.filters->>'region','') is null or
+          (l.asking_price <= (s.filters->>'max')::bigint and l.type_of_operation in ('vollstaendige_uebertragung','unternehmensuebertragung')))
+      order by l.updated_at desc,l.id
+      limit 25
+    ) item
+  ) matched
+  where matched.ids is not null and s.alert_frequency in ('daily','weekly')
+    and (s.last_alert_at is null or s.last_alert_at <= now() -
+      (case s.alert_frequency when 'weekly' then interval '7 days' else interval '24 hours' end))
+  order by coalesce(s.last_alert_at,s.created_at)
+  limit 15
+$$;
+
+revoke all on function public.firmadeal_due_searches() from public, anon, authenticated;
+grant execute on function public.firmadeal_due_searches() to service_role;
+
+create function public.firmadeal_monthly_report(p_begin timestamptz, p_end timestamptz)
+returns table(paid bigint, gross bigint, partial_refunds bigint, full_refunds bigint,
+  published bigint, introductions bigint, conversations bigint, mature_paid bigint, mature_converted bigint)
+language sql stable set search_path = '' as $$
+  with orders as (
+    select p.listing_id,p.amount,p.status,p.created_at
+    from public.payments p where p.created_at >= p_begin and p.created_at < p_end
+  ), matured as (
+    select o.*
+    from orders o where o.created_at <= now()-interval '30 days' and o.amount > 0 and o.status='completed'
+  )
+  select
+    (select count(distinct listing_id) from orders where amount > 0 and status='completed'),
+    (select coalesce(sum(amount),0) from orders where status in ('completed','partially_refunded','refunded')),
+    (select count(*) from orders where status='partially_refunded'),
+    (select count(*) from orders where status='refunded'),
+    (select count(*) from public.listings where approved_at >= p_begin and approved_at < p_end),
+    (select count(*) from public.firmadeal_threads where created_at >= p_begin and created_at < p_end),
+    (select count(*) from public.firmadeal_threads t where t.created_at >= p_begin and t.created_at < p_end
+      and exists(select 1 from public.firmadeal_messages m where m.thread_id=t.id and m.author_id<>t.initiator_id)),
+    (select count(distinct listing_id) from matured),
+    (select count(distinct listing_id) from matured o where exists (
+      select 1 from public.firmadeal_threads t
+      join public.firmadeal_messages m on t.id=m.thread_id and m.author_id<>t.initiator_id
+      where t.listing_id=o.listing_id and t.created_at >= o.created_at and m.created_at <= o.created_at+interval '30 days'
+    ))
+$$;
+
+revoke all on function public.firmadeal_monthly_report(timestamptz,timestamptz) from public,anon,authenticated;
+grant execute on function public.firmadeal_monthly_report(timestamptz,timestamptz) to service_role;

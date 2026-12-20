@@ -15,7 +15,7 @@ export async function POST(request:Request) {
   try {event = stripe.webhooks.constructEvent(await request.text(),signature,secret);}
   catch {return NextResponse.json({error:"signature"},{status:400});}
   const key = process.env.STRIPE_SECRET_KEY ?? "";
-  if (event.livemode !== /^(sk|rk)_live_/.test(key) || event.livemode && process.env.VERCEL_ENV === "preview") {
+  if (event.livemode !== /^(sk|rk)_live_/.test(key) || event.livemode && process.env.VERCEL_ENV === "preview" || !event.livemode && process.env.VERCEL_ENV === "production") {
     return NextResponse.json({error:"environment"},{status:400});
   }
   const db = privateDatabase();

@@ -39,7 +39,31 @@ export function CompareBusinesses({ rows, children }: {rows: Business[]; childre
       {picks.map((item) => <th key={item.id}><Link href={`/listings/${item.id}`}>{item.title}</Link></th>)}</tr></thead><tbody>
       <tr><th>Region</th>{picks.map((item) => <td key={item.id}>{item.region || item.country}</td>)}</tr>
       <tr><th>Branche</th>{picks.map((item) => <td key={item.id}>{item.category}</td>)}</tr>
-      <tr><th>Beschäftigte</th>{picks.map((item) => <td key={item.id}>{item.employees ?? "Keine Angabe"}</td>)}</tr>
+      <tr><th>Beschäftigte</th>{picks.map((item) => <td key={item.id}>{item.employees_range ?? "Keine Angabe"}</td>)}</tr>
       <tr><th>Kaufpreis</th>{picks.map((item) => <td key={item.id}>{item.asking_price === null ? "Auf Anfrage" : money(item.asking_price,item.country === "CH" ? "CHF" : "EUR")}</td>)}</tr>
       </tbody></table></section>}</>;
+}
+
+export function SearchAlert({href,frequency}: {href:string;frequency:string}) {
+  const [value,setValue] = useState(frequency);
+  const [pending,setPending] = useState(false);
+  const [status,setStatus] = useState("");
+  async function change(next:string) {
+    setPending(true);
+    setStatus("");
+    try {
+      const result = await fetch("/api/nachfolge/suchen",{method:"PATCH",headers:{"Content-Type":"application/json"},
+        body:JSON.stringify({href,frequency:next})});
+      if (!result.ok) throw new Error();
+      setValue(next);
+      setStatus("Einstellung gespeichert.");
+    } catch {setStatus("Die Einstellung konnte nicht gespeichert werden.");}
+    finally {setPending(false);}
+  }
+  return <label>Hinweise per E-Mail
+    <select value={value} onChange={(e)=>change(e.target.value)} disabled={pending}>
+      <option value="off">Aus</option><option value="daily">Täglich bei neuen Treffern</option><option value="weekly">Wöchentlich bei neuen Treffern</option>
+    </select>
+    {status && <small role="status">{status}</small>}
+  </label>;
 }

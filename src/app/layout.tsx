@@ -54,7 +54,7 @@ export const metadata: Metadata = {
     locale: "de_DE",
     type: "website",
     images: [{
-      url: "https://www.firmadeal.de/opengraph-image.png",
+      url: "https://www.firmadeal.de/opengraph-image",
       width: 1200,
       height: 630,
       alt: "Firmadeal — Unternehmensnachfolge, den richtigen Nachfolger finden",
@@ -64,13 +64,13 @@ export const metadata: Metadata = {
     card: "summary_large_image",
     title: "Firmadeal.de — Unternehmensnachfolge: den richtigen Nachfolger finden",
     description: "Ihr Lebenswerk in die richtigen Hände. Diskret den passenden Nachfolger finden — ohne Makler, 0 % Provision.",
-    images: ["https://www.firmadeal.de/opengraph-image.png"],
+    images: ["https://www.firmadeal.de/opengraph-image"],
   },
   metadataBase: new URL("https://www.firmadeal.de"),
   icons: {
-    icon: [{ url: "/favicon.svg", type: "image/svg+xml" }],
+    icon: [{ url: "/favicon.svg", type: "image/svg+xml" }, { url: "/firmadeal/symbol-32.png", sizes: "32x32" }],
     shortcut: "/favicon.svg",
-    apple: "/favicon.svg",
+    apple: "/firmadeal/symbol-180.png",
   },
 };
 
@@ -97,7 +97,7 @@ export default function RootLayout({
     "@type": "Organization",
     name: "Firmadeal.de",
     url: "https://www.firmadeal.de",
-    logo: "https://www.firmadeal.de/logo.png",
+    logo: "https://www.firmadeal.de/firmadeal/logo.svg",
     description: "Marktplatz für Unternehmensnachfolge in DACH — Nachfolger finden, Unternehmen übergeben und übernehmen, ohne Provision.",
     contactPoint: {
       "@type": "ContactPoint",

@@ -20,16 +20,11 @@ export async function POST(request:Request) {
     return NextResponse.json({error:"Bitte prüfen Sie Titel, Branche, Land und Übergabeart."},{status:400});
   }
 
-  if (draftKey) {
-    const {data:existing,error} = await db.from("listings").select("id").eq("user_id",user.id).eq("draft_key",draftKey).maybeSingle();
-    if (error) return NextResponse.json({error:"Der Entwurf konnte derzeit nicht geladen werden."},{status:503});
-    if (existing) return NextResponse.json({id:existing.id});
-  }
   const shortRegion = boundedText(data.region,80);
   const successor = typeof data.successor_id === "string" && uuid.test(data.successor_id)
     ? await db.from("firmadeal_public_successors").select("id").eq("id",data.successor_id).maybeSingle()
     : null;
-  const {data:listing,error} = await db.from("listings").insert({
+  const values = {
     user_id:user.id,draft_key:draftKey,status:"draft",type_of_operation:type,country,category,title,
     description:boundedText(data.description,5000),
     city:boundedText(data.city,120),region:country === "DE" && regions.includes(shortRegion) ? shortRegion : null,
@@ -37,6 +32,9 @@ export async function POST(request:Request) {
     asking_price:optionalInt(data.asking_price,1_000_000_000),
     price_confidential:data.price_confidential === true,
     annual_revenue:optionalInt(data.annual_revenue,10_000_000_000),
+    revenue_range:boundedText(data.revenue_range,30) || null,
+    employees_range:boundedText(data.employees_range,30) || null,
+    ebitda_range:boundedText(data.ebitda_range,30) || null,
     ebitda:Number.isSafeInteger(data.ebitda) && Math.abs(data.ebitda) <= 10_000_000_000 ? data.ebitda : null,
     employees:optionalInt(data.employees,1_000_000),
     founded_year:optionalInt(data.founded_year,new Date().getFullYear(),1800),
@@ -49,7 +47,19 @@ export async function POST(request:Request) {
     visibility:data.visibility === "public" && data.confirm_public === true && !successor?.data ? "public" : "private",
     successor_id:successor?.data?.id ?? null,
     show_phone:false,is_example:false,
-  }).select("id").single();
+  };
+  if (draftKey) {
+    const {data:existing,error} = await db.from("listings").select("id,paid_at").eq("user_id",user.id).eq("draft_key",draftKey).maybeSingle();
+    if (error) return NextResponse.json({error:"Der Entwurf konnte derzeit nicht geladen werden."},{status:503});
+    if (existing?.paid_at) return NextResponse.json({id:existing.id});
+    if (existing) {
+      const updated = await db.from("listings").update(values).eq("id",existing.id).eq("user_id",user.id)
+        .is("paid_at",null).select("id").maybeSingle();
+      if (updated.error) return NextResponse.json({error:"Änderungen konnten nicht gespeichert werden."},{status:503});
+      return NextResponse.json({id:existing.id});
+    }
+  }
+  const {data:listing,error} = await db.from("listings").insert(values).select("id").single();
   if (error?.code === "23505" && draftKey) {
     const {data:existing} = await db.from("listings").select("id").eq("user_id",user.id).eq("draft_key",draftKey).maybeSingle();
     if (existing) return NextResponse.json({id:existing.id});

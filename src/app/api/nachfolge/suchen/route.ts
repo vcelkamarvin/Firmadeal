@@ -17,3 +17,19 @@ export async function POST(request: Request) {
   },{onConflict:"user_id,filters",ignoreDuplicates:true});
   return NextResponse.json(error ? {error:"storage"} : {ok:true}, {status:error ? 503 : 200});
 }
+
+export async function PATCH(request:Request) {
+  const user = await confirmedUser();
+  const db = privateDatabase();
+  if (!user) return NextResponse.json({error:"auth"}, {status:401});
+  if (!db) return NextResponse.json({error:"storage"}, {status:503});
+  const data = await request.json().catch(() => null);
+  const href = safeReturn(typeof data?.href === "string" ? data.href : "", "/listings");
+  const url = new URL(href,"https://www.firmadeal.de");
+  if (url.pathname !== "/listings" || !["off","daily","weekly"].includes(data?.frequency)) return NextResponse.json({error:"invalid"}, {status:400});
+  const safeFilters = {...filters(Object.fromEntries(url.searchParams)),page:1};
+  const {data:updated,error} = await db.from("firmadeal_searches").update({alert_frequency:data.frequency})
+    .eq("user_id",user.id).filter("filters","eq",JSON.stringify(safeFilters)).select("user_id").maybeSingle();
+  return NextResponse.json(error ? {error:"storage"} : updated ? {ok:true} : {error:"missing"},
+    {status:error ? 503 : updated ? 200 : 404});
+}

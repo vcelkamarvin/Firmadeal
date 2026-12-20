@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { redirect } from "next/navigation";
+import { SearchAlert } from "@/components/firmadeal/MarketActions";
 import SignOut from "@/components/firmadeal/SignOut";
 import { AccountAction } from "@/components/firmadeal/Contact";
 import { BusinessCard } from "@/components/firmadeal/Market";
@@ -20,7 +21,7 @@ export default async function Page({searchParams}: {searchParams:Promise<{paymen
   const [profile,threads,searches,stars,owned] = await Promise.all([
     db.from("firmadeal_successors").select("id,visibility,confirmed_at").eq("user_id",user.id).maybeSingle(),
     db.from("firmadeal_threads").select("id,shared_title,state,created_at").or(`owner_id.eq.${user.id},buyer_id.eq.${user.id}`).order("created_at",{ascending:false}).limit(40),
-    db.from("firmadeal_searches").select("filters").eq("user_id",user.id).order("created_at",{ascending:false}).limit(40),
+    db.from("firmadeal_searches").select("filters,alert_frequency").eq("user_id",user.id).order("created_at",{ascending:false}).limit(40),
     db.from("firmadeal_favourites").select("listing_id").eq("user_id",user.id).order("created_at",{ascending:false}).limit(24),
     db.from("listings").select("id,title,status,visibility,paid_at,approved_at,successor_id,category,country,region,type_of_operation,asking_price").eq("user_id",user.id).order("updated_at",{ascending:false}).limit(40),
   ]);
@@ -46,13 +47,18 @@ export default async function Page({searchParams}: {searchParams:Promise<{paymen
           </article>)}
         <Link className="fd-button fd-button-outline" href="/sell">Betrieb vorbereiten</Link>
       </section><section className="fd-card fd-form"><h2 className="fd-small-title">Mein Kaufgesuch</h2>
-        {profile.data ? <><p>{profile.data.visibility === "public" && Date.now() - new Date(profile.data.confirmed_at).getTime() < 90*86400000 ? "Öffentlich sichtbar" : "Privat oder abgelaufen"}</p>
+        {profile.data ? <>{Date.now()-new Date(profile.data.confirmed_at).getTime() >= 60*86400000 &&
+          <p>Bestätigen Sie Ihre Suche, wenn Ihre Kriterien weiterhin gelten.</p>}<p>{profile.data.visibility === "public" && Date.now() - new Date(profile.data.confirmed_at).getTime() < 90*86400000 ? "Öffentlich sichtbar" : "Privat oder abgelaufen"}</p>
           <Link className="fd-button fd-button-outline" href="/kaeufer">Bearbeiten und Aktivität bestätigen</Link>
           {profile.data.visibility === "public" && <AccountAction endpoint="/api/nachfolge/profil" method="DELETE" label="Gesuch privat stellen" completion="Ihr Gesuch ist nicht mehr öffentlich."/>}</>
           : <Link className="fd-button fd-button-outline" href="/kaeufer">Kaufgesuch anlegen</Link>}
         <h2 className="fd-small-title">Gespeicherte Suchen</h2>
-        {searches.data?.length ? searches.data.map(({filters}) => <Link className="fd-text-link" key={JSON.stringify(filters)} href={searchHref("/listings",filters as Filters)}>
-          {[filters.q,filters.sector,filters.region].filter(Boolean).join(" · ") || "Alle Unternehmen"}</Link>) : <p>Sie können Ihre Kriterien im Unternehmenskatalog speichern.</p>}
+        {searches.data?.length ? searches.data.map(({filters,alert_frequency}) => {
+          const href = searchHref("/listings",filters as Filters);
+          return <div key={href} className="fd-form"><Link className="fd-text-link" href={href}>
+            {[filters.q,filters.sector,filters.region].filter(Boolean).join(" · ") || "Alle Unternehmen"}</Link>
+            <SearchAlert href={href} frequency={alert_frequency}/></div>;
+        }) : <p>Sie können Ihre Kriterien im Unternehmenskatalog speichern.</p>}
       </section></div>
       <section className="fd-card fd-form"><h2 className="fd-small-title">Nachrichten</h2>
         {threads.error ? <p>Die Nachrichten konnten nicht geladen werden.</p> : !threads.data?.length ? <p>Sie haben noch keine Nachrichten.</p> : threads.data.map((item) =>

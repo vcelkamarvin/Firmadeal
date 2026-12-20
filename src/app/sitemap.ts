@@ -1,4 +1,5 @@
 import type { MetadataRoute } from "next";
+import { guides } from "@/data/firmadeal/guides";
 import { publicDatabase } from "@/lib/firmadeal-db";
 
 const origin = "https://www.firmadeal.de";
@@ -10,6 +11,7 @@ export const dynamic = "force-dynamic";
 export default async function sitemap():Promise<MetadataRoute.Sitemap> {
   if (process.env.VERCEL_ENV === "preview") return [];
   const entries:MetadataRoute.Sitemap = pages.map(path => ({url:origin+path}));
+  entries.push(...Object.keys(guides).map(key=>({url:`${origin}/nachfolge-ratgeber/${key}`,lastModified:"2026-12-20"})));
   const db = publicDatabase();
   if (!db) return entries;
   const tables = [
