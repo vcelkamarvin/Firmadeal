@@ -383,15 +383,19 @@
   .fd-valuation-scale-range,.fd-valuation-scale-dot { animation: none; }
 }
 
-.fd-funding-banks { display: grid; grid-template-columns: repeat(4,minmax(0,1fr)); gap: 12px; }
+.fd-funding-banks { display: grid; grid-template-columns: repeat(5,minmax(0,1fr)); gap: 12px; }
 .fd-bank-card { height: 100%; display: grid; grid-template-columns: minmax(0,1fr) auto; gap: 10px 6px; align-items: end; padding: 18px; }
 .fd-bank-card:hover { border-color: #606060; }
 .fd-bank-mark { grid-column: 1 / -1; height: 43px; display: flex; align-items: center; }
 .fd-bank-mark img { width: auto; height: auto; max-width: 128px; max-height: 43px; object-fit: contain; }
 .fd-bank-card h3 { font-size: 17px; }
 .fd-bank-card span { font-size: 13px; color: var(--fd-muted); overflow-wrap: anywhere; }
+.fd-funding-disclosure { margin-top: 14px; font-size: 13px; }
 #finanzierungsbedarf { scroll-margin-top: 20px; }
-@media (max-width: 850px) {
+@media (max-width: 1060px) {
+  .fd-funding-banks { grid-template-columns: repeat(3,minmax(0,1fr)); }
+}
+@media (max-width: 690px) {
   .fd-funding-banks { grid-template-columns: repeat(2,minmax(0,1fr)); }
 }
 @media (max-width: 360px) {
