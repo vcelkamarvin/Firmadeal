@@ -36,7 +36,7 @@ export default async function Page({params}: {params:Promise<{id:string}>}) {
         <p>Die Suchkriterien stammen von der betreffenden Person. Die E-Mail-Adresse wurde bestätigt.</p>}
     </article><aside className="fd-card fd-form">
       <h2 className="fd-small-title">Betrieb vorschlagen</h2>
-      {usePreviewSuccessors ? <PreviewProposal/> : mine ? <Link className="fd-button fd-button-outline" href="/kaeufer">Gesuch bearbeiten</Link>
+      {usePreviewSuccessors ? <PreviewProposal id={id}/> : mine ? <Link className="fd-button fd-button-outline" href="/kaeufer">Gesuch bearbeiten</Link>
         : choices?.length ? <Contact successor={id} choices={choices}/>
         : <><p>Sie können einen anonymen Entwurf für diese Person vorbereiten. Die Anfrage bestätigen Sie separat.</p>
           <Link className="fd-button" href={`/sell?nachfolger=${id}`}>Vorschlag vorbereiten</Link>
