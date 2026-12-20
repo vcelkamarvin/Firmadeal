@@ -4,6 +4,8 @@ import { notFound } from "next/navigation";
 import { budget, getSuccessor, roles, successorTitle } from "@/lib/firmadeal-catalog";
 import { confirmedUser, privateDatabase } from "@/lib/firmadeal-db";
 import { uuid } from "@/lib/firmadeal-input";
+import { PreviewProposal } from "@/components/firmadeal/PreviewProposal";
+import { usePreviewSuccessors } from "@/lib/firmadeal-preview-successors";
 import { Contact } from "@/components/firmadeal/Contact";
 
 export const dynamic = "force-dynamic";
@@ -13,7 +15,7 @@ export default async function Page({params}: {params:Promise<{id:string}>}) {
   if (!uuid.test(id)) notFound();
   const item = await getSuccessor(id);
   if (!item) notFound();
-  const viewer = await confirmedUser();
+  const viewer = usePreviewSuccessors ? null : await confirmedUser();
   const db = privateDatabase();
   const ownProfile = viewer && db ? await db.from("firmadeal_successors").select("id").eq("user_id",viewer.id).maybeSingle() : null;
   const mine = ownProfile?.data?.id === id;
@@ -30,10 +32,11 @@ export default async function Page({params}: {params:Promise<{id:string}>}) {
         <div><dt>Branche</dt><dd>{item.sector}</dd></div><div><dt>Region</dt><dd>{item.region}</dd></div>
         <div><dt>{item.role === "lease" ? "Pacht pro Monat" : "Budget"}</dt><dd>{budget(item)}</dd></div>
         <div><dt>Zeithorizont</dt><dd>{item.months ? `Bis ${item.months} Monate` : "Noch offen"}</dd></div>
-      </dl><p>Die Suchkriterien stammen von der betreffenden Person. Die E-Mail-Adresse wurde bestätigt.</p>
+      </dl>{item.motivation ? <><h2>Pläne für die Übernahme</h2><p>{item.motivation}</p></> :
+        <p>Die Suchkriterien stammen von der betreffenden Person. Die E-Mail-Adresse wurde bestätigt.</p>}
     </article><aside className="fd-card fd-form">
       <h2 className="fd-small-title">Betrieb vorschlagen</h2>
-      {mine ? <Link className="fd-button fd-button-outline" href="/kaeufer">Gesuch bearbeiten</Link>
+      {usePreviewSuccessors ? <PreviewProposal id={id}/> : mine ? <Link className="fd-button fd-button-outline" href="/kaeufer">Gesuch bearbeiten</Link>
         : choices?.length ? <Contact successor={id} choices={choices}/>
         : <><p>Sie können einen anonymen Entwurf für diese Person vorbereiten. Die Anfrage bestätigen Sie separat.</p>
           <Link className="fd-button" href={`/sell?nachfolger=${id}`}>Vorschlag vorbereiten</Link>

@@ -8,6 +8,8 @@ import { uuid } from "@/lib/firmadeal-input";
 import { listingPhotos } from "@/lib/firmadeal-photos";
 import { sectorOverview } from "@/lib/firmadeal-sectors";
 import { BusinessPhoto } from "@/components/firmadeal/BusinessPhoto";
+import { PreviewProposal } from "@/components/firmadeal/PreviewProposal";
+import { findPreviewOffer } from "@/lib/firmadeal-preview-offers";
 import { AccountAction, Contact } from "@/components/firmadeal/Contact";
 
 export const dynamic = "force-dynamic";
@@ -73,8 +75,10 @@ export default async function Page({params,searchParams}: {
         <Link className="fd-text-link" href={`/listings/archiv?sector=${encodeURIComponent(item.category)}`}>Weitere frühere Inserate der Branche ansehen</Link>
       </aside> : <aside className="fd-card fd-form fd-company-contact" id="kontakt">
         <h2 className="fd-small-title">Kontakt aufnehmen</h2>
-        <Contact listing={id} signedIn={Boolean(user)} resume={query.kontakt==="1"}/>
-        <AccountAction endpoint="/api/nachfolge/merken" payload={{id}} label="Betrieb merken" completion="Betrieb vorgemerkt." forward={`/listings/${id}`}/>
+        {findPreviewOffer(id) ? <PreviewProposal id={id} question/> : <>
+          <Contact listing={id} signedIn={Boolean(user)} resume={query.kontakt==="1"}/>
+          <AccountAction endpoint="/api/nachfolge/merken" payload={{id}} label="Betrieb merken" completion="Betrieb vorgemerkt." forward={`/listings/${id}`}/>
+        </>}
       </aside>}
       <div className="fd-form fd-company-description">
         {item.description&&<article className="fd-card fd-prose"><h2>Über den Betrieb</h2><p>{item.description}</p></article>}

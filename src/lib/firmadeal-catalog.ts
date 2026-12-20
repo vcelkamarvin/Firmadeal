@@ -1,3 +1,5 @@
+import { previewSuccessor, previewSuccessors, usePreviewSuccessors } from "@/lib/firmadeal-preview-successors";
+import { findPreviewOffer, previewBusinesses } from "@/lib/firmadeal-preview-offers";
 import { money } from "@/lib/firmadeal-format";
 export { money };
 import { publicDatabase } from "@/lib/firmadeal-db";
@@ -31,7 +33,7 @@ export type Business = {
 export type Successor = {
   id: string; role: keyof typeof roles; sector: string; region: string; profession: string;
   years: number | null; months: number | null; budget_min: number | null; budget_max: number | null;
-  currency: string; confirmed_at: string;
+  currency: string; confirmed_at: string; motivation?:string;
 };
 
 export const pageSize = 12;
@@ -54,6 +56,7 @@ export function successorTitle(s: Successor) {
 }
 
 export async function listSuccessors(f: Filters, limit = pageSize) {
+  if (usePreviewSuccessors) return previewSuccessors(f,limit);
   const db = publicDatabase();
   if (!db) return { rows: [] as Successor[], count: 0, error: true };
   let request = db.from("firmadeal_public_successors").select(successors, { count: "exact" });
@@ -70,6 +73,7 @@ export async function listSuccessors(f: Filters, limit = pageSize) {
 }
 
 export async function listBusinesses(f: Filters, limit = pageSize, archived = false) {
+  if (usePreviewSuccessors && !archived) return previewBusinesses(f,limit);
   const db = publicDatabase();
   if (!db) return { rows: [] as Business[], count: 0, error: true };
   const transferTypes = ["vollstaendige_uebertragung", "unternehmensuebertragung", "anteilsuebertragung", "unternehmensverpachtung"];
@@ -91,6 +95,8 @@ export async function listBusinesses(f: Filters, limit = pageSize, archived = fa
 }
 
 export async function getBusiness(id: string, includeArchive=false): Promise<Business | null> {
+  const preview = findPreviewOffer(id);
+  if (preview) return preview;
   const db = publicDatabase();
   if (!db) return null;
   const { data } = await db.from("firmadeal_public_listings").select(businesses).eq("id", id).maybeSingle();
@@ -100,7 +106,8 @@ export async function getBusiness(id: string, includeArchive=false): Promise<Bus
   return archive ? {...archive,archived:true} as Business : null;
 }
 
-export async function getSuccessor(id: string) {
+export async function getSuccessor(id: string): Promise<Successor | null> {
+  if (usePreviewSuccessors) return previewSuccessor(id);
   const { data } = await publicDatabase()?.from("firmadeal_public_successors").select(successors).eq("id", id).maybeSingle() ?? {};
   return (data as Successor | null) ?? null;
 }
