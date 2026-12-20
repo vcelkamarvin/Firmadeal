@@ -35,7 +35,7 @@ export function Funding() {
     const need = n("price")+n("expenses")+n("investment")+n("buffer")-n("cash")-n("confirmed");
     setResult({need,base:monthlyPayment(Math.max(0,need),n("rate"),n("months")),stress:monthlyPayment(Math.max(0,need),n("rate")+2,n("months"))});
   }
-  return <form className="fd-card fd-form" onSubmit={calculate}><h2 className="fd-small-title">Finanzierungsbedarf berechnen</h2>
+  return <form className="fd-card fd-form" id="finanzierungsbedarf" onSubmit={calculate}><h2 className="fd-small-title">Finanzierungsbedarf berechnen</h2>
     <div className="fd-field-row">{Object.entries({price:"Kaufpreis",expenses:"Nebenkosten",investment:"Nötige Investitionen",buffer:"Betriebliche Reserve",cash:"Eigenmittel",confirmed:"Bereits zugesagte Finanzierung"}).map(([name,label]) => <label key={name}>{label} (€)<input name={name} type="number" min={0} required={name === "price"}/></label>)}</div>
     <div className="fd-field-row"><label>Jahreszins (%)<input name="rate" type="number" min={0} step={.01} max={100} required/></label><label>Laufzeit in Monaten<input name="months" type="number" min={1} max={480} required/></label></div>
     <button className="fd-button">Finanzierungsszenario berechnen</button>

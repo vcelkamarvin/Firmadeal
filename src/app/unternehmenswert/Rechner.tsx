@@ -19,8 +19,9 @@ export default function Rechner({ initialBranche, initialRegion, hideHero, compa
   const sector = getBranche(slug);
   const region = REGIONEN.find(r => r.name === initialRegion);
   const category = categoryBySlug[slug];
-  const amount = Number(input.replaceAll(".", ""));
-  const valid = /^(?:\d+|\d{1,3}(?:\.\d{3})+)$/.test(input) && amount > 0 && Number.isSafeInteger(amount * 8);
+  const formatted = input.replace(/,00$/,"").replace(/[\u00a0\u202f]/g," ");
+  const amount = Number(formatted.replace(/[. ]/g,""));
+  const valid = /^(?:\d+|\d{1,3}(?:\.\d{3})+|\d{1,3}(?: \d{3})+)$/.test(formatted) && amount > 0 && Number.isSafeInteger(amount * 8);
   const base = amount * (region?.f ?? 1);
   const ready = sector && valid;
   const panel = compact ? "min-w-0" : "min-w-0 rounded-2xl bg-white p-5 sm:p-8 shadow-sm";
@@ -46,7 +47,20 @@ export default function Rechner({ initialBranche, initialRegion, hideHero, compa
         {ready ? <strong key={slug+input}>{euro(base*sector.m[0])} – {euro(base*sector.m[1])}</strong>
           : <p>{input&&!valid ? "Bitte geben Sie einen positiven Betrag in ganzen Euro ein." : "Nach Eingabe erscheint hier Ihre Wertspanne."}</p>}
       </div>
-      <p>Orientierung anhand von Branchenfaktoren. Schulden, Bargeld und Immobilien fließen hier nicht ein.</p>
+      <div className="fd-valuation-scale" aria-hidden="true">
+        <svg viewBox="0 0 360 28" preserveAspectRatio="none">
+          <path d="M7 14H353" className="fd-valuation-scale-track"/>
+          {[7,93.5,180,266.5,353].map(x=><line key={x} x1={x} x2={x} y1="10" y2="18" className="fd-valuation-scale-tick"/>)}
+          {ready && <g key={slug+input}>
+            <line x1={7 + 346*sector.m[0]/sector.m[1]} x2="353" y1="14" y2="14" className="fd-valuation-scale-range" pathLength="1"/>
+            <circle cx={7 + 346*sector.m[0]/sector.m[1]} cy="14" r="4" className="fd-valuation-scale-dot"/>
+            <circle cx="353" cy="14" r="4" className="fd-valuation-scale-dot"/>
+          </g>}
+        </svg>
+        <span>0 €</span>{ready && <span>{euro(base*sector.m[1])}</span>}
+      </div>
+      {ready && <p className="fd-valuation-method">{number.format(sector.m[0])}–{number.format(sector.m[1])} × EBITDA laut Branchenmodell</p>}
+      <p>Schulden, Bargeld und Immobilien fließen hier nicht ein.</p>
       <Link href="/unternehmenswert/szenario">Mit eigenen Szenarien weiterrechnen →</Link>
     </div>
   </div>;

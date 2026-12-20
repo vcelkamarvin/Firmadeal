@@ -4,5 +4,12 @@
     "product": "https://www.figma.com/design/Bn9fKRiG4FWR2gXvzZwEhw"
   },
   "photos": [],
-  "homepageGraphic": "Native SVG Karte und Kennzahlen für die 16 Bundesländer"
+  "homepageGraphic": "Native SVG Karte und Kennzahlen für die 16 Bundesländer",
+  "bankMarks": {
+    "deutsche-bank": "https://www.deutsche-bank.de/etc/designs/db-eccs-pws-pwcc/assets/favicon.svg",
+    "dz-bank": "https://www.dzbank.de/content/dam/zentrale_dateien/logos/dzbank-logo.svg",
+    "commerzbank": "https://www.commerzbank.de/ms/media/favicons/CB-2022-Ribbon_RGB.svg",
+    "unicredit": "https://www.unicreditgroup.eu/etc/designs/unicreditgroupn/img/static/logoHiRes.png",
+    "bayernlb": "https://www.bayernlb.de/internet/media/ir/technik_2/images_6/images_mdg/logos_3/blb_logo_portale_gross_201109_mn.svg"
+  }
 }
