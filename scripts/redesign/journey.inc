@@ -113,7 +113,7 @@ with sync_playwright() as pw:
   nxt()
   assert "zum Verkauf" in p.locator("form input").first.input_value()
   p.locator('form input').first.fill('Fiktiver Familienbetrieb')
-  p.locator("form summary").click()
+  p.locator("form summary").first.click()
   assert not p.locator('form input').nth(1).input_value()
   p.locator('form input').nth(3).fill('7654321')
   p.locator('textarea').fill('Dieser fiktive Familienbetrieb steht zur Übergabe bereit.')
