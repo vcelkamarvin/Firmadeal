@@ -19,7 +19,7 @@ async function setup() {
       plan_expires_at timestamptz,title text,description text,category text,region text,country text,
       type_of_operation text,price_confidential boolean,asking_price bigint,employees integer,
       annual_revenue bigint,created_at timestamptz,updated_at timestamptz,plan text,plan_price integer,
-      stripe_customer_id text);
+      stripe_customer_id text, images text[]);
     create table public.buyer_leads(email text,name text,buyer_type text,branchen text[],regionen text[],
       budget_min bigint,budget_max bigint,note text,source text);
     create table public.payments(id uuid default gen_random_uuid(),user_id uuid,listing_id uuid,stripe_session_id text unique,
@@ -39,7 +39,7 @@ async function setup() {
     grant usage on schema auth to service_role;
 
   `);
-  for (const name of ["20261220215738_nachfolge_release","20261220221008_lock_down_marketplace"]) {
+  for (const name of ["20261220215738_nachfolge_release","20261220221008_lock_down_marketplace","20261220223606_business_photos"]) {
     await db.exec(await readFile(new URL(`../supabase/migrations/${name}.sql`,import.meta.url),"utf8"));
   }
   return db;
@@ -78,15 +78,22 @@ test("durable submissions, explicit public visibility, one paid entitlement and 
     assert.equal((await query("select state from firmadeal_threads"))[0].state,"accepted");
 
     await query("update firmadeal_successors set confirmed_at=now()-interval '91 days' where id=$1",[profile.id]);
+    const originalPhotos = ["https://storage.example.invalid/listing-images/betrieb.jpg"];
+    await query("update listings set images=$2 where id=$1",[listing,originalPhotos]);
+    assert.deepEqual(await query("select images from firmadeal_public_listings"),[]);
     await query("update listings set status='active',visibility='public',approved_at=now() where id=$1",[listing]);
     const [business] = await query("select * from firmadeal_public_listings");
     assert.equal(business.asking_price,null);
+    assert.deepEqual(business.images,originalPhotos);
     assert.equal(Object.hasOwn(business,"user_id"),false);
     assert.equal((await query("select * from firmadeal_atlas()")).length,16);
     await query("insert into firmadeal_searches(user_id,filters,alert_frequency) values($1,'{}','daily')",[buyer]);
     assert.deepEqual((await query("select found_ids from firmadeal_due_searches()"))[0]?.found_ids,[listing]);
     await query("update firmadeal_searches set alert_matches=array[$1::uuid] where user_id=$2",[listing,buyer]);
     assert.equal((await query("select * from firmadeal_due_searches()")).length,0);
+    await query("update listings set plan_expires_at=now()-interval '1 second' where id=$1",[listing]);
+    assert.deepEqual(await query("select images from firmadeal_public_listings"),[]);
+    await query("update listings set plan_expires_at=now()+interval '1 day' where id=$1",[listing]);
     await db.exec("set role anon");
     assert.equal((await query("select * from firmadeal_public_successors")).length,0);
     assert.equal((await query("select * from firmadeal_public_listings")).length,1);

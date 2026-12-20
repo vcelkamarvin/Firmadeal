@@ -1,25 +1,41 @@
+"use client";
+
 import Link from "next/link";
-import { ArrowUpRight, Menu } from "lucide-react";
-import { BrandMark } from "./Market";
+import { usePathname } from "next/navigation";
+import { Menu } from "lucide-react";
+import { useRef } from "react";
 
 const links = [
-  ["/kaufgesuche", "Nachfolger finden"],
-  ["/listings", "Unternehmen"],
-  ["/nachfolge-atlas", "Nachfolge-Atlas"],
-  ["/unternehmenswert", "Unternehmenswert"],
+  { href:"/", label:"Unternehmen" },
+  { href:"/kaufgesuche", label:"Kaufgesuche" },
+  { href:"/nachfolge-atlas", label:"Deutschlandkarte" },
 ];
 
 export default function Header() {
+  const pathname = usePathname();
+  const menu = useRef<HTMLDetailsElement>(null);
+  const closeMenu = () => {if(menu.current) menu.current.open=false;};
+  const active = (href:string) => href==="/" ? pathname==="/" || pathname.startsWith("/listings") : pathname.startsWith(href);
+
   return <header className="fd-header">
     <div className="fd-wrap fd-header-inner">
-      <Link href="/" className="fd-brand" aria-label="Firmadeal Startseite"><BrandMark/>Firmadeal<span>.</span></Link>
-      <nav className="fd-main-nav" aria-label="Hauptnavigation">{links.map(([href,label]) => <Link key={href} href={href}>{label}</Link>)}</nav>
-      <div className="fd-header-actions"><Link href="/dashboard">Mein Konto</Link>
-        <Link className="fd-button" href="/sell">Betrieb einreichen <ArrowUpRight size={16}/></Link></div>
-      <details className="fd-menu"><summary aria-label="Menü öffnen"><Menu size={24}/></summary><nav aria-label="Mobile Hauptnavigation">
-        {links.map(([href,label]) => <Link key={href} href={href}>{label}</Link>)}
-        <Link href="/dashboard">Mein Konto</Link><Link href="/sell" className="fd-button">Betrieb einreichen</Link>
-      </nav></details>
+      <Link href="/" className="fd-brand" aria-label="Firmadeal Startseite" onClick={closeMenu}>Firmadeal</Link>
+      <nav className="fd-main-nav" aria-label="Marktplatz">
+        {links.map(({href,label})=><Link key={href} href={href} aria-current={active(href) ? "page" : undefined}>{label}</Link>)}
+      </nav>
+      <div className="fd-header-actions"><Link href="/konto">Mein Konto</Link>
+        <Link className="fd-button" href="/unternehmen-verkaufen">Unternehmen anbieten</Link>
+      </div>
+      <div className="fd-header-mobile">
+        <Link className="fd-button" href="/unternehmen-verkaufen" onClick={closeMenu}>Anbieten</Link>
+        <details ref={menu} className="fd-menu">
+          <summary aria-label="Menü öffnen"><Menu size={23}/></summary>
+          <nav aria-label="Mobile Navigation">
+            {links.map(({href,label})=><Link key={href} href={href} onClick={closeMenu} aria-current={active(href) ? "page" : undefined}>{label}</Link>)}
+            <Link href="/konto" onClick={closeMenu}>Mein Konto</Link>
+          </nav>
+        </details>
+      </div>
     </div>
   </header>;
 }

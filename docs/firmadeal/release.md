@@ -53,8 +53,12 @@ Podnikové jednotky 2024 vycházejí z úplné ověřené tabulky 16 zemí v [Bu
 
 ## Značka
 
-Zvolený směr Fortführung používá lesní zelenou, kresbu znaku F a měděný akcent. Šířka ochranné zóny je alespoň čtvrtina znaku, minimum 16 px. Světlou variantu používejte na tmavém podkladu a jednobarevnou při černobílém tisku. Pro web je typografie Geist Sans s Arial jako zálohou. Exporty jsou v `public/firmadeal`, favicon v `public/favicon.svg`. Editovatelné soubory a přesné obrazové prompty v `brand-assets.json`. Tři snímky stojí dohromady 1,5 zahrnutého kreditu.
+Hlavní značka je samostatný slovní logotyp Firmadeal v písmu Geist. Doplňkový geometrický symbol se používá pro favicon a aplikační ikonu. Šířka ochranné zóny je alespoň čtvrtina výšky značky, minimum symbolu je 16 px. Světlou variantu používejte na tmavém podkladu a jednobarevnou při černobílém tisku. Pro web je typografie Geist Sans s Arial jako zálohou. Exporty jsou v `public/firmadeal`, favicon v `public/favicon.svg`. Editovatelné soubory a přesné obrazové prompty v `brand-assets.json`. Tři snímky stojí dohromady 1,5 zahrnutého kreditu.
 
 Der Nachfolge-Mail-Job verwendet einen neu angelegten Production-Wert für `CRON_SECRET`. Der Wert ist nur in Vercel gespeichert. Synthetische Daten werden nicht per E-Mail verschickt.
 
 Konečnou jednorázovou cenu 87 € potvrdil provozovatel. AGB, ceník a souhrn objednávky zobrazují celkovou cenu. Stripe nadále zadává 8 700 centů.
+
+Úvodní stránka začíná skutečnými nabídkami a jejich vyhledáváním. Interaktivní mapa vedle katalogu odděluje nabídky Firmadealu od odhadů předání. Uložení návrhu nevolá Stripe. Autorizovaná stránka `/einreichen/[id]` před platbou zobrazuje náhled, viditelnost, dostupné poptávky, průběh služby a konečnou cenu. Veřejný postup Attività24 posloužil jako zdroj pro rozdělení náhledu, soukromí a publikace na jednotlivé kroky.
+
+Srovnání spolkových zemí používá mapu BKG, odhad IfM 2026–2030 a [podnikový registr za rok 2024](https://dserver.bundestag.de/btd/21/075/2107502.pdf). Fotografie schválených firem pocházejí ze stávajícího úložiště inzerátů. Tři původní snímky z příkladů tvoří samostatný oborový přehled pro prázdný katalog. Fotografie se nepřidávají k nabídkám bez snímku. Přehledy oborů se vybírají podle kategorie a neobsahují tvrzení o konkrétním podniku.

@@ -15,3 +15,14 @@ export const states = ["Schleswig-Holstein", "Hamburg", "Niedersachsen", "Bremen
   "Mecklenburg-Vorpommern", "Sachsen", "Sachsen-Anhalt", "Thüringen"];
 export const regions = ["Ganz Deutschland", ...states, "Österreich", "Schweiz"];
 
+
+import type { OperationType } from "@/lib/types";
+
+export const saleTypes:Record<OperationType,string> = {
+  vollstaendige_uebertragung:"Gesamtes Unternehmen verkaufen",
+  unternehmensuebertragung:"Unternehmen ohne Immobilie verkaufen",
+  anteilsuebertragung:"Anteile verkaufen",
+  unternehmensverpachtung:"Betrieb verpachten",
+  gewerbeimmobilie:"Gewerbeimmobilie verkaufen",
+  immobilienvermietung:"Gewerbefläche vermieten",
+};

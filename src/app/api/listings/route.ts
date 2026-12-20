@@ -1,9 +1,10 @@
 import { NextResponse } from "next/server";
 import { confirmedUser, privateDatabase } from "@/lib/firmadeal-db";
 import { boundedText, optionalInt, uuid } from "@/lib/firmadeal-input";
-import { regions } from "@/lib/firmadeal-taxonomy";
+import { REGIONS_BY_COUNTRY } from "@/lib/types";
+import { saleTypes } from "@/lib/firmadeal-taxonomy";
 
-const operations = ["vollstaendige_uebertragung","unternehmensuebertragung","gewerbeimmobilie","anteilsuebertragung","unternehmensverpachtung","immobilienvermietung"];
+
 
 export async function POST(request:Request) {
   const user = await confirmedUser();
@@ -15,8 +16,9 @@ export async function POST(request:Request) {
   const category = boundedText(data?.category,80);
   const type = boundedText(data?.type_of_operation,60);
   const country = boundedText(data?.country,2);
+  const listingId = typeof data?.listing_id === "string" && uuid.test(data.listing_id) ? data.listing_id : null;
   const draftKey = typeof data?.draft_key === "string" && uuid.test(data.draft_key) ? data.draft_key : null;
-  if (!title || !category || !operations.includes(type) || !["DE","AT","CH"].includes(country)) {
+  if (!title || !category || !Object.hasOwn(saleTypes,type) || !["DE","AT","CH"].includes(country)) {
     return NextResponse.json({error:"Bitte prüfen Sie Titel, Branche, Land und Übergabeart."},{status:400});
   }
 
@@ -27,7 +29,7 @@ export async function POST(request:Request) {
   const values = {
     user_id:user.id,draft_key:draftKey,status:"draft",type_of_operation:type,country,category,title,
     description:boundedText(data.description,5000),
-    city:boundedText(data.city,120),region:country === "DE" && regions.includes(shortRegion) ? shortRegion : null,
+    city:boundedText(data.city,120),region:REGIONS_BY_COUNTRY[country]?.includes(shortRegion) ? shortRegion : null,
     company_name:boundedText(data.company_name,160) || null,
     asking_price:optionalInt(data.asking_price,1_000_000_000),
     price_confidential:data.price_confidential === true,
@@ -48,10 +50,12 @@ export async function POST(request:Request) {
     successor_id:successor?.data?.id ?? null,
     show_phone:false,is_example:false,
   };
-  if (draftKey) {
-    const {data:existing,error} = await db.from("listings").select("id,paid_at").eq("user_id",user.id).eq("draft_key",draftKey).maybeSingle();
+  if (listingId || draftKey) {
+    const request = db.from("listings").select("id,paid_at").eq("user_id",user.id);
+    const {data:existing,error} = await (listingId ? request.eq("id",listingId) : request.eq("draft_key",draftKey!)).maybeSingle();
     if (error) return NextResponse.json({error:"Der Entwurf konnte derzeit nicht geladen werden."},{status:503});
     if (existing?.paid_at) return NextResponse.json({id:existing.id});
+    if (listingId && !existing) return NextResponse.json({error:"Entwurf nicht gefunden."},{status:404});
     if (existing) {
       const updated = await db.from("listings").update(values).eq("id",existing.id).eq("user_id",user.id)
         .is("paid_at",null).select("id").maybeSingle();
