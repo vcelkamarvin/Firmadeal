@@ -5,6 +5,7 @@ import { ArrowDown, ArrowRight } from "lucide-react";
 import { BusinessCard, SearchFields, SuccessorCard } from "@/components/firmadeal/Market";
 import MarketMap from "@/components/firmadeal/MarketMap";
 import { BusinessPhoto } from "@/components/firmadeal/BusinessPhoto";
+import FundingInstitutions from "@/components/firmadeal/FundingInstitutions";
 import { SaleGuide } from "@/components/firmadeal/SaleGuide";
 import Rechner from "@/app/unternehmenswert/Rechner";
 import { sectorOverview } from "@/lib/firmadeal-sectors";
@@ -87,5 +88,6 @@ export default async function HomePage({searchParams}: {searchParams:Promise<Que
         </div>}
     </section>
     <SaleGuide/>
+    <FundingInstitutions/>
   </div>;
 }

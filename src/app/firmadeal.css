@@ -370,3 +370,30 @@
   .fd-home-calculator-result strong, .fd-count-track > div, .fd-start-map .fd-map-current { animation: none; }
   .fd-germany-shapes path { transition: none; }
 }
+
+.fd-valuation-scale { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); margin-top: 10px; font-size: 11px; color: #bcbcbc; }
+.fd-valuation-scale svg { display: block; grid-column: 1 / -1; width: 100%; height: 28px; overflow: visible; }
+.fd-valuation-scale span:last-child:not(:first-of-type) { justify-self: end; }
+.fd-valuation-scale-track, .fd-valuation-scale-tick { stroke: #797979; stroke-width: 1; }
+.fd-valuation-scale-range { stroke: #fff; stroke-width: 3; stroke-linecap: round; stroke-dasharray: 1; animation: fd-draw-valuation .6s cubic-bezier(.2,.7,.25,1) both; }
+.fd-valuation-scale-dot { fill: #fff; animation: fd-result-appear .2s .3s both; }
+.fd-home-calculator-result .fd-valuation-method { margin-top: 11px; color: #fff; }
+@keyframes fd-draw-valuation { from { stroke-dashoffset: 1; } to { stroke-dashoffset: 0; } }
+@media (prefers-reduced-motion: reduce) {
+  .fd-valuation-scale-range,.fd-valuation-scale-dot { animation: none; }
+}
+
+.fd-funding-banks { display: grid; grid-template-columns: repeat(4,minmax(0,1fr)); gap: 12px; }
+.fd-bank-card { height: 100%; display: grid; grid-template-columns: minmax(0,1fr) auto; gap: 10px 6px; align-items: end; padding: 18px; }
+.fd-bank-card:hover { border-color: #606060; }
+.fd-bank-mark { grid-column: 1 / -1; height: 43px; display: flex; align-items: center; }
+.fd-bank-mark img { width: auto; height: auto; max-width: 128px; max-height: 43px; object-fit: contain; }
+.fd-bank-card h3 { font-size: 17px; }
+.fd-bank-card span { font-size: 13px; color: var(--fd-muted); overflow-wrap: anywhere; }
+#finanzierungsbedarf { scroll-margin-top: 20px; }
+@media (max-width: 850px) {
+  .fd-funding-banks { grid-template-columns: repeat(2,minmax(0,1fr)); }
+}
+@media (max-width: 360px) {
+  .fd-funding-banks { grid-template-columns: minmax(0,1fr); }
+}
