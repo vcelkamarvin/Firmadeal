@@ -40,7 +40,7 @@ Stávající regionálně-oborové URL ocenění zůstávají dostupné. Z nové
 1. `npm ci`, `npm run lint`, `npm run typecheck`, `npm test`, `npm run build`.
 2. Aditivní migrace `20261220215738_nachfolge_release.sql` připraví projekce, běžné operace a tabulky. Zkontrolujte anonymní projekci a počet stávajících záznamů pouze souhrnně.
 3. Preview ze stejného GitHub repozitáře. Citlivé cesty ověřujte v izolovaném prostředí. Pro reálné platby a e-maily jsou nutná samostatná sandboxová oprávnění.
-4. Po nasazení ověřte, že produkční alias odpovídá commitu. Migrace `20261220220000_lock_down_marketplace.sql` omezuje staré přístupy a musí následovat ihned po přechodu na nový backend.
+4. Po nasazení ověřte, že produkční alias odpovídá commitu. Migrace `20261220221008_lock_down_marketplace.sql` omezuje staré přístupy a musí následovat ihned po přechodu na nový backend.
 5. Rollback aplikace preferuje opravený předchozí kód se stejnou projekcí. Starý deployment spoléhá na původní široká oprávnění a po druhé migraci je vhodný jen jako dočasná nouzová vrstva bez kompletního katalogu a checkoutu. Obnova nesmí odstranit nové objednávky.
 
 ## Atlas
@@ -53,6 +53,8 @@ Podnikové jednotky 2024 vycházejí z úplné ověřené tabulky 16 zemí v [Bu
 
 ## Značka
 
-Zvolený směr Fortführung používá lesní zelenou, kresbu znaku F a měděný akcent. Šířka ochranné zóny je alespoň čtvrtina znaku, minimum 16 px. Světlou variantu používejte na tmavém podkladu a jednobarevnou při černobílém tisku. Pro web je typografie Helvetica Neue s Arial jako zálohou. Exporty jsou v `public/firmadeal`, favicon v `public/favicon.svg`. Editovatelné soubory a přesné obrazové prompty v `brand-assets.json`. Tři snímky stojí dohromady 1,5 zahrnutého kreditu.
+Zvolený směr Fortführung používá lesní zelenou, kresbu znaku F a měděný akcent. Šířka ochranné zóny je alespoň čtvrtina znaku, minimum 16 px. Světlou variantu používejte na tmavém podkladu a jednobarevnou při černobílém tisku. Pro web je typografie Geist Sans s Arial jako zálohou. Exporty jsou v `public/firmadeal`, favicon v `public/favicon.svg`. Editovatelné soubory a přesné obrazové prompty v `brand-assets.json`. Tři snímky stojí dohromady 1,5 zahrnutého kreditu.
 
 Der Nachfolge-Mail-Job verwendet einen neu angelegten Production-Wert für `CRON_SECRET`. Der Wert ist nur in Vercel gespeichert. Synthetische Daten werden nicht per E-Mail verschickt.
+
+Konečnou jednorázovou cenu 87 € potvrdil provozovatel. AGB, ceník a souhrn objednávky zobrazují celkovou cenu. Stripe nadále zadává 8 700 centů.

@@ -17,7 +17,7 @@
   menu, nav, output, ruby, section, summary,
   time, mark, audio, video,
   input, textarea, select, button, optgroup, option {
-    font-family: 'Helvetica Neue', Helvetica, Arial, sans-serif !important;
+    font-family: var(--font-sans) !important;
   }
 }
 
@@ -56,12 +56,12 @@
   --surface: #ffffff;
   --surface2: var(--neutral-100);
   --ink:     var(--neutral-900);
-  --muted:   var(--neutral-400);
+  --muted:   #56635c;
   --border:  var(--neutral-200);
   --green:   var(--green-500);
   --red:     var(--danger);
 
-  --font-sans: 'Helvetica Neue', Helvetica, Arial, sans-serif;
+  --font-sans: var(--font-geist-sans, Arial), Helvetica, sans-serif;
   --font-mono: 'SF Mono', 'Cascadia Code', Consolas, 'Courier New', monospace;
 
   /* Spacing scale */
@@ -81,11 +81,11 @@
 
 *, *::before, *::after {
   box-sizing: border-box;
-  font-family: 'Helvetica Neue', Helvetica, Arial, sans-serif !important;
+  font-family: var(--font-sans) !important;
 }
 
 input, select, textarea, button {
-  font-family: 'Helvetica Neue', Helvetica, Arial, sans-serif;
+  font-family: var(--font-sans);
 }
 
 /* Safari iOS: font-size >= 16px prevents viewport zoom on focus */

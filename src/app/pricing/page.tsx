@@ -25,8 +25,8 @@ const FEATURES: string[] = [
 const FAQ: { q: string; a: string }[] = [
   { q: "Welche Angaben brauche ich?", a: "Für die ersten drei Schritte benötigen Sie Branche, Umsatzspanne und einen Titel für Ihr Inserat." },
   { q: "Wie kann ich meine Firma diskret inserieren?", a: "Bei einem freigegebenen Inserat sind Titel, Beschreibung, Branche, Region und die gezeigten Kennzahlen sichtbar. Firmenname und Kontaktdaten werden separat behandelt." },
-  { q: "Warum 87 € zahlen, wenn nexxt change kostenlos ist?", a: "Bei nexxt change können Sie kostenlos inserieren. Firmadeal ist eine weitere Möglichkeit, Ihr Unternehmen ohne Makler zum Verkauf anzubieten. Hier zahlen Sie einmalig 87 € pro Inserat, ohne Abo und ohne Verkaufsprovision." },
-  { q: "Gibt es ein Abo oder versteckte Kosten?", a: "Nein. Sie zahlen einmalig 87 € — kein Abo, keine Verlängerung, keine Provision auf den Verkaufspreis." },
+  { q: "Warum 87 € zahlen, wenn nexxt change kostenlos ist?", a: "Bei nexxt change können Sie kostenlos inserieren. Firmadeal ist eine weitere Möglichkeit, Ihr Unternehmen ohne Makler zum Verkauf anzubieten. Die Einreichung kostet einmalig 87 € Gesamtpreis pro Betrieb." },
+  { q: "Gibt es ein Abo oder versteckte Kosten?", a: "Sie zahlen einmalig 87 € Gesamtpreis. Dafür gibt es kein Abo und keine Verkaufsprovision." },
   { q: "Warum sehe ich nur wenige öffentliche Inserate?", a: "Die Suche zeigt ausschließlich freigegebene Angebote. Privat gespeicherte Entwürfe bleiben im Konto." },
 ];
 
@@ -62,15 +62,8 @@ export default function PricingPage() {
 
         {/* HEADER */}
         <section className="fp-hero">
-          <div className="fp-wrap" style={{ textAlign: "center" }}>
-            <span className="fp-eyebrow">Preise · Transparent</span>
-            <h1 className="fp-h1">Vertrauliche Einreichung — <em>einmalig 87 €</em></h1>
-            <p className="fp-sub">Kein Abo, keine Provision auf den Verkaufspreis. Der Firmenname ist optional.</p>
-            <div className="fp-pills">
-              <span className="fp-pill"><CheckIcon /> 0 % Provision</span>
-              <span className="fp-pill"><CheckIcon /> Kein Abo</span>
-              <span className="fp-pill"><CheckIcon /> Firmenname optional</span>
-            </div>
+          <div className="fp-wrap">
+            <h1 className="fp-h1">Vertrauliche Einreichung</h1>
           </div>
         </section>
 
@@ -78,13 +71,9 @@ export default function PricingPage() {
         <section className="fp-wrap fp-grid">
           <div className="fp-card">
             <span className="fp-card-label">Vertrauliche Einreichung</span>
-            <div className="fp-price"><span className="fp-amount">87 €</span><span className="fp-once">einmalig</span></div>
-            <p className="fp-price-note">Einmalzahlung · Kein Abo · Keine versteckten Kosten</p>
-            <div className="fp-tags">
-              {["Einmalzahlung", "Kein Abo", "0 % Provision"].map((p) => (
-                <span key={p} className="fp-tag">{p}</span>
-              ))}
-            </div>
+            <div className="fp-price"><span className="fp-amount">87 €</span><span className="fp-once">einmaliger Gesamtpreis</span></div>
+            <p className="fp-price-note">Gesamtpreis einschließlich gegebenenfalls anfallender Umsatzsteuer.</p>
+
             <ul className="fp-features">
               {FEATURES.map((f) => (
                 <li key={f}><span className="fp-check"><CheckIcon /></span>{f}</li>
@@ -164,38 +153,26 @@ export default function PricingPage() {
 }
 
 const cssString = `
-.fp{--a:#1a3329;--cta:var(--accent);--cta-h:var(--accent-hover);--g50:#f2faf5;--g100:#e8f5ed;--g400:#6dbf87;--g700:#2d5a3d;--bg:#fafaf8;--ink:#141414;--muted:#777;--n600:#555;--border:#e7e7e3;background:var(--bg);color:var(--ink);}
+.fp{--a:#1a3329;--cta:var(--accent);--cta-h:var(--accent-hover);--g50:#f2faf5;--g100:#e8f5ed;--g400:#6dbf87;--g700:#2d5a3d;--bg:var(--fd-paper);--ink:var(--fd-ink);--muted:var(--fd-muted);--n600:#555;--border:var(--fd-rule);background:var(--bg);color:var(--ink);}
 .fp *{box-sizing:border-box;}
-.fp h1,.fp h2,.fp h3{font-weight:700;letter-spacing:-0.035em;line-height:1.05;color:var(--a);margin:0;}
+.fp h1,.fp h2,.fp h3{font-weight:700;letter-spacing:-0.035em;line-height:1.05;color:var(--ink);margin:0;}
 .fp-wrap{max-width:1080px;margin:0 auto;padding:0 28px;}
-.fp-eyebrow{font-size:12px;font-weight:700;letter-spacing:.16em;text-transform:uppercase;color:var(--cta);}
 .fp-hero{padding:54px 0 30px;position:relative;overflow:hidden;}
-.fp-hero::before{content:"";position:absolute;top:-160px;left:50%;transform:translateX(-50%);width:620px;height:420px;border-radius:50%;background:radial-gradient(circle,var(--g50),transparent 70%);animation:fp-drift 16s ease-in-out infinite;}
-@keyframes fp-drift{0%,100%{transform:translateX(-50%) scale(1);}50%{transform:translateX(-50%) scale(1.08);}}
 .fp-h1{font-size:clamp(28px,4vw,46px);margin:14px 0 14px;position:relative;}
-.fp-h1 em{font-style:normal;color:var(--cta);}
-.fp-sub{font-size:clamp(15px,1.6vw,18px);color:var(--n600);max-width:540px;margin:0 auto 22px;line-height:1.55;}
-.fp-pills{display:flex;gap:9px;flex-wrap:wrap;justify-content:center;}
-.fp-pill{display:inline-flex;align-items:center;gap:7px;background:#fff;border:1px solid var(--border);border-radius:100px;padding:8px 15px;font-size:13px;font-weight:600;color:var(--a);}
-.fp-pill svg{width:14px;height:14px;color:var(--cta);}
 .fp-grid{display:grid;grid-template-columns:1fr 340px;gap:22px;align-items:start;padding-top:30px;padding-bottom:60px;}
 @media(max-width:880px){.fp-grid{grid-template-columns:1fr;}}
-.fp-card{background:#fff;border:2px solid var(--a);border-radius:22px;padding:34px;box-shadow:0 24px 60px -28px rgba(13,31,23,.4);}
+.fp-card{background:#fff;border:1px solid var(--border);border-radius:22px;padding:clamp(20px,4vw,34px);}
 .fp-card-label{font-size:11px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:var(--muted);}
-.fp-price{display:flex;align-items:baseline;gap:8px;margin:14px 0 4px;}
+.fp-price{display:flex;align-items:baseline;flex-wrap:wrap;gap:8px;margin:14px 0 4px;}
 .fp-amount{font-size:60px;font-weight:700;color:var(--ink);letter-spacing:-0.04em;line-height:1;font-variant-numeric:tabular-nums;}
 .fp-once{font-size:15px;color:var(--muted);}
 .fp-price-note{font-size:12px;color:var(--muted);margin-bottom:20px;}
-.fp-tags{display:flex;flex-wrap:wrap;gap:7px;margin-bottom:22px;}
-.fp-tag{font-size:11px;font-weight:700;color:#fff;background:var(--a);padding:6px 12px;border-radius:100px;}
 .fp-features{list-style:none;padding:0;margin:0 0 26px;display:flex;flex-direction:column;gap:11px;}
 .fp-features li{display:flex;align-items:flex-start;gap:10px;font-size:14px;color:var(--ink);line-height:1.45;}
 .fp-check{flex-shrink:0;width:20px;height:20px;border-radius:50%;background:var(--g100);color:var(--g700);display:flex;align-items:center;justify-content:center;margin-top:1px;}
 .fp-check svg{width:12px;height:12px;}
-.fp-cta{display:block;text-align:center;width:100%;background:var(--cta);color:#fff;font-weight:700;font-size:15px;padding:16px;border-radius:14px;border:none;cursor:pointer;text-decoration:none;position:relative;overflow:hidden;transition:background .18s,transform .15s;}
+.fp-cta{display:block;text-align:center;width:100%;background:var(--cta);color:#fff;font-weight:700;font-size:15px;padding:16px;border-radius:999px;border:none;cursor:pointer;text-decoration:none;position:relative;overflow:hidden;transition:background .18s,transform .15s;}
 .fp-cta:hover{background:var(--cta-h);transform:translateY(-1px);}
-.fp-cta::after{content:"";position:absolute;top:0;left:0;width:36%;height:100%;background:linear-gradient(100deg,transparent,rgba(255,255,255,.4),transparent);animation:fp-sheen 5s ease-in-out infinite;pointer-events:none;}
-@keyframes fp-sheen{0%{transform:translateX(-160%) skewX(-18deg);}55%,100%{transform:translateX(280%) skewX(-18deg);}}
 .fp-side{display:flex;flex-direction:column;gap:16px;}
 .fp-side-box{background:#fff;border:1px solid var(--border);border-radius:18px;padding:22px;}
 .fp-side-h{font-size:15px;margin-bottom:4px;}
@@ -215,7 +192,7 @@ const cssString = `
 .fp-faq-a{font-size:14px;color:var(--n600);line-height:1.6;padding:0 0 20px;display:none;}
 .fp-faq-item.open .fp-faq-a{display:block;}
 .fp-faq-item.open .fp-ic{transform:rotate(45deg);}
-.fp-news{background:linear-gradient(165deg,#1a3329,#0d1f17);padding:54px 0;}
+.fp-news{background:var(--a);padding:54px 0;}
 .fp-news-h{color:#fff;font-size:22px;margin-bottom:8px;}
 .fp-news-p{color:rgba(255,255,255,.6);font-size:14px;margin-bottom:22px;line-height:1.5;}
 .fp-news-form{display:flex;gap:11px;}
@@ -226,5 +203,4 @@ const cssString = `
 .fp-news-warn{color:#fbbf24;font-size:12px;margin-top:10px;}
 .fp-news-err{color:#f87171;font-size:12px;margin-top:10px;}
 .fp-news-foot{color:rgba(255,255,255,.35);font-size:11px;margin-top:20px;}
-@media(prefers-reduced-motion:reduce){.fp-hero::before,.fp-cta::after{animation:none!important;}}
 `;
