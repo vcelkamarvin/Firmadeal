@@ -6,10 +6,10 @@ import { listingPhotos } from "@/lib/firmadeal-photos";
 import { BusinessPhoto } from "./BusinessPhoto";
 import { SaveSearch, CompareBusinesses } from "./MarketActions";
 
-export function BusinessCard({ item }: {item: Business}) {
+export function BusinessCard({ item, tile=false }: {item: Business;tile?:boolean}) {
   const currency = item.country === "CH" ? "CHF" : "EUR";
   const [cover] = listingPhotos(item.images);
-  return <article className={`fd-card fd-result${cover ? " fd-business-result" : ""}`}>
+  return <article className={`fd-card fd-result${cover ? " fd-business-result" : ""}${tile ? " fd-start-business" : ""}`}>
     {cover ? <Link href={`/listings/${item.id}`} aria-label={`Angebot öffnen: ${item.title}`}>
       <BusinessPhoto src={cover} alt=""/>
     </Link> : <div className="fd-card-icon"><MapPin size={20}/></div>}

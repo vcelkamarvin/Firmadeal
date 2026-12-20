@@ -5,9 +5,9 @@ import type { AtlasRegion } from "@/lib/firmadeal-atlas";
 
 const axes = [
   {key:"units",label:"Unternehmen",x:155,y:21,anchor:"middle"},
-  {key:"transfers",label:"Übergaben",x:252,y:125,anchor:"middle"},
+  {key:"transfers",label:"Übergaben",x:261,y:108,anchor:"middle"},
   {key:"rate",label:"Je 1.000",x:155,y:240,anchor:"middle"},
-  {key:"microShare",label:"Kleinstbetriebe",x:56,y:125,anchor:"middle"},
+  {key:"microShare",label:"Kleinstbetriebe",x:48,y:108,anchor:"middle"},
 ] as const;
 const centerX = 155;
 const centerY = 130;

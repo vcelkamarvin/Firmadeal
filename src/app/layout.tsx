@@ -40,7 +40,7 @@ export const metadata: Metadata = {
     index: process.env.VERCEL_ENV !== "preview",
     follow: true,
     googleBot: {
-      index: true,
+      index: process.env.VERCEL_ENV !== "preview",
       follow: true,
       "max-video-preview": -1,
       "max-image-preview": "large",
