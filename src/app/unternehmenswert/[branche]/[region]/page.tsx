@@ -23,7 +23,7 @@ export async function generateMetadata({ params }: { params: Promise<Params> }):
   const { branche, region } = await params;
   const b = getBranche(branche);
   const r = getRegion(region);
-  if (!b || !r) return { title: "Seite nicht gefunden | Firmadeal" };
+  if (!b || !r) return { robots:{index:false,follow:true}, title: "Seite nicht gefunden | Firmadeal" };
 
   const url = `${SITE}/unternehmenswert/${b.slug}/${r.slug}`;
   const title = `${b.label} verkaufen in ${r.name}: Wert berechnen`;

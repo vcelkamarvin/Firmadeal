@@ -1,0 +1,104 @@
+import { money } from "@/lib/firmadeal-format";
+export { money };
+import { publicDatabase } from "@/lib/firmadeal-db";
+import { boundedText, optionalInt } from "@/lib/firmadeal-input";
+
+import { roles, regions } from "@/lib/firmadeal-taxonomy";
+export * from "@/lib/firmadeal-taxonomy";
+
+export type Query = Record<string, string | string[] | undefined>;
+export const first = (value: string | string[] | undefined) => typeof value === "string" ? value : "";
+
+export function filters(query: Query) {
+  return {
+    q: boundedText(first(query.q), 70).replace(/[%_*\\(),"\x00-\x1f]/g, ""),
+    sector: boundedText(first(query.sector), 80),
+    region: regions.includes(first(query.region)) ? first(query.region) : "",
+    role: Object.hasOwn(roles, first(query.role)) ? first(query.role) as keyof typeof roles : "",
+    max: optionalInt(first(query.max), 1_000_000_000),
+    sort: first(query.sort) === "price" ? "price" : "",
+    page: optionalInt(first(query.page), 100_000) ?? 1,
+  };
+}
+
+export type Filters = ReturnType<typeof filters>;
+export type Business = {
+  id: string; title: string; description: string; category: string; region: string | null;
+  country: string; type_of_operation: string; asking_price: number | null;
+  employees: number | null; annual_revenue: number | null; updated_at: string;
+};
+export type Successor = {
+  id: string; role: keyof typeof roles; sector: string; region: string; profession: string;
+  years: number | null; months: number | null; budget_min: number | null; budget_max: number | null;
+  currency: string; confirmed_at: string;
+};
+
+export const pageSize = 12;
+const businesses = "id,title,description,category,region,country,type_of_operation,asking_price,employees,annual_revenue,updated_at";
+const successors = "id,role,sector,region,profession,years,months,budget_min,budget_max,currency,confirmed_at";
+
+export function budget(s: Successor) {
+  const format = (n: number) => money(n, s.currency);
+  if (s.budget_min && s.budget_max) return `${format(s.budget_min)} bis ${format(s.budget_max)}`;
+  if (s.budget_min) return `Ab ${format(s.budget_min)}`;
+  if (s.budget_max) return `Bis ${format(s.budget_max)}`;
+  return "Noch offen";
+}
+
+export function successorTitle(s: Successor) {
+  if (s.role === "operator") return `${s.profession} sucht einen Betrieb zur Übernahme`;
+  return s.role === "investor" ? `Beteiligung gesucht · ${s.sector}`
+    : s.role === "strategic" ? `Zukauf gesucht · ${s.sector}`
+    : `Betrieb zur Pacht gesucht · ${s.sector}`;
+}
+
+export async function listSuccessors(f: Filters, limit = pageSize) {
+  const db = publicDatabase();
+  if (!db) return { rows: [] as Successor[], count: 0, error: true };
+  let request = db.from("firmadeal_public_successors").select(successors, { count: "exact" });
+  if (f.role) request = request.eq("role", f.role);
+  if (f.sector) request = request.eq("sector", f.sector);
+  if (f.region) request = request.eq("region", f.region);
+  if (f.max && f.region && f.role && f.role !== "lease") {
+    request = request.eq("currency", f.region === "Schweiz" ? "CHF" : "EUR").lte("budget_min", f.max);
+  }
+  if (f.q) request = request.or(`profession.ilike.%${f.q}%,sector.ilike.%${f.q}%`);
+  const start = (f.page - 1) * limit;
+  const { data, error, count } = await request.order("confirmed_at", { ascending: false }).order("id").range(start, start + limit - 1);
+  return { rows: (data ?? []) as Successor[], count: count ?? 0, error: Boolean(error) };
+}
+
+export async function listBusinesses(f: Filters, limit = pageSize) {
+  const db = publicDatabase();
+  if (!db) return { rows: [] as Business[], count: 0, error: true };
+  let request = db.from("firmadeal_public_listings").select(businesses, { count: "exact" })
+    .in("type_of_operation", ["vollstaendige_uebertragung", "unternehmensuebertragung", "anteilsuebertragung", "unternehmensverpachtung"]);
+  if (f.q) request = request.or(`title.ilike.%${f.q}%,description.ilike.%${f.q}%`);
+  if (f.sector) request = request.eq("category", f.sector);
+  if (f.region === "Ganz Deutschland") request = request.eq("country", "DE");
+  else if (f.region === "Österreich") request = request.eq("country", "AT");
+  else if (f.region === "Schweiz") request = request.eq("country", "CH");
+  else if (f.region) request = request.eq("country", "DE").eq("region", f.region);
+  if (f.max && f.region) request = request.lte("asking_price", f.max).in("type_of_operation", ["vollstaendige_uebertragung", "unternehmensuebertragung"]);
+  if (f.sort && f.region) request = request.in("type_of_operation", ["vollstaendige_uebertragung", "unternehmensuebertragung"])
+    .order("asking_price", { ascending: true, nullsFirst: false });
+  const start = (f.page - 1) * limit;
+  const { data, count, error } = await request.order("updated_at", { ascending: false }).order("id").range(start, start + limit - 1);
+  return { rows: (data ?? []) as Business[], count: count ?? 0, error: Boolean(error) };
+}
+
+export async function getBusiness(id: string) {
+  const { data } = await publicDatabase()?.from("firmadeal_public_listings").select(businesses).eq("id", id).maybeSingle() ?? {};
+  return (data as Business | null) ?? null;
+}
+
+export async function getSuccessor(id: string) {
+  const { data } = await publicDatabase()?.from("firmadeal_public_successors").select(successors).eq("id", id).maybeSingle() ?? {};
+  return (data as Successor | null) ?? null;
+}
+
+export function searchHref(path: string, f: Partial<Filters>) {
+  const query = new URLSearchParams();
+  for (const [k,v] of Object.entries(f)) if (v && !(k === "page" && v === 1)) query.set(k, String(v));
+  return query.size ? `${path}?${query}` : path;
+}

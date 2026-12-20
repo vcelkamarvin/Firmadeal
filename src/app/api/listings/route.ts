@@ -1,49 +1,62 @@
-export const dynamic = "force-dynamic";
+import { NextResponse } from "next/server";
+import { confirmedUser, privateDatabase } from "@/lib/firmadeal-db";
+import { boundedText, optionalInt, uuid } from "@/lib/firmadeal-input";
+import { regions } from "@/lib/firmadeal-taxonomy";
 
-import { NextRequest, NextResponse } from "next/server";
-import { createServerSupabaseClient } from "@/lib/supabase-server";
+const operations = ["vollstaendige_uebertragung","unternehmensuebertragung","gewerbeimmobilie","anteilsuebertragung","unternehmensverpachtung","immobilienvermietung"];
 
-export async function POST(request: NextRequest) {
-  const serverSupabase = await createServerSupabaseClient();
-  const { data: { user } } = await serverSupabase.auth.getUser();
-
-  if (!user) {
-    return NextResponse.json({ error: "Nicht angemeldet" }, { status: 401 });
+export async function POST(request:Request) {
+  const user = await confirmedUser();
+  if (!user) return NextResponse.json({error:"Bitte bestätigen Sie Ihre E-Mail-Adresse und melden Sie sich an."},{status:401});
+  const db = privateDatabase();
+  if (!db) return NextResponse.json({error:"Der Entwurf konnte derzeit nicht gespeichert werden."},{status:503});
+  const data = await request.json().catch(() => null);
+  const title = boundedText(data?.title,120);
+  const category = boundedText(data?.category,80);
+  const type = boundedText(data?.type_of_operation,60);
+  const country = boundedText(data?.country,2);
+  const draftKey = typeof data?.draft_key === "string" && uuid.test(data.draft_key) ? data.draft_key : null;
+  if (!title || !category || !operations.includes(type) || !["DE","AT","CH"].includes(country)) {
+    return NextResponse.json({error:"Bitte prüfen Sie Titel, Branche, Land und Übergabeart."},{status:400});
   }
 
-  const body = await request.json();
-
-  // Whitelist allowed fields — never spread raw body to prevent field injection
-  const allowed = [
-    "title", "category", "description", "city", "region", "country",
-    "asking_price", "price_confidential", "annual_revenue", "ebitda",
-    "employees", "founded_year", "status_business", "reason_for_sale",
-    "business_model", "business_model_chips", "competition", "competition_chips",
-    "assets_included", "assets_checklist", "transferability_data",
-    "type_of_operation", "vat_number", "company_name", "phone", "show_phone",
-    "images",
-  ];
-  const safeFields: Record<string, unknown> = {};
-  for (const key of allowed) {
-    if (key in body) safeFields[key] = body[key];
+  if (draftKey) {
+    const {data:existing,error} = await db.from("listings").select("id").eq("user_id",user.id).eq("draft_key",draftKey).maybeSingle();
+    if (error) return NextResponse.json({error:"Der Entwurf konnte derzeit nicht geladen werden."},{status:503});
+    if (existing) return NextResponse.json({id:existing.id});
   }
-
-  // Use the authenticated user's session — RLS policy "Users can manage own listings"
-  // allows INSERT where auth.uid() = user_id, so no service role key needed
-  const { data: listing, error } = await serverSupabase
-    .from("listings")
-    .insert({
-      ...safeFields,
-      user_id: user.id,
-      status: "draft",
-    })
-    .select("id")
-    .single();
-
-  if (error) {
-    console.error("[POST /api/listings] Supabase insert error:", error.message, error.code);
-    return NextResponse.json({ error: error.message }, { status: 500 });
+  const shortRegion = boundedText(data.region,80);
+  const successor = typeof data.successor_id === "string" && uuid.test(data.successor_id)
+    ? await db.from("firmadeal_public_successors").select("id").eq("id",data.successor_id).maybeSingle()
+    : null;
+  const {data:listing,error} = await db.from("listings").insert({
+    user_id:user.id,draft_key:draftKey,status:"draft",type_of_operation:type,country,category,title,
+    description:boundedText(data.description,5000),
+    city:boundedText(data.city,120),region:country === "DE" && regions.includes(shortRegion) ? shortRegion : null,
+    company_name:boundedText(data.company_name,160) || null,
+    asking_price:optionalInt(data.asking_price,1_000_000_000),
+    price_confidential:data.price_confidential === true,
+    annual_revenue:optionalInt(data.annual_revenue,10_000_000_000),
+    ebitda:Number.isSafeInteger(data.ebitda) && Math.abs(data.ebitda) <= 10_000_000_000 ? data.ebitda : null,
+    employees:optionalInt(data.employees,1_000_000),
+    founded_year:optionalInt(data.founded_year,new Date().getFullYear(),1800),
+    status_business:boundedText(data.status_business,50) || null,
+    reason_for_sale:boundedText(data.reason_for_sale,500) || null,
+    business_model:boundedText(data.business_model,2000) || null,
+    business_model_chips:Array.isArray(data.business_model_chips) ? data.business_model_chips.slice(0,20).map((value:unknown)=>boundedText(value,80)) : [],
+    competition_chips:Array.isArray(data.competition_chips) ? data.competition_chips.slice(0,20).map((value:unknown)=>boundedText(value,80)) : [],
+    assets_checklist:Array.isArray(data.assets_checklist) ? data.assets_checklist.slice(0,20).map((value:unknown)=>boundedText(value,80)) : [],
+    visibility:data.visibility === "public" && data.confirm_public === true && !successor?.data ? "public" : "private",
+    successor_id:successor?.data?.id ?? null,
+    show_phone:false,is_example:false,
+  }).select("id").single();
+  if (error?.code === "23505" && draftKey) {
+    const {data:existing} = await db.from("listings").select("id").eq("user_id",user.id).eq("draft_key",draftKey).maybeSingle();
+    if (existing) return NextResponse.json({id:existing.id});
   }
-
-  return NextResponse.json({ id: listing.id });
+  if (error || !listing) {
+    console.error("[listings] draft storage failed",error?.code);
+    return NextResponse.json({error:"Der Entwurf konnte derzeit nicht gespeichert werden."},{status:503});
+  }
+  return NextResponse.json({id:listing.id});
 }

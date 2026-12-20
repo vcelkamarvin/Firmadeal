@@ -1,60 +1,56 @@
-export const dynamic = "force-dynamic";
-
 import { NextResponse } from "next/server";
 import { stripe } from "@/lib/stripe";
-import { createServerSupabaseClient } from "@/lib/supabase-server";
+import { confirmedUser,privateDatabase } from "@/lib/firmadeal-db";
+import { listingPrice,listingCurrency } from "@/lib/firmadeal-payment";
+import { uuid } from "@/lib/firmadeal-input";
 
-export async function POST(req: Request) {
-  const supabase = await createServerSupabaseClient();
-  const { data: { user } } = await supabase.auth.getUser();
-  if (!user) return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
-
-  const { listingId } = await req.json();
-  if (!listingId) return NextResponse.json({ error: "Missing listingId" }, { status: 400 });
-
-  const { data: listing } = await supabase
-    .from("listings")
-    .select("id, status, plan")
-    .eq("id", listingId)
-    .eq("user_id", user.id)
-    .single();
-
-  if (!listing) return NextResponse.json({ error: "Listing not found" }, { status: 404 });
-
-  // Guard against duplicate payment: only block once the listing is actually
-  // paid & live (status "active"). NOTE: `plan` defaults to "base" at creation,
-  // so it must NOT be used as a paid-indicator — doing so blocked all checkouts.
-  if (listing.status === "active") {
-    return NextResponse.json({ error: "already_paid", url: `${process.env.NEXT_PUBLIC_SITE_URL}/dashboard` }, { status: 409 });
+export async function POST(request:Request) {
+  const user = await confirmedUser();
+  if (!user) return NextResponse.json({error:"Bitte melden Sie sich an."},{status:401});
+  const db = privateDatabase();
+  if (!db || !process.env.STRIPE_SECRET_KEY || process.env.VERCEL_ENV === "preview" && process.env.STRIPE_SECRET_KEY.startsWith("sk_live_")) {
+    return NextResponse.json({error:"Die Zahlung ist vorübergehend nicht verfügbar."},{status:503});
+  }
+  const {listingId} = await request.json().catch(() => ({}));
+  if (typeof listingId !== "string" || !uuid.test(listingId)) return NextResponse.json({error:"Ungültiger Entwurf."},{status:400});
+  const {data:listing,error} = await db.from("listings").select("id,status,paid_at,checkout_session_id,stripe_subscription_id,is_example")
+    .eq("id",listingId).eq("user_id",user.id).maybeSingle();
+  if (error) return NextResponse.json({error:"Der Entwurf konnte nicht geladen werden."},{status:503});
+  if (!listing || listing.is_example) return NextResponse.json({error:"Entwurf nicht gefunden."},{status:404});
+  const {data:prior,error:payError} = await db.from("payments").select("id").eq("listing_id",listingId).in("status",["completed","paid","succeeded"]).limit(1);
+  if (payError) return NextResponse.json({error:"Der Zahlungsstatus konnte nicht geprüft werden."},{status:503});
+  if (listing.paid_at || listing.status === "active" || listing.stripe_subscription_id || prior?.length) {
+    return NextResponse.json({error:"already_paid"},{status:409});
   }
 
-  const sessionParams = {
-    mode: "payment" as const,
-    payment_method_types: ["card" as const],
-    allow_promotion_codes: true,
-    line_items: [
-      {
-        price_data: {
-          currency: "eur",
-          unit_amount: 8700, // €87.00 one-time
-          product_data: {
-            name: "Firmadeal — Unternehmensinserat",
-          },
-        },
-        quantity: 1,
-      },
-    ],
-    metadata: { listing_id: listingId, plan: "test" },
-    success_url: `${process.env.NEXT_PUBLIC_SITE_URL}/dashboard?payment_success=true`,
-    cancel_url: `${process.env.NEXT_PUBLIC_SITE_URL}/sell?step=4`,
-  };
-
   try {
-    const session = await stripe.checkout.sessions.create(sessionParams);
-    return NextResponse.json({ url: session.url });
-  } catch (err) {
-    const message = err instanceof Error ? err.message : "Unknown error";
-    console.error("[checkout] Stripe error:", message);
-    return NextResponse.json({ error: message }, { status: 500 });
+    const previous = listing.checkout_session_id ? await stripe.checkout.sessions.retrieve(listing.checkout_session_id) : null;
+    if (previous?.status === "complete") return NextResponse.json({error:"already_paid"},{status:409});
+    if (previous?.status === "open" && previous.url) return NextResponse.json({url:previous.url});
+    const site = process.env.VERCEL_ENV === "preview" ? new URL(request.url).origin : "https://www.firmadeal.de";
+    const session = await stripe.checkout.sessions.create({
+      mode:"payment",payment_method_types:["card"],allow_promotion_codes:true,
+      line_items:[{price_data:{currency:listingCurrency,unit_amount:listingPrice,product_data:{name:"Firmadeal · Betriebsübergabe"}},quantity:1}],
+      metadata:{listing_id:listingId,user_id:user.id,plan:"test",firmadeal_version:"2"},
+      client_reference_id:listingId,
+      success_url:`${site}/konto?payment=return`,
+      cancel_url:`${site}/sell?checkout=cancelled`,
+    },{idempotencyKey:`firmadeal-listed-${listingId}-${previous?.id ?? "first"}`});
+    const update = db.from("listings").update({checkout_session_id:session.id})
+      .eq("id",listingId).eq("user_id",user.id).is("paid_at",null);
+    const {data:saved,error:saveError} = await (previous
+      ? update.eq("checkout_session_id",previous.id)
+      : update.is("checkout_session_id",null)).select("id").maybeSingle();
+    if (saveError) throw saveError;
+    if (!saved) {
+      const {data:latest} = await db.from("listings").select("paid_at,checkout_session_id").eq("id",listingId).eq("user_id",user.id).maybeSingle();
+      if (latest?.paid_at) return NextResponse.json({error:"already_paid"},{status:409});
+      if (latest?.checkout_session_id !== session.id) throw new Error("Checkout not attached");
+    }
+    if (!session.url) throw new Error("Checkout URL unavailable");
+    return NextResponse.json({url:session.url});
+  } catch {
+    console.error("[checkout] session could not be prepared");
+    return NextResponse.json({error:"Die Zahlung konnte nicht vorbereitet werden. Bitte versuchen Sie es erneut."},{status:503});
   }
 }

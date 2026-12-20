@@ -5,8 +5,13 @@ import { takeCategory } from "@/lib/sellerHandoff";
 import { WizardData } from "@/lib/types";
 
 const DRAFT_KEY = "firmadeal_wizard_draft";
+const SESSION_KEY = "firmadeal_seller_v2";
 
 interface WizardContextType {
+  draftKey: string;
+  visibility: "private" | "public";
+  setVisibility: (v: "private" | "public") => void;
+  successor: string;
   step: number;
   setStep: (step: number) => void;
   data: WizardData;
@@ -51,6 +56,7 @@ const defaultData: WizardData = {
 };
 
 const WizardContext = createContext<WizardContextType>({
+  draftKey: "", visibility: "private", setVisibility: () => {}, successor: "",
   step: 1,
   setStep: () => {},
   data: defaultData,
@@ -65,6 +71,9 @@ export function WizardProvider({ children }: { children: React.ReactNode }) {
   const [data, setData] = useState<WizardData>(defaultData);
   const [listingId, setListingId] = useState<string | null>(null);
 
+  const [draftKey, setDraftKey] = useState("");
+  const [visibility, setVisibility] = useState<"private" | "public">("private");
+  const [successor, setSuccessor] = useState("");
   const [restored, setRestored] = useState(false);
   const initialized = React.useRef(false);
 
@@ -75,10 +84,19 @@ export function WizardProvider({ children }: { children: React.ReactNode }) {
     setRestored(true);
     const category = takeCategory();
     try {
-      const raw = localStorage.getItem(DRAFT_KEY);
+      const incoming = new URLSearchParams(location.search);
+      const raw = sessionStorage.getItem(SESSION_KEY) || localStorage.getItem(DRAFT_KEY);
+      setDraftKey(crypto.randomUUID());
+      setSuccessor(incoming.get("nachfolger") ?? "");
+      const region = incoming.get("region");
+      if (region) setData((prev) => ({...prev,region}));
       if (raw) {
         const parsed = JSON.parse(raw);
-        const { _step, ...dataFields } = parsed;
+        const { _step, _id, _key, _successor, _visibility, ...dataFields } = parsed;
+        if (_key) setDraftKey(_key);
+        if (_id) setListingId(_id);
+        if (_visibility === "public" && !incoming.get("nachfolger")) setVisibility("public");
+        if (!incoming.get("nachfolger") && _successor) setSuccessor(_successor);
         // Only prefill an untouched draft, never overwrite a previous listing.
         if (category && _step === 1 && JSON.stringify({ ...defaultData, ...dataFields }) === JSON.stringify(defaultData)) {
           dataFields.category = category;
@@ -110,11 +128,13 @@ export function WizardProvider({ children }: { children: React.ReactNode }) {
       if (!restored) return;
       const { images, ...rest } = data;
       void images;
-      localStorage.setItem(DRAFT_KEY, JSON.stringify({ ...rest, _step: step }));
+      sessionStorage.setItem(SESSION_KEY, JSON.stringify({ ...rest, _step: step, _key: draftKey,
+        _id: listingId, _successor: successor, _visibility: visibility }));
+      localStorage.removeItem(DRAFT_KEY);
     } catch {
       // localStorage unavailable (private mode, quota exceeded) — ignore
     }
-  }, [data, step, restored]);
+  }, [data, step, restored, draftKey, listingId, successor, visibility]);
 
   const updateData = (updates: Partial<WizardData>) => {
     setData((prev) => ({ ...prev, ...updates }));
@@ -125,11 +145,14 @@ export function WizardProvider({ children }: { children: React.ReactNode }) {
     setData(defaultData);
     setStep(1);
     setListingId(null);
+    setDraftKey(crypto.randomUUID());
+    setVisibility("private");
+    setSuccessor("");
   };
 
   return (
     <WizardContext.Provider
-      value={{ step, setStep, data, updateData, listingId, setListingId, resetWizard }}
+      value={{ draftKey, visibility, setVisibility, successor, step, setStep, data, updateData, listingId, setListingId, resetWizard }}
     >
       {children}
     </WizardContext.Provider>

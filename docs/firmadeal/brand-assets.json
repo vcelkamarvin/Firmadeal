@@ -1,0 +1,56 @@
+{
+  "figma": {
+    "brand": "https://www.figma.com/design/rkHf9FzWZr3D9GeH5szTOK",
+    "product": "https://www.figma.com/design/Bn9fKRiG4FWR2gXvzZwEhw"
+  },
+  "photos": [
+    {
+      "name": "handover-workshop",
+      "id": "91ab713d-a803-4304-8fd9-6ae3d97e2c8e",
+      "provider": "Higgsfield",
+      "model": "nano_banana_3",
+      "aspectRatio": "3:2",
+      "prompt": "Editorial documentary photograph inside a working German Mittelstand business. Calm available window light, natural skin and material texture, authentic workwear, warm off-white walls, restrained dark forest accents. Eye-level 40 mm lens, physically correct hands and tools. Candid and respectful, no posed handshake, no text, markings or brand logos. A senior owner and a younger female workshop manager studying a machined aluminium part together on an inspection bench, both faces and the part in the central area. Inactive machines in the background.",
+      "credits": 0.5,
+      "source": "Generated editorial illustration; symbol photo; no real user data",
+      "reference": null,
+      "seed": null,
+      "variants": [
+        720,
+        1280
+      ]
+    },
+    {
+      "name": "successor-bakery",
+      "id": "d28a28fc-6ad9-4109-a1f9-f36a65afcad8",
+      "provider": "Higgsfield",
+      "model": "nano_banana_3",
+      "aspectRatio": "4:5",
+      "prompt": "Editorial documentary photograph inside a working German Mittelstand business. Calm available window light, natural skin and material texture, authentic workwear, warm off-white walls, restrained dark forest accents. Eye-level 40 mm lens, physically correct hands and tools. Candid and respectful, no posed handshake, no text, markings or brand logos. A bakery production lead in her forties coordinates the morning batch with a colleague, trays cooling on steel racks, candid side view.",
+      "credits": 0.5,
+      "source": "Generated editorial illustration; symbol photo; no real user data",
+      "reference": null,
+      "seed": null,
+      "variants": [
+        720,
+        1280
+      ]
+    },
+    {
+      "name": "valuation-detail",
+      "id": "3449020b-1df8-435a-abd8-2332c81b5872",
+      "provider": "Higgsfield",
+      "model": "nano_banana_3",
+      "aspectRatio": "16:9",
+      "prompt": "Editorial documentary photograph inside a working German Mittelstand business. Calm available window light, natural skin and material texture, authentic workwear, warm off-white walls, restrained dark forest accents. Eye-level 40 mm lens, physically correct hands and tools. Candid and respectful, no posed handshake, no text, markings or brand logos. A neat workbench with a brass folding rule, a pencil and the edge of a blank ledger in soft side light, tactile overhead crop. Leave quiet space on the left.",
+      "credits": 0.5,
+      "source": "Generated editorial illustration; symbol photo; no real user data",
+      "reference": null,
+      "seed": null,
+      "variants": [
+        720,
+        1280
+      ]
+    }
+  ]
+}

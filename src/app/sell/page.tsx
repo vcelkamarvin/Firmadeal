@@ -5,27 +5,18 @@ import { ChevronRight, Info } from "lucide-react";
 import { ErrorBoundary } from "@/components/ErrorBoundary";
 import { WizardProvider, useWizard } from "@/context/WizardContext";
 import { CATEGORIES, DACH_REGIONS, OperationType } from "@/lib/types";
-import PricingCards from "@/components/PricingCards";
+import Link from "next/link";
 import { createClient } from "@/lib/supabase";
 
 // ── Analytics ──────────────────────────────────────────────────────────────────
 
 function trackStep(num: number, label?: string) {
-  try {
-    // eslint-disable-next-line @typescript-eslint/no-explicit-any
-    (window as any).gtag?.("event", `wizard_step_${num}_complete`, { event_category: "wizard", event_label: label ?? `step_${num}` });
-    // eslint-disable-next-line @typescript-eslint/no-explicit-any
-    (window as any).clarity?.("event", `wizard_step_${num}`);
-  } catch {}
+  trackEvent(`wizard_step_${num}_complete`, label);
 }
 
-function trackEvent(name: string) {
-  try {
-    // eslint-disable-next-line @typescript-eslint/no-explicit-any
-    (window as any).gtag?.("event", name, { event_category: "wizard" });
-    // eslint-disable-next-line @typescript-eslint/no-explicit-any
-    (window as any).clarity?.("event", name);
-  } catch {}
+function trackEvent(name: string, label?: string) {
+  const analytics = window as Window & {gtag?: (kind:string, event:string, fields:Record<string,string>) => void};
+  analytics.gtag?.("event",name,{event_category:"wizard", ...(label ? {event_label:label} : {})});
 }
 
 // ── Valuation helpers ─────────────────────────────────────────────────────────
@@ -64,119 +55,6 @@ const GOOGLE_SVG = (
 );
 
 // ── Step 0 — Auth gate ────────────────────────────────────────────────────────
-
-function Step0Auth({ onComplete, defaultEmail = "" }: { onComplete: () => void; defaultEmail?: string }) {
-  const { setStep } = useWizard();
-  const [mode, setMode] = useState<"register" | "login">("register");
-  const [name, setName] = useState("");
-  const [email, setEmail] = useState(defaultEmail);
-  const [password, setPassword] = useState("");
-  const [gdpr, setGdpr] = useState(false);
-  const [loading, setLoading] = useState(false);
-  const [error, setError] = useState("");
-
-  const supabase = createClient();
-
-  const handleGoogle = async () => {
-    setLoading(true);
-    await supabase.auth.signInWithOAuth({
-      provider: "google",
-      options: { redirectTo: `${window.location.origin}/auth/callback?next=/sell`, queryParams: { prompt: "select_account" } },
-    });
-  };
-
-  const handleSubmit = async () => {
-    setError("");
-    if (!email || !password) { setError("Bitte E-Mail und Passwort eingeben."); return; }
-    if (mode === "register") {
-      if (!name) { setError("Bitte Ihren Namen eingeben."); return; }
-      if (!gdpr) { setError("Bitte Datenschutzerklärung akzeptieren."); return; }
-      if (password.length < 8) { setError("Passwort muss mindestens 8 Zeichen haben."); return; }
-    }
-    setLoading(true);
-    if (mode === "register") {
-      const { error: err } = await supabase.auth.signUp({ email, password, options: { data: { full_name: name } } });
-      if (err) {
-        if (err.message.toLowerCase().includes("already")) {
-          setMode("login");
-          setError("E-Mail bereits registriert — bitte anmelden.");
-        } else {
-          setError(err.message);
-        }
-        setLoading(false);
-        return;
-      }
-    } else {
-      const { error: err } = await supabase.auth.signInWithPassword({ email, password });
-      if (err) { setError("Falsche E-Mail oder falsches Passwort."); setLoading(false); return; }
-    }
-    const { data: { user } } = await supabase.auth.getUser();
-    if (user) { onComplete(); } else { setError("Bitte bestätigen Sie Ihre E-Mail-Adresse, dann melden Sie sich hier an."); }
-    setLoading(false);
-  };
-
-  const inp: React.CSSProperties = { height: 52, padding: "0 16px", borderRadius: 10, border: "1.5px solid #e5e5e5", fontSize: 16, fontFamily: "inherit", outline: "none", width: "100%", boxSizing: "border-box" };
-
-  return (
-    <div style={{ maxWidth: 440, margin: "0 auto" }}>
-      <div className="mb-8">
-        <h2 className="font-sans text-[26px] font-bold text-[var(--ink)] tracking-tight mb-2">
-          {mode === "register" ? "Konto erstellen" : "Anmelden"}
-        </h2>
-        <p className="font-sans text-[14px] text-[var(--muted)]">
-          {mode === "register" ? "Fast geschafft — Konto anlegen, damit Ihr Inserat gespeichert wird und Käuferanfragen ankommen." : "Melden Sie sich an, um fortzufahren."}
-        </p>
-      </div>
-
-      <button className="mb-4 underline text-sm" onClick={() => setStep(4)}>← Zurück zum Entwurf</button>
-      <button onClick={handleGoogle} disabled={loading} style={{ width: "100%", height: 52, display: "flex", alignItems: "center", justifyContent: "center", gap: 12, background: "white", border: "2px solid #1a3329", borderRadius: 10, fontSize: 16, fontWeight: 600, cursor: "pointer", marginBottom: 20, fontFamily: "inherit", color: "#1a3329" }}>
-        {GOOGLE_SVG} Mit Google fortfahren
-      </button>
-
-      <div style={{ display: "flex", alignItems: "center", gap: 12, marginBottom: 20 }}>
-        <div style={{ flex: 1, height: 1, background: "#e5e5e5" }} />
-        <span className="font-mono text-[11px] text-[var(--muted)]">oder mit E-Mail</span>
-        <div style={{ flex: 1, height: 1, background: "#e5e5e5" }} />
-      </div>
-
-      <div style={{ display: "flex", flexDirection: "column", gap: 12 }}>
-        {mode === "register" && <input type="text" placeholder="Ihr vollständiger Name" value={name} onChange={(e) => setName(e.target.value)} style={inp} autoComplete="name" />}
-        <input type="email" placeholder="ihre@email.de" value={email} onChange={(e) => setEmail(e.target.value)} style={inp} autoComplete="email" />
-        <input type="password" placeholder={mode === "register" ? "Passwort (mind. 8 Zeichen)" : "Passwort"} value={password} onChange={(e) => setPassword(e.target.value)} style={inp} autoComplete={mode === "register" ? "new-password" : "current-password"} />
-
-        {mode === "register" && (
-          <label style={{ display: "flex", gap: 10, alignItems: "flex-start", cursor: "pointer", padding: "4px 0" }}>
-            <input type="checkbox" checked={gdpr} onChange={(e) => setGdpr(e.target.checked)} style={{ width: 18, height: 18, marginTop: 2, flexShrink: 0, accentColor: "#1a3329" }} />
-            <span style={{ fontSize: 13, color: "#555", lineHeight: 1.5, fontFamily: "inherit" }}>
-              Ich akzeptiere die <a href="/agb" target="_blank" rel="noopener noreferrer" style={{ color: "#2d5a3d" }}>AGB</a> und die <a href="/datenschutz" target="_blank" rel="noopener noreferrer" style={{ color: "#2d5a3d" }}>Datenschutzerklärung</a>. *
-            </span>
-          </label>
-        )}
-
-        {error && <p style={{ fontSize: 13, color: "#dc2626", margin: 0, fontFamily: "inherit" }}>{error}</p>}
-
-        <button onClick={handleSubmit} disabled={loading || (mode === "register" && !gdpr)} style={{ height: 52, background: loading || (mode === "register" && !gdpr) ? "#ccc" : "#1a3329", color: "white", border: "none", borderRadius: 10, fontSize: 16, fontWeight: 600, cursor: loading || (mode === "register" && !gdpr) ? "not-allowed" : "pointer", fontFamily: "inherit" }}>
-          {loading ? "Bitte warten…" : mode === "register" ? "Kostenlos registrieren →" : "Anmelden →"}
-        </button>
-      </div>
-
-      <p style={{ textAlign: "center", marginTop: 16, fontSize: 13, color: "#888", fontFamily: "inherit" }}>
-        {mode === "register" ? "Bereits registriert? " : "Noch kein Konto? "}
-        <button onClick={() => { setMode(mode === "register" ? "login" : "register"); setError(""); }} style={{ color: "#2d5a3d", background: "none", border: "none", cursor: "pointer", fontWeight: 600, fontSize: 13, fontFamily: "inherit" }}>
-          {mode === "register" ? "Hier anmelden" : "Jetzt registrieren"}
-        </button>
-      </p>
-
-      {mode === "register" && (
-        <div style={{ marginTop: 24, padding: "14px 16px", background: "#f5faf7", borderRadius: 10, display: "flex", flexDirection: "column", gap: 5 }}>
-          {["Kein Spam — nur Käuferanfragen", "Kein Abo", "0 % Provision beim Verkauf", "Ihre Daten sind verschlüsselt (SSL)"].map((item) => (
-            <p key={item} style={{ fontSize: 12, color: "#2d5a3d", margin: 0, fontFamily: "inherit" }}>✓ {item}</p>
-          ))}
-        </div>
-      )}
-    </div>
-  );
-}
 
 // ── Progress bar — 5 steps ────────────────────────────────────────────────────
 
@@ -513,7 +391,7 @@ function Step3() {
         <label className="font-sans text-[11px] font-bold text-[var(--muted)] uppercase tracking-wide block mb-3">Kaufpreisvorstellung</label>
         <div className="flex gap-3 items-start flex-wrap">
           <div className="relative flex-1 min-w-[200px]">
-            <span className="absolute left-4 top-1/2 -translate-y-1/2 font-sans font-bold text-[var(--muted)]">€</span>
+            <span className="absolute left-4 top-1/2 -translate-y-1/2 font-sans font-bold text-[var(--muted)]">{data.country === "CH" ? "CHF" : "€"}</span>
             <input
               type="number"
               value={data.asking_price}
@@ -545,18 +423,19 @@ function Step3() {
 }
 
 function Step4() {
-  const { data, setStep } = useWizard();
+  const { data, setStep, visibility, setVisibility, successor, updateData } = useWizard();
   return (
     <div>
-      <h2 className="text-2xl font-bold">Inserat prüfen</h2>
+      <h2 className="text-2xl font-bold">Was dürfen Interessenten sehen?</h2>
       <p className="mt-2">Ihr Entwurf ist kostenlos. Sie können alle Angaben noch ändern.</p>
       <dl className="my-6 rounded-xl bg-white px-5 divide-y">
         {[
           ["Branche", data.category, 1],
-          ["Umsatz", data.revenue_range, 2],
-          ["EBITDA", data.ebitda_range, 2],
+          ["Region", data.region || data.country, 1],
+          ["Beschäftigte", data.employees, 2],
+          ["Öffentlicher Jahresumsatz", data.annual_revenue, 2],
           ["Titel", data.title, 3],
-          ["Wunschpreis", data.price_confidential ? "Auf Anfrage" : data.asking_price && Number(data.asking_price).toLocaleString("de-DE") + " €", 3],
+          ["Wunschpreis", data.price_confidential ? "Auf Anfrage" : data.asking_price && Number(data.asking_price).toLocaleString("de-DE") + (data.country === "CH" ? " CHF" : " €"), 3],
         ].map(([label, value, target]) => (
           <div className="flex flex-wrap gap-3 py-4" key={label}>
             <dt className="font-semibold">{label}</dt>
@@ -565,6 +444,13 @@ function Step4() {
           </div>
         ))}
       </dl>
+      <div className="fd-form mb-6">
+        <label>Beschreibung für die Vorschau<textarea value={data.description} maxLength={5000} onChange={(e) => updateData({description:e.target.value})} placeholder="Beschreiben Sie Ihren Betrieb ohne Namen, Adresse oder Kontaktdaten."/></label>
+        <label className="fd-check"><input type="radio" name="visibility" checked={visibility === "private" || Boolean(successor)} onChange={() => setVisibility("private")}/>Nur gezielt vorstellen</label>
+        {!successor && <label className="fd-check"><input type="radio" name="visibility" checked={visibility === "public"} onChange={() => setVisibility("public")}/>Anonymisiertes Inserat zur Prüfung einreichen</label>}
+        <p>Bei Freigabe sind Titel, Beschreibung, Branche, Region, Teamgröße und die oben gezeigten Finanzangaben sichtbar. Firmenname, Stadt und Kontakt bleiben verborgen.</p>
+        <p>Sehen Sie sich vor der Zahlung die <Link className="underline" href="/kaufgesuche" target="_blank" rel="noopener">aktuellen Kaufgesuche</Link> an. Wenn Sie keinen passenden Nachfolger sehen, können Sie den Entwurf kostenlos speichern.</p>
+      </div>
       <p>Im letzten Schritt benötigen Sie ein Konto. Erst bei Zahlungsbestätigung zahlen Sie einmalig 87 € für Ihr Inserat. Kein Abo, keine Provision.</p>
       <AnonBadge />
       <div className="wizard-nav mt-6">
@@ -578,166 +464,73 @@ function Step4() {
 // ── Step 5 — Zahlung ──────────────────────────────────────────────────────────
 
 function Step5() {
-  const { data, updateData, setStep, listingId, setListingId } = useWizard();
-  const [loadingPlan, setLoadingPlan] = useState<string | null>(null);
-  const [checkoutError, setCheckoutError] = useState<string | null>(null);
-  const [savedPromo, setSavedPromo] = useState<string | null>(null);
+  const { data, setStep, listingId, setListingId, draftKey, visibility, successor } = useWizard();
+  const [pending,setPending] = useState(false);
+  const [error,setError] = useState("");
+  const [saved,setSaved] = useState(false);
 
-  useEffect(() => {
-    try { setSavedPromo(localStorage.getItem("firmadeal_promo")); } catch {}
-  }, []);
-
-  const handleSelectPlan = async (planId: string) => {
-    updateData({ plan: planId as "test" });
-    setLoadingPlan(planId);
-    setCheckoutError(null);
-    trackEvent("payment_started");
-
+  async function submit(pay:boolean) {
+    if (pending) return;
+    setPending(true);
+    setError("");
     try {
-      const supabase = createClient();
-      const { data: { user } } = await supabase.auth.getUser();
-      if (!user) { window.location.href = "/login?redirect=/sell"; return; }
-
       let id = listingId;
       if (!id) {
-        const listingRes = await fetch("/api/listings", {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({
-            type_of_operation: data.type_of_operation,
-            category: data.category,
-            city: data.city,
-            region: data.region,
-            country: data.country,
-            company_name: data.company_name || null,
-            founded_year: data.founded_year ? Number(data.founded_year) : null,
-            title: data.title,
-            asking_price: data.asking_price ? Number(data.asking_price) : null,
-            price_confidential: data.price_confidential,
-            annual_revenue: data.annual_revenue ? Number(data.annual_revenue) : null,
-            ebitda: data.ebitda ? Number(data.ebitda) : null,
-            employees: data.employees ? Number(data.employees) : null,
-            description: data.description || null,
-            phone: data.phone || null,
-            show_phone: data.show_phone,
-            status_business: data.status_business || "active_profitable",
-            reason_for_sale: data.reason_for_sale || null,
-            business_model: data.business_model || null,
-            business_model_chips: data.business_model_chips,
-            competition_chips: data.competition_chips,
-            assets_checklist: data.assets_checklist,
-            transferability_data: data.transferability_data,
-            plan: planId,
+        const response = await fetch("/api/listings",{
+          method:"POST",headers:{"Content-Type":"application/json"},
+          body:JSON.stringify({...data,images:[],draft_key:draftKey,successor_id:successor,
+            visibility:successor ? "private" : visibility,confirm_public:visibility === "public",
+            asking_price:data.asking_price || null,annual_revenue:data.annual_revenue || null,
+            ebitda:data.ebitda ? Number(data.ebitda) : null,
           }),
         });
-        const listingJson = await listingRes.json();
-        if (!listingRes.ok || listingJson.error) throw new Error(listingJson.error ?? "Listing konnte nicht gespeichert werden");
-        id = listingJson.id;
-        setListingId(listingJson.id);
+        const draft = await response.json();
+        if (!response.ok || !draft.id) throw new Error(draft.error ?? "Der Entwurf konnte nicht gespeichert werden.");
+        id = draft.id;
+        setListingId(draft.id);
       }
-
-      const promoCode = typeof window !== "undefined" ? localStorage.getItem("firmadeal_promo") : null;
-      const res = await fetch("/api/create-checkout-session", {
-        method: "POST",
-        headers: { "Content-Type": "application/json", ...(promoCode ? { "x-promo-code": promoCode } : {}) },
-        body: JSON.stringify({ plan: planId, listingId: id }),
-      });
-      const json = await res.json();
-      if (res.status === 409 && json.error === "already_paid") {
-        window.location.href = "/dashboard";
-        return;
+      setSaved(true);
+      if (pay) {
+        const result = await fetch("/api/create-checkout-session",{method:"POST",headers:{"Content-Type":"application/json"},
+          body:JSON.stringify({listingId:id})});
+        const checkout = await result.json();
+        if (result.status === 409 && checkout.error === "already_paid") {window.location.assign("/konto");return;}
+        if (!result.ok || !checkout.url) throw new Error(checkout.error ?? "Die Zahlung konnte nicht vorbereitet werden.");
+        window.location.assign(checkout.url);
       }
-      if (json.error) throw new Error(json.error);
-      try { localStorage.removeItem("firmadeal_promo"); } catch {}
-      trackEvent("payment_redirect_stripe");
-      window.location.href = json.url;
-    } catch (err) {
-      setCheckoutError(err instanceof Error ? err.message : "Unbekannter Fehler");
-      setLoadingPlan(null);
-    }
-  };
+    } catch (reason) {setError(reason instanceof Error ? reason.message : "Bitte versuchen Sie es erneut.");}
+    finally {setPending(false);}
+  }
 
-  return (
-    <div>
-      <h2 className="font-sans text-[26px] font-bold text-[var(--ink)] tracking-tight mb-2">
-        Unternehmen vertraulich inserieren
-      </h2>
-      <p className="font-sans text-[14px] text-[var(--muted)] mb-4">
-        Einmalig 87 € · Kein Abo · 0 % Provision
-      </p>
-
-      {/* Risk reversal */}
-      <div className="bg-[var(--accent-light)] border border-[var(--accent)]/30 rounded-xl px-5 py-4 mb-4">
-        <p className="font-sans text-[14px] font-semibold text-[var(--accent)] mb-1">
-          14 Tage Geld-zurück, wenn kein Käuferkontakt zustande kommt.
-        </p>
-        <p className="font-sans text-[13px] text-[var(--muted)]">
-          Bei öffentlichen Inseraten können Titel, Branche, Ort und Finanzangaben schon vor dem ersten Kontakt sichtbar sein.
-        </p>
-      </div>
-
-      {/* Was passiert als Nächstes */}
-      <div className="bg-white border border-[var(--border)] rounded-xl px-5 py-4 mb-6">
-        <p className="font-sans text-[11px] font-bold text-[var(--muted)] uppercase tracking-wide mb-3">Was passiert als Nächstes</p>
-        <ol className="space-y-2">
-          {[
-            "Sofortige Bestätigung per E-Mail nach Zahlung",
-            "Ihr Inserat ist im Dashboard zu finden",
-            "Dort können Sie Anfragen prüfen",
-            "Prüfen Sie die Anfrage, bevor Sie antworten",
-          ].map((step, i) => (
-            <li key={i} className="flex items-start gap-3">
-              <span className="font-mono text-[11px] font-bold text-white bg-[var(--accent)] rounded-full w-5 h-5 flex items-center justify-center flex-shrink-0 mt-0.5">{i + 1}</span>
-              <span className="font-sans text-[13px] text-[var(--ink)]">{step}</span>
-            </li>
-          ))}
-        </ol>
-      </div>
-
-      {savedPromo && (
-        <div className="bg-[var(--accent-light)] border border-[var(--accent)]/20 rounded-lg px-4 py-3 mb-4 flex items-center gap-2">
-          <span className="font-mono text-[11px] font-bold text-[var(--accent)]">🎁 AKTIONSCODE GESPEICHERT:</span>
-          <span className="font-mono text-[13px] font-bold text-[var(--accent)]">{savedPromo}</span>
-          <span className="font-sans text-[12px] text-[var(--muted)] ml-auto">Wird bei Stripe automatisch angewendet</span>
-        </div>
-      )}
-
-      {checkoutError && (
-        <div className="bg-red-50 border border-red-200 text-red-700 font-sans text-[13px] px-4 py-3 rounded-lg mb-6">{checkoutError}</div>
-      )}
-
-      <PricingCards onSelectPlan={handleSelectPlan} loadingPlan={loadingPlan} />
-
-      {/* Trust row */}
-      <div className="flex flex-wrap items-center justify-center gap-4 mt-6 pt-4 border-t border-[var(--border)]">
-        {["🔒 Sichere Zahlung", "Stripe", "Firmenname optional", "0 % Provision", "Kein Abo"].map((item) => (
-          <span key={item} className="font-sans text-[12px] text-[var(--muted)]">{item}</span>
-        ))}
-      </div>
-
-      <div className="wizard-nav mt-6">
-        <button onClick={() => setStep(4)} className="wizard-nav-back font-sans text-sm text-[var(--muted)] hover:text-[var(--ink)] transition-colors">← Zurück</button>
-      </div>
+  return <section className="fd-card fd-form">
+    <h2>Einreichung prüfen</h2>
+    <p>{visibility === "public" && !successor ? "Ihr Entwurf wird nach der Zahlung auf Freigabe geprüft." : "Ihr Betrieb bleibt privat. Nach der Zahlung können Sie selbst eine Vorstellung senden."}</p>
+    <p><strong>87 € einmalig</strong> · Kein Abo · 0 % Verkaufsprovision</p>
+    <p>Sie können den Entwurf zuerst kostenlos im Konto speichern. Eine Zahlung oder Kontaktanfrage erfolgt erst nach Ihrer Bestätigung.</p>
+    {saved && <p className="fd-status" role="status">Entwurf gespeichert. <Link className="fd-text-link" href="/konto">Zum Konto</Link></p>}
+    {error && <p className="fd-error" role="alert">{error}</p>}
+    <div className="fd-actions">
+      <button className="fd-button fd-button-outline" disabled={pending} onClick={() => submit(false)}>Entwurf speichern</button>
+      <button className="fd-button" disabled={pending} onClick={() => submit(true)}>Zur Zahlung bei Stripe</button>
+      <button className="fd-button fd-button-outline" onClick={() => setStep(4)}>Zurück</button>
     </div>
-  );
+  </section>;
 }
 
 // ── Wizard shell ───────────────────────────────────────────────────────────────
 
 function WizardShell() {
-  const { step, resetWizard } = useWizard();
+  const { step, resetWizard, successor } = useWizard();
   const [authed, setAuthed] = useState<boolean | null>(null);
   const [showResumeBanner, setShowResumeBanner] = useState(false);
-  const [leadEmail, setLeadEmail] = useState("");
 
   useEffect(() => {
-    createClient().auth.getUser().then(({ data }) => setAuthed(!!data.user));
+    createClient().auth.getUser().then(({ data }) => setAuthed(Boolean(data.user?.email_confirmed_at)));
   }, []);
 
   useEffect(() => {
     try {
-      try { const le = localStorage.getItem("firmadeal_lead_email"); if (le) setLeadEmail(le); } catch {}
-      const raw = localStorage.getItem("firmadeal_wizard_draft");
+      const raw = sessionStorage.getItem("firmadeal_seller_v2") || localStorage.getItem("firmadeal_wizard_draft");
       if (raw) {
         const parsed = JSON.parse(raw);
         if ((parsed._step && parsed._step > 1) || parsed.title || parsed.category) {
@@ -756,8 +549,8 @@ function WizardShell() {
   }
 
   return (
-    <div className="bg-[var(--bg)] min-h-screen">
-      <div data-clarity-mask="true" className="wizard-page-body max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
+    <div className="fd-page min-h-screen">
+      <div className="wizard-page-body max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
         {
               <>
             {showResumeBanner && (
@@ -775,12 +568,14 @@ function WizardShell() {
                 </div>
               </div>
             )}
+            <h1 className="mb-5">Betriebsübergabe vorbereiten</h1>
+            <p className="mb-5">{successor ? "Sie bereiten einen privaten Vorschlag für das gewählte Kaufgesuch vor." : "Ihr Entwurf bleibt in diesem Tab erhalten. Ab dem letzten Schritt können Sie ihn im Konto speichern."}</p>
             <ProgressBar step={step} />
             {step === 1 && <Step1 />}
             {step === 2 && <Step2 />}
             {step === 3 && <Step3 />}
             {step === 4 && <Step4 />}
-            {step === 5 && (authed ? <Step5 /> : <Step0Auth onComplete={() => setAuthed(true)} defaultEmail={leadEmail} />)}
+            {step === 5 && (authed ? <Step5 /> : <div className="fd-card fd-form"><h2 className="fd-small-title">Entwurf im Konto sichern</h2><p>Melden Sie sich mit bestätigter E-Mail-Adresse an. Sie kehren zum letzten Schritt zurück.</p><Link className="fd-button" href="/login?redirect=%2Fsell">Anmelden und fortsetzen</Link></div>)}
           </>
           }
       </div>

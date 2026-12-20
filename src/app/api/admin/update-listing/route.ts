@@ -34,6 +34,9 @@ export async function PATCH(req: NextRequest) {
     if (key in body) fields[key] = body[key];
   }
 
+  // Editing public content requires fresh moderation.
+  if (["title","description","category","region","country","asking_price","annual_revenue","employees","price_confidential"]
+    .some((key) => key in fields)) fields.approved_at = null;
   const { error } = await adminDb()
     .from("listings")
     .update({ ...fields, updated_at: new Date().toISOString() })

@@ -2,11 +2,22 @@ import { createServerClient } from "@supabase/ssr";
 import { NextResponse, type NextRequest } from "next/server";
 
 export async function middleware(request: NextRequest) {
+  const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL;
+  const supabaseKey = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
+  const path = request.nextUrl.pathname;
+  if (!supabaseUrl || !supabaseKey) {
+    if (path === "/admin" || path.startsWith("/admin/")) {
+      return NextResponse.redirect(new URL("/login",request.url));
+    }
+    const response = NextResponse.next({request});
+    if (process.env.VERCEL_ENV === "preview") response.headers.set("X-Robots-Tag","noindex, nofollow");
+    return response;
+  }
   let supabaseResponse = NextResponse.next({ request });
 
   const supabase = createServerClient(
-    process.env.NEXT_PUBLIC_SUPABASE_URL!,
-    process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!,
+    supabaseUrl,
+    supabaseKey,
     {
       cookies: {
         getAll() {
@@ -28,8 +39,6 @@ export async function middleware(request: NextRequest) {
   const {
     data: { user },
   } = await supabase.auth.getUser();
-
-  const path = request.nextUrl.pathname;
 
   // Protect /dashboard
   if (path.startsWith("/dashboard") && !user) {
@@ -62,6 +71,7 @@ export async function middleware(request: NextRequest) {
     }
   }
 
+  if (process.env.VERCEL_ENV === "preview") supabaseResponse.headers.set("X-Robots-Tag","noindex, nofollow");
   return supabaseResponse;
 }
 

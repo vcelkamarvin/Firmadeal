@@ -24,10 +24,10 @@ const FEATURES: string[] = [
 
 const FAQ: { q: string; a: string }[] = [
   { q: "Welche Angaben brauche ich?", a: "Für die ersten drei Schritte benötigen Sie Branche, Umsatzspanne und einen Titel für Ihr Inserat." },
-  { q: "Wie kann ich meine Firma diskret inserieren?", a: "Bei öffentlichen Inseraten können Titel, Branche, Ort und Finanzangaben schon vor dem ersten Kontakt sichtbar sein. Lassen Sie den Firmennamen weg und vermeiden Sie identifizierende Angaben im Text. Bei freigegebener Telefonnummer können Interessenten die Nummer direkt anzeigen lassen." },
+  { q: "Wie kann ich meine Firma diskret inserieren?", a: "Bei einem freigegebenen Inserat sind Titel, Beschreibung, Branche, Region und die gezeigten Kennzahlen sichtbar. Firmenname und Kontaktdaten werden separat behandelt." },
   { q: "Warum 87 € zahlen, wenn nexxt change kostenlos ist?", a: "Bei nexxt change können Sie kostenlos inserieren. Firmadeal ist eine weitere Möglichkeit, Ihr Unternehmen ohne Makler zum Verkauf anzubieten. Hier zahlen Sie einmalig 87 € pro Inserat, ohne Abo und ohne Verkaufsprovision." },
   { q: "Gibt es ein Abo oder versteckte Kosten?", a: "Nein. Sie zahlen einmalig 87 € — kein Abo, keine Verlängerung, keine Provision auf den Verkaufspreis." },
-  { q: "Warum sehe ich nur wenige öffentliche Inserate?", a: "Die meisten Mandate sind vertraulich und werden nicht öffentlich gezeigt — das schützt Verkäufer und Mitarbeiter. Öffentlich erscheint nur eine kuratierte Auswahl." },
+  { q: "Warum sehe ich nur wenige öffentliche Inserate?", a: "Die Suche zeigt ausschließlich freigegebene Angebote. Privat gespeicherte Entwürfe bleiben im Konto." },
 ];
 
 function CheckIcon() {
@@ -96,7 +96,7 @@ export default function PricingPage() {
           <aside className="fp-side">
             <div className="fp-side-box">
               <h3 className="fp-side-h">Wer kauft auf Firmadeal?</h3>
-              <p className="fp-side-p">Diese Käufergruppen kommen infrage.</p>
+              <p className="fp-side-p">Diese Rollen können ein Kaufgesuch erstellen.</p>
               <div className="fp-buyers">
                 {BUYERS.map((b) => (
                   <div key={b.label} className="fp-buyer">

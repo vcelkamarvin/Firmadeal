@@ -1,14 +1,16 @@
 "use client";
 
-import { useState } from "react";
+import { useState, Suspense } from "react";
 import Link from "next/link";
-import { useRouter } from "next/navigation";
+import { useRouter, useSearchParams } from "next/navigation";
 import { useLanguage } from "@/context/LanguageContext";
 import { createClient } from "@/lib/supabase";
+import { safeReturn } from "@/lib/firmadeal-input";
 
-export default function RegisterPage() {
+function RegisterForm() {
   const { lang, t } = useLanguage();
   const router = useRouter();
+  const next = safeReturn(useSearchParams().get("redirect"), "/konto");
 
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
@@ -50,7 +52,7 @@ export default function RegisterPage() {
       password,
       options: {
         data: { name, company },
-        emailRedirectTo: `${window.location.origin}/auth/callback`,
+        emailRedirectTo: `${window.location.origin}/auth/callback?next=${encodeURIComponent(next)}`,
       },
     });
 
@@ -61,15 +63,10 @@ export default function RegisterPage() {
           : `Registration failed: ${err.message}`
       );
       setLoading(false);
-    } else if (data.user) {
-      // Insert profile
-      await supabase.from("users").upsert({
-        id: data.user.id,
-        email,
-        name,
-        company: company || null,
-      });
-      router.push("/sell");
+    } else {
+      setLoading(false);
+      if (data.session) router.push(next);
+      else setSuccess(true);
     }
   };
 
@@ -77,7 +74,7 @@ export default function RegisterPage() {
     await supabase.auth.signInWithOAuth({
       provider: "google",
       options: {
-        redirectTo: `${window.location.origin}/auth/callback?next=/sell`,
+        redirectTo: `${window.location.origin}/auth/callback?next=${encodeURIComponent(next)}`,
         queryParams: { prompt: "select_account" },
       },
     });
@@ -219,7 +216,7 @@ export default function RegisterPage() {
 
           <p className="text-center font-sans text-sm text-[var(--muted)] mt-5">
             {t("auth.have_account")}{" "}
-            <Link href="/login" className="text-[var(--accent)] hover:underline font-medium">
+            <Link href={`/login?redirect=${encodeURIComponent(next)}`} className="text-[var(--accent)] hover:underline font-medium">
               {t("auth.login_link")}
             </Link>
           </p>
@@ -227,4 +224,8 @@ export default function RegisterPage() {
       </div>
     </div>
   );
+}
+
+export default function RegisterPage() {
+  return <Suspense fallback={null}><RegisterForm/></Suspense>;
 }

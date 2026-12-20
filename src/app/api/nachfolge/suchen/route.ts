@@ -1,0 +1,19 @@
+import { NextResponse } from "next/server";
+import { confirmedUser, privateDatabase } from "@/lib/firmadeal-db";
+import { filters } from "@/lib/firmadeal-catalog";
+import { safeReturn } from "@/lib/firmadeal-input";
+
+export async function POST(request: Request) {
+  const user = await confirmedUser();
+  const db = privateDatabase();
+  if (!user) return NextResponse.json({error:"auth"}, {status:401});
+  if (!db) return NextResponse.json({error:"storage"}, {status:503});
+  const data = await request.json().catch(() => null);
+  const href = safeReturn(typeof data?.href === "string" ? data.href : "", "/listings");
+  const url = new URL(href,"https://www.firmadeal.de");
+  if (url.pathname !== "/listings") return NextResponse.json({error:"invalid"}, {status:400});
+  const {error} = await db.from("firmadeal_searches").upsert({
+    user_id:user.id,filters:{...filters(Object.fromEntries(url.searchParams)),page:1},
+  },{onConflict:"user_id,filters",ignoreDuplicates:true});
+  return NextResponse.json(error ? {error:"storage"} : {ok:true}, {status:error ? 503 : 200});
+}

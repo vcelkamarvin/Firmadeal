@@ -1,0 +1,85 @@
+"use client";
+
+import { useState, type FormEvent } from "react";
+import { useRouter } from "next/navigation";
+
+export function Contact({ listing, successor, choices }: {listing?:string;successor?:string;choices?:{id:string;title:string}[]}) {
+  const [picked,setPicked] = useState(listing ?? "");
+  const [message,setMessage] = useState("");
+  const [error,setError] = useState("");
+  const [pending,setPending] = useState(false);
+  const router = useRouter();
+
+  async function submit(event:FormEvent) {
+    event.preventDefault();
+    setPending(true);
+    setError("");
+    try {
+      const result = await fetch("/api/nachfolge/kontakt", {method:"POST",headers:{"Content-Type":"application/json"},
+        body:JSON.stringify({listing:picked,successor,body:message})});
+      if (!result.ok) throw new Error();
+      const {id} = await result.json();
+      router.push(`/konto/nachrichten/${id}`);
+    } catch {setError("Die Anfrage konnte nicht gesendet werden. Bitte prüfen Sie Ihre Angaben und versuchen Sie es erneut.");}
+    finally {setPending(false);}
+  }
+  return <form className="fd-form" onSubmit={submit}>
+    {choices && <label>Welchen Betrieb möchten Sie vorschlagen?<select value={picked} required onChange={(e) => setPicked(e.target.value)}>
+      <option value="">Bitte wählen</option>{choices.map((item) => <option value={item.id} key={item.id}>{item.title}</option>)}</select></label>}
+    <label>{successor ? "Ihre Vorstellung" : "Warum interessiert Sie der Betrieb?"}
+      <textarea required minLength={10} maxLength={2000} value={message} onChange={(e) => setMessage(e.target.value)}
+        placeholder={successor ? "Beschreiben Sie Branche, Größenordnung und Ihre Pläne zur Übergabe." : "Beschreiben Sie Ihre Erfahrung, Ihren Zeitrahmen und Ihre wichtigste Frage."}/></label>
+    <p>Schreiben Sie nur Angaben, die die andere Seite sofort sehen darf. Lassen Sie Firmennamen und Kontaktdaten weg.</p>
+    {error && <p className="fd-error" role="alert">{error}</p>}
+    <button className="fd-button" disabled={pending}>{pending ? "Wird gesendet…" : successor ? "Betrieb vorschlagen" : "Anfrage senden"}</button>
+  </form>;
+}
+
+export function Reply({ thread, pending }: {thread:string;pending:boolean}) {
+  const [message,setMessage] = useState("");
+  const [saving,setSaving] = useState(false);
+  const [error,setError] = useState("");
+  const router = useRouter();
+
+  async function send(action:string) {
+    setSaving(true);
+    setError("");
+    try {
+      const result = await fetch("/api/nachfolge/antwort",{method:"POST",headers:{"Content-Type":"application/json"},
+        body:JSON.stringify({thread,action,body:message})});
+      if (!result.ok) throw new Error();
+      setMessage("");
+      router.refresh();
+    } catch {setError("Die Änderung konnte nicht gespeichert werden. Bitte versuchen Sie es erneut.");}
+    finally {setSaving(false);}
+  }
+
+  return <form className="fd-form" onSubmit={(event) => {event.preventDefault();void send("reply");}}>
+    <label>Ihre Antwort<textarea required minLength={10} maxLength={2000} value={message} onChange={(event) => setMessage(event.target.value)}/></label>
+    {error && <p className="fd-error" role="alert">{error}</p>}
+    <div className="fd-actions"><button className="fd-button" disabled={saving}>{pending ? "Annehmen und antworten" : "Antwort senden"}</button>
+      {pending && <button className="fd-button fd-button-outline" type="button" disabled={saving} onClick={() => send("decline")}>Ablehnen</button>}
+      <button className="fd-button fd-button-outline" type="button" disabled={saving} onClick={() => send("block")}>Kontakt blockieren</button></div>
+  </form>;
+}
+
+export function AccountAction({ endpoint, method = "POST", payload, label, completion, forward }: {
+  endpoint:string;method?:string;payload?:Record<string,unknown>;label:string;completion:string;forward?:string;
+}) {
+  const [state,setState] = useState("");
+  const [pending,setPending] = useState(false);
+  const router = useRouter();
+  async function run() {
+    setPending(true);
+    try {
+      const response = await fetch(endpoint,{method,headers:{"Content-Type":"application/json"},body:payload ? JSON.stringify(payload) : undefined});
+      if (response.status === 401 && forward) {window.location.assign(`/login?redirect=${encodeURIComponent(forward)}`);return;}
+      if (!response.ok) throw new Error();
+      setState(completion);
+      router.refresh();
+    } catch {setState("Die Änderung konnte nicht gespeichert werden.");}
+    finally {setPending(false);}
+  }
+  return <div><button className="fd-button fd-button-outline" type="button" onClick={run} disabled={pending}>{label}</button>
+    {state && <p role="status">{state}</p>}</div>;
+}
