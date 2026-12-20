@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { ArrowDownRight, ArrowRight, ArrowUpRight, Building2, Calculator, ChevronRight, Handshake, Map, ShieldCheck, UsersRound } from "lucide-react";
+import { ArrowRight, ArrowUpRight, Calculator, ChevronRight, Handshake, Map, UsersRound } from "lucide-react";
 import { BusinessCard, SearchFields, SuccessorCard } from "@/components/firmadeal/Market";
 import { filters, listBusinesses, listSuccessors } from "@/lib/firmadeal-catalog";
 
@@ -23,28 +23,22 @@ export default async function HomePage() {
   return <div className="fd-page">
     <section className="fd-wrap fd-home-hero">
       <div className="fd-hero-copy">
-        <p className="fd-kicker"><span/> Unternehmensnachfolge im Mittelstand</p>
-        <h1>Wer führt Ihren Betrieb <em>weiter?</em></h1>
-        <p className="fd-hero-lead">Lernen Sie Menschen kennen, die Verantwortung für einen Betrieb wie Ihren übernehmen möchten.</p>
+        <h1>Wer führt Ihren Betrieb weiter?</h1>
         <div className="fd-actions">
           <Link className="fd-button" href="/kaufgesuche">Nachfolger finden <ArrowRight size={18}/></Link>
           <Link className="fd-button fd-button-outline" href="/listings">Betriebe entdecken</Link>
         </div>
-        <p className="fd-discretion"><ShieldCheck size={17}/> Sie entscheiden, wer Ihren Firmennamen erfährt.</p>
       </div>
       <figure className="fd-hero-image">
         {/* eslint-disable-next-line @next/next/no-img-element */}
         <img src="/firmadeal/handover-workshop-1280.webp" srcSet="/firmadeal/handover-workshop-720.webp 720w, /firmadeal/handover-workshop-1280.webp 1280w"
-          sizes="(max-width: 760px) 100vw, 52vw" alt="Zwei Personen prüfen gemeinsam ein Werkstück in einer Werkstatt" fetchPriority="high" width={1280} height={853}/>
-        <figcaption>Symbolbild · Betriebsübergabe</figcaption>
-        <span className="fd-image-corner" aria-hidden="true"><ArrowDownRight size={27}/></span>
+          sizes="(max-width: 760px) 100vw, 52vw" alt="Symbolbild: Zwei Personen prüfen gemeinsam ein Werkstück in einer Werkstatt" fetchPriority="high" width={1280} height={853}/>
       </figure>
     </section>
     <div className="fd-wrap"><SearchFields f={criteria} mode="successors" compact/></div>
-    <div className="fd-wrap fd-trust"><span><ShieldCheck size={17}/> Vertraulicher Entwurf</span><span><UsersRound size={17}/> Kaufgesuche kostenlos</span><span><Building2 size={17}/> 87 € einmalig · 0 % Verkaufsprovision</span></div>
 
     <section className="fd-wrap fd-home-section" id="kaufgesuche">
-      <div className="fd-section-head"><div><p className="fd-kicker">Für Inhaberinnen und Inhaber</p><h2>Nachfolger kennenlernen</h2></div>
+      <div className="fd-section-head"><h2>Nachfolger kennenlernen</h2>
         <Link className="fd-text-link" href="/kaufgesuche">Alle Kaufgesuche <ArrowUpRight size={18}/></Link></div>
       {successors.rows.length ? <div className="fd-three">{successors.rows.map(item => <SuccessorCard key={item.id} item={item}/>)}</div>
         : <div className="fd-card fd-home-empty"><div className="fd-card-icon"><UsersRound size={25}/></div><div>
@@ -56,12 +50,12 @@ export default async function HomePage() {
 
     <section className="fd-wrap fd-lanes">
       <article className="fd-lane fd-lane-owner">
-        <p className="fd-kicker">Für Eigentümer</p><h2>Einen Betrieb übergeben</h2>
+        <h2>Einen Betrieb übergeben</h2>
         <p>Beschreiben Sie Ihren Betrieb vertraulich. Prüfen Sie, wie eine Vorstellung aussieht, und entscheiden Sie dann, ob Sie ihn einreichen.</p>
         <Link className="fd-text-link" href="/unternehmen-verkaufen">Zur Betriebsübergabe <ArrowUpRight size={18}/></Link>
       </article>
       <article className="fd-lane fd-lane-buyer">
-        <p className="fd-kicker">Für Nachfolger</p><h2>Einen Betrieb übernehmen</h2>
+        <h2>Einen Betrieb übernehmen</h2>
         <p>Halten Sie fest, was Sie übernehmen möchten, welche Erfahrung Sie mitbringen und in welcher Region Sie suchen.</p>
         <Link className="fd-text-link" href="/kaeufer">Kostenloses Gesuch erstellen <ArrowUpRight size={18}/></Link>
       </article>

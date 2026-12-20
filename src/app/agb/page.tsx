@@ -26,7 +26,7 @@ export default function AgbPage() {
           Allgemeine Geschäftsbedingungen
         </h1>
         <p className="font-sans text-[13px] text-[var(--muted)] mb-10">
-          Stand: Juni 2026 — Firmadeal.de
+          Stand: 20. Dezember 2026 — Firmadeal.de
         </p>
 
         <div className="space-y-10">
@@ -83,8 +83,8 @@ export default function AgbPage() {
 
           <Section num="4" title="Preis & Zahlung">
             <p>
-              Die vertrauliche Einreichung erfolgt gegen eine einmalige Zahlung (zzgl. der gesetzlichen
-              Mehrwertsteuer):
+              Der Gesamtpreis für die vertrauliche Einreichung beträgt einmalig 87 €. Soweit Umsatzsteuer
+              anfällt, ist sie im Gesamtpreis enthalten.
             </p>
             <div className="bg-[var(--surface2)] rounded-xl overflow-hidden border border-[var(--border)]">
               <div className="flex items-center justify-between px-5 py-3.5">
@@ -92,7 +92,7 @@ export default function AgbPage() {
                   <span className="font-sans text-[13px] font-semibold text-[var(--ink)]">Vertrauliche Einreichung</span>
                   <span className="font-sans text-[12px] text-[var(--muted)] ml-2">Einmalzahlung · Kein Abo · 0 % Provision</span>
                 </div>
-                <span className="font-sans text-[13px] font-bold text-[var(--ink)]">€87 einmalig</span>
+                <span className="font-sans text-[13px] font-bold text-[var(--ink)]">87 € Gesamtpreis</span>
               </div>
             </div>
             <p>
@@ -105,8 +105,8 @@ export default function AgbPage() {
 
           <Section num="5" title="Leistungserbringung & Widerrufsrecht">
             <p>
-              Das eingereichte Profil wird nach Zahlungseingang unverzüglich live geschaltet und in das
-              Käufer-Matching aufgenommen. Mit der Bestellung verlangen Sie ausdrücklich, dass Firmadeal mit
+              Nach Zahlungseingang können Sie Ihren Betrieb gezielt vorstellen. Ein öffentliches Inserat
+              wird bei gewählter öffentlicher Sichtbarkeit nach Prüfung freigegeben. Mit der Bestellung verlangen Sie ausdrücklich, dass Firmadeal mit
               der Leistung vor Ablauf der Widerrufsfrist beginnt.
             </p>
             <p>

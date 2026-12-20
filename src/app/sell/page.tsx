@@ -77,7 +77,7 @@ function Step1() {
   return (
     <div>
       <h2 className="font-sans text-[26px] font-bold text-[var(--ink)] tracking-tight mb-1">Ihr Unternehmen</h2>
-      <p className="font-sans text-[14px] text-[var(--muted)] mb-8">Entwurf kostenlos vorbereiten und ändern. Wenn möglich, speichern wir ihn in diesem Browser. Erst bei Zahlungsbestätigung im letzten Schritt kostet ein Inserat einmalig 87 € · Kein Abo · 0 % Provision</p>
+      <p className="font-sans text-[14px] text-[var(--muted)] mb-8">Entwurf kostenlos vorbereiten und ändern. Wenn möglich, speichern wir ihn in diesem Browser. Erst bei Zahlungsbestätigung im letzten Schritt beträgt der einmalige Gesamtpreis 87 € · Kein Abo · 0 % Provision</p>
 
       {/* Transaction type */}
       <div className="mb-7">
@@ -349,7 +349,7 @@ function Step4() {
         <p>Sehen Sie sich vor der Zahlung die <Link className="underline" href="/kaufgesuche" target="_blank" rel="noopener">aktuellen Kaufgesuche</Link> an. Wenn Sie keinen passenden Nachfolger sehen, können Sie den Entwurf kostenlos speichern.</p>
       </div>
       <Suggestions category={data.category} country={data.country} region={data.region} operation={data.type_of_operation}/>
-      <p className="mt-4">Im letzten Schritt benötigen Sie ein Konto. Erst bei Zahlungsbestätigung zahlen Sie einmalig 87 € für Ihr Inserat. Kein Abo, keine Provision.</p>
+      <p className="mt-4">Im letzten Schritt benötigen Sie ein Konto. Erst bei Zahlungsbestätigung zahlen Sie einmalig 87 € Gesamtpreis für Ihr Inserat. Kein Abo, keine Provision.</p>
       <AnonBadge />
       <div className="wizard-nav mt-6">
         <button className="wizard-nav-back" onClick={() => setStep(3)}>← Zurück</button>
@@ -403,7 +403,7 @@ function Step5() {
   return <section className="fd-card fd-form">
     <h2>Einreichung prüfen</h2>
     <p>{visibility === "public" && !successor ? "Ihr Entwurf wird nach der Zahlung auf Freigabe geprüft." : "Ihr Betrieb bleibt privat. Nach der Zahlung können Sie selbst eine Vorstellung senden."}</p>
-    <p><strong>87 € einmalig</strong> · Kein Abo · 0 % Verkaufsprovision</p>
+    <p><strong>87 € Gesamtpreis, einmalig</strong> · Kein Abo · 0 % Verkaufsprovision</p>
     <p>Sie können den Entwurf zuerst kostenlos im Konto speichern. Eine Zahlung oder Kontaktanfrage erfolgt erst nach Ihrer Bestätigung.</p>
     {saved && <p className="fd-status" role="status">Entwurf gespeichert. <Link className="fd-text-link" href="/konto">Zum Konto</Link></p>}
     {error && <p className="fd-error" role="alert">{error}</p>}

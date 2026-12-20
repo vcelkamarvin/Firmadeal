@@ -1,4 +1,5 @@
 import type { Metadata, Viewport } from "next";
+import { GeistSans } from "geist/font/sans";
 import "./globals.css";
 import { LanguageProvider } from "@/context/LanguageContext";
 import Header from "@/components/firmadeal/Header";
@@ -109,7 +110,7 @@ export default function RootLayout({
   };
 
   return (
-    <html lang="de-DE">
+    <html lang="de-DE" className={GeistSans.variable}>
       <head>
         <script
           type="application/ld+json"
