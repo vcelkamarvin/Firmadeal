@@ -1,3 +1,4 @@
+import { budget } from "@/lib/successors";
 export const dynamic = "force-dynamic";
 
 import { NextResponse } from "next/server";
@@ -18,25 +19,40 @@ export async function POST(req: Request) {
     const buyerType = body.buyerType ?? null;
     const branchen = Array.isArray(body.branchen) ? body.branchen : null;
     const regionen = Array.isArray(body.regionen) ? body.regionen : null;
-    const budgetMin = Number.isFinite(+body.budgetMin) ? Math.round(+body.budgetMin) : null;
-    const budgetMax = Number.isFinite(+body.budgetMax) ? Math.round(+body.budgetMax) : null;
+    let budgetMin, budgetMax;
+    try {
+      budgetMin = budget(body.budgetMin === 0 ? null : body.budgetMin);
+      budgetMax = budget(body.budgetMax === 0 ? null : body.budgetMax);
+    } catch {
+      return NextResponse.json({ error: "invalid_budget" }, { status: 400 });
+    }
     const note = body.note ?? null;
 
     let stored = false;
     try {
       const supabase = createClient(
         process.env.NEXT_PUBLIC_SUPABASE_URL!,
-        process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!,
-        { auth: { persistSession: false } }
+        process.env.SUPABASE_SERVICE_ROLE_KEY!,
+        { auth: { persistSession: false } },
       );
       const { error } = await supabase.from("buyer_leads").insert({
-        email, name, buyer_type: buyerType, branchen, regionen,
-        budget_min: budgetMin, budget_max: budgetMax, note, source: "kaeufer",
+        email,
+        name,
+        buyer_type: buyerType,
+        branchen,
+        regionen,
+        budget_min: budgetMin,
+        budget_max: budgetMax,
+        note,
+        source: "kaeufer",
       });
       if (error) console.error("[buyer-lead] insert failed:", error.message);
       else stored = true;
     } catch (e) {
-      console.error("[buyer-lead] supabase error:", e instanceof Error ? e.message : e);
+      console.error(
+        "[buyer-lead] supabase error:",
+        e instanceof Error ? e.message : e,
+      );
     }
 
     let emailed = false;
@@ -74,7 +90,10 @@ export async function POST(req: Request) {
         });
         emailed = true;
       } catch (e) {
-        console.error("[buyer-lead] resend error:", e instanceof Error ? e.message : e);
+        console.error(
+          "[buyer-lead] resend error:",
+          e instanceof Error ? e.message : e,
+        );
       }
     } else {
       console.error("[buyer-lead] RESEND_API_KEY missing");

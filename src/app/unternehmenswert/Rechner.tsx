@@ -1,97 +1,230 @@
 "use client";
-
-import { useState } from "react";
+import { useState, useRef } from "react";
 import Link from "next/link";
+import { ArrowRight, Calculator } from "lucide-react";
 import { BRANCHEN, REGIONEN, getBranche } from "./pseoData";
 import { categoryBySlug, prepareCategory } from "@/lib/sellerHandoff";
+import { euros, rounded } from "@/lib/estimate";
+import { stage } from "@/lib/sale";
 
-const number = new Intl.NumberFormat("de-DE");
-const euro = (value: number) => number.format(Math.round(value)) + " €";
-const field = "block w-full bg-white rounded-xl border border-[#899b91] px-3 h-12 text-base focus-visible:outline-offset-2 focus-visible:outline-[#1a3329]";
-
-type Props = { initialBranche?: string; initialRegion?: string; hideHero?: boolean; compact?: boolean };
-
-export default function Rechner({ initialBranche, initialRegion, hideHero, compact }: Props) {
-  const [slug, setSlug] = useState(BRANCHEN.find(b => b.calc === initialBranche)?.slug ?? "");
-  const [input, setInput] = useState("");
-  const [consent, setConsent] = useState(false);
-  const sector = getBranche(slug);
-  const region = REGIONEN.find(r => r.name === initialRegion);
-  const category = categoryBySlug[slug];
-  const amount = Number(input.replaceAll(".", ""));
-  const valid = /^(?:\d+|\d{1,3}(?:\.\d{3})+)$/.test(input) && amount > 0 && Number.isSafeInteger(amount * 8);
-  const base = amount * (region?.f ?? 1);
-  const ready = sector && valid;
-  const panel = compact ? "min-w-0" : "min-w-0 rounded-2xl bg-white p-5 sm:p-8 shadow-sm";
-  return (
-    <div data-clarity-mask="true" className={compact ? "text-[#1a3329]" : "bg-[#f5f3ed] text-[#1a3329] py-6 sm:py-12 px-4"}>
-      <div className="max-w-5xl mx-auto">
-        {!hideHero && !compact && (
-          <header className="mb-6 sm:mb-9">
-            <p className="text-xs tracking-widest font-bold uppercase text-[#385945]">Kostenlose Ersteinschätzung</p>
-            <h1 className="text-3xl sm:text-5xl font-bold tracking-tight mt-2">Was ist Ihr Unternehmen wert?</h1>
-            <p className="mt-3">Zwei Angaben genügen. Ohne E-Mail, Anmeldung oder Kreditkarte.</p>
-          </header>
+type Props = {
+  initialBranche?: string;
+  initialRegion?: string;
+  hideHero?: boolean;
+  compact?: boolean;
+};
+export default function Rechner({
+  initialBranche,
+  initialRegion,
+  hideHero,
+  compact,
+}: Props) {
+  const [slug, choose] = useState(
+    BRANCHEN.find((b) => b.calc === initialBranche)?.slug ?? "",
+  );
+  const [input, enter] = useState(""),
+    [at, setDate] = useState(""),
+    [consent, set] = useState(false),
+    [error, warn] = useState("");
+  const [dependent, depend] = useState("");
+  const started = useRef(false);
+  const sector = getBranche(slug),
+    amount = euros(input),
+    region = REGIONEN.find((r) => r.name === initialRegion);
+  const base = (amount ?? 0) * (region?.f ?? 1);
+  function change() {
+    if (!started.current) {
+      stage("estimate_start");
+      started.current = true;
+    }
+    setDate("");
+    warn("");
+    set(false);
+  }
+  const Heading = compact || hideHero ? "h2" : "h1";
+  const panel = (
+    <div className="nach-calc" data-clarity-mask="true">
+      <div className="nach-row split">
+        <span className="nach-label">Kostenlose Bewertung</span>
+        <Calculator size={23} />
+      </div>
+      <Heading>Was ist Ihr Betrieb wert?</Heading>
+      <p>Ohne E-Mail oder Anmeldung.</p>
+      <form
+        onSubmit={(e) => {
+          e.preventDefault();
+          if (!sector)
+            return warn(
+              slug
+                ? "Für diese Branche liegt kein Faktor vor. Eine individuelle Bewertung ist sinnvoll."
+                : "Bitte wählen Sie eine Branche.",
+            );
+          if (!amount)
+            return warn(
+              /^-|^0+(,00)?$/.test(input.trim())
+                ? "Bei null oder Verlust ist diese Methode ungeeignet."
+                : "Geben Sie ein positives EBITDA in ganzen Euro bis 999.999.999.999 ein.",
+            );
+          stage("estimate_complete");
+          setDate(new Date().toLocaleDateString("de-DE"));
+          warn("");
+        }}
+      >
+        <label htmlFor="sector">Branche</label>
+        <select
+          id="sector"
+          value={slug}
+          onChange={(e) => {
+            change();
+            choose(e.target.value);
+          }}
+        >
+          <option value="">Branche auswählen</option>
+          {BRANCHEN.map((b) => (
+            <option key={b.slug} value={b.slug}>
+              {b.calc}
+            </option>
+          ))}
+          <option value="other">Andere Branche</option>
+        </select>
+        <label htmlFor="earnings">Bereinigtes EBITDA pro Jahr (€)</label>
+        <input
+          id="earnings"
+          type="text"
+          autoComplete="off"
+          inputMode="decimal"
+          placeholder="z. B. 120.000"
+          value={input}
+          maxLength={24}
+          aria-describedby="nach-help estimate"
+          onChange={(e) => {
+            change();
+            enter(e.target.value);
+          }}
+        />
+        <details id="nach-help">
+          <summary>Was zählt zum EBITDA?</summary>
+          <p>
+            Das Ergebnis vor Zinsen, Steuern und Abschreibungen. Ziehen Sie
+            einmalige Erträge ab und rechnen Sie einmalige Kosten wieder hinzu.
+            Vergleichen Sie typische Geschäftsjahre.
+          </p>
+          <label htmlFor="depend">Läuft der Betrieb ohne Sie? (optional)</label>
+          <select
+            id="depend"
+            value={dependent}
+            onChange={(e) => depend(e.target.value)}
+          >
+            <option value="">Weiß ich nicht</option>
+            <option>Ja</option>
+            <option>Nur teilweise</option>
+            <option>Nein</option>
+          </select>
+          <p>
+            Nur zur Vorbereitung der Übergabe. Die Antwort bleibt auf dieser
+            Seite und ändert die Berechnung nicht.
+          </p>
+          {dependent && (
+            <p>
+              {dependent === "Ja"
+                ? "Halten Sie fest, wer heute welche Entscheidungen trifft."
+                : "Planen Sie Zeit für die Übergabe von Schlüsselaufgaben und Kundenbeziehungen ein."}
+            </p>
+          )}
+        </details>
+        {!at && (
+          <button className="nach-btn" type="submit">
+            Unternehmenswert berechnen <ArrowRight size={18} />
+          </button>
         )}
-        <div className={compact ? "grid gap-4" : "grid md:grid-cols-2 gap-4 sm:gap-6 items-start"}>
-          <div className={panel}>
-            <label htmlFor="sector" className="block font-semibold mb-2">Branche</label>
-            <select id="sector" value={slug} onChange={e => { setSlug(e.target.value); setConsent(false); }} className={field}>
-              <option value="">Branche auswählen</option>
-              {BRANCHEN.map(b => <option key={b.slug} value={b.slug}>{b.calc}</option>)}
-            </select>
-            <label htmlFor="earnings" className="block font-semibold mb-2 mt-4">{compact ? "EBITDA pro Jahr (€)" : "Nachhaltiges EBITDA pro Jahr (€)"}</label>
-            <input id="earnings" inputMode="numeric" autoComplete="off" placeholder="z. B. 120.000"
-              value={input} onChange={e => { setInput(e.target.value.trim()); setConsent(false); }}
-              aria-invalid={!!input && !valid} aria-describedby="hint estimate" className={field} />
-            <p id="hint" className={compact ? "sr-only" : "text-sm mt-2"}>Betriebsergebnis eines typischen Jahres vor Zinsen, Steuern und Abschreibungen. Lassen Sie Einmaleffekte weg. Der Jahresüberschuss nach Steuern ist dafür ungeeignet.</p>
-            {!compact && <details className="mt-4 text-sm">
-              <summary className="cursor-pointer font-semibold">Wie finde ich einen passenden Wert?</summary>
-              <p className="mt-2">Vergleichen Sie das EBITDA der letzten drei Jahre. Bei geschätzten Angaben ist die Spanne entsprechend unsicher. Fragen Sie im Zweifel Ihre Steuerberatung.</p>
-            </details>}
-          </div>
-          <div className={compact ? "min-w-0" : panel}>
-            <div className={compact && !input ? "sr-only" : "rounded-xl bg-[#eff2ef] p-4"}>
-              <div id="estimate" role="status" aria-atomic="true">
-                {(!compact || ready) && <p className="uppercase tracking-widest text-xs font-bold">
-                  {compact ? "Unverbindliche Schätzung" : "Grobe Wertspanne"}
-                </p>}
-                {ready ? <>
-                  <p className="text-2xl font-semibold tracking-tight my-2 break-words">
-                    {euro(base * sector.m[0])} – {euro(base * sector.m[1])}
-                  </p>
-                  {!compact && <p className="text-sm">{euro(amount)} × {number.format(sector.m[0])} bis {number.format(sector.m[1])}
-                    {region && <> · Region {region.name} × {number.format(region.f)}</>}</p>}
-                </> : <p className="mt-2 text-sm">{input && !valid
-                  ? Number(input) <= 0 ? "Bei null oder Verlust ist diese Methode ungeeignet." : "Bitte geben Sie einen gültigen Betrag in ganzen Euro ein."
-                  : !sector ? "Wählen Sie Ihre Branche und geben Sie Ihr EBITDA ein." : "Geben Sie ein positives EBITDA ein."}</p>}
-              </div>
-              {!compact && <p className="mt-3 text-sm">Die Faktoren sind Modellannahmen von Firmadeal ohne geprüfte Verkaufsdaten. Schulden, Bargeld und separate Immobilien bleiben außen vor.</p>}
-            </div>
-            <div className={compact && !input ? "text-sm" : "mt-4 text-sm"}>
-              {ready && category && <label className="flex items-start gap-3 mb-4 cursor-pointer">
-                <input type="checkbox" className="mt-0.5 h-5 w-5 shrink-0 accent-[#1a3329]" checked={consent} onChange={e => setConsent(e.target.checked)} />
-                {compact ? `Nur Branche „${category}“ übernehmen` : `Nur die Branche „${category}“ in einen neuen Entwurf übernehmen. Den Wunschpreis lege ich selbst fest.`}
-              </label>}
-              <Link href="/sell" onNavigate={() => prepareCategory(ready && consent ? category : undefined)}
-                className="block rounded-xl bg-[#1a3329] text-white text-center font-bold px-3 py-3 hover:bg-[#0d1f17] focus-visible:outline-offset-4">
-                Unternehmen zum Verkauf einreichen
-              </Link>
-              {!compact && <p className="mt-3">Berechnung und Entwurf sind kostenlos. Erst wenn Sie die Zahlung im letzten Schritt bestätigen, kostet das Inserat einmalig 87 €. Kein Abo, keine Provision.</p>}
-            </div>
-          </div>
+      </form>
+      <div id="estimate" role="status" aria-atomic="true">
+        {error && <p role="alert">{error}</p>}
+        {at && sector && (
+          <section>
+            <strong>Grobe Wertspanne · {at}</strong>
+            <h3>
+              {rounded(base * sector.m[0])} – {rounded(base * sector.m[1])}
+            </h3>
+            <p>
+              Bereinigtes EBITDA ×{" "}
+              {sector.m.map((v) => v.toLocaleString("de-DE")).join(" bis ")}
+              {region &&
+                " × " +
+                  region.f.toLocaleString("de-DE") +
+                  " (" +
+                  region.name +
+                  ")"}
+              . Gerundete Modellwerte von Firmadeal ohne geprüfte
+              Verkaufspreise. Schulden, liquide Mittel und separate Immobilien
+              bleiben außen vor. Kein garantierter Erlös.
+            </p>
+          </section>
+        )}
+      </div>
+      {at && sector ? (
+        <>
+          <label className="nach-check">
+            <input
+              type="checkbox"
+              checked={consent}
+              onChange={(e) => set(e.target.checked)}
+            />
+            Nur Branche „{categoryBySlug[slug]}“ übernehmen. Den Wunschpreis
+            lege ich selbst fest.
+          </label>
+          <Link
+            className="nach-btn"
+            href="/sell"
+            onNavigate={() =>
+              prepareCategory(consent ? categoryBySlug[slug] : undefined)
+            }
+          >
+            Inserat vorbereiten <ArrowRight size={18} />
+          </Link>
+          <Link href="/kaufgesuche">Nachfolger finden →</Link>
+        </>
+      ) : (
+        <Link href="/sell" onNavigate={() => prepareCategory()}>
+          Ohne Bewertung zum Entwurf →
+        </Link>
+      )}
+      <p className="nach-fee">
+        Entwurf kostenlos ·{" "}
+        <Link href="/pricing">Veröffentlichung kostenpflichtig</Link>
+      </p>
+    </div>
+  );
+  return compact ? (
+    panel
+  ) : (
+    <div className="nach nach-eval">
+      <div className="nach-wrap">
+        <div className="nach-paper">{panel}</div>
+        <div>
+          <p className="nach-label">Methodik · Firmadeal</p>
+          <h2>Wie wird der Unternehmenswert berechnet?</h2>
+          <p>
+            Wir multiplizieren das bereinigte Jahresergebnis vor Zinsen, Steuern
+            und Abschreibungen mit zwei Branchenfaktoren.{" "}
+            {region
+              ? "Hier fließt zusätzlich der Modellfaktor für " +
+                region.name +
+                " ein."
+              : "Auf dieser Seite gibt es keinen regionalen Zuschlag."}
+          </p>
+          <p>
+            Die Spanne dient der Orientierung. Sie beruht auf internen Annahmen.
+            Angebotspreise belegen keinen Verkauf. Investitionsbedarf,
+            Kundenbindung und die Abhängigkeit vom Inhaber sollten Sie gesondert
+            prüfen.
+          </p>
+          <p>
+            Bei Verlusten oder fehlender Vergleichsbranche empfiehlt sich eine
+            individuelle Bewertung durch Ihre Steuer- oder Unternehmensberatung.
+          </p>
+          <Link href="/blog">Zum Ratgeber →</Link>
         </div>
-        {!compact && <nav className="mt-10 border-t border-[#ced9d0] pt-5">
-          <h2 className="font-semibold">Bewertung nach Branche und Bundesland</h2>
-          <div className="flex flex-wrap gap-2 mt-3">
-            {BRANCHEN.map(b => <Link className="rounded-full bg-white px-3 py-2 text-sm hover:underline" key={b.slug}
-              href={`/unternehmenswert/${b.slug}/${region?.slug ?? "bayern"}`}>{b.label}</Link>)}
-          </div>
-          {sector && <div className="flex flex-wrap gap-3 mt-4">
-            {REGIONEN.map(r => <Link className="text-sm underline" key={r.slug}
-              href={`/unternehmenswert/${sector.slug}/${r.slug}`}>{sector.label} in {r.name}</Link>)}
-          </div>}
-        </nav>}
       </div>
     </div>
   );

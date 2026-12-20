@@ -27,7 +27,7 @@ export async function generateMetadata({ params }: { params: Promise<Params> }):
 
   const url = `${SITE}/unternehmenswert/${b.slug}/${r.slug}`;
   const title = `${b.label} verkaufen in ${r.name}: Wert berechnen`;
-  const description = `Was ist ein ${b.label} in ${r.name} wert? Kostenlose Sofort-Bewertung nach EBITDA-Multiplikator (${num(b.m[0])}–${num(b.m[1])}×), regional gewichtet. Anonym verkaufen — 0 % Provision, ohne Makler.`;
+  const description = `Was ist ein ${b.label} in ${r.name} wert? Kostenlose Sofort-Bewertung nach EBITDA-Multiplikator (${num(b.m[0])}–${num(b.m[1])}×), regional gewichtet. Die Modellspanne ist unverbindlich.`;
 
   return {
     title,
@@ -59,7 +59,7 @@ export default async function Page({ params }: { params: Promise<Params> }) {
     },
     {
       q: `Wie verkaufe ich meinen ${b.label} in ${r.name} ohne Makler?`,
-      a: `Anonym einreichen, direkt mit geprüften Käufern aus dem DACH-Netzwerk gematcht — kein Makler, keine Erfolgsprovision, einmalig €87.`,
+      a: `Entwurf vorbereiten und öffentliche Vorschau prüfen. Die Veröffentlichung ist kostenpflichtig.`,
     },
     {
       q: `Welcher Multiplikator gilt für einen ${b.label}?`,
@@ -67,7 +67,7 @@ export default async function Page({ params }: { params: Promise<Params> }) {
     },
     {
       q: `Wie lange dauert ein Unternehmensverkauf?`,
-      a: `Meist 2 bis 6 Monate. Eine realistische Bewertung verkürzt den Prozess — der erste Schritt ist diese Sofort-Bewertung.`,
+      a: `Die Dauer hängt unter anderem von der Suche, der Prüfung der Unterlagen und der Finanzierung ab. Vereinbaren Sie den Übergabetermin erst nach Klärung dieser Punkte.`,
     },
   ];
 
@@ -121,7 +121,7 @@ export default async function Page({ params }: { params: Promise<Params> }) {
             EBITDA eingeben, Wert sehen — in Sekunden. {num(b.m[0])}–{num(b.m[1])}× EBITDA, regional gewichtet. Anonym & kostenlos.
           </p>
           <div style={{ display: "flex", gap: 10, flexWrap: "wrap", marginTop: 20 }}>
-            {["0 % Provision", "Anonym bis zum Abschluss", "DACH-Käufernetzwerk", "Einmalig €87"].map((p) => (
+            {["0 % Provision", "Ohne Firmennamen", "DACH-Käufernetzwerk", "Einmalgebühr"].map((p) => (
               <span key={p} style={{ border: "1px solid #3f6e54", color: "#cfe3d7", borderRadius: 18, padding: "6px 14px", fontSize: 13, fontWeight: 500 }}>{p}</span>
             ))}
           </div>
@@ -158,7 +158,7 @@ export default async function Page({ params }: { params: Promise<Params> }) {
           <div style={stat}>
             <div style={{ fontSize: 12, fontWeight: 700, letterSpacing: 1, color: "#2d5a3d", textTransform: "uppercase" }}>Verkauf über</div>
             <div style={{ fontSize: 22, fontWeight: 700, letterSpacing: "-.5px", marginTop: 6 }}>0 % Provision</div>
-            <div style={{ fontSize: 13, color: "#6b7d72", marginTop: 4 }}>einmalig €87 · anonym</div>
+            <div style={{ fontSize: 13, color: "#6b7d72", marginTop: 4 }}>Veröffentlichung kostenpflichtig</div>
           </div>
         </div>
         <p style={{ fontSize: 12, color: "#8a988f", marginTop: 12, lineHeight: 1.5, maxWidth: 760 }}>
@@ -203,7 +203,7 @@ export default async function Page({ params }: { params: Promise<Params> }) {
         </div>
         <div style={{ marginTop: 32, display: "flex", gap: 12, flexWrap: "wrap" }}>
           <Link href="/sell" style={{ background: "#1a3329", color: "#fff", borderRadius: 12, padding: "15px 26px", fontWeight: 700, fontSize: 16, textDecoration: "none" }}>
-            {b.label} jetzt anonym einreichen →
+            {b.label} zum Verkauf anbieten →
           </Link>
           <Link href="/kaeufer" style={{ background: "#fff", color: "#15281e", border: "1px solid #d8d4c8", borderRadius: 12, padding: "15px 26px", fontWeight: 700, fontSize: 16, textDecoration: "none" }}>
             Als Käufer registrieren

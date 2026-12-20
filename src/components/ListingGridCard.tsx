@@ -4,10 +4,11 @@ import Image from "next/image";
 import Link from "next/link";
 import { Listing } from "@/lib/types";
 import { useLanguage } from "@/context/LanguageContext";
-import { MapPin } from "lucide-react";
+import { MapPin, Store } from "lucide-react";
 
+export type CardFields = Pick<Listing, "id"|"title"|"country"|"city"|"region"|"category"|"created_at"|"price_confidential"|"asking_price"> & Partial<Pick<Listing,"images"|"featured"|"views_count"|"is_example"|"annual_revenue"|"ebitda">>;
 interface ListingGridCardProps {
-  listing: Listing;
+  listing: CardFields;
   priority?: boolean;
 }
 
@@ -60,10 +61,8 @@ export default function ListingGridCard({ listing, priority = false }: ListingGr
             sizes="(max-width: 768px) 100vw, (max-width: 1280px) 50vw, 33vw"
           />
         ) : (
-          <div className="absolute inset-0 flex items-end p-3" style={{ background: "linear-gradient(135deg, #1a3329 0%, #2d5a3d 100%)" }}>
-            <span className="font-sans text-[13px] font-semibold text-white/80 line-clamp-2 leading-snug">
-              {listing.title}
-            </span>
+          <div className="absolute inset-0 grid place-items-center" style={{ background: "linear-gradient(135deg, #1a3329 0%, #2d5a3d 100%)" }}>
+            <Store size={54} color="#ceded1" strokeWidth={1} aria-hidden="true"/>
           </div>
         )}
 
@@ -109,7 +108,7 @@ export default function ListingGridCard({ listing, priority = false }: ListingGr
           <MapPin size={11} />
           <span className="font-sans text-[12px]">
             {COUNTRY_FLAG[listing.country] ?? ""} {listing.city}
-            {listing.region ? ` · ${listing.region}` : ""}
+            {listing.region && listing.region!==listing.city ? ` · ${listing.region}` : ""}
           </span>
           {(listing.views_count ?? 0) > 5 && (
             <span className="font-sans text-[11px] text-[var(--muted)] ml-auto whitespace-nowrap">

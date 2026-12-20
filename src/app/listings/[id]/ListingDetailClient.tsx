@@ -106,7 +106,7 @@ export default function ListingDetailClient() {
   useEffect(() => {
     const client = createClient();
     client
-      .from("listings")
+      .from("public_listings")
       .select("*")
       .eq("id", id)
       .single()
@@ -121,7 +121,7 @@ export default function ListingDetailClient() {
   useEffect(() => {
     if (!listingId || !listingCategory) return;
     createClient()
-      .from("listings")
+      .from("public_listings")
       .select("*")
       .eq("status", "active")
       .eq("category", listingCategory)

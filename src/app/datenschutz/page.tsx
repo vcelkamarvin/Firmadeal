@@ -47,8 +47,9 @@ export default function DatenschutzPage() {
             </p>
             <ul className="list-disc list-inside space-y-1 pl-2">
               <li><strong className="text-[var(--ink)]">Registrierungsdaten:</strong> Name, E-Mail-Adresse, Passwort (verschlüsselt)</li>
-              <li><strong className="text-[var(--ink)]">Inseratdaten:</strong> Unternehmensinformationen, Finanzangaben, Beschreibungen und Fotos, die Sie beim Erstellen eines Inserats eingeben</li>
-              <li><strong className="text-[var(--ink)]">Zahlungsdaten:</strong> Abwicklung über Stripe; wir speichern keine Kartendaten — nur Stripe-Kunden-ID und Abonnement-ID</li>
+              <li><strong className="text-[var(--ink)]">Suchprofile:</strong> Erst mit Ihrer Zustimmung erscheint die Vorschau öffentlich. Ihr Konto bleibt privat. Unter <a className="underline" href="/kaufgesuche/profil">Suchprofil</a> können Sie die Karte ausblenden oder die Einwilligung widerrufen und das Profil löschen. Interne Anfragen sind mit Datum, Profilbezug und Status für beide Seiten sichtbar. Kontaktdaten bleiben privat. Bei Rücknahme, Bearbeitung mit Speicherung, Ausblenden oder Löschung des Profils entfällt der Zugriff.</li>
+              <li><strong className="text-[var(--ink)]">Inseratdaten:</strong> Ungespeicherte Eingaben bleiben im aktuellen Tab. Gespeicherte Entwürfe sind Ihrem Konto zugeordnet. Nach Zahlung werden die Angaben der Vorschau veröffentlicht. Der private Jahresumsatz erscheint dort nicht.</li>
+              <li><strong className="text-[var(--ink)]">Zahlungsdaten:</strong> Abwicklung über Stripe; wir speichern keine Kartendaten — bei Einzelzahlungen speichern wir Sitzungs-ID, Status und Zahlungszeitpunkt</li>
               <li><strong className="text-[var(--ink)]">Kommunikationsdaten:</strong> Anfragen, die über die Plattform an Inserenten gesendet werden</li>
               <li><strong className="text-[var(--ink)]">Nutzungsdaten:</strong> IP-Adresse, Browser-Typ, Seitenaufrufe (für technischen Betrieb)</li>
             </ul>

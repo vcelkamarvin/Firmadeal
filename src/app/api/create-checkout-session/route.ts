@@ -1,60 +1,102 @@
-export const dynamic = "force-dynamic";
-
-import { NextResponse } from "next/server";
 import { stripe } from "@/lib/stripe";
-import { createServerSupabaseClient } from "@/lib/supabase-server";
+import { amount, testConfigured } from "@/lib/salePayment";
+import { db, owner, reply, validOrigin } from "@/lib/sellerServer";
 
 export async function POST(req: Request) {
-  const supabase = await createServerSupabaseClient();
-  const { data: { user } } = await supabase.auth.getUser();
-  if (!user) return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
-
-  const { listingId } = await req.json();
-  if (!listingId) return NextResponse.json({ error: "Missing listingId" }, { status: 400 });
-
-  const { data: listing } = await supabase
-    .from("listings")
-    .select("id, status, plan")
-    .eq("id", listingId)
-    .eq("user_id", user.id)
-    .single();
-
-  if (!listing) return NextResponse.json({ error: "Listing not found" }, { status: 404 });
-
-  // Guard against duplicate payment: only block once the listing is actually
-  // paid & live (status "active"). NOTE: `plan` defaults to "base" at creation,
-  // so it must NOT be used as a paid-indicator — doing so blocked all checkouts.
-  if (listing.status === "active") {
-    return NextResponse.json({ error: "already_paid", url: `${process.env.NEXT_PUBLIC_SITE_URL}/dashboard` }, { status: 409 });
-  }
-
-  const sessionParams = {
-    mode: "payment" as const,
-    payment_method_types: ["card" as const],
-    allow_promotion_codes: true,
-    line_items: [
-      {
-        price_data: {
-          currency: "eur",
-          unit_amount: 8700, // €87.00 one-time
-          product_data: {
-            name: "Firmadeal — Unternehmensinserat",
-          },
-        },
-        quantity: 1,
-      },
-    ],
-    metadata: { listing_id: listingId, plan: "test" },
-    success_url: `${process.env.NEXT_PUBLIC_SITE_URL}/dashboard?payment_success=true`,
-    cancel_url: `${process.env.NEXT_PUBLIC_SITE_URL}/sell?step=4`,
-  };
-
+  if (!validOrigin(req)) return reply({}, 403);
+  const uid = await owner();
+  if (!uid) return reply({}, 401);
+  const b = await req.json().catch(() => null);
+  if (!b?.id || !b.revision || b.approved !== true || b.uid !== uid)
+    return reply({}, 400);
+  if (
+    process.env.SELLER_CHECKOUT_MODE !== "test-after-reconciliation" ||
+    !testConfigured()
+  )
+    return reply({}, 503);
   try {
-    const session = await stripe.checkout.sessions.create(sessionParams);
-    return NextResponse.json({ url: session.url });
-  } catch (err) {
-    const message = err instanceof Error ? err.message : "Unknown error";
-    console.error("[checkout] Stripe error:", message);
-    return NextResponse.json({ error: message }, { status: 500 });
+    const review = await db()
+      .from("checkout_review")
+      .select("event_id")
+      .is("resolved_at", null)
+      .limit(1);
+    if (review.error || review.data?.length !== 0) return reply({}, 503);
+    const orders = () => db().from("seller_orders");
+    const { data: row } = await orders()
+      .select("*")
+      .eq("id", b.id)
+      .eq("owner", uid)
+      .eq("revision", b.revision)
+      .single();
+    if (!row?.public_data || row.state === "paid") return reply({}, 409);
+    if (row.session_id) {
+      const session = await stripe.checkout.sessions.retrieve(row.session_id);
+      if (session.status === "open" && session.url)
+        return reply({ url: session.url });
+      return reply({ pending: true }, 202);
+    }
+    const price = await stripe.prices.retrieve(
+      process.env.STRIPE_SELLER_PRICE_ID!,
+    );
+    if (
+      !price.active ||
+      price.livemode ||
+      price.currency !== "eur" ||
+      price.unit_amount !== amount ||
+      price.type !== "one_time" ||
+      price.tax_behavior !== "inclusive"
+    )
+      return reply({}, 503);
+    if (row.state === "draft") {
+      const { error } = await orders()
+        .update({ state: "checkout", approved_at: new Date().toISOString() })
+        .eq("id", row.id)
+        .eq("owner", uid)
+        .eq("revision", row.revision)
+        .eq("state", "draft")
+        .select("id")
+        .single();
+      if (error) return reply({}, 409);
+    } else if (
+      !row.approved_at ||
+      Date.now() - Date.parse(row.approved_at) > 23 * 3600000
+    )
+      return reply({}, 409);
+    const back = process.env.NEXT_PUBLIC_SITE_URL + "/sell";
+    const s = await stripe.checkout.sessions.create(
+      {
+        mode: "payment",
+        payment_method_types: ["card"],
+        line_items: [{ price: price.id, quantity: 1 }],
+        client_reference_id: row.id,
+        metadata: {
+          flow: "seller-v2",
+          order: row.id,
+          owner: uid,
+          revision: row.revision,
+        },
+        success_url: back,
+        cancel_url: back,
+      },
+      { idempotencyKey: "seller:" + row.revision },
+    );
+    if (
+      !s.url ||
+      s.livemode ||
+      s.amount_total !== amount ||
+      s.currency !== "eur"
+    )
+      return reply({}, 503);
+    const { error } = await orders()
+      .update({ session_id: s.id })
+      .eq("id", row.id)
+      .eq("state", "checkout")
+      .eq("revision", row.revision)
+      .select("id")
+      .single();
+    if (error) return reply({}, 409);
+    return reply({ url: s.url });
+  } catch {
+    return reply({}, 503);
   }
 }

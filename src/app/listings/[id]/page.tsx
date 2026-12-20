@@ -19,7 +19,7 @@ export async function generateMetadata(
 ): Promise<Metadata> {
   const { id } = await params;
   const { data: l } = await db()
-    .from("listings")
+    .from("public_listings")
     .select("title, category, city, annual_revenue, asking_price, description, images")
     .eq("id", id)
     .single();
@@ -54,7 +54,7 @@ export default async function ListingDetailPage(
 ) {
   const { id } = await params;
   const { data: l } = await db()
-    .from("listings")
+    .from("public_listings")
     .select("title, description, asking_price, category, city")
     .eq("id", id)
     .single();
@@ -83,7 +83,7 @@ export default async function ListingDetailPage(
       {jsonLd && (
         <script
           type="application/ld+json"
-          dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
+          dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd).replaceAll("<", "\\u003c") }}
         />
       )}
       <ErrorBoundary>

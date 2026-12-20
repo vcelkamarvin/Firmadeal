@@ -96,7 +96,7 @@ export default function KaufgesucheSection() {
           {lang === "de" ? "Unternehmen vertraulich einreichen →" : "Submit your business confidentially →"}
         </Link>
         <p className="font-sans text-[12px] text-[var(--muted)] mt-2">
-          {lang === "de" ? "Einmalig €87 · 0% Provision · Anonym bis zum Abschluss" : "One-time €87 · 0% commission · Anonymous"}
+          {lang === "de" ? "Entwurf kostenlos · Veröffentlichung kostenpflichtig" : "Free draft · Paid publication"}
         </p>
       </div>
     </section>

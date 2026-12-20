@@ -10,7 +10,6 @@ import ListingGridCard from "@/components/ListingGridCard";
 import { createClient } from "@/lib/supabase";
 import { CATEGORIES, REGIONS_BY_COUNTRY } from "@/lib/types";
 import type { BusinessStatus, Listing } from "@/lib/types";
-import KaufgesucheSection from "@/components/KaufgesucheSection";
 
 const COUNTRY_OPTIONS = [
   { value: "DE", label: "🇩🇪 Deutschland" },
@@ -36,16 +35,17 @@ function ListingsContent() {
   const { lang } = useLanguage();
 
   const [listings, setListings] = useState<Listing[]>([]);
+  const [failed, setFailed] = useState(false);
   const [loaded, setLoaded] = useState(false);
 
   useEffect(() => {
     createClient()
-      .from("listings")
+      .from("public_listings")
       .select("*")
       .eq("status", "active")
       .order("created_at", { ascending: false })
       .limit(500)
-      .then(({ data }) => { setListings(data ?? []); setLoaded(true); });
+      .then(({ data,error }) => { setFailed(Boolean(error)); setListings(data ?? []); setLoaded(true); });
   }, []);
 
   const [search, setSearch]                 = useState(searchParams.get("q") ?? "");
@@ -136,8 +136,8 @@ function ListingsContent() {
           </h1>
           <p className="lst-sub">
             {lang === "de"
-              ? "Kuratierte Mandate aus dem DACH-Raum — ohne Makler, ohne Provision. Die meisten Unternehmen werden vertraulich gehandelt; hier sehen Sie einen öffentlichen Auszug."
-              : "Curated mandates across the DACH region — no broker, no commission. Most businesses are handled confidentially; this is a public selection."}
+              ? "Filtern Sie öffentliche Angebote nach Branche, Standort und Preis."
+              : "Filter listings by industry, location and price."}
           </p>
 
           <form
@@ -158,7 +158,7 @@ function ListingsContent() {
           <div className="lst-herostats">
             <div className="lst-stat">
               <b className="tabular-nums">{loaded ? listings.length : "—"}</b>
-              <span>{lang === "de" ? "öffentliche Inserate" : "public listings"}</span>
+              <span>{lang === "de" ? listings.length===1?"öffentliches Inserat":"öffentliche Inserate" : listings.length===1?"public listing":"public listings"}</span>
             </div>
             <div className="lst-stat">
               <b>0 %</b>
@@ -166,7 +166,7 @@ function ListingsContent() {
             </div>
             <div className="lst-stat">
               <b>DE · AT · CH</b>
-              <span>{lang === "de" ? "geprüftes Netzwerk" : "vetted network"}</span>
+              <span>{lang === "de" ? "Länder" : "countries"}</span>
             </div>
           </div>
         </div>
@@ -389,7 +389,7 @@ function ListingsContent() {
             <div className="flex items-center justify-between mb-3">
               <p className="font-sans text-[12px] text-[var(--muted)]">
                 {filtered.length > 0
-                  ? <><span className="text-[var(--ink)] font-semibold">{filtered.length}</span> {lang === "de" ? "Inserate" : "listings"}</>
+                  ? <><span className="text-[var(--ink)] font-semibold">{filtered.length}</span> {lang === "de" ? filtered.length===1?"Inserat":"Inserate" : filtered.length===1?"listing":"listings"}</>
                   : <span>{lang === "de" ? "Kuratierte Auswahl" : "Curated selection"}</span>
                 }
               </p>
@@ -506,7 +506,7 @@ function ListingsContent() {
               )
             ) : (
               <div className="text-center py-20 bg-white border border-[var(--border)] rounded-2xl px-6">
-                {hasFilters ? (
+                {failed ? <p role="alert">Angebote konnten nicht geladen werden. Bitte laden Sie die Seite erneut.</p> : hasFilters ? (
                   <>
                     <p className="font-sans text-sm text-[var(--muted)] mb-3">
                       {lang === "de" ? "Keine Inserate für diese Filter." : "No listings for these filters."}
@@ -517,18 +517,18 @@ function ListingsContent() {
                   </>
                 ) : (
                   <>
-                    <div className="text-4xl mb-4">🔒</div>
+
                     <h3 className="font-sans text-[18px] font-bold text-[var(--ink)] mb-3">
-                      {lang === "de" ? "Die meisten Mandate sind vertraulich" : "Most mandates are confidential"}
+                      {lang === "de" ? "Zurzeit gibt es keine öffentlichen Angebote" : "There are currently no public listings"}
                     </h3>
                     <p className="font-sans text-[14px] text-[var(--muted)] leading-relaxed mb-6 max-w-md mx-auto">
                       {lang === "de"
-                        ? "Aus Diskretionsgründen zeigen wir nur einen kleinen, kuratierten Teil unserer Mandate öffentlich. Suchen Sie etwas Bestimmtes? Hinterlegen Sie Ihr Suchprofil — wir melden uns, sobald ein passendes Unternehmen verfügbar ist."
-                        : "For discretion reasons, only a small curated portion of our mandates are shown publicly. Looking for something specific? Leave your search profile and we'll reach out when a match becomes available."}
+                        ? "Beschreiben Sie Ihre Suche in einem eigenen Profil. Sie entscheiden, ob es öffentlich erscheint."
+                        : "Describe your search in a profile. You decide whether to publish it."}
                     </p>
                     <div className="flex flex-col sm:flex-row gap-3 justify-center">
                       <Link
-                        href="/kaeufer"
+                        href="/kaufgesuche/profil"
                         className="inline-flex items-center justify-center gap-2 bg-[var(--accent)] text-white font-sans font-bold px-6 py-3 rounded-xl hover:bg-[var(--accent-hover)] transition-colors text-[14px]"
                       >
                         {lang === "de" ? "Suchprofil hinterlegen" : "Set up a search profile"}
@@ -545,11 +545,6 @@ function ListingsContent() {
               </div>
             )}
 
-            <p className="font-sans text-[12px] text-[var(--muted)] mt-6 leading-relaxed max-w-2xl">
-              {lang === "de"
-                ? "Hinweis: Mit „Beispiel“ markierte Inserate sind illustrative Beispiel-Mandate. Echte Unternehmen werden überwiegend vertraulich (off-market) gehandelt und nur nach Freigabe öffentlich gezeigt."
-                : "Note: Listings marked “Beispiel” are illustrative sample mandates. Real businesses are mostly handled confidentially (off-market) and shown publicly only after release."}
-            </p>
           </div>
         </div>
       </div>
@@ -563,7 +558,7 @@ export default function ListingsPage() {
       <Suspense fallback={<div className="min-h-screen bg-[var(--bg)]" />}>
         <ListingsContent />
       </Suspense>
-      <KaufgesucheSection />
+      <a href="/kaufgesuche" className="block text-center py-8 underline">Nachfolger finden →</a>
     </>
   );
 }

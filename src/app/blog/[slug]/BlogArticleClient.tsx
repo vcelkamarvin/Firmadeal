@@ -182,8 +182,8 @@ export default function BlogArticleClient() {
               </div>
               <p className="font-sans text-[14px] leading-relaxed mb-4" style={{ color: "#9ec7b1" }}>
                 {lang === "de"
-                  ? "Kostenlose Bewertung in 60 Sekunden — danach anonym einreichen. 0 % Provision, einmalig €87."
-                  : "Free valuation in 60 seconds — then submit anonymously. 0% commission, one-time €87."}
+                  ? "Kostenlos bewerten und einen Entwurf anlegen. Die Veröffentlichung ist kostenpflichtig."
+                  : "Estimate the value and prepare a draft for free. Publication costs extra."}
               </p>
               <div className="flex flex-wrap gap-3">
                 <Link href={valHref} className="font-sans font-bold text-[14px] px-5 py-3 rounded-xl" style={{ background: "#f3ece0", color: "#15281e" }}>

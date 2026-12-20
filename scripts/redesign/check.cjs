@@ -1,0 +1,22 @@
+const assert=require("node:assert/strict")
+const {allowExamples}=require("../../src/lib/demoGate")
+const {euros}=require("../../src/lib/estimate")
+const {matches,normalize}=require("../../src/lib/successors")
+const rows=require("./examples.cjs")
+const args=["development","127.0.0.1:3478","http://127.0.0.1:3478","synthetic-only",undefined]
+assert(allowExamples(...args))
+for(const [i,v] of ["production","www.firmadeal.de","https://www.firmadeal.de",undefined,"1"].entries()){
+ const changed=args.slice();changed[i]=v;assert(!allowExamples(...changed))
+}
+for(const v of ["","0","-1","120,50","1e5","12.34","1.000.000.000.000","Infinity","1 234","125,000"])assert.equal(euros(v),null)
+assert.equal(euros("120.000,00"),120000)
+assert.equal(new Set(rows.map(r=>r.id)).size,10)
+for(const row of rows) normalize(row)
+const hit=(p,f)=>matches(p,normalize(f,true),false)
+assert(hit(rows[1],{lo:600000,hi:710000}))
+assert(!hit(rows[1],{lo:600001}))
+assert(!hit({...rows[1],lo:null,hi:null},{lo:1}))
+assert(hit({...rows[1],region:""},{country:"DE",region:"Berlin"}))
+assert(!hit({...rows[1],region:""},{country:"AT",region:"Wien"}))
+assert.equal(rows.filter(p=>hit(p,{intent:"Strategisch erweitern"})).length,3)
+console.log("PASS demo guards, 10 examples, budget, strategy, region, locale")

@@ -1,25 +1,20 @@
+import { db, reply } from "@/lib/sellerServer";
+import { testConfigured, outcome } from "@/lib/salePayment";
 export const dynamic = "force-dynamic";
 
 import { NextRequest, NextResponse } from "next/server";
 import { stripe } from "@/lib/stripe";
-import { createClient } from "@supabase/supabase-js";
+
 import { Resend } from "resend";
-import { buildTrialWelcomeEmail, buildTrialEndingEmail } from "@/lib/emails";
+import { buildTrialEndingEmail } from "@/lib/emails";
 
 const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL ?? "https://www.firmadeal.de";
 
 const PLAN_PRICES: Record<string, string> = {
-  monthly: "39", yearly: "189", test: "87",
+  monthly: "39",
+  yearly: "189",
+  test: "87",
 };
-
-// Anon key is sufficient — all DB writes go through SECURITY DEFINER functions
-// that bypass RLS without exposing full service-role access.
-function anonClient() {
-  return createClient(
-    process.env.NEXT_PUBLIC_SUPABASE_URL!,
-    process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!
-  );
-}
 
 export async function POST(request: NextRequest) {
   const body = await request.text();
@@ -31,87 +26,108 @@ export async function POST(request: NextRequest) {
 
   let event;
   try {
-    event = stripe.webhooks.constructEvent(body, signature, process.env.STRIPE_WEBHOOK_SECRET!);
+    event = stripe.webhooks.constructEvent(
+      body,
+      signature,
+      process.env.STRIPE_WEBHOOK_SECRET!,
+    );
   } catch (err) {
-    console.error("Webhook signature verification failed:", err);
     return NextResponse.json({ error: "Invalid signature" }, { status: 400 });
   }
 
-  const supabase = anonClient();
-  // eslint-disable-next-line @typescript-eslint/no-explicit-any
-  const obj = event.data.object as any;
-
-  switch (event.type) {
-    // Payment completed — listing goes LIVE
-    case "checkout.session.completed": {
-      const listingId = (obj.metadata as Record<string, string>)?.listing_id;
-      const plan = (obj.metadata as Record<string, string>)?.plan ?? "test";
-      if (!listingId) break;
-
-      const planExpiresAt = new Date(Date.now() + 365 * 24 * 60 * 60 * 1000).toISOString();
-
-      await supabase.rpc("activate_listing_after_payment", {
-        p_listing_id:             listingId,
-        p_plan:                   plan,
-        p_plan_expires_at:        planExpiresAt,
-        p_stripe_subscription_id: (obj.subscription as string) ?? null,
-        p_stripe_customer_id:     (obj.customer as string) ?? null,
-        p_featured:               plan === "yearly",
-      });
-
-      // Get seller email via SECURITY DEFINER function
-      const { data: sellerEmail } = await supabase
-        .rpc("get_listing_seller_email", { p_listing_id: listingId });
-
-      if (sellerEmail) {
-        const resend = new Resend(process.env.RESEND_API_KEY);
-        const welcomePrice = PLAN_PRICES[plan] ?? "87";
-        resend.emails.send({
-          from: "noreply@firmadeal.de",
-          to: sellerEmail as string,
-          subject: "🎉 Ihr Inserat ist jetzt live – Firmadeal",
-          html: buildTrialWelcomeEmail({
-            price: welcomePrice,
-            dashboardUrl: `${SITE_URL}/dashboard`,
-          }),
-        }).catch((err) => console.error("[resend] webhook email failed:", err?.message ?? err));
-      }
-      break;
+  if (event.type.startsWith("checkout.session.")) {
+    const session = event.data
+      .object as import("stripe").Stripe.Checkout.Session;
+    if (session.metadata?.flow !== "seller-v2") {
+      if (
+        event.account ||
+        event.livemode !== session.livemode ||
+        !event.id ||
+        !session.id
+      )
+        return reply({}, 403);
+      // NEVER infer ownership from listing_id or a success redirect.
+      const { error } = await db().from("checkout_review").upsert(
+        {
+          event_id: event.id,
+          session_id: session.id,
+          live: event.livemode,
+          kind: event.type,
+          payment_status: session.payment_status,
+          amount_total: session.amount_total,
+          currency: session.currency,
+        },
+        { onConflict: "event_id", ignoreDuplicates: true },
+      );
+      return error ? reply({}, 503) : reply({ heldForReview: true }, 202);
     }
-
+    if (!testConfigured() || event.livemode || event.account)
+      return reply({}, 403);
+    const result = outcome(session, event.type);
+    if (!result) return reply({ ignored: true });
+    const { order, owner, revision } = session.metadata;
+    const { data, error } = await db().rpc("settle_seller_order", {
+      order_key: order,
+      account_key: owner,
+      version_key: revision,
+      session_key: session.id,
+      result,
+    });
+    if (error || !data) return reply({}, 503);
+    return reply({ received: true });
+  }
+  if (!event.livemode) return reply({ ignored: true });
+  const supabase = db();
+  const obj = event.data.object as any;
+  switch (event.type) {
     // Trial ending soon
     case "customer.subscription.trial_will_end": {
       const subId = obj.id as string;
-      const trialEndTs = (obj.trial_end as number) ?? Date.now() / 1000 + 3 * 86400;
-      const trialEndDate = new Date(trialEndTs * 1000).toLocaleDateString("de-DE", {
-        day: "numeric", month: "long",
-      });
+      const trialEndTs =
+        (obj.trial_end as number) ?? Date.now() / 1000 + 3 * 86400;
+      const trialEndDate = new Date(trialEndTs * 1000).toLocaleDateString(
+        "de-DE",
+        {
+          day: "numeric",
+          month: "long",
+        },
+      );
 
-      const { data: rows } = await supabase
-        .rpc("get_listing_for_webhook", { p_stripe_subscription_id: subId });
+      const { data: rows } = await supabase.rpc("get_listing_for_webhook", {
+        p_stripe_subscription_id: subId,
+      });
 
       const listing = Array.isArray(rows) ? rows[0] : null;
       if (!listing) break;
 
-      const { data: sellerEmail } = await supabase
-        .rpc("get_listing_seller_email", { p_listing_id: listing.id });
+      const { data: sellerEmail } = await supabase.rpc(
+        "get_listing_seller_email",
+        { p_listing_id: listing.id },
+      );
 
       if (sellerEmail) {
         const resend = new Resend(process.env.RESEND_API_KEY);
         const price = PLAN_PRICES[listing.plan ?? "monthly"] ?? "39";
-        resend.emails.send({
-          from: "noreply@firmadeal.de",
-          to: sellerEmail as string,
-          subject: "⚠️ Ihr Testzeitraum endet in 3 Tagen",
-          html: buildTrialEndingEmail({
-            price,
-            trialEndDate,
-            viewsCount:           listing.views_count ?? 0,
-            inquiriesCount:       listing.inquiries_count ?? 0,
-            transferabilityScore: listing.transferability_score ?? null,
-            dashboardUrl:         `${SITE_URL}/dashboard`,
-          }),
-        }).catch((err) => console.error("[resend] webhook email failed:", err?.message ?? err));
+        resend.emails
+          .send({
+            from: "noreply@firmadeal.de",
+            to: sellerEmail as string,
+            subject: "⚠️ Ihr Testzeitraum endet in 3 Tagen",
+            html: buildTrialEndingEmail({
+              price,
+              trialEndDate,
+              viewsCount: listing.views_count ?? 0,
+              inquiriesCount: listing.inquiries_count ?? 0,
+              transferabilityScore: listing.transferability_score ?? null,
+              dashboardUrl: `${SITE_URL}/dashboard`,
+            }),
+          })
+          .catch((err) =>
+            console.error(
+              "[resend] webhook email failed:",
+              err?.message ?? err,
+            ),
+          );
       }
       break;
     }

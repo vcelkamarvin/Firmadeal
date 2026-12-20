@@ -2,12 +2,11 @@
 
 import { useState, useEffect, Suspense, useMemo } from "react";
 import Link from "next/link";
-import { useRouter, useSearchParams } from "next/navigation";
+import { useRouter } from "next/navigation";
 import {
   Eye,
   MessageSquare,
   Plus,
-  Edit,
   Pause,
   Trash2,
   Play,
@@ -54,9 +53,6 @@ function PlanBadge({ plan }: { plan: string | null }) {
 function DashboardContent() {
   const { lang } = useLanguage();
   const router = useRouter();
-  const searchParams = useSearchParams();
-  const trialStarted = searchParams.get("trial_started") === "true";
-  const paymentSuccess = searchParams.get("payment_success") === "true";
   const [user, setUser] = useState<{ id: string; email: string; created_at?: string; user_metadata: Record<string, string> } | null>(null);
   const [listings, setListings] = useState<Listing[]>([]);
   const [loading, setLoading] = useState(true);
@@ -108,8 +104,9 @@ function DashboardContent() {
   };
 
   const handleTogglePause = async (listing: Listing) => {
+    if (!["active","paused"].includes(listing.status)) return;
     const newStatus = listing.status === "active" ? "paused" : "active";
-    const { error } = await supabase.from("listings").update({ status: newStatus }).eq("id", listing.id);
+    const { error } = await supabase.from("listings").update({ status: newStatus }).eq("id", listing.id).select("id").single();
     if (error) {
       showToast(lang === "de" ? "Fehler beim Aktualisieren." : "Error updating listing.");
     } else {
@@ -224,33 +221,8 @@ function DashboardContent() {
           ))}
         </div>
 
-        {/* Payment success banner */}
-        {paymentSuccess && (
-          <div className="bg-[var(--accent-light)] border border-[var(--accent)]/25 rounded-xl px-5 py-4 flex items-center gap-3 mb-6">
-            <span className="text-xl flex-shrink-0">🎉</span>
-            <div>
-              <p className="font-sans text-[14px] font-semibold text-[var(--ink)]">
-                {lang === "de" ? "Zahlung erfolgreich! Ihr Inserat wird gleich live geschaltet." : "Payment successful! Your listing will go live shortly."}
-              </p>
-              <p className="font-sans text-[12px] text-[var(--muted)] mt-0.5">
-                {lang === "de" ? "Sie erhalten eine Bestätigung per E-Mail." : "You'll receive a confirmation by email."}
-              </p>
-            </div>
-          </div>
-        )}
-
-        {/* Trial started success banner */}
-        {trialStarted && (
-          <div className="bg-[var(--accent-light)] border border-[var(--accent)]/25 rounded-xl px-5 py-4 flex items-center gap-3 mb-6">
-            <span className="text-xl flex-shrink-0">🎉</span>
-            <p className="font-sans text-[14px] text-[var(--ink)]">
-              {lang === "de"
-                ? "Ihr Inserat ist jetzt live! 7 Tage kostenlos — viel Erfolg beim Verkauf."
-                : "Your listing is now live! 7 days free — good luck with the sale."}
-            </p>
-          </div>
-        )}
-
+        <Link className="block mb-5 underline" href="/kaufgesuche/anfragen">Meine Anfragen zu Suchprofilen</Link>
+        <Link className="block mb-5 underline" href="/sell">Privaten Entwurf oder Zahlungsstatus öffnen</Link>
         {/* Per-listing trial banners */}
         {listings.map((listing) => {
           if (!listing.trial_ends_at) return null;

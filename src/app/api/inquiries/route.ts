@@ -10,12 +10,12 @@ import {
 
 const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL ?? "https://www.firmadeal.de";
 
-// Anon key is sufficient: RLS allows public INSERT on inquiries,
-// and seller email lookup uses a SECURITY DEFINER function.
-function anonClient() {
+// Server-only access for inquiry processing.
+
+function serverClient() {
   return createClient(
     process.env.NEXT_PUBLIC_SUPABASE_URL!,
-    process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!
+    process.env.SUPABASE_SERVICE_ROLE_KEY!
   );
 }
 
@@ -48,12 +48,12 @@ export async function POST(request: NextRequest) {
     return NextResponse.json({ error: "Ungültige E-Mail-Adresse" }, { status: 400 });
   }
 
-  const supabase = anonClient();
+  const supabase = serverClient();
 
   // 1. Fetch listing info (needed for email content + seller lookup)
   const { data: listing } = await supabase
-    .from("listings")
-    .select("title, user_id, city, region, country, category, asking_price, ebitda")
+    .from("public_listings")
+    .select("title, city, region, country, category, asking_price, ebitda")
     .eq("id", listing_id)
     .eq("status", "active")
     .single();
@@ -73,8 +73,8 @@ export async function POST(request: NextRequest) {
   });
 
   if (insertErr) {
-    console.error("[inquiries] insert error:", insertErr.message);
-    return NextResponse.json({ error: insertErr.message }, { status: 500 });
+    console.error("[inquiries] insert error:", "Speichern fehlgeschlagen");
+    return NextResponse.json({ error: "Speichern fehlgeschlagen" }, { status: 500 });
   }
 
   // 3. Get seller email via SECURITY DEFINER function (no service role needed)
@@ -82,6 +82,7 @@ export async function POST(request: NextRequest) {
     .rpc("get_listing_seller_email", { p_listing_id: listing_id });
   const sellerEmail = sellerEmailData as string | null;
 
+  if (!process.env.RESEND_API_KEY) return NextResponse.json({ok:true});
   // 4. Send emails fire-and-forget
   const resend = new Resend(process.env.RESEND_API_KEY);
   const listingUrl = `${SITE_URL}/listings/${listing_id}`;

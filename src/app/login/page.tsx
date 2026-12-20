@@ -10,7 +10,8 @@ function LoginForm() {
   const { lang, t } = useLanguage();
   const router = useRouter();
   const searchParams = useSearchParams();
-  const redirect = searchParams.get("redirect") ?? "/dashboard";
+  const nextPath = searchParams.get("redirect") || "";
+  const redirect = /^\/(?:dashboard|kaufgesuche|sell|admin|listings)(?:\/[a-zA-Z0-9_-]+)*$/.test(nextPath) ? nextPath : "/dashboard";
 
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");

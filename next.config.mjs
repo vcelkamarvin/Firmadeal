@@ -1,5 +1,11 @@
 /** @type {import('next').NextConfig} */
 const nextConfig = {
+  async redirects(){
+    return [
+     {source:"/:path*",has:[{type:"host",value:"firmadeal[.]de"}],destination:"https://www.firmadeal.de/:path*",permanent:true},
+     ...Object.entries({"/bewertung":"/unternehmenswert","/start":"/sell","/nachfolger-finden":"/kaufgesuche","/preise":"/pricing"}).map(([source,destination])=>({source,destination,permanent:true}))
+    ]
+  },
   images: {
     remotePatterns: [
       { protocol: "https", hostname: "dgfradkmlelexoaayqfg.supabase.co" },
