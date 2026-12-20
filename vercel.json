@@ -34,5 +34,12 @@
         }
       ]
     }
-  ]
+  ],
+  "git": {
+    "deploymentEnabled": {
+      "review/quick-public": false,
+      "review/quick-draft": false,
+      "review/newsletter-local": false
+    }
+  }
 }

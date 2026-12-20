@@ -1,5 +1,6 @@
 import type { Metadata, Viewport } from "next";
 import "./globals.css";
+import "./nachfolge.css";
 import { LanguageProvider } from "@/context/LanguageContext";
 import Navbar from "@/components/Navbar";
 import Footer from "@/components/Footer";
@@ -19,7 +20,7 @@ export const metadata: Metadata = {
     template: "%s | Firmadeal.de",
   },
   description:
-    "Unternehmen vertraulich verkaufen, ohne Makler. Einmalig 87 € pro Inserat. Kein Abo, keine Verkaufsprovision.",
+    "Unternehmen vertraulich verkaufen, ohne Makler. Veröffentlichung kostenpflichtig. Kein Abo, keine Verkaufsprovision.",
   keywords: [
     "Unternehmensnachfolge",
     "Nachfolger finden",
@@ -49,7 +50,7 @@ export const metadata: Metadata = {
   },
   openGraph: {
     title: "Firmadeal.de — Unternehmensnachfolge: den richtigen Nachfolger finden",
-    description: "Unternehmen vertraulich verkaufen, ohne Makler. Einmalig 87 € pro Inserat. Kein Abo, keine Verkaufsprovision.",
+    description: "Unternehmen vertraulich verkaufen, ohne Makler. Veröffentlichung kostenpflichtig. Kein Abo, keine Verkaufsprovision.",
     url: "https://www.firmadeal.de",
     siteName: "Firmadeal.de",
     locale: "de_DE",
@@ -144,7 +145,7 @@ export default function RootLayout({
       <body className="min-h-screen flex flex-col">
         <LanguageProvider>
           <Navbar />
-          <main className="flex-1">{children}</main>
+          <main id="inhalt" className="flex-1">{children}</main>
           <Footer />
           <CookieBanner />
           <ClarityScript />

@@ -25,7 +25,7 @@ export default function Footer() {
             </p>
             {/* Trust badges */}
             <div className="flex flex-wrap gap-2 mt-5">
-              {["0 % Provision", "Kein Abo", "Einmalig 87 €", "Kein Makler"].map((t) => (
+              {["0 % Provision", "Kein Abo", "Kein Makler"].map((t) => (
                 <span key={t} className="font-sans text-[12px] text-white/70 border border-white/15 rounded-full px-3 py-1">
                   {t}
                 </span>

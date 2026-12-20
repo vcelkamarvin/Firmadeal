@@ -186,7 +186,7 @@ export default async function KaufgesuchePage() {
       {/* ── TRUST STRIP ── */}
       <section style={{ maxWidth: 1040, margin: "28px auto 0", padding: "0 20px" }}>
         <div style={{ display: "flex", flexWrap: "wrap", gap: 10 }}>
-          {["0 % Provision", "Anonym bis zum Abschluss", "Geprüfte Käufer", "Einmalig €87", "DE · AT · CH"].map((t) => (
+          {["0 % Provision", "Entwurf kostenlos", "DE · AT · CH"].map((t) => (
             <span key={t} style={{ background: "#fff", border: "1px solid #e3e0d6", borderRadius: 999, padding: "8px 14px", fontSize: 13, fontWeight: 600, color: "#2d5a3d" }}>✓ {t}</span>
           ))}
         </div>
@@ -197,7 +197,7 @@ export default async function KaufgesuchePage() {
         <h2 style={{ fontSize: 22, fontWeight: 700, letterSpacing: "-.5px", margin: "0 0 16px" }}>So werden Sie gefunden</h2>
         <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit,minmax(220px,1fr))", gap: 14 }}>
           {[
-            ["1", "Anonym einreichen", "Sie listen Ihr Unternehmen vertraulich — ohne Name, ohne dass Wettbewerber oder Mitarbeiter etwas erfahren. Einmalig €87, keine Provision."],
+            ["1", "Anonym einreichen", "Prüfen Sie den Entwurf auf erkennbare Angaben. Die Veröffentlichung ist kostenpflichtig."],
             ["2", "Wir matchen", "Wir gleichen Ihr Profil mit den Kaufgesuchen oben ab und stellen den Kontakt zu passenden, geprüften Käufern her."],
             ["3", "Sie verhandeln direkt", "Sobald beide Seiten Interesse haben, sprechen Sie direkt — kein Makler dazwischen, 0 % Erfolgsprovision."],
           ].map(([n, t, d]) => (
@@ -215,7 +215,7 @@ export default async function KaufgesuchePage() {
         <div style={{ background: "linear-gradient(160deg,#1f3d2f,#16291f)", borderRadius: 20, padding: "36px 32px", display: "flex", justifyContent: "space-between", alignItems: "center", flexWrap: "wrap", gap: 20 }}>
           <div>
             <div style={{ fontSize: 22, fontWeight: 700, color: "#fff" }}>Ihr Unternehmen könnte das nächste Match sein.</div>
-            <div style={{ fontSize: 15, color: "#9ec7b1", marginTop: 6 }}>Anonym einreichen · 0 % Provision · einmalig €87</div>
+            <div style={{ fontSize: 15, color: "#9ec7b1", marginTop: 6 }}>Entwurf kostenlos · Veröffentlichung kostenpflichtig</div>
           </div>
           <div style={{ display: "flex", gap: 12, flexWrap: "wrap" }}>
             <Link href="/sell" style={{ background: "#f3ece0", color: "#15281e", borderRadius: 12, padding: "15px 26px", fontWeight: 700, fontSize: 16, textDecoration: "none" }}>

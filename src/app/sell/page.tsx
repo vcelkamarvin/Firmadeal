@@ -236,7 +236,7 @@ function Step1() {
   return (
     <div>
       <h2 className="font-sans text-[26px] font-bold text-[var(--ink)] tracking-tight mb-1">Ihr Unternehmen</h2>
-      <p className="font-sans text-[14px] text-[var(--muted)] mb-8">Entwurf kostenlos vorbereiten und ändern. Wenn möglich, speichern wir ihn in diesem Browser. Erst bei Zahlungsbestätigung im letzten Schritt kostet ein Inserat einmalig 87 € · Kein Abo · 0 % Provision</p>
+      <p className="font-sans text-[14px] text-[var(--muted)] mb-8">Entwurf kostenlos vorbereiten und ändern. Wenn möglich, speichern wir ihn in diesem Browser. Veröffentlichung kostenpflichtig. <a href="/pricing" target="_blank" rel="noopener" className="underline">Preise</a></p>
 
       {/* Transaction type */}
       <div className="mb-7">
@@ -565,7 +565,7 @@ function Step4() {
           </div>
         ))}
       </dl>
-      <p>Im letzten Schritt benötigen Sie ein Konto. Erst bei Zahlungsbestätigung zahlen Sie einmalig 87 € für Ihr Inserat. Kein Abo, keine Provision.</p>
+      <p>Im letzten Schritt benötigen Sie ein Konto. Die Veröffentlichung ist kostenpflichtig.</p>
       <AnonBadge />
       <div className="wizard-nav mt-6">
         <button className="wizard-nav-back" onClick={() => setStep(3)}>← Zurück</button>
@@ -663,7 +663,7 @@ function Step5() {
         Unternehmen vertraulich inserieren
       </h2>
       <p className="font-sans text-[14px] text-[var(--muted)] mb-4">
-        Einmalig 87 € · Kein Abo · 0 % Provision
+        Kein Abo · Keine Verkaufsprovision
       </p>
 
       {/* Risk reversal */}

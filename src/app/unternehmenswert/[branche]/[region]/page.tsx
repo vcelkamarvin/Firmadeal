@@ -59,7 +59,7 @@ export default async function Page({ params }: { params: Promise<Params> }) {
     },
     {
       q: `Wie verkaufe ich meinen ${b.label} in ${r.name} ohne Makler?`,
-      a: `Anonym einreichen, direkt mit geprüften Käufern aus dem DACH-Netzwerk gematcht — kein Makler, keine Erfolgsprovision, einmalig €87.`,
+      a: `Bereiten Sie einen kostenlosen Entwurf vor. Die Veröffentlichung ist kostenpflichtig.`,
     },
     {
       q: `Welcher Multiplikator gilt für einen ${b.label}?`,
@@ -121,7 +121,7 @@ export default async function Page({ params }: { params: Promise<Params> }) {
             EBITDA eingeben, Wert sehen — in Sekunden. {num(b.m[0])}–{num(b.m[1])}× EBITDA, regional gewichtet. Anonym & kostenlos.
           </p>
           <div style={{ display: "flex", gap: 10, flexWrap: "wrap", marginTop: 20 }}>
-            {["0 % Provision", "Anonym bis zum Abschluss", "DACH-Käufernetzwerk", "Einmalig €87"].map((p) => (
+            {["0 % Provision", "Entwurf kostenlos", "Veröffentlichung kostenpflichtig"].map((p) => (
               <span key={p} style={{ border: "1px solid #3f6e54", color: "#cfe3d7", borderRadius: 18, padding: "6px 14px", fontSize: 13, fontWeight: 500 }}>{p}</span>
             ))}
           </div>
@@ -158,7 +158,7 @@ export default async function Page({ params }: { params: Promise<Params> }) {
           <div style={stat}>
             <div style={{ fontSize: 12, fontWeight: 700, letterSpacing: 1, color: "#2d5a3d", textTransform: "uppercase" }}>Verkauf über</div>
             <div style={{ fontSize: 22, fontWeight: 700, letterSpacing: "-.5px", marginTop: 6 }}>0 % Provision</div>
-            <div style={{ fontSize: 13, color: "#6b7d72", marginTop: 4 }}>einmalig €87 · anonym</div>
+            <div style={{ fontSize: 13, color: "#6b7d72", marginTop: 4 }}>Veröffentlichung kostenpflichtig</div>
           </div>
         </div>
         <p style={{ fontSize: 12, color: "#8a988f", marginTop: 12, lineHeight: 1.5, maxWidth: 760 }}>
