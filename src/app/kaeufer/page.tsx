@@ -18,8 +18,7 @@ export default async function Page({searchParams}: {searchParams:Promise<{region
     <div className="fd-wrap fd-two">
       <KaeuferForm initialRegion={region && regions.includes(region) ? region : ""}/>
       <aside className="fd-card">
-        <picture><source srcSet="/firmadeal/successor-bakery-720.webp"/><img src="/firmadeal/successor-bakery-720.webp" alt="Zwei Personen im laufenden Backstubenbetrieb" width={720} height={900} style={{width:"100%",maxHeight:340,objectFit:"cover",borderRadius:8}}/></picture>
-        <p><small>Symbolbild · Betriebsalltag</small></p><h2 className="fd-small-title">Ihre Suche bleibt unter Ihrer Kontrolle.</h2>
+        <h2 className="fd-small-title">Ihre Suche bleibt unter Ihrer Kontrolle.</h2>
         <p>Die öffentliche Karte zeigt Ihre Suchkriterien und Ihren beruflichen Hintergrund. Kontaktdaten und private Notizen bleiben geschützt.</p>
       </aside>
     </div>

@@ -3,10 +3,11 @@
 import { useEffect, useState } from "react";
 import Link from "next/link";
 
-export type AtlasRegion = { id:string;name:string;transfers:number;rate:number;path:string;businesses:number|null;successors:number|null;units?:number|null;median?:number|null;priced?:number };
+import GermanyMap, { MapAttribution, mapColors } from "./GermanyMap";
+import type { AtlasRegion } from "@/lib/firmadeal-atlas";
+
 type Metric = "transfers" | "rate" | "units" | "businesses" | "successors";
 const metrics: Record<Metric,string> = {transfers:"Erwartete Übergaben",rate:"Übergaben je 1.000 Unternehmen",units:"Unternehmensbestand",businesses:"Angebote auf Firmadeal",successors:"Aktive Kaufgesuche"};
-const insets = [{id:"02",x:224,y:110},{id:"04",x:170,y:137},{id:"11",x:381,y:170}];
 const fmt = new Intl.NumberFormat("de-DE");
 const display = (value: number | null | undefined) => value === undefined || value === null ? "Keine Daten" : fmt.format(value);
 
@@ -17,7 +18,6 @@ export default function Atlas({rows,initial}: {rows:AtlasRegion[];initial:string
   const [compare,setCompare] = useState<string[]>([]);
   const region = rows.find((row) => row.id === selected) ?? rows[4];
   const ordered = sorting ? [...rows].sort((a,b) => (b[metric] ?? -1) - (a[metric] ?? -1)) : rows;
-  const max = Math.max(1,...rows.map((row) => row[metric] ?? 0));
   const sourceIfm = metric === "transfers" || metric === "rate";
   useEffect(() => {
     const back = () => setSelected(new URL(window.location.href).searchParams.get("land") ?? "05");
@@ -30,9 +30,6 @@ export default function Atlas({rows,initial}: {rows:AtlasRegion[];initial:string
     url.searchParams.set("land", id);
     window.history.pushState(null,"",url);
   };
-  const fills = ["#e7eee6","#bbd2bc","#79a88d","#39765a","#134d3a"];
-  const color = (value:number|null|undefined) => value == null ? "#ece8e1" : value === 0 ? "#fff" : fills[Math.min(4,Math.floor(value/max*5))];
-
   return <>
     <div className="fd-atlas-tabs" aria-label="Kartenebenen">
       {(Object.keys(metrics) as Metric[]).map((key) => <button key={key} className={`fd-button ${metric === key ? "" : "fd-button-outline"}`}
@@ -41,21 +38,9 @@ export default function Atlas({rows,initial}: {rows:AtlasRegion[];initial:string
     <div className="fd-atlas-layout">
       <section className="fd-card fd-map">
         <h2 className="fd-small-title">{metrics[metric]}</h2>
-        <svg viewBox="0 0 450 530" aria-label="Interaktive Karte der deutschen Bundesländer">
-          {rows.map((row) => <path key={row.id} d={row.path} fill={color(row[metric])} fillRule="evenodd" stroke={row.id === selected ? "#a2492b" : "#f7f6f1"}
-            strokeWidth={row.id === selected ? 2.4 : 1.15} aria-label={`${row.name} · ${display(row[metric])}`}
-            role="button" tabIndex={0} aria-pressed={row.id === selected} onClick={() => setRegion(row.id)}
-            onKeyDown={(event) => {
-              if (event.key === "Enter" || event.key === " ") {event.preventDefault();setRegion(row.id);}
-            }}>
-            <title>{`${row.name} · ${display(row[metric])}`}</title>
-          </path>)}
-          {insets.map(({id,x,y}) => <g key={id} onClick={() => setRegion(id)}><circle cx={x} cy={y} r={13}
-            fill={id === selected ? "#a2492b" : "#134d3a"} stroke="#fff"/><text x={x} y={y+4} textAnchor="middle" fill="#fff" fontSize="10">
-              {id === "02" ? "HH" : id === "04" ? "HB" : "BE"}</text></g>)}
-        </svg>
-        <div className="fd-map-legend"><span>Weniger</span>{fills.map((fill) => <i key={fill} style={{background:fill}}/>)}<span>Mehr</span><span className="fd-map-null">Keine Daten</span></div>
-        <p><small>Karte vereinfacht nach © <a href="https://www.bkg.bund.de">BKG</a> (2026) · <a href="https://www.govdata.de/dl-de/by-2-0">dl-de/by-2-0</a> · <a href="https://sgx.geodatenzentrum.de/web_public/gdz/datenquellen/datenquellen_vg_nuts.pdf">Datenquellen</a></small></p>
+        <GermanyMap rows={rows} selected={selected} onSelect={setRegion} metric={metric}/>
+        <div className="fd-map-legend"><span>Weniger</span>{mapColors.map((fill) => <i key={fill} style={{background:fill}}/>)}<span>Mehr</span><span className="fd-map-null">Keine Daten</span></div>
+        <MapAttribution/>
       </section>
       <aside className="fd-card fd-form">
         <label>Bundesland<select value={region.id} onChange={(e) => setRegion(e.target.value)}>{rows.map((row) => <option value={row.id} key={row.id}>{row.name}</option>)}</select></label>

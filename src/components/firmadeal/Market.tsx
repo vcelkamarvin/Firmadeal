@@ -1,17 +1,18 @@
 import Link from "next/link";
-import { ArrowDownRight, ArrowRight, BriefcaseBusiness, MapPin, Search, UsersRound } from "lucide-react";
+import { ArrowDownRight, ArrowRight, MapPin, Search, UsersRound } from "lucide-react";
 import { budget, filters, listBusinesses, listSuccessors, money, pageSize, regions, roles, searchHref, sectors, successorTitle,
   type Business, type Filters, type Query, type Successor } from "@/lib/firmadeal-catalog";
+import { listingPhotos } from "@/lib/firmadeal-photos";
+import { BusinessPhoto } from "./BusinessPhoto";
 import { SaveSearch, CompareBusinesses } from "./MarketActions";
-
-export function BrandMark() {
-  return <svg viewBox="0 0 40 40" fill="none" aria-hidden="true"><rect width="40" height="40" rx="8" fill="currentColor"/><path d="M12 32V10h17v5H17v4h9v5h-9v8h-5Z" fill="#F7F6F1"/><path d="m27 28 5-5v5h-5Z" fill="#BDAE76"/></svg>;
-}
 
 export function BusinessCard({ item }: {item: Business}) {
   const currency = item.country === "CH" ? "CHF" : "EUR";
-  return <article className="fd-card fd-result">
-    <div className="fd-card-icon"><BriefcaseBusiness size={19}/></div>
+  const [cover] = listingPhotos(item.images);
+  return <article className={`fd-card fd-result${cover ? " fd-business-result" : ""}`}>
+    {cover ? <Link href={`/listings/${item.id}`} aria-label={`Angebot öffnen: ${item.title}`}>
+      <BusinessPhoto src={cover} alt=""/>
+    </Link> : <div className="fd-card-icon"><MapPin size={20}/></div>}
     <div><p className="fd-meta"><MapPin size={14}/>{item.region || item.country} · {item.category}</p>
       <h3><Link href={`/listings/${item.id}`}>{item.title}</Link></h3>
       <p className="fd-excerpt">{item.description}</p>
@@ -35,17 +36,17 @@ export function SuccessorCard({ item }: {item: Successor}) {
   </article>;
 }
 
-export function SearchFields({ mode, f, compact = false }: {mode: "successors" | "businesses"; f: Filters; compact?: boolean}) {
+export function SearchFields({mode,f,compact=false,action}: {mode:"successors"|"businesses";f:Filters;compact?:boolean;action?:string}) {
   const isSuccessor = mode === "successors";
-  const path = isSuccessor ? "/kaufgesuche" : "/listings";
-  return <form action={path} method="get" className={compact ? "fd-search-bar" : "fd-filter"}>
-    {!compact && <label>Suchbegriff<input name="q" defaultValue={f.q} placeholder={isSuccessor ? "z. B. Produktionsleitung" : "z. B. Metallbetrieb"}/></label>}
+  const path = action ?? (isSuccessor ? "/kaufgesuche" : "/listings");
+  return <form action={path} method="get" className={compact ? "fd-search-bar fd-market-search" : "fd-filter"}>
+    {(!compact || !isSuccessor) && <label className="fd-search-query">Suchbegriff<input name="q" defaultValue={f.q} placeholder={isSuccessor ? "z. B. Produktionsleitung" : "z. B. Metallbetrieb"}/></label>}
     <label>Branche<select name="sector" defaultValue={f.sector}><option value="">Alle Branchen</option>{f.sector && !sectors.includes(f.sector) && <option>{f.sector}</option>}{sectors.map((s) => <option key={s}>{s}</option>)}</select></label>
     <label>Region<select name="region" defaultValue={f.region}><option value="">Alle Regionen</option>{regions.map((r) => <option key={r}>{r}</option>)}</select></label>
     {!compact && isSuccessor && <label>Art der Übernahme<select name="role" defaultValue={f.role}><option value="">Alle Rollen</option>{Object.entries(roles).map(([v,l]) => <option key={v} value={v}>{l}</option>)}</select></label>}
     {!compact && !isSuccessor && <label>Sortieren nach<select name="sort" defaultValue={f.sort}><option value="">Aktualität</option><option value="price">Preis bei gewählter Region</option></select></label>}
     {!compact && <label>{isSuccessor ? "Budget abgleichen" : "Maximaler Kaufpreis"}<input name="max" type="number" min={1} max={1000000000} defaultValue={f.max ?? ""} placeholder={f.region === "Schweiz" ? "CHF" : "EUR"}/><small>{isSuccessor ? "Mit Region und Übernahmeart" : "Mit ausgewählter Region"}</small></label>}
-    <button className="fd-button" type="submit"><Search size={17}/>{compact ? "Nachfolger suchen" : "Ergebnisse anzeigen"}</button>
+    <button className="fd-button" type="submit"><Search size={17}/>{compact ? (isSuccessor ? "Gesuche suchen" : "Angebote suchen") : "Ergebnisse anzeigen"}</button>
   </form>;
 }
 
@@ -66,9 +67,7 @@ export async function Market({mode, query}: {mode: "successors" | "businesses"; 
 
   return <div className="fd-page">
     <header className="fd-wrap fd-page-head">
-      <Link href="/" className="fd-crumb">Firmadeal</Link>
-      <h1>{isSuccessor ? "Wer soll Ihren Betrieb weiterführen?" : "Finden Sie einen Betrieb zur Übernahme."}</h1>
-      <p>{isSuccessor ? "Lernen Sie Menschen kennen, die selbst übernehmen möchten. Filtern Sie gezielt nach Branche, Region und Rolle." : "Durchsuchen Sie freigegebene Angebote für Deutschland, Österreich und die Schweiz."}</p>
+      <h1>{isSuccessor ? "Kaufgesuche" : "Unternehmen zur Übernahme"}</h1>
       <div className="fd-tabs"><Link aria-current={!isSuccessor ? "page" : undefined} href="/listings">Unternehmen</Link>
         <Link aria-current={isSuccessor ? "page" : undefined} href="/kaufgesuche">Nachfolger & Investoren</Link></div>
     </header>

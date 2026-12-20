@@ -1,8 +1,6 @@
 import type { Metadata } from "next";
 import Atlas from "@/components/firmadeal/Atlas";
-import units from "@/data/firmadeal/unternehmensregister-2024.json";
-import rows from "@/data/firmadeal/atlas.json";
-import { publicDatabase } from "@/lib/firmadeal-db";
+import { getAtlasRegions } from "@/lib/firmadeal-atlas";
 
 export const dynamic = "force-dynamic";
 export const metadata:Metadata = {
@@ -13,12 +11,7 @@ export const metadata:Metadata = {
 
 export default async function Page({searchParams}: {searchParams:Promise<{land?:string}>}) {
   const {land} = await searchParams;
-  const db = publicDatabase();
-  const {data} = db ? await db.rpc("firmadeal_atlas") : {data:null};
-  type Stats = {region:string;businesses:number;successors:number;median:number|null;priced:number};
-  const totals = new Map((data as Stats[] | null ?? []).map(row => [row.region,row]));
-  const list = rows.map(row => ({...row,units:units[row.id as keyof typeof units],businesses:totals.get(row.name)?.businesses ?? null,
-    successors:totals.get(row.name)?.successors ?? null,median:totals.get(row.name)?.median ?? null,priced:totals.get(row.name)?.priced ?? 0}));
+  const list = await getAtlasRegions();
   return <div className="fd-page">
     <header className="fd-wrap fd-page-head"><p className="fd-kicker">Nachfolge-Atlas Deutschland</p>
       <h1>Wo stehen die meisten Betriebe vor der Übergabe?</h1>

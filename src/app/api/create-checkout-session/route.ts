@@ -37,7 +37,7 @@ export async function POST(request:Request) {
       metadata:{listing_id:listingId,user_id:user.id,plan:"test",firmadeal_version:"2"},
       client_reference_id:listingId,
       success_url:`${site}/konto?payment=return`,
-      cancel_url:`${site}/sell?checkout=cancelled`,
+      cancel_url:`${site}/einreichen/${listingId}?abgebrochen=1`,
     },{idempotencyKey:`firmadeal-listed-${listingId}-${previous?.id ?? "first"}`});
     const update = db.from("listings").update({checkout_session_id:session.id})
       .eq("id",listingId).eq("user_id",user.id).is("paid_at",null);

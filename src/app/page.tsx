@@ -1,77 +1,73 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { ArrowRight, ArrowUpRight, Calculator, ChevronRight, Handshake, Map, UsersRound } from "lucide-react";
+import { ArrowRight, BriefcaseBusiness } from "lucide-react";
 import { BusinessCard, SearchFields, SuccessorCard } from "@/components/firmadeal/Market";
-import { filters, listBusinesses, listSuccessors } from "@/lib/firmadeal-catalog";
+import MarketMap from "@/components/firmadeal/MarketMap";
+import { BusinessPhoto } from "@/components/firmadeal/BusinessPhoto";
+import { sectorOverview } from "@/lib/firmadeal-sectors";
+import earlierPhotos from "@/data/firmadeal/fruehere-branchenfotos.json";
+import { getAtlasRegions } from "@/lib/firmadeal-atlas";
+import { filters,listBusinesses,listSuccessors,searchHref,type Query } from "@/lib/firmadeal-catalog";
 
 export const dynamic = "force-dynamic";
-export const metadata: Metadata = {
-  title: "Unternehmensnachfolge und Betriebsübergabe",
-  description: "Finden Sie Menschen, die Ihren Betrieb weiterführen möchten. Prüfen Sie Kaufgesuche und erstellen Sie Ihren Entwurf kostenlos.",
-  alternates: { canonical: "/" },
-};
+export async function generateMetadata({searchParams}: {searchParams:Promise<Query>}):Promise<Metadata> {
+  const f = filters(await searchParams);
+  return {
+    title:"Marktplatz für Unternehmenskauf und Betriebsübernahme",
+    description:"Aktuelle Unternehmensangebote und Kaufgesuche nach Region und Branche. Interaktive Deutschlandkarte zur Unternehmensnachfolge.",
+    alternates:{canonical:"/"},
+    robots:{index:!f.q&&!f.sector&&!f.region,follow:true},
+  };
+}
 
-const tools = [
-  { icon: Calculator, href: "/unternehmenswert", title: "Unternehmenswert berechnen", description: "Ein erster Richtwert für Ihren Betrieb, direkt aus Ihren Zahlen." },
-  { icon: Map, href: "/nachfolge-atlas", title: "Nachfolge-Atlas Deutschland", description: "Wie viele Übergaben in den 16 Bundesländern erwartet werden." },
-  { icon: Handshake, href: "/nachfolge-ratgeber", title: "Übergabe vorbereiten", description: "Checklisten, Finanzierung und Anlaufstellen für die nächsten Schritte." },
-];
-
-export default async function HomePage() {
-  const criteria = filters({});
-  const [successors, companies] = await Promise.all([listSuccessors(criteria, 3), listBusinesses(criteria, 3)]);
-  return <div className="fd-page">
-    <section className="fd-wrap fd-home-hero">
-      <div className="fd-hero-copy">
-        <h1>Wer führt Ihren Betrieb weiter?</h1>
-        <div className="fd-actions">
-          <Link className="fd-button" href="/kaufgesuche">Nachfolger finden <ArrowRight size={18}/></Link>
-          <Link className="fd-button fd-button-outline" href="/listings">Betriebe entdecken</Link>
+export default async function HomePage({searchParams}: {searchParams:Promise<Query>}) {
+  const f = {...filters(await searchParams),page:1};
+  const [companies,successors,regions] = await Promise.all([listBusinesses(f,6),listSuccessors(filters({}),3),getAtlasRegions()]);
+  const activeFilters = Boolean(f.q || f.sector || f.region);
+  const initial = regions.find(row=>row.name===f.region)?.id ?? "05";
+  return <div className="fd-page fd-market-home">
+    <header className="fd-wrap fd-market-head">
+      <h1>Unternehmen zur Übernahme</h1>
+      <SearchFields f={f} mode="businesses" action="/#angebote" compact/>
+    </header>
+    <div className="fd-wrap fd-market-board">
+      <section id="angebote" aria-labelledby="market-offers">
+        <div className="fd-market-section-head">
+          <div><h2 id="market-offers">Aktuelle Angebote</h2>
+            {!companies.error && <p>{companies.count.toLocaleString("de-DE")} {companies.count===1 ? "öffentliches Angebot" : "öffentliche Angebote"}{activeFilters ? " für Ihre Suche" : ""}</p>}</div>
+          <Link className="fd-text-link" href={searchHref("/listings",f)}>Alle Angebote <ArrowRight size={16}/></Link>
         </div>
-      </div>
-      <figure className="fd-hero-image">
-        {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img src="/firmadeal/handover-workshop-1280.webp" srcSet="/firmadeal/handover-workshop-720.webp 720w, /firmadeal/handover-workshop-1280.webp 1280w"
-          sizes="(max-width: 760px) 100vw, 52vw" alt="Symbolbild: Zwei Personen prüfen gemeinsam ein Werkstück in einer Werkstatt" fetchPriority="high" width={1280} height={853}/>
-      </figure>
-    </section>
-    <div className="fd-wrap"><SearchFields f={criteria} mode="successors" compact/></div>
-
-    <section className="fd-wrap fd-home-section" id="kaufgesuche">
-      <div className="fd-section-head"><h2>Nachfolger kennenlernen</h2>
-        <Link className="fd-text-link" href="/kaufgesuche">Alle Kaufgesuche <ArrowUpRight size={18}/></Link></div>
-      {successors.rows.length ? <div className="fd-three">{successors.rows.map(item => <SuccessorCard key={item.id} item={item}/>)}</div>
-        : <div className="fd-card fd-home-empty"><div className="fd-card-icon"><UsersRound size={25}/></div><div>
-          <h3>{successors.error ? "Kaufgesuche sind vorübergehend nicht verfügbar" : "Derzeit keine öffentlichen Kaufgesuche"}</h3>
-          <p>Sie möchten selbst einen Betrieb übernehmen? Legen Sie Ihr Gesuch kostenlos an und wählen Sie, wer es sehen darf.</p></div>
-          <Link className="fd-button fd-button-outline" href="/kaeufer">Kaufgesuch anlegen <ChevronRight size={17}/></Link>
-        </div>}
-    </section>
-
-    <section className="fd-wrap fd-lanes">
-      <article className="fd-lane fd-lane-owner">
-        <h2>Einen Betrieb übergeben</h2>
-        <p>Beschreiben Sie Ihren Betrieb vertraulich. Prüfen Sie, wie eine Vorstellung aussieht, und entscheiden Sie dann, ob Sie ihn einreichen.</p>
-        <Link className="fd-text-link" href="/unternehmen-verkaufen">Zur Betriebsübergabe <ArrowUpRight size={18}/></Link>
-      </article>
-      <article className="fd-lane fd-lane-buyer">
-        <h2>Einen Betrieb übernehmen</h2>
-        <p>Halten Sie fest, was Sie übernehmen möchten, welche Erfahrung Sie mitbringen und in welcher Region Sie suchen.</p>
-        <Link className="fd-text-link" href="/kaeufer">Kostenloses Gesuch erstellen <ArrowUpRight size={18}/></Link>
-      </article>
-    </section>
-
-    {!!companies.rows.length && <section className="fd-wrap fd-home-section">
-      <div className="fd-section-head"><h2>Unternehmen zur Übernahme</h2><Link className="fd-text-link" href="/listings">Alle Unternehmen <ArrowUpRight size={18}/></Link></div>
-      <div className="fd-three">{companies.rows.map(item => <BusinessCard key={item.id} item={item}/>)}</div>
-    </section>}
-
-    <section className="fd-wrap fd-home-section fd-resources">
-      <div className="fd-section-head"><h2>Orientierung für Ihre Übergabe</h2></div>
-      <div className="fd-three">{tools.map(({icon: Icon, href, title, description}) => <Link key={href} href={href} className="fd-card fd-tool">
-        <span className="fd-tool-icons"><Icon size={22}/><ArrowUpRight size={17}/></span>
-        <h3>{title}</h3><p>{description}</p>
-      </Link>)}</div>
-    </section>
+        {companies.rows.length ? <div className="fd-results">{companies.rows.map(item=><BusinessCard key={item.id} item={item}/>)}</div>
+          : <div className="fd-card fd-market-empty">
+            <div className="fd-card-icon"><BriefcaseBusiness size={22}/></div>
+            <h3>{companies.error ? "Angebote werden gerade nicht geladen." : activeFilters ? "Keine Angebote für diese Suche" : "Noch keine öffentlichen Angebote"}</h3>
+            {!companies.error && <div className="fd-actions">
+              {activeFilters && <Link className="fd-button fd-button-outline" href="/#angebote">Filter zurücksetzen</Link>}
+              <Link className="fd-button fd-button-outline" href={searchHref("/kaeufer",{region:f.region})}>Kaufgesuch anlegen</Link>
+            </div>}
+          </div>}
+        {!companies.error && !companies.count && !activeFilters && <section className="fd-market-demand" aria-labelledby="market-sectors">
+          <div className="fd-market-section-head"><div><h2 id="market-sectors">Einblicke in die Branchen</h2><p>Fotos aus früheren Beispielinseraten</p></div></div>
+          <div className="fd-market-sectors">{earlierPhotos.map(({category,url})=>{
+            const overview = sectorOverview(category);
+            return <details className="fd-sector-tile" key={category}>
+              <summary><BusinessPhoto src={url} alt=""/><span>{category}</span></summary>
+              <p>{overview.text}</p>
+            </details>;
+          })}</div>
+        </section>}
+        {!!successors.rows.length && <section className="fd-market-demand" aria-labelledby="market-seekers">
+          <div className="fd-market-section-head"><div><h2 id="market-seekers">Kaufgesuche</h2>
+            <p>{successors.count.toLocaleString("de-DE")} öffentlich</p></div>
+            <Link className="fd-text-link" href="/kaufgesuche">Alle Kaufgesuche <ArrowRight size={16}/></Link></div>
+          <div className="fd-results">{successors.rows.map(item=><SuccessorCard key={item.id} item={item}/>)}</div>
+        </section>}
+      </section>
+      <MarketMap rows={regions} initial={initial}/>
+    </div>
+    <div className="fd-wrap fd-market-owner">
+      <h2>Eigenen Betrieb anbieten</h2>
+      <Link className="fd-button" href="/unternehmen-verkaufen">Zum Ablauf <ArrowRight size={17}/></Link>
+    </div>
   </div>;
 }

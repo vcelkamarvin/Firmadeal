@@ -3,6 +3,7 @@
 import React, { createContext, useContext, useState, useEffect } from "react";
 import { takeCategory } from "@/lib/sellerHandoff";
 import { sectors } from "@/lib/firmadeal-taxonomy";
+import type { SellerSession } from "@/lib/firmadeal-seller";
 import { WizardData } from "@/lib/types";
 
 const DRAFT_KEY = "firmadeal_wizard_draft";
@@ -68,14 +69,14 @@ const WizardContext = createContext<WizardContextType>({
   resetWizard: () => {},
 });
 
-export function WizardProvider({ children }: { children: React.ReactNode }) {
+export function WizardProvider({children,initial}: {children:React.ReactNode;initial?:SellerSession}) {
   const [step, setStep] = useState(1);
-  const [data, setData] = useState<WizardData>(defaultData);
-  const [listingId, setListingId] = useState<string | null>(null);
+  const [data, setData] = useState<WizardData>({...defaultData,...initial?.data});
+  const [listingId, setListingId] = useState<string | null>(initial?.id ?? null);
 
   const [draftKey, setDraftKey] = useState("");
-  const [visibility, setVisibility] = useState<"private" | "public">("private");
-  const [successor, setSuccessor] = useState("");
+  const [visibility, setVisibility] = useState<"private" | "public">(initial?.visibility ?? "private");
+  const [successor, setSuccessor] = useState(initial?.successor ?? "");
   const [restored, setRestored] = useState(false);
   const initialized = React.useRef(false);
 
@@ -84,12 +85,21 @@ export function WizardProvider({ children }: { children: React.ReactNode }) {
     if (initialized.current) return;
     initialized.current = true;
     setRestored(true);
-    const candidate = new URLSearchParams(location.search).get("sector");
+    const incoming = new URLSearchParams(location.search);
+    setDraftKey(initial?.draftKey || crypto.randomUUID());
+    if (initial) return;
+    if (incoming.get("neu") === "1") {
+      setSuccessor(incoming.get("nachfolger") ?? "");
+      const newRegion = incoming.get("region");
+      const newSector = incoming.get("sector");
+      setData({...defaultData,region:newRegion ?? "",category:newSector && sectors.includes(newSector) ? newSector : ""});
+      window.history.replaceState(null,"",incoming.get("nachfolger") ? `/sell?nachfolger=${encodeURIComponent(incoming.get("nachfolger")!)}` : "/sell");
+      return;
+    }
+    const candidate = incoming.get("sector");
     const category = takeCategory() || (candidate && sectors.includes(candidate) ? candidate : null);
     try {
-      const incoming = new URLSearchParams(location.search);
       const raw = sessionStorage.getItem(SESSION_KEY) || localStorage.getItem(DRAFT_KEY);
-      setDraftKey(crypto.randomUUID());
       setSuccessor(incoming.get("nachfolger") ?? "");
       const region = incoming.get("region");
       if (region) setData((prev) => ({...prev,region}));
@@ -123,7 +133,7 @@ export function WizardProvider({ children }: { children: React.ReactNode }) {
     } catch {
       // Corrupt draft — ignore and start fresh
     }
-  }, []);
+  }, [initial]);
 
   // Auto-save draft (data + step) whenever either changes
   useEffect(() => {
@@ -144,7 +154,7 @@ export function WizardProvider({ children }: { children: React.ReactNode }) {
   };
 
   const resetWizard = () => {
-    try { localStorage.removeItem(DRAFT_KEY); } catch {}
+    try { localStorage.removeItem(DRAFT_KEY); sessionStorage.removeItem(SESSION_KEY); } catch {}
     setData(defaultData);
     setStep(1);
     setListingId(null);

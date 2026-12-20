@@ -39,6 +39,7 @@ export default async function Page({searchParams}: {searchParams:Promise<{paymen
         {owned.error ? <p>Die Betriebe konnten nicht geladen werden.</p> : !owned.data?.length ? <p>Sie haben noch keinen Betrieb gespeichert.</p> : owned.data.map((item) =>
           <article key={item.id} className="fd-card fd-form"><h3>{item.title}</h3>
             <p>{item.paid_at ? "Zahlung bestätigt" : "Entwurf · Zahlung offen"} · {item.visibility === "private" ? "Privat" : item.approved_at ? "Freigegeben" : "Prüfung offen"}</p>
+            {!item.paid_at && <Link className="fd-text-link" href={`/einreichen/${item.id}`}>Entwurf und Vorschau öffnen</Link>}
             {item.paid_at && item.successor_id && <Link className="fd-text-link" href={`/kaufgesuche/${item.successor_id}`}>Ausgewählten Nachfolger ansehen</Link>}
             {suggestions.get(item.id)?.map(({person,reasons}) => <div key={person.id}>
               <Link className="fd-text-link" href={`/kaufgesuche/${person.id}`}>{successorTitle(person)}</Link><p>{reasons.join(" ")}</p>
