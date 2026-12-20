@@ -18,14 +18,15 @@ export function filters(query: Query) {
     max: optionalInt(first(query.max), 1_000_000_000),
     sort: first(query.sort) === "price" ? "price" : "",
     page: optionalInt(first(query.page), 100_000) ?? 1,
+    aktuell: first(query.aktuell) === "1" ? "1" : "",
   };
 }
 
 export type Filters = ReturnType<typeof filters>;
 export type Business = {
-  id: string; title: string; description: string; category: string; region: string | null;
-  country: string; type_of_operation: string; asking_price: number | null;
-  employees_range: string | null; revenue_range: string | null; updated_at: string; images: string[] | null;
+  id: string; title: string; description: string | null; category: string; region: string | null;
+  country: string; type_of_operation: string | null; asking_price: number | null;
+  employees_range: string | null; revenue_range: string | null; updated_at: string; images: string[] | null; archived?:boolean;
 };
 export type Successor = {
   id: string; role: keyof typeof roles; sector: string; region: string; profession: string;
@@ -68,28 +69,35 @@ export async function listSuccessors(f: Filters, limit = pageSize) {
   return { rows: (data ?? []) as Successor[], count: count ?? 0, error: Boolean(error) };
 }
 
-export async function listBusinesses(f: Filters, limit = pageSize) {
+export async function listBusinesses(f: Filters, limit = pageSize, archived = false) {
   const db = publicDatabase();
   if (!db) return { rows: [] as Business[], count: 0, error: true };
-  let request = db.from("firmadeal_public_listings").select(businesses, { count: "exact" })
-    .in("type_of_operation", ["vollstaendige_uebertragung", "unternehmensuebertragung", "anteilsuebertragung", "unternehmensverpachtung"]);
+  const transferTypes = ["vollstaendige_uebertragung", "unternehmensuebertragung", "anteilsuebertragung", "unternehmensverpachtung"];
+  let request = db.from(archived ? "firmadeal_public_listing_archive" : "firmadeal_public_listings").select(businesses, { count: "exact" });
+  if (!archived) request = request.in("type_of_operation", transferTypes);
   if (f.q) request = request.or(`title.ilike.%${f.q}%,description.ilike.%${f.q}%`);
   if (f.sector) request = request.eq("category", f.sector);
   if (f.region === "Ganz Deutschland") request = request.eq("country", "DE");
   else if (f.region === "Österreich") request = request.eq("country", "AT");
   else if (f.region === "Schweiz") request = request.eq("country", "CH");
   else if (f.region) request = request.eq("country", "DE").eq("region", f.region);
-  if (f.max && f.region) request = request.lte("asking_price", f.max).in("type_of_operation", ["vollstaendige_uebertragung", "unternehmensuebertragung"]);
-  if (f.sort && f.region) request = request.in("type_of_operation", ["vollstaendige_uebertragung", "unternehmensuebertragung"])
-    .order("asking_price", { ascending: true, nullsFirst: false });
+  if (f.max && f.region) request = request.lte("asking_price", f.max);
+  if (!archived && f.region && (f.max || f.sort)) request = request.in("type_of_operation", transferTypes.slice(0,2));
+  if (f.sort && f.region) request = request.order("asking_price", { ascending: true, nullsFirst: false });
   const start = (f.page - 1) * limit;
   const { data, count, error } = await request.order("updated_at", { ascending: false }).order("id").range(start, start + limit - 1);
-  return { rows: (data ?? []) as Business[], count: count ?? 0, error: Boolean(error) };
+  const rows = (data ?? []) as Business[];
+  return { rows: archived ? rows.map(item=>({...item,archived:true})) : rows, count: count ?? 0, error: Boolean(error) };
 }
 
-export async function getBusiness(id: string) {
-  const { data } = await publicDatabase()?.from("firmadeal_public_listings").select(businesses).eq("id", id).maybeSingle() ?? {};
-  return (data as Business | null) ?? null;
+export async function getBusiness(id: string, includeArchive=false): Promise<Business | null> {
+  const db = publicDatabase();
+  if (!db) return null;
+  const { data } = await db.from("firmadeal_public_listings").select(businesses).eq("id", id).maybeSingle();
+  if (data) return data as Business;
+  if (!includeArchive) return null;
+  const {data:archive} = await db.from("firmadeal_public_listing_archive").select(businesses).eq("id",id).maybeSingle();
+  return archive ? {...archive,archived:true} as Business : null;
 }
 
 export async function getSuccessor(id: string) {

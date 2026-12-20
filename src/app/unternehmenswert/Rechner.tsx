@@ -13,8 +13,9 @@ type Props = { initialBranche?: string; initialRegion?: string; hideHero?: boole
 
 export default function Rechner({ initialBranche, initialRegion, hideHero, compact, home }: Props) {
   const id = useId();
-  const [slug, setSlug] = useState(BRANCHEN.find(b => b.calc === initialBranche)?.slug ?? "");
-  const [input, setInput] = useState("");
+  const [slug, setSlug] = useState(BRANCHEN.find(b => b.calc === initialBranche)?.slug ?? (home ? "produktion" : ""));
+  const [input, setInput] = useState(home ? "100.000" : "");
+  const [hasEdited,setHasEdited] = useState(false);
   const [consent, setConsent] = useState(false);
   const sector = getBranche(slug);
   const region = REGIONEN.find(r => r.name === initialRegion);
@@ -27,23 +28,21 @@ export default function Rechner({ initialBranche, initialRegion, hideHero, compa
   const panel = compact ? "min-w-0" : "min-w-0 rounded-2xl bg-white p-5 sm:p-8 shadow-sm";
   if (home) return <div className="fd-home-calculator" data-clarity-mask="true">
     <div className="fd-home-calculator-fields">
+      <h2>Unternehmenswert berechnen</h2>
       <label htmlFor={id+"-sector"}>Branche</label>
-      <select id={id+"-sector"} value={slug} onChange={(event)=>setSlug(event.target.value)}>
+      <select id={id+"-sector"} value={slug} onChange={(event)=>{setHasEdited(true);setSlug(event.target.value);}}>
         <option value="">Branche auswählen</option>
         {BRANCHEN.map(b=><option key={b.slug} value={b.slug}>{b.calc}</option>)}
       </select>
       <label htmlFor={id+"-earnings"}>EBITDA pro Jahr in Euro</label>
       <input id={id+"-earnings"} inputMode="numeric" autoComplete="off" placeholder="z. B. 120.000"
-        value={input} onChange={(event)=>setInput(event.target.value.trim())} aria-invalid={Boolean(input&&!valid)}
+        value={input} onChange={(event)=>{setHasEdited(true);setInput(event.target.value.trim());}} aria-invalid={Boolean(input&&!valid)}
         aria-describedby={id+"-hint"}/>
-      <details id={id+"-hint"}>
-        <summary>Wo finde ich das EBITDA?</summary>
-        <p>Gemeint ist das Betriebsergebnis vor Zinsen, Steuern und Abschreibungen. Nehmen Sie ein typisches Jahr und lassen Sie einmalige Einnahmen und Ausgaben weg.</p>
-      </details>
+      <p id={id+"-hint"} className="fd-calc-hint">Betriebsergebnis vor Zinsen, Steuern und Abschreibungen.</p>
     </div>
     <div className="fd-home-calculator-result">
       <div role="status" aria-atomic="true">
-        <p>Geschätzter Unternehmenswert</p>
+        <p>{hasEdited ? "Geschätzter Unternehmenswert" : "Beispiel für einen Unternehmenswert"}</p>
         {ready ? <strong key={slug+input}>{euro(base*sector.m[0])} – {euro(base*sector.m[1])}</strong>
           : <p>{input&&!valid ? "Bitte geben Sie einen positiven Betrag in ganzen Euro ein." : "Nach Eingabe erscheint hier Ihre Wertspanne."}</p>}
       </div>
@@ -60,7 +59,8 @@ export default function Rechner({ initialBranche, initialRegion, hideHero, compa
         <span>0 €</span>{ready && <span>{euro(base*sector.m[1])}</span>}
       </div>
       {ready && <p className="fd-valuation-method">{number.format(sector.m[0])}–{number.format(sector.m[1])} × EBITDA laut Branchenmodell</p>}
-      <p>Schulden, Bargeld und Immobilien fließen hier nicht ein.</p>
+      {!hasEdited&&<p>Beispielwerte oben ändern.</p>}
+      <p>Vor Schulden, Bargeld und Immobilien.</p>
       <Link href="/unternehmenswert/szenario">Mit eigenen Szenarien weiterrechnen →</Link>
     </div>
   </div>;

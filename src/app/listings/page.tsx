@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
+import { redirect } from "next/navigation";
 import { Market } from "@/components/firmadeal/Market";
-import { filters, type Query } from "@/lib/firmadeal-catalog";
+import { filters, listBusinesses, searchHref, type Query } from "@/lib/firmadeal-catalog";
 
 export const dynamic = "force-dynamic";
 export async function generateMetadata({searchParams}: {searchParams: Promise<Query>}): Promise<Metadata> {
@@ -14,5 +15,10 @@ export async function generateMetadata({searchParams}: {searchParams: Promise<Qu
 }
 
 export default async function Page({searchParams}: {searchParams: Promise<Query>}) {
-  return <Market mode="businesses" query={await searchParams}/>;
+  const query = await searchParams;
+  if (query.aktuell !== "1") {
+    const current = await listBusinesses(filters({}),1);
+    if (!current.error && !current.count) redirect(searchHref("/listings/archiv",filters(query)));
+  }
+  return <Market mode="businesses" query={query}/>;
 }
