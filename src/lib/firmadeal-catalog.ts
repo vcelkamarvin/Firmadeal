@@ -1,3 +1,4 @@
+import { previewSuccessor, previewSuccessors, usePreviewSuccessors } from "@/lib/firmadeal-preview-successors";
 import { money } from "@/lib/firmadeal-format";
 export { money };
 import { publicDatabase } from "@/lib/firmadeal-db";
@@ -30,7 +31,7 @@ export type Business = {
 export type Successor = {
   id: string; role: keyof typeof roles; sector: string; region: string; profession: string;
   years: number | null; months: number | null; budget_min: number | null; budget_max: number | null;
-  currency: string; confirmed_at: string;
+  currency: string; confirmed_at: string; motivation?:string;
 };
 
 export const pageSize = 12;
@@ -53,6 +54,7 @@ export function successorTitle(s: Successor) {
 }
 
 export async function listSuccessors(f: Filters, limit = pageSize) {
+  if (usePreviewSuccessors) return previewSuccessors(f,limit);
   const db = publicDatabase();
   if (!db) return { rows: [] as Successor[], count: 0, error: true };
   let request = db.from("firmadeal_public_successors").select(successors, { count: "exact" });
@@ -92,7 +94,8 @@ export async function getBusiness(id: string) {
   return (data as Business | null) ?? null;
 }
 
-export async function getSuccessor(id: string) {
+export async function getSuccessor(id: string): Promise<Successor | null> {
+  if (usePreviewSuccessors) return previewSuccessor(id);
   const { data } = await publicDatabase()?.from("firmadeal_public_successors").select(successors).eq("id", id).maybeSingle() ?? {};
   return (data as Successor | null) ?? null;
 }
