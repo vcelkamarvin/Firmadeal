@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import Link from "next/link";
 
 export type AtlasRegion = { id:string;name:string;transfers:number;rate:number;path:string;businesses:number|null;successors:number|null;units?:number|null;median?:number|null;priced?:number };
@@ -19,11 +19,16 @@ export default function Atlas({rows,initial}: {rows:AtlasRegion[];initial:string
   const ordered = sorting ? [...rows].sort((a,b) => (b[metric] ?? -1) - (a[metric] ?? -1)) : rows;
   const max = Math.max(1,...rows.map((row) => row[metric] ?? 0));
   const sourceIfm = metric === "transfers" || metric === "rate";
+  useEffect(() => {
+    const back = () => setSelected(new URL(window.location.href).searchParams.get("land") ?? "05");
+    window.addEventListener("popstate",back);
+    return () => window.removeEventListener("popstate",back);
+  },[]);
   const setRegion = (id:string) => {
     setSelected(id);
     const url = new URL(location.href);
     url.searchParams.set("land", id);
-    window.history.replaceState(null,"",url);
+    window.history.pushState(null,"",url);
   };
   const fills = ["#e7eee6","#bbd2bc","#79a88d","#39765a","#134d3a"];
   const color = (value:number|null|undefined) => value == null ? "#ece8e1" : value === 0 ? "#fff" : fills[Math.min(4,Math.floor(value/max*5))];
@@ -38,8 +43,12 @@ export default function Atlas({rows,initial}: {rows:AtlasRegion[];initial:string
         <h2 className="fd-small-title">{metrics[metric]}</h2>
         <svg viewBox="0 0 450 530" aria-label="Interaktive Karte der deutschen Bundesländer">
           {rows.map((row) => <path key={row.id} d={row.path} fill={color(row[metric])} fillRule="evenodd" stroke={row.id === selected ? "#a2492b" : "#f7f6f1"}
-            strokeWidth={row.id === selected ? 2.4 : 1.15} onClick={() => setRegion(row.id)}>
-            <title>{row.name} · {display(row[metric])}</title>
+            strokeWidth={row.id === selected ? 2.4 : 1.15} aria-label={`${row.name} · ${display(row[metric])}`}
+            role="button" tabIndex={0} aria-pressed={row.id === selected} onClick={() => setRegion(row.id)}
+            onKeyDown={(event) => {
+              if (event.key === "Enter" || event.key === " ") {event.preventDefault();setRegion(row.id);}
+            }}>
+            <title>{`${row.name} · ${display(row[metric])}`}</title>
           </path>)}
           {insets.map(({id,x,y}) => <g key={id} onClick={() => setRegion(id)}><circle cx={x} cy={y} r={13}
             fill={id === selected ? "#a2492b" : "#134d3a"} stroke="#fff"/><text x={x} y={y+4} textAnchor="middle" fill="#fff" fontSize="10">

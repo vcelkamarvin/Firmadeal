@@ -39,7 +39,7 @@ async function setup() {
     grant usage on schema auth to service_role;
 
   `);
-  for (const name of ["20261220213206_nachfolge_release","20261220214439_lock_down_marketplace"]) {
+  for (const name of ["20261220215738_nachfolge_release","20261220220000_lock_down_marketplace"]) {
     await db.exec(await readFile(new URL(`../supabase/migrations/${name}.sql`,import.meta.url),"utf8"));
   }
   return db;

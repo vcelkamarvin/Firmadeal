@@ -33,14 +33,14 @@ Stávající regionálně-oborové URL ocenění zůstávají dostupné. Z nové
 - Produkční klíče pro Stripe a Supabase mají v projektu Vercel rozsah pouze Production. Preview je bez privilegovaných zápisů. Testy používají syntetická data.
 - Staré oprávnění k veřejnému čtení surových inzerátů a spouštění interních platebních funkcí se odebírá při přechodu na veřejné projekce. Webhook používá serverové oprávnění a ověřuje podpis a platební prostředí.
 - Uložené hledání je dostupné v účtu s volitelným denním nebo týdenním e-mailem při nových výsledcích. Obnovení poptávky připomíná účet od 60. dne. Nahrávání dokumentů, ověření poradci a audit přístupů k dokumentům nejsou aktivní. Přístup k dokumentům se nesmí otevírat bez kontroly obsahu a karantény.
-- Vercel měl v inventuře proměnných Resend pro Production, ale nebyl vidět `CRON_SECRET`. Doručovací cron tuto stávající proměnnou vyžaduje. Zprávy jsou nezávisle dostupné v účtu. Historický nepřihlášený formulář ukládá data bez zasílání na neověřenou adresu.
+- Doručovací cron používá produkční `CRON_SECRET` a Resend. Zprávy jsou nezávisle dostupné v účtu. Historický nepřihlášený formulář ukládá data bez zasílání na neověřenou adresu.
 
 ## Release a návrat
 
 1. `npm ci`, `npm run lint`, `npm run typecheck`, `npm test`, `npm run build`.
-2. Aditivní migrace `20261220213206_nachfolge_release.sql` připraví projekce, běžné operace a tabulky. Zkontrolujte anonymní projekci a počet stávajících záznamů pouze souhrnně.
+2. Aditivní migrace `20261220215738_nachfolge_release.sql` připraví projekce, běžné operace a tabulky. Zkontrolujte anonymní projekci a počet stávajících záznamů pouze souhrnně.
 3. Preview ze stejného GitHub repozitáře. Citlivé cesty ověřujte v izolovaném prostředí. Pro reálné platby a e-maily jsou nutná samostatná sandboxová oprávnění.
-4. Po nasazení ověřte, že produkční alias odpovídá commitu. Migrace `20261220214439_lock_down_marketplace.sql` omezuje staré přístupy a musí následovat ihned po přechodu na nový backend.
+4. Po nasazení ověřte, že produkční alias odpovídá commitu. Migrace `20261220220000_lock_down_marketplace.sql` omezuje staré přístupy a musí následovat ihned po přechodu na nový backend.
 5. Rollback aplikace preferuje opravený předchozí kód se stejnou projekcí. Starý deployment spoléhá na původní široká oprávnění a po druhé migraci je vhodný jen jako dočasná nouzová vrstva bez kompletního katalogu a checkoutu. Obnova nesmí odstranit nové objednávky.
 
 ## Atlas
