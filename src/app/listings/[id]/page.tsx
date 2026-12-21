@@ -153,13 +153,13 @@ export default async function Page({params,searchParams}: {
           <div className="fd-listing-sidebar-header">
             <p className="fd-listing-status"><span>{archived?"Archiv":"Aktuelles Angebot"}</span><span>{item.category}</span></p>
             <h1>{title}</h1>
-            {place&&<p className="fd-listing-location"><MapPin size={15}/>{place}</p>}
+            {place&&<p className="fd-listing-location"><MapPin aria-hidden="true" size={15}/>{place}</p>}
             <p className="fd-listing-price"><span>{priceLabel}</span><strong>{price}</strong></p>
             {!!ownFacts.length&&<dl className="fd-listing-quick-facts">
               {ownFacts.map(({label,value})=><div key={label}><dt>{label}</dt><dd>{value}</dd></div>)}
             </dl>}
             {archived&&<p className="fd-listing-muted">Verfügbarkeit unbestätigt.</p>}
-            {finance&&<Link className="fd-listing-text-link fd-listing-finance" href={finance}>Finanzierung berechnen <ArrowRight size={15}/></Link>}
+            {finance&&<Link className="fd-listing-text-link fd-listing-finance" href={finance}>Finanzierung berechnen <ArrowRight aria-hidden="true" size={15}/></Link>}
           </div>
         </ListingInteraction>
         <div className="fd-listing-body">
@@ -183,7 +183,7 @@ export default async function Page({params,searchParams}: {
             {!!ownerAnalysis.transferPoints.length&&<ul className="fd-listing-points">
               {ownerAnalysis.transferPoints.map(point=><li key={point}>{point}</li>)}
             </ul>}
-            <a className="fd-listing-text-link" href={`mailto:info@firmadeal.de?subject=${encodeURIComponent(`Korrektur zur Einordnung ${id}`)}`}>Fehler melden <ArrowRight size={15}/></a>
+            <a className="fd-listing-text-link" href={`mailto:info@firmadeal.de?subject=${encodeURIComponent(`Korrektur zur Einordnung ${id}`)}`}>Fehler melden <ArrowRight aria-hidden="true" size={15}/></a>
           </section>}
           <nav className="fd-listing-anchors" aria-label="Zum Abschnitt springen">
             {(summary || showOriginal || model.length>0)&&<a href="#betrieb">Betrieb</a>}
@@ -224,13 +224,13 @@ export default async function Page({params,searchParams}: {
             {analysis.warnings.map(warning=><p key={warning}>{warning}</p>)}
             {!!analysis.sources.length&&<ul>{analysis.sources.map(source=><li key={source.url}>{source.url.startsWith("/")?
               <a href="#originalbeschreibung">{source.label}</a>:<a href={source.url} target="_blank" rel="noreferrer">{source.label}</a>}</li>)}</ul>}
-            <a className="fd-listing-text-link" href={`mailto:info@firmadeal.de?subject=${encodeURIComponent(`Korrektur zur Einordnung ${id}`)}`}>Fehler melden <ArrowRight size={15}/></a>
+            <a className="fd-listing-text-link" href={`mailto:info@firmadeal.de?subject=${encodeURIComponent(`Korrektur zur Einordnung ${id}`)}`}>Fehler melden <ArrowRight aria-hidden="true" size={15}/></a>
           </details>}
         </div>
       </div>
       {!!related.length&&<section className="fd-listing-related">
         <div><h2>{archived?"Ähnliche frühere Inserate":"Ähnliche Unternehmen"}</h2>
-          <Link className="fd-listing-text-link" href={offerSearch}>Aktuelle Angebote ansehen <ArrowRight size={16}/></Link></div>
+          <Link className="fd-listing-text-link" href={offerSearch}>Aktuelle Angebote ansehen <ArrowRight aria-hidden="true" size={16}/></Link></div>
         <div className="fd-listing-related-grid">{related.map(other=><BusinessCard key={other.id} item={other} tile/>)}</div>
       </section>}
     </div>

@@ -63,9 +63,9 @@ export function ListingToolbar({id,title,archived,canSave}: {id:string;title:str
   }
 
   return <nav className="fd-listing-toolbar" aria-label="Angebotsnavigation">
-    <Link href={back} onClick={returnToResults}><ArrowLeft size={16}/> <span>Zurück zu den Ergebnissen</span></Link>
+    <Link href={back} onClick={returnToResults}><ArrowLeft aria-hidden="true" size={16}/> <span>Zurück zu den Ergebnissen</span></Link>
     <div>{canSave&&<AccountAction endpoint="/api/nachfolge/merken" payload={{id}} label="Merken" completion="Gemerkt." forward={`/listings/${id}`}/>}
-      <button type="button" onClick={()=>void share()}><Share2 size={16}/> <span>Teilen</span></button></div>
+      <button type="button" onClick={()=>void share()}><Share2 aria-hidden="true" size={16}/> <span>Teilen</span></button></div>
     {feedback&&<p role="status">{feedback}</p>}
   </nav>;
 }
@@ -119,7 +119,7 @@ function ArchiveSearch({id,sector,region,signedIn,resume}: {id:string;sector:str
     setResult("");
     try{
       const response=await fetch("/api/nachfolge/suchen",{method:"POST",headers:{"Content-Type":"application/json"},
-        body:JSON.stringify({href:`/listings?${query}`,frequency})});
+        body:JSON.stringify({href:`/listings?${query}`,frequency:frequency==="weekly"?frequency:undefined})});
       if(response.status===401){login();return;}
       if(!response.ok)throw new Error();
       try{sessionStorage.removeItem(storage);}catch{}
@@ -268,7 +268,7 @@ export function ListingInteraction({id,title,price,signedIn,archived,resume,resu
           aria-haspopup="dialog" aria-controls="listing-editor">{action}</button>
         <dialog ref={dialog} id="listing-editor" className="fd-listing-editor" aria-label={editorTitle}
           onCancel={(event)=>{event.preventDefault();closeEditor();}}>
-          <div className="fd-listing-editor-head"><h2>{editorTitle}</h2><button type="button" onClick={closeEditor} aria-label="Schließen"><X size={22}/></button></div>
+          <div className="fd-listing-editor-head"><h2>{editorTitle}</h2><button type="button" onClick={closeEditor} aria-label="Schließen"><X aria-hidden="true" size={22}/></button></div>
           {archived?<ArchiveSearch id={id} signedIn={signedIn} sector={sector} region={region} resume={resume}/>:
             <Contact listing={id} signedIn={signedIn} resume={resume} resumeToken={resumeToken} suggestion={question} recipient={title} />}
         </dialog></>:<p className="fd-listing-muted">Kontakt zurzeit nicht verfügbar.</p>}

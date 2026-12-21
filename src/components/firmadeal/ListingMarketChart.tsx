@@ -2,21 +2,9 @@
 
 import { useState } from "react";
 import { ArrowUpRight } from "lucide-react";
+import type { ListingChart } from "@/lib/firmadeal-analysis";
 
-type MarketChart = {
-  id:string;
-  label:string;
-  geography:string;
-  unit:string;
-  format:"count"|"percent";
-  points:{label:string;value:number}[];
-  source:string;
-  sourceUrl:string;
-  context:string;
-  notes?:string;
-};
-
-export function ListingMarketChart({chart}: {chart:MarketChart}) {
+export function ListingMarketChart({chart}: {chart:ListingChart}) {
   const [picked,setPicked] = useState(chart.points.length-1);
   const number = new Intl.NumberFormat("de-DE",{maximumFractionDigits:2});
   const format = (value:number) => number.format(value)+(chart.format==="percent"?" %":"");
@@ -46,6 +34,6 @@ export function ListingMarketChart({chart}: {chart:MarketChart}) {
         <tbody>{values.map(({label,value})=><tr key={label}><th scope="row">{label}</th><td>{format(value)}</td></tr>)}</tbody>
       </table>
     </details>
-    <a className="fd-listing-source" href={chart.sourceUrl} target="_blank" rel="noreferrer">{chart.source} <ArrowUpRight size={14}/></a>
+    <a className="fd-listing-source" href={chart.sourceUrl} target="_blank" rel="noreferrer">{chart.source} <ArrowUpRight aria-hidden="true" size={14}/></a>
   </figure>;
 }

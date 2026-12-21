@@ -49,7 +49,7 @@ export function ListingGallery({photos:images,title,archived=false,preview=false
     opener.current?.focus({preventScroll:true});
   }
 
-  if (!photos.length) return <div className="fd-listing-photo-empty" aria-label="Kein Foto veröffentlicht" role="img"><Store size={50} strokeWidth={1.2}/></div>;
+  if (!photos.length) return <div className="fd-listing-photo-empty" aria-label="Kein Foto veröffentlicht" role="img"><Store aria-hidden="true" size={50} strokeWidth={1.2}/></div>;
 
   const illustrative = photos[current].startsWith("https://images.unsplash.com/");
   const image = (src:string, modal=false) => <Image src={src}
@@ -60,9 +60,9 @@ export function ListingGallery({photos:images,title,archived=false,preview=false
     loading={modal || current===0 ? "eager":"lazy"}/>;
 
   const controls = <div className="fd-listing-gallery-controls">
-    <button type="button" onClick={()=>move(-1)} aria-label="Vorheriges Foto"><ChevronLeft size={22}/></button>
+    <button type="button" onClick={()=>move(-1)} aria-label="Vorheriges Foto"><ChevronLeft aria-hidden="true" size={22}/></button>
     <output aria-live="polite" aria-label="Aktuelles Foto">{current+1} / {photos.length}</output>
-    <button type="button" onClick={()=>move(1)} aria-label="Nächstes Foto"><ChevronRight size={22}/></button>
+    <button type="button" onClick={()=>move(1)} aria-label="Nächstes Foto"><ChevronRight aria-hidden="true" size={22}/></button>
   </div>;
 
   return <section className="fd-listing-gallery" aria-label="Fotos zum Inserat" onKeyDown={keys}>
@@ -70,10 +70,10 @@ export function ListingGallery({photos:images,title,archived=false,preview=false
       {image(photos[current])}
       {illustrative&&<span className="fd-listing-photo-label">Symbolfoto</span>}
       {many && controls}
-      {!preview&&<button ref={opener} className="fd-listing-gallery-expand" type="button" onClick={show}><Images size={17}/>{many?"Alle Fotos":"Foto öffnen"}</button>}
+      {!preview&&<button ref={opener} className="fd-listing-gallery-expand" type="button" onClick={show}><Images aria-hidden="true" size={17}/>{many?"Alle Fotos":"Foto öffnen"}</button>}
     </div>
     {!preview&&<dialog ref={dialog} className="fd-listing-lightbox" aria-label="Fotogalerie" onClose={closed}>
-      <button className="fd-listing-lightbox-close" onClick={()=>dialog.current?.close()} type="button" aria-label="Galerie schließen"><X size={25}/></button>
+      <button className="fd-listing-lightbox-close" onClick={()=>dialog.current?.close()} type="button" aria-label="Galerie schließen"><X aria-hidden="true" size={25}/></button>
       {dialogOpen&&<div className="fd-listing-lightbox-photo" onPointerDown={begin} onPointerUp={end} onPointerCancel={()=>{touch.current=null;}}>
         {image(photos[current],true)}{illustrative&&<span className="fd-listing-photo-label">Symbolfoto</span>}{many&&controls}
       </div>}
