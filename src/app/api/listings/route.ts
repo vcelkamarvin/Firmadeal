@@ -3,6 +3,7 @@ import { confirmedUser, privateDatabase } from "@/lib/firmadeal-db";
 import { boundedText, optionalInt, uuid } from "@/lib/firmadeal-input";
 import { REGIONS_BY_COUNTRY } from "@/lib/types";
 import { saleTypes } from "@/lib/firmadeal-taxonomy";
+import { closeSellerCheckout,SellerPaymentPending } from "@/lib/seller-checkout";
 
 
 
@@ -26,7 +27,11 @@ export async function POST(request:Request) {
   const successor = typeof data.successor_id === "string" && uuid.test(data.successor_id)
     ? await db.from("firmadeal_public_successors").select("id").eq("id",data.successor_id).maybeSingle()
     : null;
+  const revision = crypto.randomUUID();
   const values = {
+    seller_revision:revision,
+    ...(Array.isArray(data.analysis_sections) ? {analysis_sections:["summary","transferPoints","questions"].filter(section => data.analysis_sections.includes(section))} : {}),
+    ...(data.photos_pending === true ? {seller_photos_pending:true} : {}),
     user_id:user.id,draft_key:draftKey,status:"draft",type_of_operation:type,country,category,title,
     description:boundedText(data.description,5000),
     city:boundedText(data.city,120),region:REGIONS_BY_COUNTRY[country]?.includes(shortRegion) ? shortRegion : null,
@@ -51,26 +56,38 @@ export async function POST(request:Request) {
     show_phone:false,is_example:false,
   };
   if (listingId || draftKey) {
-    const request = db.from("listings").select("id,paid_at").eq("user_id",user.id);
+    const request = db.from("listings").select("id,paid_at,checkout_session_id,status,stripe_subscription_id,seller_revision,seller_photos_pending").eq("user_id",user.id);
     const {data:existing,error} = await (listingId ? request.eq("id",listingId) : request.eq("draft_key",draftKey!)).maybeSingle();
     if (error) return NextResponse.json({error:"Der Entwurf konnte derzeit nicht geladen werden."},{status:503});
-    if (existing?.paid_at) return NextResponse.json({id:existing.id});
+    if (existing?.paid_at || existing?.status === "active" || existing?.stripe_subscription_id) {
+      return NextResponse.json({error:"Dieses Inserat wurde bereits eingereicht.",id:existing.id},{status:409});
+    }
     if (listingId && !existing) return NextResponse.json({error:"Entwurf nicht gefunden."},{status:404});
     if (existing) {
-      const updated = await db.from("listings").update(values).eq("id",existing.id).eq("user_id",user.id)
-        .is("paid_at",null).select("id").maybeSingle();
+      if (data.seller_revision && existing.seller_revision !== data.seller_revision) {
+        return NextResponse.json({error:"Der Entwurf wurde inzwischen geändert. Öffnen Sie ihn erneut."},{status:409});
+      }
+      try { await closeSellerCheckout(existing.checkout_session_id); }
+      catch (reason) {
+        return NextResponse.json({error:reason instanceof SellerPaymentPending ? "Ihre Zahlung wird bereits geprüft." : "Eine offene Zahlung konnte gerade nicht geschlossen werden."},{status:reason instanceof SellerPaymentPending ? 409 : 503});
+      }
+      const update = db.from("listings").update(values).eq("id",existing.id).eq("user_id",user.id)
+        .eq("seller_revision",existing.seller_revision).is("paid_at",null);
+      const updated = await (existing.checkout_session_id ? update.eq("checkout_session_id",existing.checkout_session_id)
+        : update.is("checkout_session_id",null)).select("id,seller_revision,seller_photos_pending").maybeSingle();
       if (updated.error) return NextResponse.json({error:"Änderungen konnten nicht gespeichert werden."},{status:503});
-      return NextResponse.json({id:existing.id});
+      if (!updated.data) return NextResponse.json({error:"Der Entwurf wurde inzwischen geändert."},{status:409});
+      return NextResponse.json({id:existing.id,revision:updated.data.seller_revision,photosPending:updated.data.seller_photos_pending});
     }
   }
-  const {data:listing,error} = await db.from("listings").insert(values).select("id").single();
+  const {data:listing,error} = await db.from("listings").insert(values).select("id,seller_revision,seller_photos_pending").single();
   if (error?.code === "23505" && draftKey) {
     const {data:existing} = await db.from("listings").select("id").eq("user_id",user.id).eq("draft_key",draftKey).maybeSingle();
-    if (existing) return NextResponse.json({id:existing.id});
+    if (existing) return NextResponse.json({error:"Der Entwurf wurde gleichzeitig gespeichert. Bitte erneut versuchen.",id:existing.id},{status:409});
   }
   if (error || !listing) {
     console.error("[listings] draft storage failed",error?.code);
     return NextResponse.json({error:"Der Entwurf konnte derzeit nicht gespeichert werden."},{status:503});
   }
-  return NextResponse.json({id:listing.id});
+  return NextResponse.json({id:listing.id,revision:listing.seller_revision,photosPending:listing.seller_photos_pending});
 }

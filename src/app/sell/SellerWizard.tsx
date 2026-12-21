@@ -1,20 +1,27 @@
 "use client";
 
-import { useState,type FormEvent } from "react";
-import Link from "next/link";
+import { useEffect,useState,type FormEvent } from "react";
 import { useRouter } from "next/navigation";
-import { ArrowRight } from "lucide-react";
+import { ArrowRight,Eye } from "lucide-react";
 import { WizardProvider,useWizard } from "@/context/WizardContext";
 import { CATEGORIES,REGIONS_BY_COUNTRY,type OperationType } from "@/lib/types";
 import { saleTypes } from "@/lib/firmadeal-taxonomy";
-import { safeReturn } from "@/lib/firmadeal-input";
-import { money } from "@/lib/firmadeal-format";
+import { previewListingAnalysis } from "@/lib/firmadeal-analysis-preview";
 import type { SellerSession } from "@/lib/firmadeal-seller";
+import { PrivateSellerFields,SellerPreview,SellerTerms,sellerCountries,suggestedSellerTitle } from "./SellerPreview";
+import SellerPhotoEditor from "./SellerPhotoEditor";
 
-const labels = ["Betrieb","Größe","Inserat","Sichtbarkeit","Entwurf"];
+const labels = ["Betrieb","Fotos und Preis","Vorschau und Zahlung"];
 const revenue = ["Unter 250.000","250.000–500.000","500.000–1 Mio.","1–2,5 Mio.","2,5–5 Mio.","Über 5 Mio."];
 const ebitda = ["Unter 50.000","50.000–150.000","150.000–300.000","300.000–600.000","600.000–1 Mio.","Über 1 Mio."];
 const employees = ["1","2–5","6–15","16–50","51–200","Über 200"];
+const examples:Record<string,string> = {
+  Handwerk:"Unser Betrieb wartet und repariert Heizungen. Übergeben werden das Team, die Ausrüstung und die laufenden Wartungsverträge.",
+  Gastronomie:"Wir betreiben ein Tagescafé mit regelmäßigem Mittagsgeschäft. Übergeben werden Einrichtung, Team und der laufende Betrieb.",
+  Produktion:"Wir fertigen Kleinserien aus Metall. Übergeben werden Maschinen, Aufträge und das eingearbeitete Team.",
+};
+
+type Prefill = {sector?:string;region?:string;successor?:string};
 
 function Range({label,value,options,change}: {label:string;value:string;options:string[];change:(v:string)=>void}) {
   return <label>{label}<select value={value} onChange={(e)=>change(e.target.value)}>
@@ -24,118 +31,167 @@ function Range({label,value,options,change}: {label:string;value:string;options:
   </select></label>;
 }
 
+async function json(response:Response) {
+  const result = await response.json().catch(() => ({}));
+  if (!response.ok) throw new Error(result.error ?? "Bitte versuchen Sie es erneut.");
+  return result;
+}
+
 function Wizard({signedIn}: {signedIn:boolean}) {
-  const {data,step,setStep,updateData,visibility,setVisibility,successor,draftKey,listingId,setListingId,resetWizard} = useWizard();
-  const router=useRouter();
-  const [pending,setPending] = useState(false);
+  const {draft,ready,restoreError,update,updateData,persist,reset,complete} = useWizard();
+  const {detail:data,step,visibility,successor,photos} = draft;
+  const router = useRouter();
+  const [pending,setPending] = useState("");
   const [error,setError] = useState("");
-  const currency=data.country==="CH" ? "CHF" : "EUR";
-  const sectorTitle:Record<string,string> = {
-    Handwerk:"Handwerksbetrieb", Produktion:"Produktionsbetrieb", Einzelhandel:"Einzelhandelsgeschäft",
-    Gastronomie:"Gastronomiebetrieb", Dienstleistungen:"Dienstleistungsbetrieb",
-  };
-  const anonymousTitle = sectorTitle[data.category] ?? (data.category ? `Unternehmen im Bereich ${data.category}` : "Unternehmen zur Übernahme");
-  const suggestion = data.region ? `${anonymousTitle} · ${data.region}` : anonymousTitle;
+  const [preview,setPreview] = useState(false);
+  const [resetting,setResetting] = useState(false);
+  const [suggestedText,setSuggestedText] = useState<string|null>(null);
+  const [analysisOpen,setAnalysisOpen] = useState(false);
+  const title = suggestedSellerTitle(data.category,data.region);
+  const currency = data.country==="CH" ? "CHF" : "EUR";
+  const analysis = analysisOpen ? previewListingAnalysis(data.category,data.description) : null;
+  const hasDraft = data.category || data.title || data.description || draft.id || photos.length > 0;
+
+  useEffect(() => {
+    if (!ready || step !== 2) return;
+    if (location.hash === "#analyse") {setAnalysisOpen(true);document.getElementById("analyse")?.scrollIntoView();}
+    if (location.hash === "#fotos") document.getElementById("fotos")?.scrollIntoView();
+  },[ready,step]);
+
+  function go(next:number) {setError("");setPreview(false);update({step:next});}
+
+  async function login(value=draft) {
+    await persist(value);
+    const back = new URL(location.pathname+location.search,location.origin);
+    back.searchParams.set("wieder",value.key);
+    router.push(`/login?redirect=${encodeURIComponent(back.pathname+back.search)}`);
+  }
 
   async function submit(event:FormEvent<HTMLFormElement>) {
     event.preventDefault();
     if (pending) return;
+    if (step < 3) {go(step+1);return;}
+    if (!data.category || !data.type_of_operation || !data.description.trim()) {go(1);return;}
     setError("");
-    if (step < 5) {setStep(step+1);return;}
-    const login = `/login?redirect=${encodeURIComponent(safeReturn(location.pathname+location.search,"/sell"))}`;
-    if (!signedIn) {router.push(login);return;}
-    setPending(true);
+    setPending("Entwurf wird gespeichert …");
     try {
-      const result = await fetch("/api/listings",{
+      if (!signedIn) {await login();return;}
+      const response = await fetch("/api/listings",{
         method:"POST",headers:{"Content-Type":"application/json"},
-        body:JSON.stringify({...data,images:[],listing_id:listingId,draft_key:draftKey,successor_id:successor,
-          visibility:successor ? "private" : visibility,confirm_public:visibility==="public",
+        body:JSON.stringify({...data,title:data.title.trim() || title,asking_price:data.price_confidential ? null : data.asking_price,
+          listing_id:draft.id,draft_key:draft.key,seller_revision:draft.revision,successor_id:successor,photos_pending:draft.photoChanges,
+          visibility:successor ? "private" : visibility,confirm_public:visibility==="public",analysis_sections:draft.analysisSections,
           ebitda:data.ebitda ? Number(data.ebitda) : null}),
       });
-      if (result.status===401) {
-        router.push(login);
-        return;
+      if (response.status===401) {await login();return;}
+      const saved = await json(response);
+      const savedDraft = {...draft,id:saved.id,revision:saved.revision};
+      update({id:saved.id,revision:saved.revision});
+      await persist(savedDraft).catch(() => {});
+      if (draft.photoChanges || saved.photosPending) {
+        const images:string[] = [];
+        let number=0;
+        for (const photo of photos) {
+          number+=1;
+          if ("src" in photo) {images.push(photo.src);continue;}
+          setPending(`Foto ${number} von ${photos.length} wird gespeichert …`);
+          const photoResponse = await fetch(`/api/listing-photos/${saved.id}?image=${photo.id}&revision=${saved.revision}`,{
+            method:"POST",body:photo.file,
+          });
+          if (photoResponse.status===401) {await login(savedDraft);return;}
+          try {images.push((await json(photoResponse)).src);}
+          catch (reason) {throw new Error(`Foto ${number} (${photo.name}) · ${reason instanceof Error ? reason.message : "Erneut versuchen."}`);}
+        }
+        const orderResponse = await fetch(`/api/listing-photos/${saved.id}`,{
+          method:"PUT",headers:{"Content-Type":"application/json"},body:JSON.stringify({images,revision:saved.revision}),
+        });
+        if (orderResponse.status===401) {await login(savedDraft);return;}
+        await json(orderResponse);
       }
-      const payload = await result.json();
-      if (!result.ok || !payload.id) throw new Error(payload.error ?? "Der Entwurf konnte nicht gespeichert werden.");
-      setListingId(payload.id);
-      router.push(`/einreichen/${payload.id}`);
-    } catch (reason) {setError(reason instanceof Error ? reason.message : "Bitte versuchen Sie es erneut.");}
-    finally {setPending(false);}
+      await complete();
+      router.push(`/einreichen/${saved.id}`);
+    } catch (reason) {
+      setError(reason instanceof Error && !/IndexedDB|quota|database/i.test(reason.message) ? reason.message : "Der lokale Entwurf konnte hier nicht gespeichert werden. Lassen Sie dieses Fenster geöffnet.");
+    } finally {setPending("");}
   }
 
-  return <div className="fd-page">
-    <header className="fd-wrap fd-page-head fd-wizard-head">
-      <Link href="/unternehmen-verkaufen" className="fd-crumb">← Zum Ablauf</Link><h1>Unternehmen anbieten</h1>
-    </header>
-    <div className="fd-wrap fd-wizard">
-      <nav aria-label="Schritte"><ol className="fd-wizard-steps">{labels.map((label,i)=><li key={label} aria-current={step===i+1 ? "step" : undefined}>
-        <button type="button" disabled={i+1>=step} onClick={()=>setStep(i+1)}><span>{i+1}</span> {label}</button>
-      </li>)}</ol></nav>
-      <form className="fd-card fd-form" onSubmit={submit} key={step}>
-        {step===1 && <><h2 className="fd-small-title">Welchen Betrieb möchten Sie anbieten?</h2>
-          <label>Art der Übergabe<select required value={data.type_of_operation} onChange={(e)=>updateData({type_of_operation:e.target.value as OperationType})}>
-            <option value="">Bitte wählen</option>
-            <optgroup label="Unternehmen">{Object.entries(saleTypes).slice(0,4).map(([v,label])=><option key={v} value={v}>{label}</option>)}</optgroup>
-            <optgroup label="Gewerbeimmobilie">{Object.entries(saleTypes).slice(4).map(([v,label])=><option key={v} value={v}>{label}</option>)}</optgroup>
+  return <div className="fd-page fd-seller-page"><div className="fd-wrap fd-seller-shell">
+    <header className="fd-seller-head"><div><h1>Unternehmen anbieten</h1><p>Entwurf kostenlos · Einmalig 87 € bei Einreichung</p></div>
+      <button className="fd-button fd-button-outline fd-seller-preview-toggle" type="button" aria-pressed={preview} onClick={() => setPreview(!preview)}><Eye size={16}/> {preview ? "Formular" : "Vorschau"}</button></header>
+    {!ready ? <p role="status">Entwurf wird geladen …</p> : <div className={`fd-seller-layout${preview ? " fd-seller-show-preview" : ""}`}>
+      <form className="fd-card fd-form fd-seller-form" onSubmit={submit}>
+        <div className="fd-seller-progress"><p>{step} von 3 · {labels[step-1]}</p><progress max={3} value={step} aria-label={`Schritt ${step} von 3`}/></div>
+        {restoreError && <p role="status" className="fd-seller-subtle">{restoreError}</p>}
+        {hasDraft && !resetting && <div className="fd-seller-draft-note"><span>{draft.id ? "Gespeicherter Entwurf" : "Entwurf in diesem Browser"}</span><button type="button" className="fd-text-link" onClick={() => setResetting(true)}>Neu beginnen</button></div>}
+        {resetting && <div className="fd-seller-draft-note"><span>Lokale Änderungen verwerfen?</span><button type="button" className="fd-text-link" onClick={() => {void reset();setResetting(false);}}>Neu beginnen</button><button type="button" className="fd-text-link" onClick={() => setResetting(false)}>Abbrechen</button></div>}
+        {step===1 && <>
+          <div className="fd-field-row"><label>Branche<select required value={data.category} onChange={event => updateData({category:event.target.value})}><option value="">Bitte wählen</option>
+            {data.category&&!CATEGORIES.includes(data.category)&&<option>{data.category}</option>}{CATEGORIES.map(sector => <option key={sector}>{sector}</option>)}
           </select></label>
-          <label>Branche<select required value={data.category} onChange={(e)=>updateData({category:e.target.value})}><option value="">Bitte wählen</option>
-            {data.category&&!CATEGORIES.includes(data.category)&&<option>{data.category}</option>}
-            {CATEGORIES.map(sector=><option key={sector}>{sector}</option>)}</select></label>
-          <div className="fd-field-row">
-            <label>Land<select value={data.country} onChange={(e)=>updateData({country:e.target.value as typeof data.country,region:""})}>
-              <option value="DE">Deutschland</option><option value="AT">Österreich</option><option value="CH">Schweiz</option>
-            </select></label>
-            <label>Region<select value={data.region} onChange={(e)=>updateData({region:e.target.value})}><option value="">Keine Angabe</option>
-              {REGIONS_BY_COUNTRY[data.country]?.map(region=><option key={region}>{region}</option>)}</select></label>
-          </div>
-          <details><summary>Interne Angaben ergänzen</summary><div className="fd-field-row mt-3">
-            <label>Firmenname<input maxLength={160} value={data.company_name} onChange={(e)=>updateData({company_name:e.target.value})}/></label>
-            <label>Stadt<input maxLength={120} value={data.city} onChange={(e)=>updateData({city:e.target.value})}/></label>
+          <label>Art der Übergabe<select required value={data.type_of_operation} onChange={event => updateData({type_of_operation:event.target.value as OperationType})}>
+            <option value="">Bitte wählen</option>{Object.entries(saleTypes).map(([key,label]) => <option key={key} value={key}>{label}</option>)}
+          </select></label></div>
+          <div className="fd-field-row"><label>Land<select value={data.country} onChange={event => updateData({country:event.target.value,region:""})}>
+            {Object.entries(sellerCountries).map(([key,label]) => <option key={key} value={key}>{label}</option>)}
+          </select></label><label>Region<select value={data.region} onChange={event => updateData({region:event.target.value})}>
+            <option value="">Region nicht nennen</option>{REGIONS_BY_COUNTRY[data.country]?.map(region => <option key={region}>{region}</option>)}
+          </select></label></div>
+          <label>Was macht Ihr Betrieb und was möchten Sie übergeben?<textarea rows={5} required maxLength={5000} value={data.description}
+            onChange={event => updateData({description:event.target.value})} placeholder={examples[data.category] || "Welche Leistungen bieten Sie an und was gehört zur Übergabe?"}/></label>
+          <p className="fd-seller-subtle">Zwei Sätze reichen für den Entwurf. Firmennamen und Kontaktdaten können Sie später ergänzen.</p>
+          <label>Titel<input maxLength={120} value={data.title} onChange={event => updateData({title:event.target.value})} placeholder={title}/></label>
+        </>}
+        {step===2 && <>
+          <SellerPhotoEditor photos={photos} onChange={next => update({photos:next,photoChanges:true})}/>
+          <label>Kaufpreis ({currency})<input type="number" min={1} max={1000000000} disabled={data.price_confidential} value={data.asking_price} onChange={event => updateData({asking_price:event.target.value})} placeholder="Auf Anfrage"/></label>
+          <label className="fd-check"><input type="checkbox" checked={data.price_confidential} onChange={event => updateData({price_confidential:event.target.checked})}/>Preis nur auf Anfrage</label>
+          <div className="fd-field-row"><Range label={`Jahresumsatz (${currency}), optional`} value={data.revenue_range} options={revenue} change={value => updateData({revenue_range:value})}/>
+            <Range label="Teamgröße, optional" value={data.employees_range} options={employees} change={value => updateData({employees_range:value})}/></div>
+          <details className="fd-seller-private"><summary>Mehr Angaben</summary><div className="fd-form">
+            <p className="fd-seller-subtle">Diese Angaben bleiben privat.</p>
+            <div className="fd-field-row"><label>Firmenname<input maxLength={160} value={data.company_name} onChange={event => updateData({company_name:event.target.value})}/></label>
+              <label>Ort<input maxLength={120} value={data.city} onChange={event => updateData({city:event.target.value})}/></label></div>
+            <Range label={`EBITDA (${currency})`} value={data.ebitda_range} options={ebitda} change={value => updateData({ebitda_range:value})}/>
           </div></details>
+          <details className="fd-seller-private"><summary>Noch hilfreich für Interessenten</summary><div className="fd-form"><p>{data.category==="Gastronomie" ? "Wie lange läuft der Mietvertrag und kann er übernommen werden?" : "Wann ist die Übergabe möglich und wie lange können Sie bei der Einarbeitung helfen?"}</p>
+            <label>Beschreibung ergänzen<textarea value={data.description} rows={4} maxLength={5000} onChange={event => updateData({description:event.target.value})}/></label></div></details>
+          <button type="button" className="fd-button fd-button-outline" onClick={() => setSuggestedText(data.description.trim().replace(/\s+([,.!?;:])/g,"$1").replace(/[^\S\n]{2,}/g," ").replace(/(^|[.!?]\s+)([a-zäöü])/g,(_match,prefix,letter) => prefix+letter.toUpperCase()))}>Text verbessern</button>
+          {suggestedText!==null && <div className="fd-seller-analysis-option"><p className="fd-seller-subtle">Original</p><p>{data.description}</p>
+            <label>Vorschlag bearbeiten<textarea value={suggestedText} rows={4} maxLength={5000} onChange={event => setSuggestedText(event.target.value)}/></label>
+            <div className="fd-seller-actions"><button type="button" className="fd-button" onClick={() => {updateData({description:suggestedText});setSuggestedText(null);}}>Übernehmen</button>
+              <button type="button" className="fd-text-link" onClick={() => setSuggestedText(null)}>Verwerfen</button></div></div>}
+          <div id="analyse" className="fd-seller-analysis-option"><button type="button" className="fd-text-link" aria-expanded={analysisOpen} onClick={() => setAnalysisOpen(!analysisOpen)}>KI-Analyse hinzufügen</button>
+            <p className="fd-seller-subtle">Zeigen Sie Interessenten, wie Ihr Betrieb arbeitet und was den Standort auszeichnet. In der Einreichung enthalten.</p>
+            {analysis && <div className="fd-form"><p>Wählen Sie, welche vorbereiteten Hinweise im Inserat erscheinen sollen.</p>
+              {[["summary","Branchenüberblick",analysis.summary],["transferPoints","Übergabe prüfen",analysis.transferPoints.join(" ")],["questions","Fragen zur Übernahme",analysis.questions.join(" ")]].map(([key,label,copy]) => <div key={key}>
+                <label className="fd-check"><input type="checkbox" checked={draft.analysisSections.includes(key)} onChange={event => update({analysisSections:event.target.checked ? [...draft.analysisSections,key] : draft.analysisSections.filter(value => value!==key)})}/>{label}</label>
+                <p className="fd-seller-subtle">{copy}</p>
+              </div>)}
+              <button type="button" className="fd-text-link" onClick={() => {update({analysisSections:[]});setAnalysisOpen(false);}}>Verwerfen</button>
+            </div>}</div>
         </>}
-        {step===2 && <><h2 className="fd-small-title">Größe des Betriebs</h2>
-          <Range label={`Jahresumsatz (${currency})`} options={revenue} value={data.revenue_range} change={(v)=>updateData({revenue_range:v,annual_revenue:""})}/>
-          <Range label="Beschäftigte" options={employees} value={data.employees_range} change={(v)=>updateData({employees_range:v,employees:""})}/>
-          <Range label={`EBITDA (${currency}), intern`} options={ebitda} value={data.ebitda_range} change={(v)=>updateData({ebitda_range:v,ebitda:""})}/>
-        </>}
-        {step===3 && <><h2 className="fd-small-title">Ihr Inserat</h2>
-          <p>Tätigkeit und Region nennen. Firmennamen und Kontaktdaten weglassen.</p>
-          <div className="fd-form">
-            <label>Titel<input name="title" value={data.title} required maxLength={120} onChange={(e)=>updateData({title:e.target.value})} placeholder={suggestion}/></label>
-            {!data.title && <button className="fd-text-link justify-self-start" type="button" onClick={()=>updateData({title:suggestion})}>Titelvorschlag übernehmen</button>}
-            <label>Beschreibung<textarea name="description" value={data.description} maxLength={5000} onChange={(e)=>updateData({description:e.target.value})}
-              aria-describedby="inserat-beschreibung" placeholder="Welche Leistungen bietet der Betrieb an? Was wird übergeben?"/></label>
-            <p className="fd-wizard-tip" id="inserat-beschreibung">Tätigkeit, Team und gewünschter Übergabezeitraum.</p>
-          </div>
-          <label>Kaufpreisvorstellung ({currency})<input type="number" min={1} max={1000000000} disabled={data.price_confidential} value={data.asking_price}
-            onChange={(e)=>updateData({asking_price:e.target.value})} placeholder="Auf Anfrage"/></label>
-          <label className="fd-check"><input type="checkbox" checked={data.price_confidential} onChange={(e)=>updateData({price_confidential:e.target.checked})}/>Preis nur auf Anfrage</label>
-        </>}
-        {step===4 && <><h2 className="fd-small-title">Wer darf den Betrieb sehen?</h2>
-          <label className="fd-check"><input type="radio" name="visibility" checked={visibility==="private"||Boolean(successor)} onChange={()=>setVisibility("private")}/>Nur gezielt vorstellen</label>
-          <p className="fd-wizard-tip">Empfänger später im Konto auswählen.</p>
-          {!successor && <label className="fd-check"><input type="radio" name="visibility" checked={visibility==="public"} onChange={()=>setVisibility("public")}/>Anonym im Marktplatz veröffentlichen</label>}
-          <div className="fd-status">
-            <strong>{data.title}</strong><p>{data.category}{data.region ? ` · ${data.region}` : ""}</p>
-            <p>{data.asking_price && !data.price_confidential ? money(Number(data.asking_price),currency) : "Preis auf Anfrage"}</p>
-            <p>Firmenname, Stadt und Kontaktdaten bleiben intern.</p>
-          </div>
-        </>}
-        {step===5 && <><h2 className="fd-small-title">Entwurf speichern</h2>
-          <p>{signedIn ? "Entwurf speichern und Vorschau prüfen." : "Anmelden, um den Entwurf zu speichern."}</p>
+        {step===3 && <>
+          <fieldset className="fd-seller-visibility"><legend>Sichtbarkeit</legend>
+            <label className="fd-check"><input type="radio" name="visibility" checked={visibility==="private" || Boolean(successor)} onChange={() => update({visibility:"private"})}/>Nur gezielt vorstellen</label>
+            {successor ? <p className="fd-seller-subtle">Das ausgewählte Kaufgesuch bleibt mit diesem Entwurf verknüpft.</p>
+              : <label className="fd-check"><input type="radio" name="visibility" checked={visibility==="public"} onChange={() => update({visibility:"public"})}/>Öffentlich nach Prüfung</label>}
+          </fieldset>
+          <SellerTerms/>
+          <p>{visibility==="public" && !successor ? "Firmadeal prüft Ihr Inserat vor der Veröffentlichung." : "Sie wählen im Konto, wem Sie den Betrieb vorstellen."}</p>
+          <p className="fd-seller-subtle">{signedIn ? "Im nächsten Abschnitt sehen Sie passende Kaufgesuche und öffnen die Zahlung." : "Melden Sie sich an, um den Entwurf zu speichern und die Zahlung zu öffnen."}</p>
+          <PrivateSellerFields data={data}/>
         </>}
         {error && <p className="fd-error" role="alert">{error}</p>}
-        <div className="fd-actions">
-          {step>1 && <button className="fd-button fd-button-outline" type="button" onClick={()=>setStep(step-1)}>Zurück</button>}
-          <button className="fd-button" disabled={pending||!draftKey}>{pending ? "Wird gespeichert…" : step===5 ? (signedIn ? "Speichern und zur Vorschau" : "Anmelden und Entwurf sichern") : "Weiter"} <ArrowRight size={17}/></button>
-          {step===1 && listingId && <button className="fd-text-link ml-auto" type="button" onClick={resetWizard}>Neuen Entwurf beginnen</button>}
+        <div className="fd-seller-actions">
+          {step>1 && <button className="fd-button fd-button-outline" type="button" disabled={Boolean(pending)} onClick={() => go(step-1)}>Zurück</button>}
+          <button className="fd-button" type="submit" disabled={Boolean(pending)}>{pending || (step===1 ? "Weiter zu Fotos und Preis" : step===2 ? "Weiter zur Vorschau" : error ? "Erneut versuchen" : signedIn ? "Speichern und zur Zahlung" : "Anmelden und Entwurf sichern")} <ArrowRight size={17}/></button>
         </div>
       </form>
-    </div>
-  </div>;
+      <aside className="fd-seller-preview-column"><p>Vorschau</p><SellerPreview data={data} photos={photos} analysisSections={draft.analysisSections} full={step===3}/></aside>
+    </div>}
+  </div></div>;
 }
 
-export default function SellerWizard({initial,signedIn}: {initial?:SellerSession;signedIn:boolean}) {
-  return <WizardProvider initial={initial}><Wizard signedIn={signedIn}/></WizardProvider>;
+export default function SellerWizard({initial,signedIn,prefill}: {initial?:SellerSession;signedIn:boolean;prefill?:Prefill}) {
+  return <WizardProvider initial={initial} prefill={prefill}><Wizard signedIn={signedIn}/></WizardProvider>;
 }
