@@ -52,7 +52,3 @@ export function PrivateSellerFields({data}: {data:Partial<WizardData>}) {
     {values.map(([label,value]) => <div key={label}><dt>{label}</dt><dd>{value}</dd></div>)}
   </dl></details>;
 }
-
-export function SellerTerms() {
-  return <div className="fd-seller-terms"><strong>Einmalig 87 €</strong><span>365 Tage · Kein Abo · Keine Verkaufsprovision</span></div>;
-}

@@ -9,6 +9,7 @@ import { SaveSearch } from "@/components/firmadeal/MarketActions";
 import { BusinessPhoto } from "@/components/firmadeal/BusinessPhoto";
 import FundingInstitutions from "@/components/firmadeal/FundingInstitutions";
 import { SaleGuide } from "@/components/firmadeal/SaleGuide";
+import { SellerReach } from "@/components/firmadeal/SellerOffer";
 import Rechner from "@/app/unternehmenswert/Rechner";
 import { getAtlasRegions } from "@/lib/firmadeal-atlas";
 import { filters,first,listBusinesses,listSuccessors,money,pageSize,searchHref,type Query } from "@/lib/firmadeal-catalog";
@@ -73,6 +74,7 @@ export default async function HomePage({searchParams}: {searchParams:Promise<Que
     </section>
 
     <BuyerExamplesSection/>
+    <div className="fd-wrap fd-home-reach"><SellerReach publishedOffers={companies.error ? null : companies.count} compact/></div>
 
     <section className="fd-wrap fd-start-section" id="angebote" aria-labelledby="market-offers">
       <header className="fd-start-section-head">

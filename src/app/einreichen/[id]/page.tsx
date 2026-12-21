@@ -7,7 +7,8 @@ import { sellerPhotoEntries } from "@/lib/seller-media";
 import { uuid } from "@/lib/firmadeal-input";
 import { filters,listSuccessors,successorTitle } from "@/lib/firmadeal-catalog";
 import { rankSuccessors } from "@/lib/firmadeal-match";
-import { PrivateSellerFields,SellerPreview,SellerTerms } from "@/app/sell/SellerPreview";
+import { PrivateSellerFields,SellerPreview } from "@/app/sell/SellerPreview";
+import { SellerPackage } from "@/components/firmadeal/SellerOffer";
 import CheckoutButton from "./CheckoutButton";
 import "@/app/sell/seller.css";
 
@@ -51,7 +52,7 @@ export default async function Page({params,searchParams}: {params:Promise<{id:st
           {published?.data ? <Link className="fd-button" href={`/listings/${id}`}>Zum Inserat</Link> : <Link className="fd-button" href="/konto">Zum Inserat im Konto</Link>}
           {draft.paid_at && <Link className="fd-text-link" href={`/einreichen/${id}/beleg`}>Zahlungsbeleg</Link>}
         </> : <>
-          <SellerTerms/>
+          <SellerPackage/>
           <p>{isPublic ? "Firmadeal prüft Ihr Inserat vor der Veröffentlichung." : "Sie wählen im Konto, wem Sie den Betrieb vorstellen."}</p>
           {abgebrochen && <p role="status">Zahlung abgebrochen. Ihr Entwurf ist gespeichert.</p>}
           {draft.seller_photos_pending ? <p role="status">Bitte speichern Sie zuerst Ihre Fotos im Entwurf.</p>

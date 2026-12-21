@@ -14,9 +14,12 @@
 .fd-seller-journey li>button:hover {background:#e2e2e0;color:#171717;}
 .fd-seller-step-number {width:24px;height:24px;flex:none;display:grid;place-items:center;border:1px solid currentColor;border-radius:50%;font-size:12px;}
 .fd-seller-step-title {font-size:clamp(20px,3.8vw,26px);line-height:1.15;letter-spacing:-.03em;margin:0;scroll-margin-top:82px;}
+.fd-seller-source,.fd-seller-review-result {margin:0;padding:9px 11px;background:var(--fd-paper);border-radius:8px;font-size:13px;}
+.fd-seller-source strong {display:block;color:var(--fd-ink);}
 .fd-seller-proof {display:flex;align-items:center;gap:14px;border:1px solid var(--seller-border);border-radius:12px;padding:8px 15px;margin-bottom:18px;background:#fff;}
 .fd-seller-proof strong {flex:none;white-space:nowrap;font-variant-numeric:tabular-nums;font-size:30px;font-weight:700;letter-spacing:-.055em;line-height:1;}
 .fd-seller-proof p {margin:0;font-size:14px;line-height:1.35;color:#3c3c39;}
+.fd-seller-proof-after {margin-top:16px;}
 .fd-seller-actions {display:flex;gap:8px;align-items:center;flex-wrap:wrap;}
 .fd-seller-preview-column {display:grid;gap:9px;min-width:0;position:sticky;top:82px;}
 .fd-seller-preview-column>p {font-size:13px;font-weight:650;margin:0 0 0 2px;color:var(--seller-muted);scroll-margin-top:82px;}
@@ -35,7 +38,7 @@
 .fd-seller-preview-toggle,.fd-seller-camera {display:none!important;}
 .fd-seller-preview {border:1px solid var(--seller-border);border-radius:16px;overflow:hidden;background:#fff;min-width:0;}
 .fd-seller-preview-cover {display:grid;place-items:center;aspect-ratio:16/9;background:#f0f0ef;color:#777;overflow:hidden;}
-.fd-seller-layout:not(.fd-seller-review) .fd-seller-preview-cover:not(:has(img)) {aspect-ratio:auto;min-height:110px;}
+.fd-seller-preview-cover:not(:has(img)) {aspect-ratio:auto;min-height:110px;}
 .fd-seller-preview-cover img,.fd-seller-preview-gallery img,.fd-seller-photo-tile img {width:100%;height:100%;object-fit:cover;display:block;}
 .fd-seller-preview-cover img {max-height:430px;}
 .fd-seller-preview-gallery {display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:5px;padding:5px 5px 0;}
@@ -62,9 +65,6 @@
 .fd-seller-private dl {display:grid;gap:9px;}
 .fd-seller-visibility {display:grid;gap:10px;}
 .fd-seller-visibility legend {font-weight:600;padding:0 5px;}
-.fd-seller-terms {display:grid;gap:3px;}
-.fd-seller-terms strong {font-size:24px;line-height:1.1;letter-spacing:-.03em;}
-.fd-seller-terms span {font-size:14px;color:var(--seller-muted);}
 .fd-seller-photos,.fd-seller-analysis-option {display:grid;gap:10px;}
 .fd-seller-drop {display:grid;gap:8px;padding:14px;border:1px dashed #aaa;border-radius:10px;}
 .fd-seller-drop p {font-size:13px;margin:0;}

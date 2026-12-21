@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import Link from "next/link";
+import { SellerReach, sellerFeatures, sellerPrice } from "@/components/firmadeal/SellerOffer";
 
 /* Firmadeal — Pricing (redesign). Navbar/Footer/SEO from layout.tsx.
    Newsletter API call and /sell CTA preserved exactly. */
@@ -13,17 +14,8 @@ const BUYERS: { label: string; sub: string }[] = [
   { label: "Strategische Käufer", sub: "Add-on & Buy-and-build" },
 ];
 
-const FEATURES: string[] = [
-  "Ein Inserat für Ihr Unternehmen",
-  "Angaben zu Branche, Region und Unternehmensgröße",
-  "Optional: kuratierte öffentliche Listung für mehr Reichweite",
-  "Firmenname optional",
-  "Automatische Unternehmensbewertung",
-  "0 % Provision auf den Verkaufspreis",
-];
-
 const FAQ: { q: string; a: string }[] = [
-  { q: "Welche Angaben brauche ich?", a: "Für die ersten drei Schritte benötigen Sie Branche, Umsatzspanne und einen Titel für Ihr Inserat." },
+  { q: "Welche Angaben brauche ich?", a: "Sie beginnen mit Branche, Übergabeart und Beschreibung. Umsatz, Fotos und Firmenname können Sie ergänzen. Einen Titel schlägt die Vorschau vor." },
   { q: "Wie kann ich meine Firma diskret inserieren?", a: "Bei einem freigegebenen Inserat sind Titel, Beschreibung, Branche, Region und die gezeigten Kennzahlen sichtbar. Firmenname und Kontaktdaten werden separat behandelt." },
   { q: "Warum 87 € zahlen, wenn nexxt change kostenlos ist?", a: "Bei nexxt change können Sie kostenlos inserieren. Firmadeal ist eine weitere Möglichkeit, Ihr Unternehmen ohne Makler zum Verkauf anzubieten. Die Einreichung kostet einmalig 87 € Gesamtpreis pro Betrieb." },
   { q: "Gibt es ein Abo oder versteckte Kosten?", a: "Sie zahlen einmalig 87 € Gesamtpreis. Dafür gibt es kein Abo und keine Verkaufsprovision." },
@@ -71,18 +63,20 @@ export default function PricingPage() {
         <section className="fp-wrap fp-grid">
           <div className="fp-card">
             <span className="fp-card-label">Vertrauliche Einreichung</span>
-            <div className="fp-price"><span className="fp-amount">87 €</span><span className="fp-once">einmaliger Gesamtpreis</span></div>
+            <div className="fp-price"><span className="fp-amount">{sellerPrice}</span><span className="fp-once">einmaliger Gesamtpreis</span></div>
             <p className="fp-price-note">Gesamtpreis einschließlich gegebenenfalls anfallender Umsatzsteuer.</p>
 
             <ul className="fp-features">
-              {FEATURES.map((f) => (
+              {[...sellerFeatures,"Firmenname optional"].map((f) => (
                 <li key={f}><span className="fp-check"><CheckIcon /></span>{f}</li>
               ))}
             </ul>
             <Link href="/sell" className="fp-cta">Unternehmen vertraulich einreichen →</Link>
+            <p className="fp-price-note"><Link href="/unternehmenswert">Unternehmenswert kostenlos berechnen</Link></p>
           </div>
 
           <aside className="fp-side">
+            <SellerReach/>
             <div className="fp-side-box">
               <h3 className="fp-side-h">Wer kauft auf Firmadeal?</h3>
               <p className="fp-side-p">Diese Rollen können ein Kaufgesuch erstellen.</p>
