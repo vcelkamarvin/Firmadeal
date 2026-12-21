@@ -11,10 +11,14 @@ export async function POST(request: Request) {
   const data = await request.json().catch(() => null);
   const href = safeReturn(typeof data?.href === "string" ? data.href : "", "/listings");
   const url = new URL(href,"https://www.firmadeal.de");
-  if (url.pathname !== "/listings") return NextResponse.json({error:"invalid"}, {status:400});
+  const frequency = data?.frequency;
+  if (url.pathname !== "/listings" || (frequency !== undefined && !["off","daily","weekly"].includes(frequency))) {
+    return NextResponse.json({error:"invalid"}, {status:400});
+  }
   const {error} = await db.from("firmadeal_searches").upsert({
     user_id:user.id,filters:{...filters(Object.fromEntries(url.searchParams)),page:1},
-  },{onConflict:"user_id,filters",ignoreDuplicates:true});
+    ...(frequency === undefined ? {} : {alert_frequency:frequency}),
+  },{onConflict:"user_id,filters",ignoreDuplicates:frequency === undefined});
   return NextResponse.json(error ? {error:"storage"} : {ok:true}, {status:error ? 503 : 200});
 }
 

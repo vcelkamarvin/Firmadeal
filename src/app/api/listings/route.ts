@@ -3,8 +3,52 @@ import { confirmedUser, privateDatabase } from "@/lib/firmadeal-db";
 import { boundedText, optionalInt, uuid } from "@/lib/firmadeal-input";
 import { REGIONS_BY_COUNTRY } from "@/lib/types";
 import { saleTypes } from "@/lib/firmadeal-taxonomy";
+import { canEditPaidListing } from "@/lib/firmadeal-seller";
+import { closeSellerCheckout,SellerPaymentPending } from "@/lib/seller-checkout";
 
 
+const analysisSectionNames = ["summary","transferPoints","questions"];
+
+function analysisSections(input:unknown) {
+  return Array.isArray(input) ? analysisSectionNames.filter(section => input.includes(section)) : undefined;
+}
+
+async function editPaidListing(db:NonNullable<ReturnType<typeof privateDatabase>>,userId:string,id:string,data:Record<string,unknown>) {
+  const {data:existing,error} = await db.from("listings")
+    .select("id,title,description,analysis_sections,paid_at,plan_expires_at,status,visibility,approved_at,is_example,seller_revision,seller_photos_pending,updated_at")
+    .eq("id",id).eq("user_id",userId).maybeSingle();
+  if (error) return NextResponse.json({error:"Das Inserat konnte nicht geladen werden."},{status:503});
+  if (!existing || existing.is_example) return NextResponse.json({error:"Inserat nicht gefunden."},{status:404});
+  if (!canEditPaidListing(existing) || data.seller_revision !== existing.seller_revision) {
+    return NextResponse.json({error:"Dieses Inserat kann nicht bearbeitet werden oder wurde inzwischen geändert."},{status:409});
+  }
+  const title = boundedText(data.title,120);
+  const description = boundedText(data.description,5000);
+  if (!title || !description) return NextResponse.json({error:"Bitte prüfen Sie Titel und Beschreibung."},{status:400});
+  const sections = analysisSections(data.analysis_sections);
+  const oldSections = analysisSections(existing.analysis_sections) ?? [];
+  const photosPending = existing.seller_photos_pending || data.photos_pending === true;
+  const changed = title !== existing.title || description !== existing.description || photosPending ||
+    Boolean(sections && sections.join(",") !== oldSections.join(","));
+  if (!changed) return NextResponse.json({id,revision:existing.seller_revision,photosPending:false});
+  const publicListing = existing.visibility === "public";
+  if (publicListing && data.confirm_public_edit !== true) {
+    return NextResponse.json({error:"Bitte bestätigen Sie die erneute Prüfung Ihres öffentlichen Inserats."},{status:400});
+  }
+  const now = new Date().toISOString();
+  const revision = crypto.randomUUID();
+  const query = db.from("listings").update({title,description,seller_revision:revision,seller_photos_pending:photosPending,updated_at:now,
+    ...(sections ? {analysis_sections:sections} : {}),...(publicListing ? {status:"draft",approved_at:null} : {}),
+  }).eq("id",id).eq("user_id",userId).eq("seller_revision",existing.seller_revision).eq("visibility",existing.visibility)
+    .eq("status",existing.status).eq("paid_at",existing.paid_at).not("is_example","is",true).gt("plan_expires_at",now);
+  if (existing.updated_at) query.eq("updated_at",existing.updated_at);
+  else query.is("updated_at",null);
+  const updated = await (existing.approved_at ? query.eq("approved_at",existing.approved_at) : query.is("approved_at",null))
+    .select("id").maybeSingle();
+  if (updated.error) return NextResponse.json({error:"Änderungen konnten nicht gespeichert werden."},{status:503});
+  if (!updated.data) return NextResponse.json({error:"Das Inserat wurde inzwischen geändert. Öffnen Sie es erneut."},{status:409});
+  return NextResponse.json({id,revision,photosPending});
+}
 
 export async function POST(request:Request) {
   const user = await confirmedUser();
@@ -17,6 +61,10 @@ export async function POST(request:Request) {
   const type = boundedText(data?.type_of_operation,60);
   const country = boundedText(data?.country,2);
   const listingId = typeof data?.listing_id === "string" && uuid.test(data.listing_id) ? data.listing_id : null;
+  if (data?.edit_mode === "paid") {
+    if (!listingId) return NextResponse.json({error:"Ungültiges Inserat."},{status:400});
+    return editPaidListing(db,user.id,listingId,data);
+  }
   const draftKey = typeof data?.draft_key === "string" && uuid.test(data.draft_key) ? data.draft_key : null;
   if (!title || !category || !Object.hasOwn(saleTypes,type) || !["DE","AT","CH"].includes(country)) {
     return NextResponse.json({error:"Bitte prüfen Sie Titel, Branche, Land und Übergabeart."},{status:400});
@@ -26,7 +74,12 @@ export async function POST(request:Request) {
   const successor = typeof data.successor_id === "string" && uuid.test(data.successor_id)
     ? await db.from("firmadeal_public_successors").select("id").eq("id",data.successor_id).maybeSingle()
     : null;
+  const revision = crypto.randomUUID();
+  const sections = analysisSections(data.analysis_sections);
   const values = {
+    seller_revision:revision,
+    ...(sections ? {analysis_sections:sections} : {}),
+    ...(data.photos_pending === true ? {seller_photos_pending:true} : {}),
     user_id:user.id,draft_key:draftKey,status:"draft",type_of_operation:type,country,category,title,
     description:boundedText(data.description,5000),
     city:boundedText(data.city,120),region:REGIONS_BY_COUNTRY[country]?.includes(shortRegion) ? shortRegion : null,
@@ -51,26 +104,38 @@ export async function POST(request:Request) {
     show_phone:false,is_example:false,
   };
   if (listingId || draftKey) {
-    const request = db.from("listings").select("id,paid_at").eq("user_id",user.id);
+    const request = db.from("listings").select("id,paid_at,checkout_session_id,status,stripe_subscription_id,seller_revision,seller_photos_pending").eq("user_id",user.id);
     const {data:existing,error} = await (listingId ? request.eq("id",listingId) : request.eq("draft_key",draftKey!)).maybeSingle();
     if (error) return NextResponse.json({error:"Der Entwurf konnte derzeit nicht geladen werden."},{status:503});
-    if (existing?.paid_at) return NextResponse.json({id:existing.id});
+    if (existing?.paid_at || existing?.status === "active" || existing?.stripe_subscription_id) {
+      return NextResponse.json({error:"Dieses Inserat wurde bereits eingereicht.",id:existing.id},{status:409});
+    }
     if (listingId && !existing) return NextResponse.json({error:"Entwurf nicht gefunden."},{status:404});
     if (existing) {
-      const updated = await db.from("listings").update(values).eq("id",existing.id).eq("user_id",user.id)
-        .is("paid_at",null).select("id").maybeSingle();
+      if (data.seller_revision && existing.seller_revision !== data.seller_revision) {
+        return NextResponse.json({error:"Der Entwurf wurde inzwischen geändert. Öffnen Sie ihn erneut."},{status:409});
+      }
+      try { await closeSellerCheckout(existing.checkout_session_id); }
+      catch (reason) {
+        return NextResponse.json({error:reason instanceof SellerPaymentPending ? "Ihre Zahlung wird bereits geprüft." : "Eine offene Zahlung konnte gerade nicht geschlossen werden."},{status:reason instanceof SellerPaymentPending ? 409 : 503});
+      }
+      const update = db.from("listings").update(values).eq("id",existing.id).eq("user_id",user.id)
+        .eq("seller_revision",existing.seller_revision).is("paid_at",null);
+      const updated = await (existing.checkout_session_id ? update.eq("checkout_session_id",existing.checkout_session_id)
+        : update.is("checkout_session_id",null)).select("id,seller_revision,seller_photos_pending").maybeSingle();
       if (updated.error) return NextResponse.json({error:"Änderungen konnten nicht gespeichert werden."},{status:503});
-      return NextResponse.json({id:existing.id});
+      if (!updated.data) return NextResponse.json({error:"Der Entwurf wurde inzwischen geändert."},{status:409});
+      return NextResponse.json({id:existing.id,revision:updated.data.seller_revision,photosPending:updated.data.seller_photos_pending});
     }
   }
-  const {data:listing,error} = await db.from("listings").insert(values).select("id").single();
+  const {data:listing,error} = await db.from("listings").insert(values).select("id,seller_revision,seller_photos_pending").single();
   if (error?.code === "23505" && draftKey) {
     const {data:existing} = await db.from("listings").select("id").eq("user_id",user.id).eq("draft_key",draftKey).maybeSingle();
-    if (existing) return NextResponse.json({id:existing.id});
+    if (existing) return NextResponse.json({error:"Der Entwurf wurde gleichzeitig gespeichert. Bitte erneut versuchen.",id:existing.id},{status:409});
   }
   if (error || !listing) {
     console.error("[listings] draft storage failed",error?.code);
     return NextResponse.json({error:"Der Entwurf konnte derzeit nicht gespeichert werden."},{status:503});
   }
-  return NextResponse.json({id:listing.id});
+  return NextResponse.json({id:listing.id,revision:listing.seller_revision,photosPending:listing.seller_photos_pending});
 }

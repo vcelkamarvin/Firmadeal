@@ -3,6 +3,7 @@ import { ArrowDownRight, ArrowRight, Building2, MapPin, Search, UsersRound } fro
 import { budget, filters, listBusinesses, listSuccessors, money, pageSize, regions, roles, searchHref, sectors, successorTitle,
   type Business, type Filters, type Query, type Successor } from "@/lib/firmadeal-catalog";
 import { listingPhotos } from "@/lib/firmadeal-photos";
+import { ListingCatalogueMarker } from "./ListingDetailActions";
 import { BusinessPhoto } from "./BusinessPhoto";
 import { SaveSearch, CompareBusinesses } from "./MarketActions";
 
@@ -16,8 +17,8 @@ export function BusinessCard({ item, tile=false }: {item: Business;tile?:boolean
   if (tile) return <article className="fd-market-tile">
     <Link href={href}>
       <div className="fd-market-tile-media">
-        {cover ? <BusinessPhoto src={cover} alt=""/> : <div className="fd-market-no-photo"><Building2 size={26}/><span>Kein Foto hinterlegt</span></div>}
-        {item.archived&&<span className="fd-market-tile-label">Archiv</span>}
+        {cover ? <BusinessPhoto src={cover} alt=""/> : <div className="fd-market-no-photo"><Building2 size={26} aria-hidden="true"/></div>}
+        <span className="fd-market-tile-label">{item.archived ? "Archiv" : "Aktuell"}</span>
       </div>
       <div className="fd-market-tile-copy">
         <p className="fd-meta"><MapPin size={14}/>{item.region || item.country} · {item.category}</p>
@@ -83,6 +84,7 @@ export async function Market({mode, query, archive=false}: {mode: "successors" |
   const pageCount = Math.ceil(result.count / pageSize);
 
   return <div className="fd-page">
+    {!isSuccessor&&<ListingCatalogueMarker href={searchHref(path,f)}/>}
     <header className="fd-wrap fd-page-head">
       <h1>{isSuccessor ? "Kaufgesuche" : archive ? "Frühere Inserate" : "Unternehmen zur Übernahme"}</h1>
       {archive && <p>Originale Inserate aus dem früheren Marktplatz. Verfügbarkeit und Preise sind historisch.</p>}

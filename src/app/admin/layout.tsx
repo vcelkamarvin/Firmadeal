@@ -8,6 +8,7 @@ const NAV_ITEMS = [
   { href: "/admin/listings",  label: "📋 Inserate",   short: "📋" },
   { href: "/admin/nachfolge", label: "Nachfolge und Umsatz", short: "Umsatz" },
   { href: "/admin/freigaben", label: "Freigaben", short: "Freigaben" },
+  { href: "/admin/archivpruefung", label: "Archivprüfung", short: "Archiv" },
   { href: "/admin/users",     label: "👥 Nutzer",     short: "👥" },
   { href: "/admin/inquiries", label: "💬 Anfragen",   short: "💬" },
   { href: "/admin/blog",      label: "✍️ Blog",       short: "✍️" },

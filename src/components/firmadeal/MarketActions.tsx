@@ -6,7 +6,7 @@ import { Bookmark } from "lucide-react";
 import type { Business } from "@/lib/firmadeal-catalog";
 import { money } from "@/lib/firmadeal-format";
 
-export function SaveSearch({ href }: {href: string}) {
+export function SaveSearch({href,label="Suche speichern"}: {href:string;label?:string}) {
   const [status, set] = useState("");
   const [pending, setPending] = useState(false);
 
@@ -23,7 +23,7 @@ export function SaveSearch({ href }: {href: string}) {
     finally { setPending(false); }
   }
 
-  return <div><button className="fd-button fd-button-outline" type="button" onClick={save} disabled={pending}><Bookmark size={16}/>Suche speichern</button>
+  return <div><button className="fd-button fd-button-outline" type="button" onClick={save} disabled={pending}><Bookmark size={16}/>{label}</button>
     {status && <small role="status">{status}</small>}</div>;
 }
 

@@ -14,6 +14,8 @@ async function setup() {
   await db.exec(`
     create role anon; create role authenticated; create role service_role bypassrls;
     create schema auth;
+    create schema storage;
+    create table storage.buckets(id text primary key,name text,public boolean,file_size_limit bigint,allowed_mime_types text[]);
     create table auth.users(id uuid primary key,email text,email_confirmed_at timestamptz);
     create table public.listings(id uuid primary key,user_id uuid,status text,is_example boolean,
       plan_expires_at timestamptz,title text,description text,category text,region text,country text,
@@ -39,7 +41,7 @@ async function setup() {
     grant usage on schema auth to service_role;
 
   `);
-  for (const name of ["20261220215738_nachfolge_release","20261220221008_lock_down_marketplace","20261220223606_business_photos","20261220232119_original_listing_archive"]) {
+  for (const name of ["20261220215738_nachfolge_release","20261220221008_lock_down_marketplace","20261220223606_business_photos","20261220232119_original_listing_archive","20261221000331_seller_media","20261221000334_archive_review","20261221000338_public_analysis_sections","20261221000759_v2_operational_funnel"]) {
     await db.exec(await readFile(new URL(`../supabase/migrations/${name}.sql`,import.meta.url),"utf8"));
   }
   return db;
@@ -58,6 +60,8 @@ test("durable submissions, explicit public visibility, one paid entitlement and 
     assert.equal((await query("select * from firmadeal_mail_outbox")).length,1);
 
     const [profile] = await query("insert into firmadeal_successors(user_id,role,sector,region,profession,currency,private_note) values ($1,'operator','Handwerk','Bayern','Fachkraft','EUR','Privater Test') returning id",[buyer]);
+    await query("update listings set analysis_sections=array['questions'] where id=$1",[listing]);
+    assert.equal((await query("select * from firmadeal_public_analysis_sections")).length,0);
     assert.deepEqual(await query("select * from firmadeal_public_successors"),[]);
     await query("update firmadeal_successors set visibility='public',published_at=now() where id=$1",[profile.id]);
     assert.equal((await query("select * from firmadeal_public_successors")).length,1);
@@ -85,6 +89,7 @@ test("durable submissions, explicit public visibility, one paid entitlement and 
     const [business] = await query("select * from firmadeal_public_listings");
     assert.equal(business.asking_price,null);
     assert.deepEqual(business.images,originalPhotos);
+    assert.deepEqual((await query("select analysis_sections from firmadeal_public_analysis_sections"))[0].analysis_sections,["questions"]);
     assert.equal(Object.hasOwn(business,"user_id"),false);
     assert.equal((await query("select * from firmadeal_atlas()")).length,16);
     await query("insert into firmadeal_searches(user_id,filters,alert_frequency) values($1,'{}','daily')",[buyer]);
@@ -123,4 +128,45 @@ test("former public examples remain readable through the archive only",async()=>
     assert.equal((await db.query("select * from firmadeal_public_listings")).rows.length,0);
     assert.equal((await db.query("select has_table_privilege('anon','public.listings','select') as ok")).rows[0].ok,false);
   } finally {await db.close();}
+});
+
+test("archive confirmation is bound to the owner, current listing version and paid entitlement", async () => {
+  const db = await setup();
+  const query = async (sql, params = []) => (await db.query(sql,params)).rows;
+  const initial = "2026-05-01T10:00:00Z";
+  const edited = "2026-05-02T10:00:00Z";
+  try {
+    await query("insert into auth.users values ($1,'seller@example.invalid',now()),($2,'admin@example.invalid',now()),($3,'buyer@example.invalid',now())",[owner,other,buyer]);
+    await query("insert into listings(id,user_id,status,is_example,title,description,visibility,country,type_of_operation,created_at,updated_at,plan_expires_at) values ($1,$2,'active',true,'Archivtest','Synthetischer Text','public','DE','unternehmensuebertragung',$3,$3,now()+interval '1 day')",[listing,owner,initial]);
+    const confirm = async (actor, version) => (await query("select firmadeal_confirm_archive($1,$2,$3) as result",[listing,actor,version]))[0].result;
+    const activate = async (stamp) => (await query("select firmadeal_activate_archive($1,$2,$3) as result",[listing,other,stamp]))[0].result;
+    const confirmation = async () => (await query("select confirmed_at::text from firmadeal_archive_reviews"))[0].confirmed_at;
+    assert.equal(await confirm(buyer,initial),"unavailable");
+    assert.equal(await confirm(owner,initial),"confirmed");
+    assert.equal(await activate(await confirmation()),"entitlement");
+    await query("update listings set paid_at=now(),updated_at=$2 where id=$1",[listing,edited]);
+    assert.equal(await activate(await confirmation()),"unavailable");
+    assert.equal(await confirm(owner,edited),"confirmed");
+    const stamp = await confirmation();
+    assert.equal(await activate(stamp),"activated");
+    assert.equal(await activate(stamp),"activated");
+    assert.equal((await query("select id from firmadeal_public_listing_archive")).length,0);
+    assert.equal((await query("select id from firmadeal_public_listings")).length,1);
+    const args = [buyer,listing,"Ich möchte den Betrieb übernehmen."];
+    const contact = async () => (await query("select firmadeal_contact($1,$2,null,$3) as id",args))[0].id;
+    const conversation = await contact();
+    assert.ok(conversation);
+    assert.equal(await contact(),conversation);
+    assert.equal((await query("select * from firmadeal_messages")).length,1);
+    await query("update firmadeal_threads set created_at=now()-interval '8 days' where id=$1",[conversation]);
+    assert.equal((await query("select firmadeal_reply($1,$2,'reply','Gerne besprechen wir die Übergabe.') as ok",[owner,conversation]))[0].ok,true);
+    await query("update firmadeal_messages set created_at=now()-interval '6 days' where thread_id=$1 and author_id=$2",[conversation,owner]);
+    const [funnel] = await query("select * from firmadeal_operational_funnel(now()-interval '30 days',now()+interval '1 day')");
+    assert.equal(Number(funnel.buyer_enquiries),1);
+    assert.equal(Number(funnel.mature_buyer_enquiries),1);
+    assert.equal(Number(funnel.replied_in_seven_days),1);
+    assert.equal(Number(funnel.archive_reactivations),1);
+    assert.equal((await query("select has_table_privilege('anon','public.firmadeal_archive_reviews','select') as ok"))[0].ok,false);
+    assert.equal((await query("select has_function_privilege('authenticated','public.firmadeal_confirm_archive(uuid,uuid,timestamptz)','execute') as ok"))[0].ok,false);
+  } finally { await db.close(); }
 });

@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
+import { DraftLink } from "@/components/firmadeal/DraftLink";
 import { guides } from "@/data/firmadeal/guides";
 
 export function generateStaticParams() {return Object.keys(guides).map(thema=>({thema}));}
@@ -20,7 +21,7 @@ export default async function Page({params}: {params:Promise<{thema:string}>}) {
   if (guide.region) query.set("region",guide.region);
   if (guide.sector) query.set("sector",guide.sector);
   const links = `?${query}`;
-  return <div className="fd-page">
+  return <div className="fd-page fd-guide">
     <header className="fd-wrap fd-page-head">
       <Link className="fd-crumb" href="/nachfolge-ratgeber">← Ratgeber zur Betriebsübergabe</Link><h1>{guide.title}</h1>
       <p>{guide.intro}</p>
@@ -33,10 +34,13 @@ export default async function Page({params}: {params:Promise<{thema:string}>}) {
         {guide.sources.map(([label,href])=><a key={href} href={href}>{label}</a>)}</p>
       <p><small>Redaktioneller Stand: 20. Dezember 2026</small></p>
     </article><aside className="fd-card fd-form">
-      <Link href={`/sell${links}`} className="fd-button">Übergabe vorbereiten</Link>
+      {guide.sector?<DraftLink category={guide.sector}>Übergabe vorbereiten</DraftLink>:<Link href="/sell" className="fd-button">Übergabe vorbereiten</Link>}
       <Link href={`/kaufgesuche${links}`} className="fd-text-link">Passende Kaufgesuche ansehen →</Link>
       <Link href={`/listings${links}`} className="fd-text-link">Unternehmen ansehen →</Link>
-      {guide.atlasCode && <Link href={`/nachfolge-atlas?land=${guide.atlasCode}`} className="fd-text-link">Region im Atlas öffnen →</Link>}
+      {guide.atlasCode&&<>
+        <Link href={`/nachfolge-atlas?land=${guide.atlasCode}`} className="fd-text-link">Region im Atlas öffnen →</Link>
+        <Link href={`/berater${links}`} className="fd-text-link">Beratung für die Übernahme →</Link>
+      </>}
     </aside></div>
   </div>;
 }

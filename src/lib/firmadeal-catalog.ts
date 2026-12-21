@@ -27,6 +27,7 @@ export type Business = {
   id: string; title: string; description: string | null; category: string; region: string | null;
   country: string; type_of_operation: string | null; asking_price: number | null;
   employees_range: string | null; revenue_range: string | null; updated_at: string; images: string[] | null; archived?:boolean;
+  analysis_sections?: string[];
 };
 export type Successor = {
   id: string; role: keyof typeof roles; sector: string; region: string; profession: string;
@@ -94,7 +95,10 @@ export async function getBusiness(id: string, includeArchive=false): Promise<Bus
   const db = publicDatabase();
   if (!db) return null;
   const { data } = await db.from("firmadeal_public_listings").select(businesses).eq("id", id).maybeSingle();
-  if (data) return data as Business;
+  if (data) {
+    const analysis = await db.from("firmadeal_public_analysis_sections").select("analysis_sections").eq("id", id).maybeSingle();
+    return { ...data, analysis_sections: analysis.data?.analysis_sections } as Business;
+  }
   if (!includeArchive) return null;
   const {data:archive} = await db.from("firmadeal_public_listing_archive").select(businesses).eq("id",id).maybeSingle();
   return archive ? {...archive,archived:true} as Business : null;

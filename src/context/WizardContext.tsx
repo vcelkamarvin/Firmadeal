@@ -1,27 +1,18 @@
 "use client";
 
-import React, { createContext, useContext, useState, useEffect } from "react";
+import { createContext,useContext,useEffect,useRef,useState,type ReactNode } from "react";
 import { takeCategory } from "@/lib/sellerHandoff";
 import { sectors } from "@/lib/firmadeal-taxonomy";
+import { uuid } from "@/lib/firmadeal-input";
 import type { SellerSession } from "@/lib/firmadeal-seller";
-import { WizardData } from "@/lib/types";
+import type { WizardData } from "@/lib/types";
+import { REGIONS_BY_COUNTRY } from "@/lib/types";
+import { readLocalDraft,removeLocalDraft,sellerDraftLifetime,writeLocalDraft,type LocalSellerDraft } from "@/lib/seller-local-draft";
+import { sellerPhotoEntries } from "@/lib/seller-media";
 
-const DRAFT_KEY = "firmadeal_wizard_draft";
-const SESSION_KEY = "firmadeal_seller_v2";
-
-interface WizardContextType {
-  draftKey: string;
-  visibility: "private" | "public";
-  setVisibility: (v: "private" | "public") => void;
-  successor: string;
-  step: number;
-  setStep: (step: number) => void;
-  data: WizardData;
-  updateData: (updates: Partial<WizardData>) => void;
-  listingId: string | null;
-  setListingId: (id: string) => void;
-  resetWizard: () => void;
-}
+const pointer = "firmadeal_sell_current";
+const oldSession = "firmadeal_seller_v2";
+const oldLocal = "firmadeal_wizard_draft";
 
 const defaultData: WizardData = {
   type_of_operation: "",
@@ -58,120 +49,132 @@ const defaultData: WizardData = {
   plan: "",
 };
 
-const WizardContext = createContext<WizardContextType>({
-  draftKey: "", visibility: "private", setVisibility: () => {}, successor: "",
-  step: 1,
-  setStep: () => {},
-  data: defaultData,
-  updateData: () => {},
-  listingId: null,
-  setListingId: () => {},
-  resetWizard: () => {},
-});
 
-export function WizardProvider({children,initial}: {children:React.ReactNode;initial?:SellerSession}) {
-  const [step, setStep] = useState(1);
-  const [data, setData] = useState<WizardData>({...defaultData,...initial?.data});
-  const [listingId, setListingId] = useState<string | null>(initial?.id ?? null);
+function emptyDraft(initial?:SellerSession):LocalSellerDraft {
+  return {key:initial?.paidEdit ? initial.id : initial?.draftKey ?? "",id:initial?.id ?? null,paidEdit:initial?.paidEdit,detail:{...defaultData,...initial?.data},
+    step:1,revision:initial?.revision ?? null,successor:initial?.successor ?? "",visibility:initial?.visibility ?? "private",
+    expires:0,photos:sellerPhotoEntries(initial?.photos ?? []),photoChanges:initial?.photosPending ?? false,
+    analysisSections:initial?.analysisSections ?? []};
+}
 
-  const [draftKey, setDraftKey] = useState("");
-  const [visibility, setVisibility] = useState<"private" | "public">(initial?.visibility ?? "private");
-  const [successor, setSuccessor] = useState(initial?.successor ?? "");
-  const [restored, setRestored] = useState(false);
-  const initialized = React.useRef(false);
+function useDraft(initial?:SellerSession,prefill?:{sector?:string;region?:string;successor?:string}) {
+  const [draft,setDraft] = useState(() => emptyDraft(initial));
+  const [ready,setReady] = useState(false);
+  const [restoreError,setRestoreError] = useState("");
+  const active = useRef(true);
+  const restored = useRef(false);
+  const finished = useRef(false);
+  const saving = useRef<Promise<void>>(Promise.resolve());
 
-  // Restore draft from localStorage on mount (client-only via useEffect)
-  useEffect(() => {
-    if (initialized.current) return;
-    initialized.current = true;
-    setRestored(true);
-    const incoming = new URLSearchParams(location.search);
-    setDraftKey(initial?.draftKey || crypto.randomUUID());
-    if (initial) return;
-    if (incoming.get("neu") === "1") {
-      setSuccessor(incoming.get("nachfolger") ?? "");
-      const newRegion = incoming.get("region");
-      const newSector = incoming.get("sector");
-      setData({...defaultData,region:newRegion ?? "",category:newSector && sectors.includes(newSector) ? newSector : ""});
-      window.history.replaceState(null,"",incoming.get("nachfolger") ? `/sell?nachfolger=${encodeURIComponent(incoming.get("nachfolger")!)}` : "/sell");
-      return;
-    }
-    const candidate = incoming.get("sector");
-    const category = takeCategory() || (candidate && sectors.includes(candidate) ? candidate : null);
-    try {
-      const raw = sessionStorage.getItem(SESSION_KEY) || localStorage.getItem(DRAFT_KEY);
-      setSuccessor(incoming.get("nachfolger") ?? "");
-      const region = incoming.get("region");
-      if (region) setData((prev) => ({...prev,region}));
-      if (raw) {
-        const parsed = JSON.parse(raw);
-        const { _step, _id, _key, _successor, _visibility, ...dataFields } = parsed;
-        if (_key) setDraftKey(_key);
-        if (_id) setListingId(_id);
-        if (_visibility === "public" && !incoming.get("nachfolger")) setVisibility("public");
-        if (!incoming.get("nachfolger") && _successor) setSuccessor(_successor);
-        // Only prefill an untouched draft, never overwrite a previous listing.
-        if (category && _step === 1 && JSON.stringify({ ...defaultData, ...dataFields }) === JSON.stringify(defaultData)) {
-          dataFields.category = category;
-        }
-        setData((prev) => ({
-          ...prev,
-          ...dataFields,
-          images: [], // File objects can't be serialised — always start empty
-          transferability_data: {
-            ...prev.transferability_data,
-            ...(dataFields.transferability_data ?? {}),
-          },
-        }));
-        // Restore the wizard step (1–4) so a page refresh returns user to where they were
-        if (typeof _step === "number" && _step >= 1 && _step <= 5) {
-          setStep(_step);
-        }
-      } else if (category) {
-        setData((previous) => ({...previous,category}));
+  function update(updates:Partial<LocalSellerDraft>) {setDraft(current => ({...current,...updates}));}
+  function updateData(updates:Partial<WizardData>) {setDraft(current => ({...current,detail:{...current.detail,...updates}}));}
+
+  function persist(value=draft) {
+    if (finished.current) return saving.current;
+    const snapshot = {...value,expires:Date.now()+sellerDraftLifetime};
+    const write = saving.current.catch(() => {}).then(async () => {
+      await writeLocalDraft(snapshot);
+      if (!snapshot.paidEdit) {
+        try { sessionStorage.setItem(pointer,snapshot.key); localStorage.setItem(pointer,snapshot.key); } catch {}
       }
-    } catch {
-      // Corrupt draft — ignore and start fresh
-    }
-  }, [initial]);
+    });
+    saving.current = write;
+    return write;
+  }
 
-  // Auto-save draft (data + step) whenever either changes
   useEffect(() => {
-    try {
-      if (!restored) return;
-      const { images, ...rest } = data;
-      void images;
-      sessionStorage.setItem(SESSION_KEY, JSON.stringify({ ...rest, _step: step, _key: draftKey,
-        _id: listingId, _successor: successor, _visibility: visibility }));
-      localStorage.removeItem(DRAFT_KEY);
-    } catch {
-      // localStorage unavailable (private mode, quota exceeded) — ignore
+    active.current = true;
+    if (!restored.current) {
+      restored.current = true;
+      void (async () => {
+        const incoming = new URLSearchParams(location.search);
+        const resume = incoming.get("wieder");
+        let key = initial?.paidEdit ? initial.id : initial?.draftKey ?? (resume && uuid.test(resume) ? resume : "");
+        let previous:LocalSellerDraft|null = null;
+        let legacy;
+        try {
+          key ||= sessionStorage.getItem(pointer) || localStorage.getItem(pointer) || "";
+          if (key && uuid.test(key)) previous = await readLocalDraft(key);
+          if (!previous && !initial && !resume) {
+            const old = sessionStorage.getItem(oldSession) || localStorage.getItem(oldLocal);
+            legacy = old ? JSON.parse(old) : null;
+          }
+        } catch {setRestoreError("Dieser Browser kann Entwürfe hier möglicherweise nur vorübergehend halten.");}
+        if (previous && Boolean(previous.paidEdit) === Boolean(initial?.paidEdit) &&
+          (!initial || (previous.id === initial.id && previous.revision === initial.revision))) {
+          const requestedStep = initial && !resume ? incoming.get("schritt") : null;
+          setDraft(requestedStep === "2" || requestedStep === "3" ? {...previous,step:Number(requestedStep)} : previous);
+        } else {
+          const first = emptyDraft(initial);
+          first.key ||= crypto.randomUUID();
+          const requestedStep = initial ? incoming.get("schritt") : null;
+          if (requestedStep === "2" || requestedStep === "3") first.step = Number(requestedStep);
+          const handoff = takeCategory();
+          if (!initial) {
+            const category = handoff || prefill?.sector || incoming.get("sector") || "";
+            const region = prefill?.region || incoming.get("region") || "";
+            if (sectors.includes(category)) first.detail.category = category;
+            if (REGIONS_BY_COUNTRY.DE.includes(region)) first.detail.region = region;
+            first.successor = prefill?.successor ?? "";
+          }
+          if (legacy && typeof legacy.category === "string") {
+            const {_step,_id,_key,_visibility,_successor,...detail} = legacy;
+            first.detail = {...first.detail,...detail,images:[]};
+            first.key = uuid.test(_key ?? "") ? _key : first.key;
+            first.id = uuid.test(_id ?? "") ? _id : null;
+            first.step = _step >= 4 ? 3 : _step === 3 ? 2 : 1;
+            first.successor = uuid.test(_successor ?? "") ? _successor : first.successor;
+            first.visibility = _visibility === "public" && !first.successor ? "public" : "private";
+          }
+          if (resume && !previous) setRestoreError("Dieser lokale Entwurf ist in diesem Browser nicht mehr verfügbar.");
+          setDraft(first);
+        }
+        setReady(true);
+      })();
     }
-  }, [data, step, restored, draftKey, listingId, successor, visibility]);
+    return () => {active.current = false;};
+  },[initial,prefill]);
 
-  const updateData = (updates: Partial<WizardData>) => {
-    setData((prev) => ({ ...prev, ...updates }));
-  };
+  useEffect(() => {
+    if (!ready || !draft.key || finished.current) return;
+    const timer = setTimeout(() => {
+      void persist(draft).catch(() => {
+        if (active.current) setRestoreError("Lokales Speichern war nicht möglich. Lassen Sie dieses Fenster geöffnet.");
+      });
+    },280);
+    return () => clearTimeout(timer);
+    // persist uses the snapshot and the write queue; changes are tracked on the full draft.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  },[draft,ready]);
 
-  const resetWizard = () => {
-    try { localStorage.removeItem(DRAFT_KEY); sessionStorage.removeItem(SESSION_KEY); } catch {}
-    setData(defaultData);
-    setStep(1);
-    setListingId(null);
-    setDraftKey(crypto.randomUUID());
-    setVisibility("private");
-    setSuccessor("");
-  };
+  async function reset() {
+    try { await saving.current; await removeLocalDraft(draft.key); } catch {}
+    try { sessionStorage.removeItem(oldSession); localStorage.removeItem(oldLocal); } catch {}
+    window.history.replaceState(null,"","/sell");
+    setDraft({...emptyDraft(),key:crypto.randomUUID()});
+    setRestoreError("");
+  }
 
-  return (
-    <WizardContext.Provider
-      value={{ draftKey, visibility, setVisibility, successor, step, setStep, data, updateData, listingId, setListingId, resetWizard }}
-    >
-      {children}
-    </WizardContext.Provider>
-  );
+  async function complete() {
+    finished.current = true;
+    try { await saving.current; await removeLocalDraft(draft.key); } catch {}
+    try {
+      for (const storage of [sessionStorage,localStorage]) if (storage.getItem(pointer) === draft.key) storage.removeItem(pointer);
+      if (!draft.paidEdit) {sessionStorage.removeItem(oldSession);localStorage.removeItem(oldLocal);}
+    } catch {}
+  }
+
+  return {draft,ready,restoreError,update,updateData,persist,reset,complete};
+}
+
+const WizardContext = createContext<ReturnType<typeof useDraft>|null>(null);
+
+export function WizardProvider({children,initial,prefill}: {children:ReactNode;initial?:SellerSession;prefill?:{sector?:string;region?:string;successor?:string}}) {
+  return <WizardContext.Provider value={useDraft(initial,prefill)}>{children}</WizardContext.Provider>;
 }
 
 export function useWizard() {
-  return useContext(WizardContext);
+  const context = useContext(WizardContext);
+  if (!context) throw new Error("Seller draft provider is missing");
+  return context;
 }

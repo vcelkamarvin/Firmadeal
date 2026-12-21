@@ -1,0 +1,706 @@
+[
+  {
+    "id": "dad2c5f0-a2cc-4d29-81eb-5423389a239d",
+    "version": "2026-12-15 12:46:43.468762+00",
+    "shortTitle": "Friseursalon in Bremen-Schwachhausen",
+    "summary": "Das Inserat beschrieb einen seit über zwanzig Jahren im Viertel tätigen Salon mit Stammkundschaft und eigenen Stellplätzen.",
+    "model": "Friseurdienstleistungen am Standort",
+    "risk": "Die Bindung der Kundschaft an die bisherige Leitung und die Fortführung der Mietkonditionen sind offen.",
+    "questions": [
+      "Wie viele Termine betreute die bisherige Leitung selbst?",
+      "Bleiben Team, Stellplätze und Mietkonditionen erhalten?"
+    ],
+    "evidenceIds": [
+      "original-title",
+      "original-description"
+    ]
+  },
+  {
+    "id": "80f3885f-f3e1-47b1-b90b-80d1a595b2ea",
+    "version": "2026-12-06 13:33:54.236913+00",
+    "shortTitle": "Naturkosmetikstudio in Leipzig",
+    "summary": "Das Inserat nannte zertifizierte Naturkosmetik und Behandlungen im Studio.",
+    "model": "Behandlungen mit Naturkosmetik",
+    "risk": "Zu klären ist, ob Zertifizierung, Lieferkonditionen und Kundenbuchungen den Wechsel überstehen.",
+    "questions": [
+      "Wer hält die Zertifizierung und wie wird sie übertragen?",
+      "Wie viele Buchungen kommen aus der Stammkundschaft?"
+    ],
+    "evidenceIds": [
+      "original-title",
+      "original-description"
+    ]
+  },
+  {
+    "id": "8b8c23db-29e5-45cb-aca7-1ca7348d6896",
+    "version": "2026-10-29 11:10:03.949069+00",
+    "shortTitle": "Juweliergeschäft in der Erfurter Innenstadt",
+    "summary": "Das Inserat nannte den Verkauf von Uhren und Schmuck sowie einen Reparaturservice. Die Ertragsanteile wurden dort nicht aufgeschlüsselt.",
+    "model": "Warenverkauf und Reparaturservice",
+    "risk": "Lage, Markenverträge und die Bewertung des Warenbestands können den übertragbaren Ertrag beeinflussen.",
+    "questions": [
+      "Welcher Warenbestand war im Preis enthalten und wie wurde er bewertet?",
+      "Welche Markenverträge lassen sich fortführen?",
+      "Wer übernimmt die Reparaturen nach dem Wechsel?"
+    ],
+    "evidenceIds": [
+      "original-title",
+      "original-description"
+    ]
+  },
+  {
+    "id": "47c7ca9c-251b-4003-83e1-07cbb2c57a28",
+    "version": "2026-10-29 11:07:59.744777+00",
+    "shortTitle": "Umzugsbetrieb mit Lagerlogistik",
+    "summary": "Der Anbieter beschrieb einen Umzugsbetrieb mit Lagerlogistik und nannte Personal- und Fuhrparkkosten als Belastung.",
+    "model": "Umzugsleistungen und Lagerlogistik",
+    "risk": "Die Auslastung der Fahrzeuge und des Lagers sollte getrennt geprüft werden.",
+    "questions": [
+      "Wie entwickelten sich bezahlte Auftragsstunden, Leerfahrten und Fahrzeugkosten?",
+      "Wie viel Lagerfläche war vermietet und was kostete der laufende Betrieb?"
+    ],
+    "evidenceIds": [
+      "original-title",
+      "original-description"
+    ]
+  },
+  {
+    "id": "0b9b64b9-4e6b-46d9-8c0a-627e26f6ba84",
+    "version": "2026-10-29 11:05:36.816794+00",
+    "shortTitle": "Biergarten mit Innen- und Außenplätzen",
+    "summary": "Das frühere Inserat beschrieb einen Biergarten am Wasser mit Außenplätzen und wettergeschützten Innenplätzen.",
+    "model": "Gastronomie mit saisonabhängigen Sitzplätzen",
+    "risk": "Die Nutzung der Außenfläche und wetterbedingte Schwankungen sind gesondert zu prüfen.",
+    "questions": [
+      "Welche Genehmigungen und Pachtkonditionen gelten für die Außenfläche?",
+      "Wie verteilen sich die Umsätze auf offene und wettergeschützte Monate?"
+    ],
+    "evidenceIds": [
+      "original-title",
+      "original-description"
+    ]
+  },
+  {
+    "id": "b8e03e3a-3d56-473a-9eff-b0a7054900d5",
+    "version": "2026-09-28 04:51:22.356402+00",
+    "shortTitle": "Sicherheitsdienst in Dortmund",
+    "summary": "Laut Inserat übernahm der Betrieb Objektschutz und Baustellenbewachung. Der Anbieter nannte Personalmangel und Preiswettbewerb.",
+    "model": "Objektschutz und Bewachung von Baustellen",
+    "risk": "Die Kalkulation hängt von abgedeckten Schichten, Vertragslaufzeiten und dem Personalbedarf ab.",
+    "questions": [
+      "Welche Aufträge haben feste Laufzeiten und Preisgleitklauseln?",
+      "Wie viele Schichten lassen sich mit der bestehenden Besetzung zuverlässig abdecken?"
+    ],
+    "evidenceIds": [
+      "original-title",
+      "original-description"
+    ]
+  },
+  {
+    "id": "267d054a-8e2d-4c08-9ca9-cc7dc165ba92",
+    "version": "2026-07-22 19:52:25.196053+00",
+    "shortTitle": "Digitales Buchhaltungs- und Lohnbüro",
+    "summary": "Das Inserat beschrieb laufende Buchhaltungs- und Lohnarbeiten für Mandanten aus mehreren Branchen.",
+    "model": "Mandatsbezogene Buchhaltung und Lohnabrechnung",
+    "risk": "Die Fortführung hängt an übertragbaren Mandaten, Arbeitsabläufen und Freigaben zur Datenübergabe.",
+    "questions": [
+      "Welche Mandate stimmen einer Übergabe zu?",
+      "Welche Prozesse und Softwarezugänge gehen auf die Nachfolge über?"
+    ],
+    "evidenceIds": [
+      "original-title",
+      "original-description"
+    ]
+  },
+  {
+    "id": "064f763b-48c0-47fb-beae-7b738e01b8d8",
+    "version": "2026-06-25 13:42:28.178627+00",
+    "shortTitle": "Orthopädische Praxis in Hannover",
+    "summary": "Das Inserat nannte orthopädische Behandlungen, eine MRT-Kooperation und sportmedizinische Zusammenarbeit.",
+    "model": "Orthopädische Behandlungen und Kooperationen",
+    "risk": "Zulassungen, externe Diagnostik und Kooperationen sollten getrennt geprüft werden.",
+    "questions": [
+      "Welche Zulassungen können in welcher Form fortgeführt werden?",
+      "Lassen sich die Diagnostik- und Sportkooperationen weiterführen?"
+    ],
+    "evidenceIds": [
+      "original-title",
+      "original-description"
+    ]
+  },
+  {
+    "id": "0ae6b754-eedf-4aaf-910f-0588ff472cb7",
+    "version": "2026-06-25 13:42:28.178627+00",
+    "shortTitle": "Zahnarztpraxis in Zürich",
+    "summary": "Im Inserat wurden eine Zahnarztpraxis mit Behandlungszimmern und eine digitale Röntgenanlage beschrieben.",
+    "model": "Zahnmedizinische Behandlungen",
+    "risk": "Für einen Übergang sind Bewilligungen, Gerätewartung und der Umgang mit Patientendaten relevant.",
+    "questions": [
+      "Welche Geräte sind im Kaufpreis enthalten und wann wurden sie gewartet?",
+      "Wie werden Bewilligungen und Patientendaten bei der Übernahme gehandhabt?"
+    ],
+    "evidenceIds": [
+      "original-title",
+      "original-description"
+    ]
+  },
+  {
+    "id": "0bef6b19-b651-445d-94d7-b8041ae98df1",
+    "version": "2026-06-25 13:42:28.178627+00",
+    "shortTitle": "Malerbetrieb in Wiesbaden",
+    "summary": "Der Anbieter nannte Malerarbeiten an hochwertigen Wohnimmobilien und in der Denkmalpflege sowie Kontakte zu Architekturbüros.",
+    "model": "Malerarbeiten und spezialisierte Sanierungsprojekte",
+    "risk": "Spezialkenntnisse und persönliche Projektkontakte können den Übergang erschweren.",
+    "questions": [
+      "Welche laufenden Aufträge und Ausschreibungen können übernommen werden?",
+      "Welche Beschäftigten beherrschen die genannten Techniken und würden bleiben?"
+    ],
+    "evidenceIds": [
+      "original-title",
+      "original-description"
+    ]
+  },
+  {
+    "id": "1e2604a0-9f36-42f2-8135-f2d96b98848f",
+    "version": "2026-06-25 13:42:28.178627+00",
+    "shortTitle": "Stuckateur- und Trockenbaubetrieb in Karlsruhe",
+    "summary": "Im Inserat lag der Schwerpunkt auf Trockenbaulösungen für den Neubau und Rahmenaufträgen mit Generalunternehmern.",
+    "model": "Trockenbauarbeiten für Neubauprojekte",
+    "risk": "Bei der Bewertung zählen die Bindung der Rahmenkunden und die noch offenen Leistungen.",
+    "questions": [
+      "Können die Rahmenverträge übernommen werden?",
+      "Welche Projekte weisen offene Nachträge oder Gewährleistungsverpflichtungen auf?"
+    ],
+    "evidenceIds": [
+      "original-title",
+      "original-description"
+    ]
+  },
+  {
+    "id": "26bb75ba-72d4-49b3-931b-9465e9895085",
+    "version": "2026-06-25 13:42:28.178627+00",
+    "shortTitle": "Fitnessstudio in Graz",
+    "summary": "Das frühere Inserat beschrieb ein ausgestattetes Studio mit einem mitgliedschaftsbasierten Betrieb.",
+    "model": "Mitgliedschaften im Fitnessstudio",
+    "risk": "Kündigungen und Investitionen in Geräte beeinflussen den künftigen Zahlungsstrom.",
+    "questions": [
+      "Wie viele Mitgliedschaften laufen in den kommenden Monaten aus?",
+      "Welche Geräte sind geleast oder müssen ersetzt werden?"
+    ],
+    "evidenceIds": [
+      "original-title",
+      "original-description"
+    ]
+  },
+  {
+    "id": "27c4bfbc-8c6b-4539-b510-8d8682ad1fc0",
+    "version": "2026-06-25 13:42:28.178627+00",
+    "shortTitle": "Naturheilkundepraxis in Erfurt",
+    "summary": "Der Anbieter nannte Naturheilkunde, Akupunktur und einen Online-Symptomcheck als Weg zur Terminakquise.",
+    "model": "Praxisleistungen mit digitalem Anfragekanal",
+    "risk": "Praxisbezogene Qualifikationen, Zuweisungen und digitale Zugänge sind separat zu prüfen.",
+    "questions": [
+      "Welche Kooperationen bleiben nach dem Wechsel bestehen?",
+      "Wer besitzt den Symptomcheck und die dazugehörigen Zugänge?"
+    ],
+    "evidenceIds": [
+      "original-title",
+      "original-description"
+    ]
+  },
+  {
+    "id": "2e432c4e-903d-4ff6-8766-288631c21158",
+    "version": "2026-06-25 13:42:28.178627+00",
+    "shortTitle": "Schreibwarenhandel in Bielefeld",
+    "summary": "Das Inserat nannte Schreibwarenhandel vor Ort, einen Onlineshop und Abnehmer aus Bildungseinrichtungen.",
+    "model": "Stationärer Handel, Versand und institutionelle Bestellungen",
+    "risk": "Bestellzyklen von Schulen und Saisonware können den Bedarf an Lager- und Betriebskapital verändern.",
+    "questions": [
+      "Welche institutionellen Vereinbarungen gelten über den Verkauf hinaus?",
+      "Wie hoch sind Lagerbestand und Abschriften nach dem Schuljahresbeginn?"
+    ],
+    "evidenceIds": [
+      "original-title",
+      "original-description"
+    ]
+  },
+  {
+    "id": "2ef76899-128e-4861-8eec-d523c4b155f4",
+    "version": "2026-06-25 13:42:28.178627+00",
+    "shortTitle": "Dach- und Fassadenbetrieb in Rostock",
+    "summary": "Beschrieben wurden Dach- und Fassadenarbeiten für Küstengebäude und Arbeiten an Reetdächern.",
+    "model": "Spezialisierte Bauaufträge im Küstenraum",
+    "risk": "Saison und handwerkliche Spezialisierung können die planbare Kapazität begrenzen.",
+    "questions": [
+      "Welche Beschäftigten führen Reetdacharbeiten aus und würden bleiben?",
+      "Welche Aufträge verschieben sich erfahrungsgemäß wegen des Wetters?"
+    ],
+    "evidenceIds": [
+      "original-title",
+      "original-description"
+    ]
+  },
+  {
+    "id": "3051127b-cdd8-4607-9c1c-feea70530395",
+    "version": "2026-06-25 13:42:28.178627+00",
+    "shortTitle": "Waxingstudio in Frankfurt-Bornheim",
+    "summary": "Das Inserat beschrieb ein auf Waxing spezialisiertes Studio mit Online-Terminvergabe und kompakter Fläche.",
+    "model": "Gebuchte Waxingbehandlungen",
+    "risk": "Bei knapper Fläche kann der Ertrag durch Terminlängen, Ausfälle und verfügbare Behandlungszeiten begrenzt sein.",
+    "questions": [
+      "Wie viele buchbare Stunden fallen wegen Ausfällen oder Absagen weg?",
+      "Sind Buchungssystem und Mietvertrag übertragbar?"
+    ],
+    "evidenceIds": [
+      "original-title",
+      "original-description"
+    ]
+  },
+  {
+    "id": "438291f5-63f5-42a9-85ba-cdd4b6943e3e",
+    "version": "2026-06-25 13:42:28.178627+00",
+    "shortTitle": "Onlineshop für nachhaltige Mode",
+    "summary": "Das Inserat nannte einen Direktvertrieb für Damenmode und Kundenakquise über soziale Medien.",
+    "model": "Direktvertrieb über einen eigenen Onlineshop",
+    "risk": "Wichtig sind Retouren, bezahlte Kundengewinnung und die Abhängigkeit von einzelnen Kanälen.",
+    "questions": [
+      "Wie hoch ist der Deckungsbeitrag nach Retouren und Werbung?",
+      "Welche Konten und Markenrechte gehen über?"
+    ],
+    "evidenceIds": [
+      "original-title",
+      "original-description"
+    ]
+  },
+  {
+    "id": "477986fb-1011-4b7d-b0c5-8637fdf85f5b",
+    "version": "2026-06-25 13:42:28.178627+00",
+    "shortTitle": "Weinhandlung mit Vinothek in Wiesbaden",
+    "summary": "Laut Inserat kombinierte die Weinhandlung Verkauf, Verkostungen und ein Monatsabo.",
+    "model": "Weinhandel, Verkostungen und Abonnements",
+    "risk": "Warenalter, Abo-Kündigungen und die Nutzung des Verkostungsraums haben unterschiedliche Auswirkungen auf den Ertrag.",
+    "questions": [
+      "Wie unterscheiden sich die Ergebnisse von Laden, Verkostungen und Abo?",
+      "Wie wurde der Weinbestand bewertet?"
+    ],
+    "evidenceIds": [
+      "original-title",
+      "original-description"
+    ]
+  },
+  {
+    "id": "57ebe92b-ccd6-4a8c-ad9d-7b4935830f81",
+    "version": "2026-06-25 13:42:28.178627+00",
+    "shortTitle": "Hausarztpraxis in Bremen",
+    "summary": "Das frühere Inserat nannte eine Gemeinschaftspraxis mit Labor, Ultraschall und digitaler Praxissoftware.",
+    "model": "Hausärztliche Leistungen und interne Diagnostik",
+    "risk": "Praxisübergang, Zulassungen und fortgeführte Leistungen sollten gemeinsam geprüft werden.",
+    "questions": [
+      "Wie ist die Nachbesetzung der Zulassungen vorgesehen?",
+      "Wer aus dem Praxisteam und welche Diagnostik bleiben erhalten?"
+    ],
+    "evidenceIds": [
+      "original-title",
+      "original-description"
+    ]
+  },
+  {
+    "id": "63f173e9-5b46-4330-9675-d3bbc48053fa",
+    "version": "2026-06-25 13:42:28.178627+00",
+    "shortTitle": "Tischlerei und Innenausbau in Hannover",
+    "summary": "Das Inserat beschrieb Ladenbau und Büroeinrichtung mit eigener CNC-Bearbeitung und einem Showroom.",
+    "model": "Projektgeschäft für Ladenbau und Innenausbau",
+    "risk": "Die Projektpipeline und die Instandhaltung der Maschinen sind getrennt zu bewerten.",
+    "questions": [
+      "Wie viel Arbeit ist fest beauftragt und wie viel befindet sich im Angebot?",
+      "Was wurde zuletzt an der CNC-Anlage gewartet oder ersetzt?"
+    ],
+    "evidenceIds": [
+      "original-title",
+      "original-description"
+    ]
+  },
+  {
+    "id": "768888ef-4c88-4c05-8d15-3b75082bf288",
+    "version": "2026-06-25 13:42:28.178627+00",
+    "shortTitle": "Fahrschule in Stuttgart",
+    "summary": "Der Anbieter nannte praktischen Fahrunterricht und online angebotene Theorie.",
+    "model": "Fahrstunden und Theorieunterricht",
+    "risk": "Entscheidend sind Fahrlehrer-Kapazität, Fahrzeuge und die Fortführung der Theorieplattform.",
+    "questions": [
+      "Wie viele Termine werden je Fahrlehrkraft pro Woche geleistet?",
+      "Sind Fahrzeuge und Theorieplattform Bestandteil der Übergabe?"
+    ],
+    "evidenceIds": [
+      "original-title",
+      "original-description"
+    ]
+  },
+  {
+    "id": "7908a4fc-7be2-4342-9a64-73d80dd59e7d",
+    "version": "2026-06-25 13:42:28.178627+00",
+    "shortTitle": "Friseursalon in Leipzig-Connewitz",
+    "summary": "Das Inserat beschrieb einen Familiensalon mit Stammkundschaft und einem günstigen Mietvertrag.",
+    "model": "Friseurdienstleistungen am Standort",
+    "risk": "Ob Kundschaft, Mietkosten und Personal bei einer Übernahme gleich bleiben, muss geprüft werden.",
+    "questions": [
+      "Ist die Miete auch für einen Nachfolger vertraglich gesichert?",
+      "Welche Termine hängen an der bisherigen Inhaberfamilie?"
+    ],
+    "evidenceIds": [
+      "original-title",
+      "original-description"
+    ]
+  },
+  {
+    "id": "7d3c7601-77c6-4b45-af31-717b751aaa1b",
+    "version": "2026-06-25 13:42:28.178627+00",
+    "shortTitle": "HR-Software für kleine und mittlere Unternehmen",
+    "summary": "Das Inserat beschrieb eine HR-Software im Abonnement für kleine und mittlere Firmen.",
+    "model": "Abonnements für Personalsoftware",
+    "risk": "Wiederkehrende Rechnungen sind getrennt von tatsächlicher Kundenbindung und Betriebsaufwand zu prüfen.",
+    "questions": [
+      "Wie entwickelt sich der Bestand zahlender Kunden nach Kündigungen?",
+      "Welche Bestandteile des Codes und welche Zugänge sind übertragbar?"
+    ],
+    "evidenceIds": [
+      "original-title",
+      "original-description"
+    ]
+  },
+  {
+    "id": "80918571-0d73-4f48-95e2-3554da055b14",
+    "version": "2026-06-25 13:42:28.178627+00",
+    "shortTitle": "Barbershop in Düsseldorf",
+    "summary": "Der Archivtitel bezeichnete einen Barbershop in Düsseldorf. Eine veröffentlichbare Beschreibung liegt hier nicht vor.",
+    "model": "Im Titel genannte Friseurdienstleistung",
+    "risk": "Die konkreten Leistungen, Kundenzugänge und Kosten sind offen.",
+    "questions": [
+      "Welche Leistungen machen den größten Umsatzanteil aus?",
+      "Wer arbeitet im Salon und wie werden die Plätze genutzt?"
+    ],
+    "evidenceIds": [
+      "original-title"
+    ]
+  },
+  {
+    "id": "81bb0ff4-0ada-403b-9e32-f3121adb8ef7",
+    "version": "2026-06-25 13:42:28.178627+00",
+    "shortTitle": "Haushaltswarenhandel in Münster",
+    "summary": "Das Inserat beschrieb stationären Handel, einen eigenen Onlineshop und eine Küchenutensilienmarke.",
+    "model": "Stationärer Verkauf und Onlinebestellungen",
+    "risk": "Bei der Übergabe sind die Plattformkonten, die Marke und Lagerbindungen getrennt zu prüfen.",
+    "questions": [
+      "Was kostet der Vertrieb pro Kanal nach Retouren und Gebühren?",
+      "Gehören Marke, Shop und Lagerbestand zum Angebot?"
+    ],
+    "evidenceIds": [
+      "original-title",
+      "original-description"
+    ]
+  },
+  {
+    "id": "85096058-f36b-448a-8c22-ca392b9d481e",
+    "version": "2026-06-25 13:42:28.178627+00",
+    "shortTitle": "Verpackungsproduktion in Baden-Württemberg",
+    "summary": "Das frühere Inserat nannte maßgeschneiderte Verpackungen für die Automobilindustrie und einen eigenen Maschinenpark.",
+    "model": "Auftragsfertigung für Industriekunden",
+    "risk": "Kundenkonzentration, wiederkehrende Abrufe und anstehende Investitionen sind getrennt zu betrachten.",
+    "questions": [
+      "Von welchen Kunden hängen Auslastung und Abrufe ab?",
+      "Welche Maschinen müssen in den kommenden Jahren ersetzt werden?"
+    ],
+    "evidenceIds": [
+      "original-title",
+      "original-description"
+    ]
+  },
+  {
+    "id": "87560f67-29c1-4144-9077-300b070cf058",
+    "version": "2026-06-25 13:42:28.178627+00",
+    "shortTitle": "Fitnessstudio und Personal Training in Mannheim",
+    "summary": "Im Inserat wurden Mitgliedschaften, Personal Training sowie Bar und Sauna beschrieben.",
+    "model": "Mitgliedschaften und ergänzende Leistungen",
+    "risk": "Die Ergebnisse des Grundbetriebs können sich von denen der Zusatzangebote unterscheiden.",
+    "questions": [
+      "Welche Erlöse und Kosten gehören zu Training, Bar und Sauna?",
+      "Welche Bindungsdauer haben Mitgliedschaften und Mietvertrag?"
+    ],
+    "evidenceIds": [
+      "original-title",
+      "original-description"
+    ]
+  },
+  {
+    "id": "9474f1ac-dddf-4655-b4e5-02aab42f5af9",
+    "version": "2026-06-25 13:42:28.178627+00",
+    "shortTitle": "Logopädiepraxis in Dortmund",
+    "summary": "Der Anbieter nannte Kinderlogopädie, Stimmtherapie und Zusammenarbeit mit Grundschulen.",
+    "model": "Logopädische Behandlungen und Kooperationen",
+    "risk": "Zulassung, Personalbindung und Zuweisungen betreffen verschiedene Teile des Betriebs.",
+    "questions": [
+      "Welche Zulassungen und Schulkooperationen sind fortführbar?",
+      "Wer aus dem Therapieteam bleibt verfügbar?"
+    ],
+    "evidenceIds": [
+      "original-title",
+      "original-description"
+    ]
+  },
+  {
+    "id": "94fe0bd3-7d59-4f17-9205-7ec969f2b19e",
+    "version": "2026-06-25 13:42:28.178627+00",
+    "shortTitle": "Fahrschule mit digitalem Lernsystem in Essen",
+    "summary": "Das Inserat beschrieb eine Fahrschule mit Fahrzeugen, Team und eigener Lern-App.",
+    "model": "Fahrunterricht und digitales Lernen",
+    "risk": "Fahrzeugbindungen und Rechte an der Lern-App sind gesonderte Bestandteile.",
+    "questions": [
+      "Welche Rechte, Zugangsdaten und laufenden Kosten gehören zur Lern-App?",
+      "Wie sind Fahrzeuge und Einsatzzeiten der Fahrlehrkräfte gebunden?"
+    ],
+    "evidenceIds": [
+      "original-title",
+      "original-description"
+    ]
+  },
+  {
+    "id": "a8cc822a-525f-46b9-b1a5-02b92993116b",
+    "version": "2026-06-25 13:42:28.178627+00",
+    "shortTitle": "Nagelstudio in Hamburg-Wandsbek",
+    "summary": "Das Inserat nannte wiederkehrende Kundschaft und einen kompakten Laden in Hamburg-Wandsbek.",
+    "model": "Kosmetiktermine im Studio",
+    "risk": "Mietkonditionen und die Bindung der Kundschaft an einzelne Mitarbeitende sind offen.",
+    "questions": [
+      "Welche Termine sind schon gebucht und wer betreut sie?",
+      "Unter welchen Bedingungen kann der Mietvertrag fortgeführt werden?"
+    ],
+    "evidenceIds": [
+      "original-title",
+      "original-description"
+    ]
+  },
+  {
+    "id": "b0b4bfd9-36c8-4d6c-b7d3-c34f37fcd3f1",
+    "version": "2026-06-25 13:42:28.178627+00",
+    "shortTitle": "Fahrschule in Hannover",
+    "summary": "Das Inserat nannte mehrere Fahrerlaubnisklassen und einen eigenen Fahrzeugpark.",
+    "model": "Fahrunterricht nach Fahrerlaubnisklasse",
+    "risk": "Die einzelnen Klassen können unterschiedliche Fahrzeuge, Kapazitäten und Kosten erfordern.",
+    "questions": [
+      "Wie verteilen sich Fahrstunden und Fahrzeugkosten auf die Klassen?",
+      "Welche Verträge zu Fahrzeugen und Personal laufen weiter?"
+    ],
+    "evidenceIds": [
+      "original-title",
+      "original-description"
+    ]
+  },
+  {
+    "id": "b6b2f62b-373a-4f7c-829d-fbe898271dfd",
+    "version": "2026-06-25 13:42:28.178627+00",
+    "shortTitle": "Steakhouse mit Terrasse in Bielefeld",
+    "summary": "Beschrieben wurden ein Restaurant mit Grillterrasse und ein Angebot für Firmenveranstaltungen.",
+    "model": "Tischgeschäft und vorgebuchte Veranstaltungen",
+    "risk": "Saisonale Auslastung und vorgebuchte Veranstaltungen sind getrennte Ertragstreiber.",
+    "questions": [
+      "Welche Veranstaltungstermine und Anzahlungen sind vertraglich gebunden?",
+      "Was ändern Wetter und Terrassengenehmigung an den nutzbaren Kapazitäten?"
+    ],
+    "evidenceIds": [
+      "original-title",
+      "original-description"
+    ]
+  },
+  {
+    "id": "b7d29494-7039-4ac7-b579-56b62ef9b26f",
+    "version": "2026-06-25 13:42:28.178627+00",
+    "shortTitle": "Buchhandlung mit Café in Heidelberg",
+    "summary": "Das Inserat beschrieb Buchhandel, Café und Lesungen sowie Kooperationen im Hochschulumfeld.",
+    "model": "Buchverkauf, Café und Veranstaltungen",
+    "risk": "Jeder Bereich hat eigene Kosten; Hochschulkooperationen und Veranstaltungen sind nicht automatisch übertragbar.",
+    "questions": [
+      "Wie unterscheiden sich die Ergebnisse von Café und Buchhandel?",
+      "Welche Veranstaltungen und Kooperationen würden weiterlaufen?"
+    ],
+    "evidenceIds": [
+      "original-title",
+      "original-description"
+    ]
+  },
+  {
+    "id": "b8275624-a57c-4a09-a67a-29b8dbfba4f8",
+    "version": "2026-06-25 13:42:28.178627+00",
+    "shortTitle": "Psychotherapiepraxis in Wiesbaden",
+    "summary": "Das frühere Inserat nannte psychotherapeutische Verfahren und Online-Therapieoptionen.",
+    "model": "Therapieleistungen vor Ort und online",
+    "risk": "Zulassung, Praxisnachfolge und Umgang mit Patientenunterlagen müssen getrennt geklärt werden.",
+    "questions": [
+      "Welche Genehmigungen sind beim Praxisübergang erforderlich?",
+      "Wie bleiben Behandlungsangebote und Zugänge zu den Online-Werkzeugen verfügbar?"
+    ],
+    "evidenceIds": [
+      "original-title",
+      "original-description"
+    ]
+  },
+  {
+    "id": "b9821ab6-edfa-4974-a909-9cfbffc3e231",
+    "version": "2026-06-25 13:42:28.178627+00",
+    "shortTitle": "Industrieberatung für KMU in Hannover",
+    "summary": "Das Inserat beschrieb Prozessoptimierung und Digitalisierungsberatung für produzierende mittelständische Unternehmen.",
+    "model": "Beratungsprojekte und Rahmenaufträge",
+    "risk": "Leistungen können an persönliche Kontakte oder das Wissen einzelner Berater gebunden sein.",
+    "questions": [
+      "Welche Rahmenkunden bestätigen eine Zusammenarbeit nach dem Wechsel?",
+      "Welche Projekte hängen von der bisherigen Leitung ab?"
+    ],
+    "evidenceIds": [
+      "original-title",
+      "original-description"
+    ]
+  },
+  {
+    "id": "be542b46-cfe5-434e-be0c-803f7ce96ee8",
+    "version": "2026-06-25 13:42:28.178627+00",
+    "shortTitle": "Logistiksoftware in Bremen",
+    "summary": "Das Inserat beschrieb Tourenoptimierungssoftware für Speditionen und verwies auf verlorene Kunden.",
+    "model": "Software und Betreuung für Tourenplanung",
+    "risk": "Die Nutzungsrechte, technische Wartung und die Gründe für Kundenabgänge sind zu prüfen.",
+    "questions": [
+      "Warum sind Kunden abgewandert und welche Verträge laufen noch?",
+      "Wie wird der Quellcode dokumentiert, gewartet und übertragen?"
+    ],
+    "evidenceIds": [
+      "original-title",
+      "original-description"
+    ]
+  },
+  {
+    "id": "caf7b2f5-6291-4707-8719-ee4256a6809d",
+    "version": "2026-06-25 13:42:28.178627+00",
+    "shortTitle": "Werbeagentur mit Druckerei in Rostock",
+    "summary": "Das Inserat beschrieb eine Werbeagentur mit eigener Druckproduktion und regionaler Kundschaft.",
+    "model": "Agenturleistungen und gedruckte Aufträge",
+    "risk": "Die Marge und Kapazität der Druckproduktion sollte getrennt von der Beratung betrachtet werden.",
+    "questions": [
+      "Wie verteilen sich Umsatz und Kosten auf Agentur und Produktion?",
+      "Welche Maschinen sind gebunden oder benötigen Investitionen?"
+    ],
+    "evidenceIds": [
+      "original-title",
+      "original-description"
+    ]
+  },
+  {
+    "id": "cbf48319-fbfe-493e-bdc5-36a1f95e110c",
+    "version": "2026-06-25 13:42:28.178627+00",
+    "shortTitle": "Eiscafé mit Gelato-Produktion in Kiel",
+    "summary": "Das frühere Inserat nannte eigene Eisherstellung und Catering bei Veranstaltungen.",
+    "model": "Verkauf im Eiscafé und Veranstaltungscatering",
+    "risk": "Die Nachfrage kann sich zwischen Laden und Veranstaltungen saisonal unterschiedlich entwickeln.",
+    "questions": [
+      "Welche Veranstaltungsaufträge lassen sich fortführen?",
+      "Wie lange reichen die Erlöse der Saison für laufende Kosten?"
+    ],
+    "evidenceIds": [
+      "original-title",
+      "original-description"
+    ]
+  },
+  {
+    "id": "cc0065c2-c534-4b40-a60c-a8a078cf452e",
+    "version": "2026-06-25 13:42:28.178627+00",
+    "shortTitle": "Schokoladenmanufaktur in Basel",
+    "summary": "Das Inserat nannte Produktion, Webshop, Café und Verkauf an Hotels und Fachhandel.",
+    "model": "Produktion für Direktverkauf, Versand und Geschäftskunden",
+    "risk": "Produktion und Verkaufskanäle benötigen getrennte Mengen- und Kostenrechnungen.",
+    "questions": [
+      "Wie unterscheiden sich Marge und Zahlungsziele nach Absatzkanal?",
+      "Was wird bei Infrastruktur, Rezepten und Marke übertragen?"
+    ],
+    "evidenceIds": [
+      "original-title",
+      "original-description"
+    ]
+  },
+  {
+    "id": "ccd91a08-7e7d-4ec3-9e98-9e0c1c1cf049",
+    "version": "2026-06-25 13:42:28.178627+00",
+    "shortTitle": "Damenboutique in Bonn",
+    "summary": "Im Inserat wurden eine stationäre Boutique, ein Treueprogramm und die Kundenansprache über soziale Medien beschrieben.",
+    "model": "Verkauf von Damenmode mit Kundenprogramm",
+    "risk": "Bestand, saisonale Kollektionen und Übertragbarkeit der Kundenkonten haben unterschiedliche Auswirkungen.",
+    "questions": [
+      "Wie alt ist der Warenbestand und welche Rückgaben sind möglich?",
+      "Können Treueprogramm und digitale Zugänge rechtmäßig übernommen werden?"
+    ],
+    "evidenceIds": [
+      "original-title",
+      "original-description"
+    ]
+  },
+  {
+    "id": "e2f45741-9845-416a-8fc3-dca81685b481",
+    "version": "2026-06-25 13:42:28.178627+00",
+    "shortTitle": "Outdoor-Fachgeschäft in Rostock",
+    "summary": "Laut Inserat verkaufte der Betrieb Outdoor- und Wassersportausrüstung und vermietete Equipment.",
+    "model": "Warengeschäft und saisonale Ausrüstungsvermietung",
+    "risk": "Bei der Vermietung zählen Auslastung, Wartung und anstehender Ersatz getrennt vom Verkauf.",
+    "questions": [
+      "Wie viel Umsatz trägt die Vermietung nach Wartung und Ersatz bei?",
+      "Welche Partnervereinbarungen laufen nach der Übergabe weiter?"
+    ],
+    "evidenceIds": [
+      "original-title",
+      "original-description"
+    ]
+  },
+  {
+    "id": "e3f263b8-7622-4a0c-95c0-1298c0a68748",
+    "version": "2026-06-25 13:42:28.178627+00",
+    "shortTitle": "Metallbau und Schlosserei in Mannheim",
+    "summary": "Das Inserat nannte individuelle Metallkonstruktionen, eine Schweißwerkstatt und eine Laseranlage.",
+    "model": "Individuelle Stahlkonstruktionen und Werkstattaufträge",
+    "risk": "Ausstattung, Kalkulation laufender Projekte und Schlüsselqualifikationen sind zu prüfen.",
+    "questions": [
+      "Welche Wartungen benötigt die Laseranlage und gehört sie zum Verkauf?",
+      "Welche Ausschreibungen und angefangenen Aufträge werden übergeben?"
+    ],
+    "evidenceIds": [
+      "original-title",
+      "original-description"
+    ]
+  },
+  {
+    "id": "e8bd8b34-ec01-4ebf-8fc3-d083de8505d5",
+    "version": "2026-06-25 13:42:28.178627+00",
+    "shortTitle": "Damensalon in München-Haidhausen",
+    "summary": "Der Anbieter beschrieb einen meistergeführten Damensalon mit Behandlungsplätzen und Stammkundschaft.",
+    "model": "Friseurdienstleistungen im Salon",
+    "risk": "Bei der Übergabe sind Meisterqualifikation, Team und Terminbindung getrennt zu prüfen.",
+    "questions": [
+      "Wer stellt die Meisterqualifikation nach dem Wechsel sicher?",
+      "Wie viel Kundschaft bucht bei der bisherigen Leitung?"
+    ],
+    "evidenceIds": [
+      "original-title",
+      "original-description"
+    ]
+  },
+  {
+    "id": "e973d921-7640-48a8-bd25-4eb47bf85ea3",
+    "version": "2026-06-25 13:42:28.178627+00",
+    "shortTitle": "SEO-Agentur in Hannover",
+    "summary": "Im Inserat wurden laufende Retainer-Verträge und digitale Arbeitsabläufe beschrieben.",
+    "model": "Wiederkehrende SEO-Betreuung auf Vertragsbasis",
+    "risk": "Vertragslaufzeiten und das Verhältnis von Arbeitsaufwand zu laufenden Rechnungen sind entscheidend.",
+    "questions": [
+      "Welche Kundenverträge verlangen eine Zustimmung zur Übernahme?",
+      "Welcher Aufwand und welche freie Kapazität stecken in den Retainern?"
+    ],
+    "evidenceIds": [
+      "original-title",
+      "original-description"
+    ]
+  }
+]
