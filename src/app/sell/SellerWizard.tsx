@@ -16,6 +16,10 @@ import SellerDemand, { type SellerBuyer } from "./SellerDemand";
 
 const labels = ["Betrieb","Fotos und Preis","Vorschau"];
 const paidLabels = ["Text","Fotos und Analyse","Änderungen prüfen"];
+const shortSaleTypes: Partial<Record<OperationType,string>> = {
+  vollstaendige_uebertragung:"Gesamtbetrieb verkaufen",
+  unternehmensuebertragung:"Ohne Immobilie verkaufen",
+};
 const revenue = ["Unter 250.000","250.000–500.000","500.000–1 Mio.","1–2,5 Mio.","2,5–5 Mio.","Über 5 Mio."];
 const ebitda = ["Unter 50.000","50.000–150.000","150.000–300.000","300.000–600.000","600.000–1 Mio.","Über 1 Mio."];
 const employees = ["1","2–5","6–15","16–50","51–200","Über 200"];
@@ -171,7 +175,7 @@ function Wizard({signedIn,paidEdit=false,buyers}: {signedIn:boolean;paidEdit?:bo
             {data.category&&!CATEGORIES.includes(data.category)&&<option>{data.category}</option>}{CATEGORIES.map(sector => <option key={sector}>{sector}</option>)}
           </select></label>
           <label>Art der Übergabe<select required value={data.type_of_operation} onChange={event => updateData({type_of_operation:event.target.value as OperationType})}>
-            <option value="">Bitte wählen</option>{Object.entries(saleTypes).map(([key,label]) => <option key={key} value={key}>{label}</option>)}
+            <option value="">Bitte wählen</option>{Object.entries(saleTypes).map(([key,label]) => <option key={key} value={key}>{shortSaleTypes[key as OperationType] ?? label}</option>)}
           </select></label></div>
           <div className="fd-field-row"><label>Land<select value={data.country} onChange={event => updateData({country:event.target.value,region:""})}>
             {Object.entries(sellerCountries).map(([key,label]) => <option key={key} value={key}>{label}</option>)}
@@ -245,9 +249,11 @@ function Wizard({signedIn,paidEdit=false,buyers}: {signedIn:boolean;paidEdit?:bo
           <button type="button" className="fd-text-link" onClick={() => {void reset();setResetting(false);}}>Neu beginnen</button>
           <button type="button" className="fd-text-link" onClick={() => setResetting(false)}>Abbrechen</button></div>}
       </form>
-      <aside className="fd-seller-preview-column"><p ref={reviewHeading} tabIndex={step===3 ? -1 : undefined}>{step===3 ? "Inseratsvorschau" : "Live-Vorschau"}</p><SellerPreview data={data} photos={photos} analysisSections={draft.analysisSections} full={step===3}/>
+      <aside className="fd-seller-preview-column">
+        {!paidEdit && step===1 && <SellerDemand buyers={buyers} sector={data.category} region={data.region}/>}
+        <p ref={reviewHeading} tabIndex={step===3 ? -1 : undefined}>{step===3 ? "Inseratsvorschau" : "Live-Vorschau"}</p><SellerPreview data={data} photos={photos} analysisSections={draft.analysisSections} full={step===3}/>
         {!paidEdit && step < 3 && <p className="fd-seller-privacy"><LockKeyhole size={15} aria-hidden="true"/> Ihre Angaben bleiben beim Erstellen privat.</p>}
-        {!paidEdit && step < 3 && <SellerDemand buyers={buyers} sector={data.category} region={data.region}/>}
+        {!paidEdit && step===2 && <SellerDemand buyers={buyers} sector={data.category} region={data.region}/>}
       </aside>
       </div>
       {!paidEdit && step < 3 && !preview && <div className="fd-seller-mobile-demand"><SellerDemand buyers={buyers} sector={data.category} region={data.region}/></div>}
