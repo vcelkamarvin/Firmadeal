@@ -5,7 +5,7 @@ import { guides } from "@/data/firmadeal/guides";
 export const metadata:Metadata = {title:"Ratgeber zur Betriebsübergabe",description:"Welche Unterlagen, Entscheidungen und Gespräche für eine Betriebsübergabe erforderlich sind.",alternates:{canonical:"/nachfolge-ratgeber"}};
 
 export default function Page() {
-  return <div className="fd-page"><header className="fd-wrap fd-page-head">
+  return <div className="fd-page fd-guide"><header className="fd-wrap fd-page-head">
     <h1>Eine Betriebsübergabe vorbereiten</h1><p>Entscheidungen und Unterlagen für das erste Gespräch mit potenziellen Nachfolgern.</p>
   </header><div className="fd-wrap fd-detail"><article className="fd-card fd-prose">
     <h2>Ziele und Übergabeform klären</h2><p>Legen Sie fest, wann Sie die operative Leitung abgeben möchten, wie lange Sie die Einarbeitung begleiten können und ob Sie alle Anteile übertragen wollen.</p>

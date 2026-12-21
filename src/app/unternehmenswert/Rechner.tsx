@@ -15,7 +15,8 @@ export default function Rechner({ initialBranche, initialRegion, hideHero, compa
   const id = useId();
   const [slug, setSlug] = useState(BRANCHEN.find(b => b.calc === initialBranche)?.slug ?? (home ? "produktion" : ""));
   const [input, setInput] = useState(home ? "100.000" : "");
-  const [hasEdited,setHasEdited] = useState(false);
+  const [earningsEdited,setEarningsEdited] = useState(false);
+  const [sectorChosen,setSectorChosen] = useState(false);
   const [consent, setConsent] = useState(false);
   const sector = getBranche(slug);
   const region = REGIONEN.find(r => r.name === initialRegion);
@@ -30,19 +31,19 @@ export default function Rechner({ initialBranche, initialRegion, hideHero, compa
     <div className="fd-home-calculator-fields">
       <h2>Unternehmenswert berechnen</h2>
       <label htmlFor={id+"-sector"}>Branche</label>
-      <select id={id+"-sector"} value={slug} onChange={(event)=>{setHasEdited(true);setSlug(event.target.value);}}>
+      <select id={id+"-sector"} value={slug} onChange={(event)=>{setSectorChosen(true);setConsent(false);setSlug(event.target.value);}}>
         <option value="">Branche auswählen</option>
         {BRANCHEN.map(b=><option key={b.slug} value={b.slug}>{b.calc}</option>)}
       </select>
       <label htmlFor={id+"-earnings"}>EBITDA pro Jahr in Euro</label>
       <input id={id+"-earnings"} inputMode="numeric" autoComplete="off" placeholder="z. B. 120.000"
-        value={input} onChange={(event)=>{setHasEdited(true);setInput(event.target.value.trim());}} aria-invalid={Boolean(input&&!valid)}
+        value={input} onChange={(event)=>{setEarningsEdited(true);setInput(event.target.value.trim());}} aria-invalid={Boolean(input&&!valid)}
         aria-describedby={id+"-hint"}/>
       <p id={id+"-hint"} className="fd-calc-hint">Betriebsergebnis vor Zinsen, Steuern und Abschreibungen.</p>
     </div>
     <div className="fd-home-calculator-result">
       <div role="status" aria-atomic="true">
-        <p>{hasEdited ? "Geschätzter Unternehmenswert" : "Beispiel für einen Unternehmenswert"}</p>
+        <p>{earningsEdited ? "Ihre Schätzung" : "Beispiel"}</p>
         {ready ? <strong key={slug+input}>{euro(base*sector.m[0])} – {euro(base*sector.m[1])}</strong>
           : <p>{input&&!valid ? "Bitte geben Sie einen positiven Betrag in ganzen Euro ein." : "Nach Eingabe erscheint hier Ihre Wertspanne."}</p>}
       </div>
@@ -59,9 +60,15 @@ export default function Rechner({ initialBranche, initialRegion, hideHero, compa
         <span>0 €</span>{ready && <span>{euro(base*sector.m[1])}</span>}
       </div>
       {ready && <p className="fd-valuation-method">{number.format(sector.m[0])}–{number.format(sector.m[1])} × EBITDA laut Branchenmodell</p>}
-      {!hasEdited&&<p>Beispielwerte oben ändern.</p>}
       <p>Vor Schulden, Bargeld und Immobilien.</p>
-      <Link href="/unternehmenswert/szenario">Mit eigenen Szenarien weiterrechnen →</Link>
+      {sectorChosen && category && <label className="fd-check fd-calc-consent">
+        <input type="checkbox" checked={consent} onChange={(event)=>setConsent(event.target.checked)}/> Branche „{category}“ übernehmen
+      </label>}
+      <div className="fd-calc-next">
+        <Link className="fd-button" href="/sell" onNavigate={()=>prepareCategory(consent && sectorChosen ? category : undefined)}>Kostenlosen Entwurf starten</Link>
+        <Link className="fd-text-link" href="/unternehmenswert/szenario">Genauer berechnen</Link>
+      </div>
+      <p>Inserat erst bei Einreichung kostenpflichtig · 87 €</p>
     </div>
   </div>;
 
@@ -71,7 +78,7 @@ export default function Rechner({ initialBranche, initialRegion, hideHero, compa
         {!hideHero && !compact && (
           <header className="mb-6 sm:mb-9">
             <p className="text-xs tracking-widest font-bold uppercase text-[#515151]">Kostenlose Ersteinschätzung</p>
-            <h1 className="text-3xl sm:text-5xl font-bold tracking-tight mt-2">Was ist Ihr Unternehmen wert?</h1>
+            <h1 className="text-[27px] sm:text-[36px] font-bold tracking-tight mt-2">Was ist Ihr Unternehmen wert?</h1>
             <p className="mt-3">Zwei Angaben genügen. Ohne E-Mail, Anmeldung oder Kreditkarte.</p>
           </header>
         )}

@@ -17,7 +17,7 @@ const institutions = [
 
 export default function FundingInstitutions({initialPrice}: {initialPrice?:number}) {
   return <section className="fd-wrap fd-start-section" id="finanzierung" aria-labelledby="finanzierung-titel">
-    <header className="fd-start-section-head"><h2 id="finanzierung-titel">Finanzierungspartner</h2></header>
+    <header className="fd-start-section-head"><h2 id="finanzierung-titel">Finanzierungsmöglichkeiten</h2></header>
     <ul className="fd-funding-banks">
       {institutions.map(({name,slug,offer,url})=><li key={slug}>
         <a className="fd-card fd-bank-card" href={url}>
@@ -30,6 +30,6 @@ export default function FundingInstitutions({initialPrice}: {initialPrice?:numbe
       </li>)}
     </ul>
     <AcquisitionCalculator key={initialPrice ?? 0} initialPrice={initialPrice}/>
-    <p className="fd-funding-disclosure">Bei erfolgreicher Vermittlung kann Firmadeal eine Vergütung von Finanzierungspartnern erhalten.</p>
+    <p className="fd-funding-disclosure">Firmadeal kann bei erfolgreicher Vermittlung eine Vergütung erhalten.</p>
   </section>;
 }

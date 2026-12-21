@@ -11,8 +11,8 @@ export function MapAttribution() {
     <a href="https://sgx.geodatenzentrum.de/web_public/gdz/datenquellen/datenquellen_vg_nuts.pdf">Datenquellen</a></p>;
 }
 
-export default function GermanyMap({rows,selected,onSelect,metric,comparison}: {
-  rows:AtlasRegion[]; selected:string; comparison?:string; onSelect:(id:string)=>void; metric:keyof Pick<AtlasRegion,"transfers"|"rate"|"units"|"businesses"|"archive"|"successors">;
+export default function GermanyMap({rows,selected,onSelect,metric,comparison,onInspect}: {
+  rows:AtlasRegion[]; selected:string; comparison?:string; onSelect:(id:string)=>void; onInspect?:(id:string|null)=>void; metric:keyof Pick<AtlasRegion,"transfers"|"rate"|"units"|"businesses"|"archive"|"successors">;
 }) {
   const maximum = Math.max(1,...rows.map(row=>row[metric] ?? 0));
   return <svg className="fd-germany-shapes" viewBox="0 0 450 530" aria-label="Interaktive Karte der 16 Bundesländer">
@@ -23,13 +23,14 @@ export default function GermanyMap({rows,selected,onSelect,metric,comparison}: {
       const color = value === null ? "#dddddd" : value === 0 ? "#f6f6f6" : mapColors[Math.min(4,Math.floor(value/maximum*5))];
       return <path key={row.id} className={active ? "fd-map-current" : undefined} d={row.path} fill={color} fillRule="evenodd" stroke={active ? "#171717" : compared ? "#575757" : "#a7a7a7"}
         strokeWidth={active ? 2.8 : compared ? 2.6 : 1.05} strokeDasharray={compared ? "5 3" : undefined} opacity={active || compared ? 1 : .86} role="button" tabIndex={0} aria-pressed={active}
-        aria-label={`${row.name}: ${mapNumber(value)}`} onClick={()=>onSelect(row.id)} onKeyDown={(event)=>{
+        aria-label={`${row.name}: ${mapNumber(value)}`} onPointerEnter={()=>onInspect?.(row.id)} onPointerLeave={()=>onInspect?.(null)}
+        onFocus={()=>onInspect?.(row.id)} onBlur={()=>onInspect?.(null)} onClick={()=>onSelect(row.id)} onKeyDown={(event)=>{
           if(event.key==="Enter" || event.key===" "){event.preventDefault();onSelect(row.id);}
         }}>
         <title>{`${row.name}: ${mapNumber(value)}`}</title>
       </path>;
     })}
-    {cities.map(({id,x,y,code})=><g key={id} aria-hidden="true" onClick={()=>onSelect(id)}>
+    {cities.map(({id,x,y,code})=><g key={id} aria-hidden="true" onPointerEnter={()=>onInspect?.(id)} onPointerLeave={()=>onInspect?.(null)} onClick={()=>onSelect(id)}>
       <circle cx={x} cy={y} r={13} fill={id===selected ? "#171717" : "#525252"} stroke="#fff"/>
       <text x={x} y={y+4} textAnchor="middle" fill="#fff" fontSize="10">{code}</text>
     </g>)}

@@ -6,9 +6,9 @@ import { Menu } from "lucide-react";
 import { useRef } from "react";
 
 const links = [
-  { href:"/#bewertung", label:"Unternehmenswert" },
   { href:"/listings", label:"Unternehmen" },
   { href:"/kaufgesuche", label:"Kaufgesuche" },
+  { href:"/unternehmenswert", label:"Unternehmenswert" },
   { href:"/#deutschlandkarte", label:"Marktanalyse" },
 ];
 
@@ -16,7 +16,7 @@ export default function Header() {
   const pathname = usePathname();
   const menu = useRef<HTMLDetailsElement>(null);
   const closeMenu = () => {if(menu.current) menu.current.open=false;};
-  const active = (href:string) => href==="/#bewertung" ? pathname==="/" || pathname.startsWith("/unternehmenswert") : href==="/#deutschlandkarte" ? pathname.startsWith("/nachfolge-atlas") : pathname.startsWith(href);
+  const active = (href:string) => href==="/#deutschlandkarte" ? pathname.startsWith("/nachfolge-atlas") : pathname.startsWith(href);
 
   return <header className="fd-header">
     <div className="fd-wrap fd-header-inner">
@@ -25,10 +25,10 @@ export default function Header() {
         {links.map(({href,label})=><Link key={href} href={href} aria-current={active(href) ? "page" : undefined}>{label}</Link>)}
       </nav>
       <div className="fd-header-actions"><Link href="/konto">Mein Konto</Link>
-        <Link className="fd-button" href="/unternehmen-verkaufen">Unternehmen anbieten</Link>
+        <Link className="fd-button" href="/sell">Unternehmen anbieten</Link>
       </div>
       <div className="fd-header-mobile">
-        <Link className="fd-button" href="/unternehmen-verkaufen" onClick={closeMenu}>Anbieten</Link>
+        <Link className="fd-button" href="/sell" onClick={closeMenu}>Anbieten</Link>
         <details ref={menu} className="fd-menu">
           <summary aria-label="Menü öffnen"><Menu size={23}/></summary>
           <nav aria-label="Mobile Navigation">

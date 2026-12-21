@@ -3,6 +3,12 @@
 import { useState, useEffect } from "react";
 import Link from "next/link";
 
+const cookieSettings = "firmadeal:cookie-settings";
+
+export function CookieSettingsButton() {
+  return <button type="button" onClick={()=>window.dispatchEvent(new Event(cookieSettings))}>Cookie-Einstellungen</button>;
+}
+
 export default function CookieBanner() {
   const [visible, setVisible] = useState(false);
 
@@ -10,6 +16,9 @@ export default function CookieBanner() {
     if (!localStorage.getItem("cookie_consent")) {
       setVisible(true);
     }
+    const show = () => setVisible(true);
+    window.addEventListener(cookieSettings,show);
+    return () => window.removeEventListener(cookieSettings,show);
   }, []);
 
   const accept = () => {
@@ -20,6 +29,7 @@ export default function CookieBanner() {
 
   const decline = () => {
     localStorage.setItem("cookie_consent", "necessary");
+    window.dispatchEvent(new StorageEvent("storage", { key: "cookie_consent", newValue: "necessary" }));
     setVisible(false);
   };
 

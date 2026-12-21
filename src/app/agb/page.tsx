@@ -7,7 +7,7 @@ export const metadata: Metadata = {
 
 function Section({ num, title, children }: { num: string; title: string; children: React.ReactNode }) {
   return (
-    <section>
+    <section id={num === "5" ? "widerruf" : undefined}>
       <h2 className="font-sans font-bold text-[15px] text-[var(--ink)] mb-3">
         § {num} {title}
       </h2>

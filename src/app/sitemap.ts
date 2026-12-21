@@ -1,4 +1,5 @@
 import type { MetadataRoute } from "next";
+import { blogRevisionDate,blogRevisions } from "@/data/firmadeal/blog-revisions";
 import { guides } from "@/data/firmadeal/guides";
 import { publicDatabase } from "@/lib/firmadeal-db";
 
@@ -27,7 +28,10 @@ export default async function sitemap():Promise<MetadataRoute.Sitemap> {
       if (error || !data?.length) break;
       for (const row of data) {
         const slug = "slug" in row ? row.slug : row.id;
-        result.push({url:origin+prefix+encodeURIComponent(slug),lastModified:row.updated_at ? new Date(row.updated_at) : undefined});
+        const currentDate=row.updated_at?new Date(row.updated_at):undefined;
+        const revised=published&&Object.hasOwn(blogRevisions,slug)?new Date(blogRevisionDate):undefined;
+        const lastModified=revised&&(!currentDate||revised>currentDate)?revised:currentDate;
+        result.push({url:origin+prefix+encodeURIComponent(slug),lastModified});
       }
       if (data.length < 500) break;
     }
