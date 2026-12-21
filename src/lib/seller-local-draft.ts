@@ -4,8 +4,10 @@ import type { SellerPhoto } from "@/lib/seller-media";
 export type LocalSellerDraft = {
   detail:WizardData;step:number;key:string;id:string|null;revision:string|null;
   successor:string;visibility:"private"|"public";photos:SellerPhoto[];
-  photoChanges:boolean;analysisSections:string[];expires:number;paidEdit?:boolean;
+  photoChanges:boolean;analysisSections:string[];expires:number;paidEdit?:boolean;exampleId?:string;
 };
+
+export type SellerPrefill = {sector:string;region:string;successor?:string;exampleId?:string};
 
 type StoredPhoto = SellerPhoto | { id:string; name:string; bytes:ArrayBuffer; mime:string };
 type StoredDraft = Omit<LocalSellerDraft,"photos"> & { photos:StoredPhoto[] };

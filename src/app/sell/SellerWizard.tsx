@@ -9,8 +9,10 @@ import { CATEGORIES,REGIONS_BY_COUNTRY,type OperationType } from "@/lib/types";
 import { saleTypes } from "@/lib/firmadeal-taxonomy";
 import { previewListingAnalysis } from "@/lib/firmadeal-analysis-preview";
 import type { SellerSession } from "@/lib/firmadeal-seller";
+import type { SellerPrefill } from "@/lib/seller-local-draft";
 import { buyerIntroductions } from "@/data/firmadeal/track-record";
-import { PrivateSellerFields,SellerPreview,SellerTerms,sellerCountries,suggestedSellerTitle } from "./SellerPreview";
+import { SellerPackage,SellerReach,sellerPrice } from "@/components/firmadeal/SellerOffer";
+import { PrivateSellerFields,SellerPreview,sellerCountries,suggestedSellerTitle } from "./SellerPreview";
 import SellerPhotoEditor from "./SellerPhotoEditor";
 import SellerDemand, { type SellerBuyer } from "./SellerDemand";
 
@@ -29,8 +31,6 @@ const examples:Record<string,string> = {
   Produktion:"Wir fertigen Kleinserien aus Metall. Übergeben werden Maschinen, Aufträge und das eingearbeitete Team.",
 };
 
-type Prefill = {sector?:string;region?:string;successor?:string};
-
 function Range({label,value,options,change}: {label:string;value:string;options:string[];change:(v:string)=>void}) {
   return <label>{label}<select value={value} onChange={(e)=>change(e.target.value)}>
     <option value="">Keine Angabe</option>
@@ -45,7 +45,9 @@ async function json(response:Response) {
   return result;
 }
 
-function Wizard({signedIn,paidEdit=false,buyers}: {signedIn:boolean;paidEdit?:boolean;buyers:SellerBuyer[]}) {
+function Wizard({signedIn,paidEdit=false,buyers,exampleTitle,review,publishedOffers}: {
+  signedIn:boolean;paidEdit?:boolean;buyers:SellerBuyer[];exampleTitle?:string;review:boolean;publishedOffers?:number|null;
+}) {
   const {draft,ready,restoreError,update,updateData,persist,reset,complete} = useWizard();
   const {detail:data,step,visibility,successor,photos} = draft;
   const router = useRouter();
@@ -54,6 +56,7 @@ function Wizard({signedIn,paidEdit=false,buyers}: {signedIn:boolean;paidEdit?:bo
   const [preview,setPreview] = useState(false);
   const [resetting,setResetting] = useState(false);
   const [confirmed,setConfirmed] = useState(false);
+  const [reviewFinished,setReviewFinished] = useState(false);
   const requiresReview = paidEdit && visibility === "public";
   const [suggestedText,setSuggestedText] = useState<string|null>(null);
   const [analysisOpen,setAnalysisOpen] = useState(false);
@@ -85,6 +88,7 @@ function Wizard({signedIn,paidEdit=false,buyers}: {signedIn:boolean;paidEdit?:bo
     if (pending || next === step) return;
     changedStep.current = true;
     setError("");
+    setReviewFinished(false);
     setPreview(false);
     update({step:next});
   }
@@ -103,8 +107,14 @@ function Wizard({signedIn,paidEdit=false,buyers}: {signedIn:boolean;paidEdit?:bo
     if ((!paidEdit && (!data.category || !data.type_of_operation)) || !data.description.trim()) {go(1);return;}
     if (requiresReview && !confirmed) return;
     setError("");
-    setPending(paidEdit ? "Änderungen werden übernommen …" : signedIn ? "Einreichung wird vorbereitet …" : "Anmeldung wird geöffnet …");
+    setPending(paidEdit ? "Änderungen werden übernommen …" : review ? "Bestellvorschau wird vorbereitet …"
+      : signedIn ? "Einreichung wird vorbereitet …" : "Anmeldung wird geöffnet …");
     try {
+      if (review && !paidEdit) {
+        await persist();
+        setReviewFinished(true);
+        return;
+      }
       if (!signedIn) {await login();return;}
       const response = await fetch("/api/listings",{
         method:"POST",headers:{"Content-Type":"application/json"},
@@ -149,7 +159,7 @@ function Wizard({signedIn,paidEdit=false,buyers}: {signedIn:boolean;paidEdit?:bo
   }
 
   return <div className="fd-page fd-seller-page"><div className="fd-wrap fd-seller-shell">
-    <header className="fd-seller-head"><div><h1>{paidEdit ? "Inserat bearbeiten" : "Unternehmen anbieten"}</h1>{paidEdit ? <Link className="fd-text-link" href="/konto?bereich=inserate">Zurück zu meinen Inseraten</Link> : <p>Kostenlos starten · 87 € bei Einreichung · Kein Abo</p>}</div>
+    <header className="fd-seller-head"><div><h1>{paidEdit ? "Inserat bearbeiten" : "Unternehmen anbieten"}</h1>{paidEdit ? <Link className="fd-text-link" href="/konto?bereich=inserate">Zurück zu meinen Inseraten</Link> : <p>Kostenlos starten · {sellerPrice} bei Einreichung</p>}</div>
       {ready && step < 3 && <button className="fd-button fd-button-outline fd-seller-preview-toggle" type="button" aria-pressed={preview} onClick={() => setPreview(!preview)}><Eye size={16} aria-hidden="true"/> {preview ? "Formular" : "Vorschau"}</button>}</header>
     {!ready ? <p role="status">Entwurf wird geladen …</p> : <>
       <nav className="fd-seller-journey" aria-label="Schritte der Einreichung">
@@ -163,12 +173,12 @@ function Wizard({signedIn,paidEdit=false,buyers}: {signedIn:boolean;paidEdit?:bo
           </li>;
         })}</ol>
       </nav>
-      {!paidEdit && step===1 && <div className="fd-seller-proof">
-        <strong>{buyerIntroductions.buyers}</strong><p>Kaufinteressenten hat Firmadeal {buyerIntroductions.year} mit Anbietern in Kontakt gebracht.</p>
-      </div>}
+      {!paidEdit && step < 3 && <SellerPackage compact/>}
+      {!paidEdit && <SellerReach publishedOffers={publishedOffers} compact/>}
       <div className={`fd-seller-layout${preview ? " fd-seller-show-preview" : ""}${step===3 ? " fd-seller-review" : ""}`}>
       <form className="fd-card fd-form fd-seller-form" onSubmit={submit}>
         <h2 className="fd-seller-step-title" ref={stepHeading} tabIndex={-1}>{heading}</h2>
+        {step===1 && exampleTitle && <p className="fd-seller-source"><strong>Vorausgefüllt aus einem Beispiel-Kaufgesuch</strong> {exampleTitle}</p>}
         {restoreError && <p role="status" className="fd-seller-subtle">{restoreError}</p>}
         {step===1 && <>
           {!paidEdit && <><div className="fd-field-row"><label>Branche<select required value={data.category} onChange={event => updateData({category:event.target.value})}><option value="">Bitte wählen</option>
@@ -233,15 +243,20 @@ function Wizard({signedIn,paidEdit=false,buyers}: {signedIn:boolean;paidEdit?:bo
             {successor ? <p className="fd-seller-subtle">Das ausgewählte Kaufgesuch bleibt mit diesem Entwurf verknüpft.</p>
               : <label className="fd-check"><input type="radio" name="visibility" checked={visibility==="public"} onChange={() => update({visibility:"public"})}/>Öffentlich nach Prüfung</label>}
           </fieldset>
-          <SellerTerms/>
+          <SellerPackage/>
           <p>{visibility==="public" && !successor ? "Firmadeal prüft Ihr Inserat vor der Veröffentlichung." : "Sie wählen im Konto, wem Sie den Betrieb vorstellen."}</p>
-          <p className="fd-seller-subtle">{signedIn ? "Im nächsten Schritt öffnen Sie die Zahlung." : "Melden Sie sich an, um zur Zahlung weiterzugehen."}</p>
+          <p className="fd-seller-subtle">{review ? "Im lokalen Durchlauf können Sie die Bestellvorschau abschließen."
+            : signedIn ? "Im nächsten Schritt öffnen Sie die Zahlung." : "Melden Sie sich an, um zur Zahlung weiterzugehen."}</p>
+          {reviewFinished && <p className="fd-seller-review-result" role="status">Bestellvorschau abgeschlossen. Der Entwurf bleibt in Ihrem Browser.</p>}
           <PrivateSellerFields data={data}/>
         </>}
         {error && <p className="fd-error" role="alert">{error}</p>}
         <div className="fd-seller-actions">
           {step>1 && <button className="fd-button fd-button-outline" type="button" disabled={Boolean(pending)} onClick={() => go(step-1)}>Zurück</button>}
-          <button className="fd-button" type="submit" disabled={Boolean(pending)}>{pending || (step===1 ? (paidEdit ? "Weiter zu Fotos und Analyse" : "Weiter zu Fotos und Preis") : step===2 ? "Weiter zur Vorschau" : error ? "Erneut versuchen" : paidEdit ? "Änderungen einreichen" : signedIn ? "Weiter zur Zahlung" : "Anmelden und weiter")} <ArrowRight size={17} aria-hidden="true"/></button>
+          <button className="fd-button" type="submit" disabled={Boolean(pending) || reviewFinished}>{pending || (step===1
+            ? (paidEdit ? "Weiter zu Fotos und Analyse" : "Weiter zu Fotos und Preis")
+            : step===2 ? "Weiter zur Vorschau" : error ? "Erneut versuchen" : paidEdit ? "Änderungen einreichen"
+              : review ? "Bestellvorschau abschließen" : signedIn ? "Weiter zur Zahlung" : "Anmelden und weiter")} <ArrowRight size={17} aria-hidden="true"/></button>
         </div>
         {!paidEdit && !draft.id && step===1 && hasDraft && !resetting &&
           <button className="fd-text-link fd-seller-reset" type="button" onClick={()=>setResetting(true)}>Neu beginnen</button>}
@@ -257,10 +272,17 @@ function Wizard({signedIn,paidEdit=false,buyers}: {signedIn:boolean;paidEdit?:bo
       </aside>
       </div>
       {!paidEdit && step < 3 && !preview && <div className="fd-seller-mobile-demand"><SellerDemand buyers={buyers} sector={data.category} region={data.region}/></div>}
+      {!paidEdit && step===1 && <div className="fd-seller-proof fd-seller-proof-after">
+        <strong>{buyerIntroductions.buyers}</strong><p>Kaufinteressenten hat Firmadeal {buyerIntroductions.year} mit Anbietern in Kontakt gebracht.</p>
+      </div>}
     </>}
   </div></div>;
 }
 
-export default function SellerWizard({initial,signedIn,prefill,buyers=[]}: {initial?:SellerSession;signedIn:boolean;prefill?:Prefill;buyers?:SellerBuyer[]}) {
-  return <WizardProvider initial={initial} prefill={prefill}><Wizard signedIn={signedIn} paidEdit={initial?.paidEdit} buyers={buyers}/></WizardProvider>;
+export default function SellerWizard({initial,signedIn,prefill,buyers=[],exampleTitle,review=false,publishedOffers}: {
+  initial?:SellerSession;signedIn:boolean;prefill?:SellerPrefill;buyers?:SellerBuyer[];exampleTitle?:string;review?:boolean;publishedOffers?:number|null;
+}) {
+  return <WizardProvider initial={initial} prefill={prefill}>
+    <Wizard signedIn={signedIn} paidEdit={initial?.paidEdit} buyers={buyers} exampleTitle={exampleTitle} review={review} publishedOffers={publishedOffers}/>
+  </WizardProvider>;
 }

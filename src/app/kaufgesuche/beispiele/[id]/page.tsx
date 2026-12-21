@@ -34,7 +34,7 @@ export default async function Page({params}: {params: Promise<{id:string}>}) {
         </dl>
         <h2>Beruflicher Hintergrund</h2><p>{item.profession} · {item.years} Jahre Erfahrung</p>
       </article>
-      <ExampleProposal/>
+      <ExampleProposal id={item.id}/>
     </div>
   </div>;
 }

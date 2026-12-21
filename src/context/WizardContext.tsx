@@ -7,7 +7,7 @@ import { uuid } from "@/lib/firmadeal-input";
 import type { SellerSession } from "@/lib/firmadeal-seller";
 import type { WizardData } from "@/lib/types";
 import { REGIONS_BY_COUNTRY } from "@/lib/types";
-import { readLocalDraft,removeLocalDraft,sellerDraftLifetime,writeLocalDraft,type LocalSellerDraft } from "@/lib/seller-local-draft";
+import { readLocalDraft,removeLocalDraft,sellerDraftLifetime,writeLocalDraft,type LocalSellerDraft,type SellerPrefill } from "@/lib/seller-local-draft";
 import { sellerPhotoEntries } from "@/lib/seller-media";
 
 const pointer = "firmadeal_sell_current";
@@ -57,7 +57,7 @@ function emptyDraft(initial?:SellerSession):LocalSellerDraft {
     analysisSections:initial?.analysisSections ?? []};
 }
 
-function useDraft(initial?:SellerSession,prefill?:{sector?:string;region?:string;successor?:string}) {
+function useDraft(initial?:SellerSession,prefill?:SellerPrefill) {
   const [draft,setDraft] = useState(() => emptyDraft(initial));
   const [ready,setReady] = useState(false);
   const [restoreError,setRestoreError] = useState("");
@@ -65,6 +65,8 @@ function useDraft(initial?:SellerSession,prefill?:{sector?:string;region?:string
   const restored = useRef(false);
   const finished = useRef(false);
   const saving = useRef<Promise<void>>(Promise.resolve());
+  const exampleId = prefill?.exampleId;
+  const draftPointer = exampleId ? `${pointer}:example:${exampleId}` : pointer;
 
   function update(updates:Partial<LocalSellerDraft>) {setDraft(current => ({...current,...updates}));}
   function updateData(updates:Partial<WizardData>) {setDraft(current => ({...current,detail:{...current.detail,...updates}}));}
@@ -75,7 +77,7 @@ function useDraft(initial?:SellerSession,prefill?:{sector?:string;region?:string
     const write = saving.current.catch(() => {}).then(async () => {
       await writeLocalDraft(snapshot);
       if (!snapshot.paidEdit) {
-        try { sessionStorage.setItem(pointer,snapshot.key); localStorage.setItem(pointer,snapshot.key); } catch {}
+        try { sessionStorage.setItem(draftPointer,snapshot.key); localStorage.setItem(draftPointer,snapshot.key); } catch {}
       }
     });
     saving.current = write;
@@ -93,32 +95,31 @@ function useDraft(initial?:SellerSession,prefill?:{sector?:string;region?:string
         let previous:LocalSellerDraft|null = null;
         let legacy;
         try {
-          key ||= sessionStorage.getItem(pointer) || localStorage.getItem(pointer) || "";
+          key ||= sessionStorage.getItem(draftPointer) || localStorage.getItem(draftPointer) || "";
           if (key && uuid.test(key)) previous = await readLocalDraft(key);
-          if (!previous && !initial && !resume) {
+          if (!previous && !initial && !resume && !prefill) {
             const old = sessionStorage.getItem(oldSession) || localStorage.getItem(oldLocal);
             legacy = old ? JSON.parse(old) : null;
           }
         } catch {setRestoreError("Dieser Browser kann Entwürfe hier möglicherweise nur vorübergehend halten.");}
-        if (previous && (!prefill?.successor || previous.successor === prefill.successor) &&
+        if (previous && previous.exampleId === exampleId && (!prefill?.successor || previous.successor === prefill.successor) &&
           Boolean(previous.paidEdit) === Boolean(initial?.paidEdit) &&
           (!initial || (previous.id === initial.id && previous.revision === initial.revision))) {
           const requestedStep = initial && !resume ? incoming.get("schritt") : null;
           setDraft(requestedStep === "2" || requestedStep === "3" ? {...previous,step:Number(requestedStep)} : previous);
         } else {
-          const first = emptyDraft(initial);
+          const first = {...emptyDraft(initial),exampleId};
           first.key ||= crypto.randomUUID();
           const requestedStep = initial ? incoming.get("schritt") : null;
           if (requestedStep === "2" || requestedStep === "3") first.step = Number(requestedStep);
-          const handoff = takeCategory();
           if (!initial) {
-            const category = handoff || prefill?.sector || incoming.get("sector") || "";
+            const category = prefill?.sector || takeCategory() || incoming.get("sector") || "";
             const region = prefill?.region || incoming.get("region") || "";
             if (sectors.includes(category)) first.detail.category = category;
             if (REGIONS_BY_COUNTRY.DE.includes(region)) first.detail.region = region;
             first.successor = prefill?.successor ?? "";
           }
-          if (legacy && typeof legacy.category === "string" && !prefill?.successor) {
+          if (legacy && typeof legacy.category === "string") {
             const {_step,_id,_key,_visibility,_successor,...detail} = legacy;
             first.detail = {...first.detail,...detail,images:[]};
             first.key = uuid.test(_key ?? "") ? _key : first.key;
@@ -134,7 +135,7 @@ function useDraft(initial?:SellerSession,prefill?:{sector?:string;region?:string
       })();
     }
     return () => {active.current = false;};
-  },[initial,prefill]);
+  },[initial,prefill,draftPointer,exampleId]);
 
   useEffect(() => {
     if (!ready || !draft.key || finished.current) return;
@@ -150,9 +151,18 @@ function useDraft(initial?:SellerSession,prefill?:{sector?:string;region?:string
 
   async function reset() {
     try { await saving.current; await removeLocalDraft(draft.key); } catch {}
-    try { sessionStorage.removeItem(oldSession); localStorage.removeItem(oldLocal); } catch {}
-    window.history.replaceState(null,"","/sell");
-    setDraft({...emptyDraft(),key:crypto.randomUUID()});
+    const next = {...emptyDraft(),key:crypto.randomUUID(),exampleId};
+    if (prefill?.exampleId) {
+      next.detail.category = prefill.sector;
+      next.detail.region = prefill.region;
+      const current = new URL(location.href);
+      current.searchParams.delete("wieder");
+      window.history.replaceState(window.history.state,"",current);
+    } else {
+      try { sessionStorage.removeItem(oldSession); localStorage.removeItem(oldLocal); } catch {}
+      window.history.replaceState(null,"","/sell");
+    }
+    setDraft(next);
     setRestoreError("");
   }
 
@@ -160,8 +170,8 @@ function useDraft(initial?:SellerSession,prefill?:{sector?:string;region?:string
     finished.current = true;
     try { await saving.current; await removeLocalDraft(draft.key); } catch {}
     try {
-      for (const storage of [sessionStorage,localStorage]) if (storage.getItem(pointer) === draft.key) storage.removeItem(pointer);
-      if (!draft.paidEdit) {sessionStorage.removeItem(oldSession);localStorage.removeItem(oldLocal);}
+      for (const storage of [sessionStorage,localStorage]) if (storage.getItem(draftPointer) === draft.key) storage.removeItem(draftPointer);
+      if (!draft.paidEdit && !exampleId) {sessionStorage.removeItem(oldSession);localStorage.removeItem(oldLocal);}
     } catch {}
   }
 
@@ -170,7 +180,7 @@ function useDraft(initial?:SellerSession,prefill?:{sector?:string;region?:string
 
 const WizardContext = createContext<ReturnType<typeof useDraft>|null>(null);
 
-export function WizardProvider({children,initial,prefill}: {children:ReactNode;initial?:SellerSession;prefill?:{sector?:string;region?:string;successor?:string}}) {
+export function WizardProvider({children,initial,prefill}: {children:ReactNode;initial?:SellerSession;prefill?:SellerPrefill}) {
   return <WizardContext.Provider value={useDraft(initial,prefill)}>{children}</WizardContext.Provider>;
 }
 
