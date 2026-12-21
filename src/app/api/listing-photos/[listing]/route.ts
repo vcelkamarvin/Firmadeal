@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import sharp from "sharp";
 import { confirmedUser,privateDatabase } from "@/lib/firmadeal-db";
+import { canEditPaidListing } from "@/lib/firmadeal-seller";
 import { listingPhotos } from "@/lib/firmadeal-photos";
 import { uuid } from "@/lib/firmadeal-input";
 import { sellerPhotoBucket,sellerPhotoId,sellerPhotoInputLimit,sellerPhotoLimit,sellerPhotoUrl } from "@/lib/seller-media";
@@ -10,26 +11,29 @@ const stale = 48*60*60*1000;
 type Context = { params:Promise<{listing:string}> };
 const bad = (error:string,status:number) => NextResponse.json({error},{status});
 
-async function draft(context:Context,revision?:string|null) {
+async function draft(context:Context,revision?:string|null,mode?:unknown) {
   const {listing} = await context.params;
   if (!uuid.test(listing)) return {response:bad("Entwurf nicht gefunden.",404)};
   const user = await confirmedUser();
   if (!user) return {response:bad("Bitte melden Sie sich erneut an.",401)};
   const db = privateDatabase();
   if (!db) return {response:bad("Fotos können gerade nicht gespeichert werden.",503)};
-  const {data:row,error} = await db.from("listings").select("id,images,seller_revision,seller_photos_pending,checkout_session_id,status,paid_at,is_example,stripe_subscription_id")
+  const {data:row,error} = await db.from("listings").select("id,images,seller_revision,seller_photos_pending,checkout_session_id,status,paid_at,is_example,stripe_subscription_id,plan_expires_at,visibility,approved_at")
     .eq("id",listing).eq("user_id",user.id).maybeSingle();
   if (error) return {response:bad("Der Entwurf konnte nicht geladen werden.",503)};
   if (!row || row.is_example) return {response:bad("Entwurf nicht gefunden.",404)};
-  if (row.seller_revision !== revision || !row.seller_photos_pending || row.paid_at || row.status === "active" || row.stripe_subscription_id) {
+  const paidEdit = mode === "paid";
+  const editable = paidEdit ? canEditPaidListing(row) && (row.visibility !== "public" || (row.status === "draft" && !row.approved_at))
+    : !row.paid_at && row.status !== "active" && !row.stripe_subscription_id;
+  if (row.seller_revision !== revision || !row.seller_photos_pending || !editable) {
     return {response:bad("Der Entwurf wurde inzwischen geändert. Öffnen Sie ihn erneut.",409)};
   }
-  return {row,db,user,store:db.storage.from(sellerPhotoBucket)};
+  return {row,db,user,paidEdit,store:db.storage.from(sellerPhotoBucket)};
 }
 
 export async function POST(request:Request,context:Context) {
   const url = new URL(request.url);
-  const gate = await draft(context,url.searchParams.get("revision"));
+  const gate = await draft(context,url.searchParams.get("revision"),url.searchParams.get("mode"));
   if (gate.response) return gate.response;
   const image = url.searchParams.get("image");
   if (!image || !uuid.test(image)) return bad("Ungültiges Foto.",400);
@@ -64,9 +68,9 @@ export async function POST(request:Request,context:Context) {
 
 export async function PUT(request:Request,context:Context) {
   const payload = await request.json().catch(() => null);
-  const gate = await draft(context,payload?.revision);
+  const gate = await draft(context,payload?.revision,payload?.mode);
   if (gate.response) return gate.response;
-  const {row,db,user,store} = gate;
+  const {row,db,user,paidEdit,store} = gate;
   const existing = new Set(listingPhotos(row.images));
   const incoming:unknown = payload?.images;
   if (!Array.isArray(incoming) || incoming.length > sellerPhotoLimit || new Set(incoming).size !== incoming.length) return bad("Ungültige Fotoliste.",400);
@@ -80,8 +84,14 @@ export async function PUT(request:Request,context:Context) {
     if (!id || !uploaded.has(`${id}.webp`)) return bad("Ein Foto gehört nicht zu diesem Entwurf.",400);
   }
   const revision = crypto.randomUUID();
-  const update = db.from("listings").update({images:incoming,seller_revision:revision,seller_photos_pending:false}).eq("id",row.id)
-    .eq("user_id",user.id).eq("seller_revision",row.seller_revision).eq("seller_photos_pending",true).is("paid_at",null);
+  const now = new Date().toISOString();
+  const update = db.from("listings").update({images:incoming,seller_revision:revision,seller_photos_pending:false,updated_at:now}).eq("id",row.id)
+    .eq("user_id",user.id).eq("seller_revision",row.seller_revision).eq("seller_photos_pending",true).eq("status",row.status)
+    .eq("visibility",row.visibility).not("is_example","is",true);
+  if (paidEdit) {
+    update.eq("paid_at",row.paid_at).gt("plan_expires_at",now);
+    if (row.visibility === "public") update.is("approved_at",null);
+  } else update.is("paid_at",null);
   const {data:changed,error} = await (row.checkout_session_id ? update.eq("checkout_session_id",row.checkout_session_id)
     : update.is("checkout_session_id",null)).select("id").maybeSingle();
   if (error) return bad("Die Fotos konnten nicht gespeichert werden.",503);

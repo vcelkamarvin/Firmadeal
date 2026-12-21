@@ -11,6 +11,7 @@ import { confirmedUser,privateDatabase } from "@/lib/firmadeal-db";
 import { filters,getBusiness,listSuccessors,searchHref,successorTitle,type Business,type Filters } from "@/lib/firmadeal-catalog";
 import { dateLabel } from "@/lib/firmadeal-blog";
 import { listingPhotos } from "@/lib/firmadeal-photos";
+import { canEditPaidListing } from "@/lib/firmadeal-seller";
 import { rankSuccessors } from "@/lib/firmadeal-match";
 
 export const metadata: Metadata = {title:"Mein Konto",robots:{index:false,follow:false}};
@@ -24,7 +25,7 @@ const more={
 };
 const sections={...main,...more};
 type Section=keyof typeof sections;
-type Query={payment?:string;bereich?:string;listing?:string};
+type Query={payment?:string;bereich?:string;listing?:string;gespeichert?:string};
 const sectionUrl=(section:string)=>section==="uebersicht"?"/konto":`/konto?bereich=${section}`;
 
 function AccountNavigation({section}:{section:Section}) {
@@ -39,7 +40,7 @@ function AccountNavigation({section}:{section:Section}) {
 }
 
 export default async function Page({searchParams}: {searchParams:Promise<Query>}) {
-  const {payment,bereich,listing}=await searchParams;
+  const {payment,bereich,listing,gespeichert}=await searchParams;
   const section=bereich&&Object.hasOwn(sections,bereich)?bereich as Section:payment==="return"?"inserate":"uebersicht";
   const user=await confirmedUser();
   if (!user) redirect(`/login?redirect=${encodeURIComponent(sectionUrl(section))}`);
@@ -97,6 +98,7 @@ export default async function Page({searchParams}: {searchParams:Promise<Query>}
             const [image]=listingPhotos(item.images,Boolean(item.is_example));
             const expires=dateLabel(item.plan_expires_at);
             const draft=!item.paid_at&&!item.is_example&&item.status==="draft";
+            const editPaid=canEditPaidListing(item);
             const expired=item.status==="expired"||Boolean(item.plan_expires_at&&Date.parse(item.plan_expires_at)<=Date.now());
             const listed=item.approved_at&&item.visibility==="public"&&item.status==="active"&&!item.is_example&&!expired;
             const state=item.is_example?"Archiv":expired?"Abgelaufen":listed?"Öffentlich":draft?"Entwurf":item.status==="paused"?"Pausiert":item.visibility==="private"?"Privat":"Prüfung offen";
@@ -109,10 +111,11 @@ export default async function Page({searchParams}: {searchParams:Promise<Query>}
                     {draft&&<span>{item.checkout_session_id?"Zahlung in Klärung":"Zahlung offen"}</span>}
                     {expires&&<span>Laufzeit bis {expires}</span>}</p>
                 </div>
+                {gespeichert===item.id&&editPaid&&<p role="status">Änderungen gespeichert.</p>}
                 <div className="fd-actions">
-                  {draft&&<Link className="fd-text-link" href={`/sell?entwurf=${item.id}`}>Bearbeiten</Link>}
-                  {draft&&<Link className="fd-text-link" href={`/sell?entwurf=${item.id}&schritt=2#fotos`}>Fotos</Link>}
-                  {draft&&<Link className="fd-text-link" href={`/sell?entwurf=${item.id}&schritt=2#analyse`}>Analyse</Link>}
+                  {(draft||editPaid)&&<Link className="fd-text-link" href={`/sell?entwurf=${item.id}`}>Bearbeiten</Link>}
+                  {(draft||editPaid)&&<Link className="fd-text-link" href={`/sell?entwurf=${item.id}&schritt=2#fotos`}>Fotos</Link>}
+                  {(draft||editPaid)&&<Link className="fd-text-link" href={`/sell?entwurf=${item.id}&schritt=2#analyse`}>Analyse</Link>}
                   {item.paid_at&&<Link className="fd-text-link" href={`/einreichen/${item.id}/beleg`}>Zahlungsbeleg</Link>}
                   {archiveIds.has(item.id)&&<Link className="fd-text-link" href={`/konto/archiv/${item.id}`}>Verfügbarkeit bestätigen</Link>}
                   {!item.is_example&&<Link className="fd-text-link" href={listed?`/listings/${item.id}`:`/einreichen/${item.id}`}>{listed?"Inserat ansehen":"Vorschau"}</Link>}

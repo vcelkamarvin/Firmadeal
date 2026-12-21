@@ -2,7 +2,7 @@ import { notFound,redirect } from "next/navigation";
 import { confirmedUser } from "@/lib/firmadeal-db";
 import { getSuccessor } from "@/lib/firmadeal-catalog";
 import { uuid } from "@/lib/firmadeal-input";
-import { getSellerDraft,sellerSession } from "@/lib/firmadeal-seller";
+import { canEditPaidListing,getSellerDraft,sellerSession } from "@/lib/firmadeal-seller";
 import SellerWizard from "./SellerWizard";
 
 export default async function Page({searchParams}: {searchParams:Promise<{entwurf?:string;nachfolger?:string;schritt?:string}>}) {
@@ -17,6 +17,6 @@ export default async function Page({searchParams}: {searchParams:Promise<{entwur
   if (!user) redirect(`/login?redirect=${encodeURIComponent(`/sell?entwurf=${entwurf}${step}`)}`);
   const listing = await getSellerDraft(entwurf,user.id);
   if (!listing) notFound();
-  if (listing.paid_at || listing.status==="active") redirect(`/einreichen/${listing.id}`);
+  if ((listing.paid_at || listing.status==="active") && !canEditPaidListing(listing)) redirect(`/einreichen/${listing.id}`);
   return <SellerWizard key={listing.id} initial={sellerSession(listing)} signedIn/>;
 }

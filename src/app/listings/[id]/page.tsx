@@ -30,6 +30,16 @@ function publicPlace(item:Business) {
   return item.region || ({DE:"Deutschland",AT:"Österreich",CH:"Schweiz"}[item.country] ?? item.country);
 }
 
+function listingGuide(item: Business) {
+  if (item.country === "DE" && item.category === "Produktion") {
+    return {href: "/nachfolge-ratgeber/maschinenbau", label: "Auftragsbestand und Maschinen prüfen"};
+  }
+  if (item.category === "Einzelhandel") {
+    return {href: "/blog/due-diligence-vorbereitung", label: "Warenbestand und Verträge bei der Übernahme prüfen"};
+  }
+  return {href: "/blog/due-diligence-vorbereitung", label: "Unterlagen für die Betriebsprüfung"};
+}
+
 function previewText(text:string, max=250) {
   const line = text.replace(/\s+/g," ").trim();
   if (line.length<=max) return line;
@@ -130,6 +140,7 @@ export default async function Page({params,searchParams}: {
     ? `/?kaufpreis=${item.asking_price}#finanzierung` : null;
   const locationHeading = Boolean(market.length);
   const transferHeading = Boolean(transfer.length || risks.length);
+  const guide = listingGuide(item);
   const breadcrumbs = {
     "@context":"https://schema.org",
     "@type":"BreadcrumbList",
@@ -226,6 +237,7 @@ export default async function Page({params,searchParams}: {
               <a href="#originalbeschreibung">{source.label}</a>:<a href={source.url} target="_blank" rel="noreferrer">{source.label}</a>}</li>)}</ul>}
             <a className="fd-listing-text-link" href={`mailto:info@firmadeal.de?subject=${encodeURIComponent(`Korrektur zur Einordnung ${id}`)}`}>Fehler melden <ArrowRight aria-hidden="true" size={15}/></a>
           </details>}
+          <Link className="fd-listing-text-link" href={guide.href}>{guide.label} <ArrowRight aria-hidden="true" size={15}/></Link>
         </div>
       </div>
       {!!related.length&&<section className="fd-listing-related">

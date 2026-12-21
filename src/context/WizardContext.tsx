@@ -51,7 +51,7 @@ const defaultData: WizardData = {
 
 
 function emptyDraft(initial?:SellerSession):LocalSellerDraft {
-  return {key:initial?.draftKey ?? "",id:initial?.id ?? null,detail:{...defaultData,...initial?.data},
+  return {key:initial?.paidEdit ? initial.id : initial?.draftKey ?? "",id:initial?.id ?? null,paidEdit:initial?.paidEdit,detail:{...defaultData,...initial?.data},
     step:1,revision:initial?.revision ?? null,successor:initial?.successor ?? "",visibility:initial?.visibility ?? "private",
     expires:0,photos:sellerPhotoEntries(initial?.photos ?? []),photoChanges:initial?.photosPending ?? false,
     analysisSections:initial?.analysisSections ?? []};
@@ -74,7 +74,9 @@ function useDraft(initial?:SellerSession,prefill?:{sector?:string;region?:string
     const snapshot = {...value,expires:Date.now()+sellerDraftLifetime};
     const write = saving.current.catch(() => {}).then(async () => {
       await writeLocalDraft(snapshot);
-      try { sessionStorage.setItem(pointer,snapshot.key); localStorage.setItem(pointer,snapshot.key); } catch {}
+      if (!snapshot.paidEdit) {
+        try { sessionStorage.setItem(pointer,snapshot.key); localStorage.setItem(pointer,snapshot.key); } catch {}
+      }
     });
     saving.current = write;
     return write;
@@ -87,7 +89,7 @@ function useDraft(initial?:SellerSession,prefill?:{sector?:string;region?:string
       void (async () => {
         const incoming = new URLSearchParams(location.search);
         const resume = incoming.get("wieder");
-        let key = initial?.draftKey ?? (resume && uuid.test(resume) ? resume : "");
+        let key = initial?.paidEdit ? initial.id : initial?.draftKey ?? (resume && uuid.test(resume) ? resume : "");
         let previous:LocalSellerDraft|null = null;
         let legacy;
         try {
@@ -98,7 +100,8 @@ function useDraft(initial?:SellerSession,prefill?:{sector?:string;region?:string
             legacy = old ? JSON.parse(old) : null;
           }
         } catch {setRestoreError("Dieser Browser kann Entwürfe hier möglicherweise nur vorübergehend halten.");}
-        if (previous && (!initial || (previous.id === initial.id && previous.revision === initial.revision))) {
+        if (previous && Boolean(previous.paidEdit) === Boolean(initial?.paidEdit) &&
+          (!initial || (previous.id === initial.id && previous.revision === initial.revision))) {
           const requestedStep = initial && !resume ? incoming.get("schritt") : null;
           setDraft(requestedStep === "2" || requestedStep === "3" ? {...previous,step:Number(requestedStep)} : previous);
         } else {
@@ -157,8 +160,7 @@ function useDraft(initial?:SellerSession,prefill?:{sector?:string;region?:string
     try { await saving.current; await removeLocalDraft(draft.key); } catch {}
     try {
       for (const storage of [sessionStorage,localStorage]) if (storage.getItem(pointer) === draft.key) storage.removeItem(pointer);
-      sessionStorage.removeItem(oldSession);
-      localStorage.removeItem(oldLocal);
+      if (!draft.paidEdit) {sessionStorage.removeItem(oldSession);localStorage.removeItem(oldLocal);}
     } catch {}
   }
 

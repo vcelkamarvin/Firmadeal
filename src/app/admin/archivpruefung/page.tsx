@@ -41,7 +41,8 @@ export default async function ArchiveReviewPage() {
         <p>{listing?.user_id ? "Empfängerkonto zugeordnet" : "Kein Empfängerkonto"}{review ? ` · Bestätigung vom ${date.format(new Date(review.confirmed_at))}` : ""}</p>
         <p>{paid ? `Laufzeit bis ${date.format(new Date(listing!.plan_expires_at!))}` : "Sperrgrund · Keine gültige Zahlung hinterlegt"}
           {!current && " · Aktuelle Bestätigung fehlt"}{!item.description && " · Kein freigegebener öffentlicher Beschreibungstext"}</p>
-        <p><Link href={`/konto/archiv/${item.id}`}>Bestätigungslink für das zugeordnete Konto</Link></p>
+        <p><Link href={`/konto/archiv/${item.id}`}>Bestätigungslink für das zugeordnete Konto</Link> ·{" "}
+          <Link href={`/admin/listings/${item.id}/edit`}>Originaldaten prüfen und bearbeiten</Link></p>
         {note && <details><summary>Original und archivierte Einordnung</summary>
           <p>{item.description ?? item.title}</p><p>{note.summary}</p><p>{note.risk}</p></details>}
         {current && paid && item.description && <ArchiveConfirmation admin id={item.id} stamp={review.confirmed_at}/>}

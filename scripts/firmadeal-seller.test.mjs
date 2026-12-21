@@ -20,6 +20,7 @@ function fixture() {
   const row = {id:listing,user_id:owner,status:"draft",paid_at:null,is_example:false,
     seller_revision:revision,seller_photos_pending:false,checkout_session_id:null};
   let user = owner;
+  let admin = false;
   const files = new Map();
   row.images = [];
   row.visibility = "private";
@@ -40,6 +41,8 @@ function fixture() {
         eq:(name,value) => predicate(record => record[name]===value),
         contains:(name,values) => predicate(record => values.every(value => record[name].includes(value))),
         is:(name,value) => predicate(record => record[name]===value),
+        not:(name,operator,value) => {assert.equal(operator,"is");return predicate(record => record[name]!==value);},
+        gt:(name,value) => predicate(record => record[name]>value),
         in:(name,values) => predicate(record => values.includes(record[name])),
         maybeSingle:async () => ({data:read()[0]??null}),limit:async () => ({data:read()}),
         then:resolve => resolve({data:read()}),
@@ -58,8 +61,9 @@ function fixture() {
   const sdk = new Stripe(key,{apiVersion:"2025-02-24.acacia"});
   const sessions = new Map();
   const requests = [];
+  const stripeLookups = [];
   const stripe = {webhooks:sdk.webhooks,checkout:{sessions:{
-    async retrieve(id) { return sessions.get(id); },
+    async retrieve(id) {stripeLookups.push(id);return sessions.get(id);},
     async create(params,options) {
       const id=`cs_test_${requests.length+1}`;
       const session={id,status:"open",payment_status:"unpaid",livemode:false,...params,
@@ -75,7 +79,7 @@ function fixture() {
   const modules = new Map();
   function load(path) {
     if (modules.has(path)) return modules.get(path);
-    const substitutions={"@/lib/stripe":{stripe},"@/lib/firmadeal-db":{confirmedUser:async () => user ? {id:user} : null,privateDatabase:() => db,publicDatabase:() => db},"@/lib/adminAuth":{requireAdmin:async () => ({ok:false})}};
+    const substitutions={"@/lib/stripe":{stripe},"@/lib/firmadeal-db":{confirmedUser:async () => user ? {id:user} : null,privateDatabase:() => db,publicDatabase:() => db},"@/lib/adminAuth":{requireAdmin:async () => ({ok:admin,status:403})}};
     const source=readFileSync(new URL(`../src/${path}.ts`,import.meta.url),"utf8");
     const compiled=ts.transpileModule(source,{compilerOptions:{module:ts.ModuleKind.CommonJS,target:ts.ScriptTarget.ES2022,esModuleInterop:true}}).outputText;
     const module={exports:{}};
@@ -96,7 +100,8 @@ function fixture() {
     const request=new Request(`${endpoint}/webhook`,{method:"POST",headers:{"stripe-signature":signature},body:payload});
     return load("app/api/stripe-webhook/route").POST(request);
   }
-  return {row,sessions,requests,payments,fulfillment,checkout,webhook,load,setUser:next => {user=next;}};
+  return {row,sessions,requests,stripeLookups,payments,fulfillment,checkout,webhook,load,
+    setUser:next => {user=next;},setAdmin:next => {admin=next;}};
 }
 
 test("seller checkout mounts embedded sessions, reuses open sessions and expires a legacy hosted session before switching",async () => {
@@ -179,4 +184,89 @@ test("seller photos are private, validated and linked by version, and immediatel
   assert.equal((await read()).status,200);
   app.row.visibility="private";
   await assert.rejects(read,/NEXT_HTTP_ERROR_FALLBACK;404/);
+});
+
+test("paid public edits preserve entitlement and suspend approval until the newest staged photos are reviewed",async () => {
+  const app = fixture();
+  const expiry = new Date(Date.now()+86_400_000).toISOString();
+  const approval = "2026-01-05T00:00:00.000Z";
+  const purchase = {paid_at:"2026-01-01T00:00:00.000Z",plan:"test",plan_expires_at:expiry,
+    checkout_session_id:"cs_test_existing_paid",stripe_customer_id:"cus_test_existing",stripe_subscription_id:null,
+    user_id:owner,successor_id:null,asking_price:500_000};
+  Object.assign(app.row,purchase,{status:"active",visibility:"public",approved_at:approval,updated_at:approval,
+    title:"Früherer Titel",description:"Frühere Beschreibung",analysis_sections:[]});
+  const listingRoute = app.load("app/api/listings/route");
+  const review = app.load("app/api/admin/freigaben/route");
+  const photoRoute = app.load("app/api/listing-photos/[listing]/route");
+  const params = {params:Promise.resolve({listing})};
+  const edit = changes => listingRoute.POST(new Request("https://firmadeal.test/api/listings",{
+    method:"POST",body:JSON.stringify({edit_mode:"paid",listing_id:listing,seller_revision:revision,title:"Neuer Titel",
+      description:"Neue Beschreibung",analysis_sections:["summary","unsupported"],photos_pending:true,...changes}),
+  }));
+  const approve = (revision,updatedAt) => review.POST(new Request("https://firmadeal.test/api/admin/freigaben",{
+    method:"POST",body:JSON.stringify({id:listing,revision,updatedAt}),
+  }));
+  app.setUser("10000000-0000-4000-8000-000000000005");
+  assert.equal((await edit({confirm_public_edit:true})).status,404);
+  app.setUser(owner);
+  assert.equal((await edit({})).status,400);
+  assert.equal(app.row.approved_at,approval);
+  const noChanges = await edit({title:app.row.title,description:app.row.description,analysis_sections:[],photos_pending:false});
+  assert.equal(noChanges.status,200);
+  assert.equal(app.row.approved_at,approval);
+  const saved = await edit({confirm_public_edit:true,user_id:"foreign-owner",paid_at:null,plan:"free",visibility:"private",asking_price:1});
+  assert.equal(saved.status,200);
+  assert.equal(app.row.status,"draft");
+  assert.equal(app.row.visibility,"public");
+  assert.equal(app.row.approved_at,null);
+  assert.deepEqual(app.row.analysis_sections,["summary"]);
+  assert.deepEqual(Object.fromEntries(Object.keys(purchase).map(field => [field,app.row[field]])),purchase);
+  assert.equal(app.stripeLookups.length,0);
+  assert.equal(app.requests.length,0);
+  assert.equal((await app.checkout({mode:"embedded",revision:app.row.seller_revision})).status,409);
+  assert.equal((await edit({confirm_public_edit:true})).status,409);
+
+  app.setAdmin(true);
+  const staged = {revision:app.row.seller_revision,updatedAt:app.row.updated_at};
+  assert.equal((await approve(staged.revision,staged.updatedAt)).status,409);
+  const photo = "10000000-0000-4000-8000-000000000004";
+  const imageURL = `/api/listing-photos/${listing}/${photo}`;
+  const jpg = await sharp({create:{width:50,height:50,channels:3,background:"white"}}).jpeg().toBuffer();
+  const photoURL = `https://firmadeal.test/api/listing-photos/${listing}?image=${photo}&revision=${staged.revision}`;
+  const upload = mode => photoRoute.POST(new Request(`${photoURL}&mode=${mode}`,{method:"POST",body:jpg}),params);
+  assert.equal((await upload("draft")).status,409);
+  assert.equal((await upload("paid")).status,200);
+  const finish = await photoRoute.PUT(new Request(`https://firmadeal.test/api/listing-photos/${listing}`,{method:"PUT",
+    body:JSON.stringify({images:[imageURL],revision:staged.revision,mode:"paid"})}),params);
+  assert.equal(finish.status,200);
+  assert.equal(app.row.seller_photos_pending,false);
+  assert.deepEqual(app.row.images,[imageURL]);
+  assert.equal((await approve(staged.revision,staged.updatedAt)).status,409);
+  assert.equal((await approve(app.row.seller_revision,app.row.updated_at)).status,200);
+  assert.equal(app.row.status,"active");
+  assert.deepEqual(Object.fromEntries(Object.keys(purchase).map(field => [field,app.row[field]])),purchase);
+  assert.equal(app.stripeLookups.length,0);
+  assert.equal(app.requests.length,0);
+
+  app.row.plan_expires_at = "2000-01-01T00:00:00Z";
+  assert.equal((await edit({confirm_public_edit:true,seller_revision:app.row.seller_revision})).status,409);
+});
+
+test("paid private edits preserve visibility and never create a public moderation entry",async () => {
+  const app = fixture();
+  const expiry = new Date(Date.now()+86_400_000).toISOString();
+  Object.assign(app.row,{title:"Privates Inserat",description:"Bisheriger Text",analysis_sections:["summary"],
+    approved_at:null,updated_at:null,paid_at:"2026-01-01T00:00:00.000Z",plan_expires_at:expiry});
+  const listingRoute = app.load("app/api/listings/route");
+  const response = await listingRoute.POST(new Request("https://firmadeal.test/api/listings",{
+    method:"POST",body:JSON.stringify({edit_mode:"paid",listing_id:listing,seller_revision:revision,title:app.row.title,
+      description:"Überarbeiteter Text",analysis_sections:[],visibility:"public",confirm_public:true}),
+  }));
+  assert.equal(response.status,200);
+  assert.equal(app.row.visibility,"private");
+  assert.equal(app.row.approved_at,null);
+  assert.equal(app.row.plan_expires_at,expiry);
+  assert.deepEqual(app.row.analysis_sections,[]);
+  assert.equal(app.requests.length,0);
+  assert.equal(app.stripeLookups.length,0);
 });

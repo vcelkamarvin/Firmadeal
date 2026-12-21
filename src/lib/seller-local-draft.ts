@@ -4,7 +4,7 @@ import type { SellerPhoto } from "@/lib/seller-media";
 export type LocalSellerDraft = {
   detail:WizardData;step:number;key:string;id:string|null;revision:string|null;
   successor:string;visibility:"private"|"public";photos:SellerPhoto[];
-  photoChanges:boolean;analysisSections:string[];expires:number;
+  photoChanges:boolean;analysisSections:string[];expires:number;paidEdit?:boolean;
 };
 
 const databaseName = "firmadeal-seller-drafts";
