@@ -480,6 +480,9 @@
 .fd-funding-banks .fd-bank-name { font-size: 11px; font-weight: 650; color: var(--fd-ink); }
 .fd-funding-banks .fd-bank-card > svg { grid-column: 2; grid-row: 1 / span 2; }
 .fd-catalogue-mobile-search { display: none; }
+.fd-catalogue-refine { grid-column: 1 / -1; }
+.fd-catalogue-refine summary { cursor: pointer; font-size: 13px; font-weight: 650; }
+.fd-catalogue-refine>div { padding-top: 9px; }
 @media (max-width: 760px) {
   .fd-catalogue-mobile-search { display: block; }
   .fd-catalogue-mobile-search .fd-search-query { grid-column: 1 / -1; }

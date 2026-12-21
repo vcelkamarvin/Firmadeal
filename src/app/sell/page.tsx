@@ -1,6 +1,6 @@
 import { notFound,redirect } from "next/navigation";
 import { confirmedUser } from "@/lib/firmadeal-db";
-import { getSuccessor } from "@/lib/firmadeal-catalog";
+import { budget,filters,getSuccessor,listSuccessors,successorTitle } from "@/lib/firmadeal-catalog";
 import { uuid } from "@/lib/firmadeal-input";
 import { canEditPaidListing,getSellerDraft,sellerSession } from "@/lib/firmadeal-seller";
 import SellerWizard from "./SellerWizard";
@@ -9,8 +9,13 @@ export default async function Page({searchParams}: {searchParams:Promise<{entwur
   const {entwurf,nachfolger,schritt} = await searchParams;
   const user = await confirmedUser();
   if (!entwurf) {
-    const successor = typeof nachfolger === "string" && uuid.test(nachfolger) ? await getSuccessor(nachfolger) : null;
-    return <SellerWizard signedIn={Boolean(user)} prefill={successor ? {successor:successor.id,sector:successor.sector,region:successor.region} : undefined}/>;
+    const [successor,{rows}] = await Promise.all([
+      typeof nachfolger === "string" && uuid.test(nachfolger) ? getSuccessor(nachfolger) : null,
+      listSuccessors(filters({}), 48),
+    ]);
+    const buyers = rows.map(item=>({id:item.id,title:successorTitle(item),sector:item.sector,region:item.region,budget:budget(item)}));
+    return <SellerWizard signedIn={Boolean(user)} buyers={buyers}
+      prefill={successor ? {successor:successor.id,sector:successor.sector,region:successor.region} : undefined}/>;
   }
   if (typeof entwurf !== "string" || !uuid.test(entwurf)) notFound();
   const step = schritt === "2" || schritt === "3" ? `&schritt=${schritt}` : "";
