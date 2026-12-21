@@ -5,6 +5,8 @@ import { budget, getSuccessor, roles, successorTitle } from "@/lib/firmadeal-cat
 import { confirmedUser, privateDatabase } from "@/lib/firmadeal-db";
 import { uuid } from "@/lib/firmadeal-input";
 import { Contact } from "@/components/firmadeal/Contact";
+import { PreviewProposal } from "@/components/firmadeal/PreviewProposal";
+import { previewSuccessor } from "@/lib/firmadeal-preview-successors";
 
 export const dynamic = "force-dynamic";
 export const metadata: Metadata = {title:"Kaufgesuch ansehen",robots:{index:false,follow:true}};
@@ -13,7 +15,8 @@ export default async function Page({params}: {params:Promise<{id:string}>}) {
   if (!uuid.test(id)) notFound();
   const item = await getSuccessor(id);
   if (!item) notFound();
-  const viewer = await confirmedUser();
+  const sample = previewSuccessor(id);
+  const viewer = sample ? null : await confirmedUser();
   const db = privateDatabase();
   const ownProfile = viewer && db ? await db.from("firmadeal_successors").select("id").eq("user_id",viewer.id).maybeSingle() : null;
   const mine = ownProfile?.data?.id === id;
@@ -26,14 +29,14 @@ export default async function Page({params}: {params:Promise<{id:string}>}) {
     </header>
     <div className="fd-wrap fd-detail"><article className="fd-card fd-prose">
       <h2>Beruflicher Hintergrund</h2><p>{item.profession}{item.years === null ? "" : ` · ${item.years} Jahre Erfahrung`}</p>
-      <h2>Was gesucht wird</h2><dl className="fd-facts">
+      <h2>Was gesucht wird</h2>{sample && <p>{sample.motivation}</p>}<dl className="fd-facts">
         <div><dt>Branche</dt><dd>{item.sector}</dd></div><div><dt>Region</dt><dd>{item.region}</dd></div>
         <div><dt>{item.role === "lease" ? "Pacht pro Monat" : "Budget"}</dt><dd>{budget(item)}</dd></div>
         <div><dt>Zeithorizont</dt><dd>{item.months ? `Bis ${item.months} Monate` : "Noch offen"}</dd></div>
-      </dl><p>Die Suchkriterien stammen von der betreffenden Person. Die E-Mail-Adresse wurde bestätigt.</p>
+      </dl>{!sample && <p>Die Suchkriterien stammen von der betreffenden Person. Die E-Mail-Adresse wurde bestätigt.</p>}
     </article><aside className="fd-card fd-form">
       <h2 className="fd-small-title">Betrieb vorschlagen</h2>
-      {mine ? <Link className="fd-button fd-button-outline" href="/kaeufer">Gesuch bearbeiten</Link>
+      {sample ? <PreviewProposal id={id}/> : mine ? <Link className="fd-button fd-button-outline" href="/kaeufer">Gesuch bearbeiten</Link>
         : choices?.length ? <Contact successor={id} choices={choices}/>
         : <><p>Sie können einen anonymen Entwurf für diese Person vorbereiten. Die Anfrage bestätigen Sie separat.</p>
           <Link className="fd-button" href={`/sell?nachfolger=${id}`}>Vorschlag vorbereiten</Link>

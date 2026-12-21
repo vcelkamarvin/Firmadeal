@@ -3,6 +3,7 @@ import { ArrowDownRight, ArrowRight, Building2, MapPin, Search, UsersRound } fro
 import { budget, filters, listBusinesses, listSuccessors, money, pageSize, regions, roles, searchHref, sectors, successorTitle,
   type Business, type Filters, type Query, type Successor } from "@/lib/firmadeal-catalog";
 import { listingPhotos } from "@/lib/firmadeal-photos";
+import { previewSuccessorPageSize,usePreviewSuccessors } from "@/lib/firmadeal-preview-successors";
 import { ListingCatalogueMarker } from "./ListingDetailActions";
 import { BusinessPhoto } from "./BusinessPhoto";
 import { SaveSearch, CompareBusinesses } from "./MarketActions";
@@ -77,7 +78,8 @@ export async function Market({mode, query, archive=false}: {mode: "successors" |
   const path = isSuccessor ? "/kaufgesuche" : archive ? "/listings/archiv" : "/listings";
   const f = filters(query);
   if (!isSuccessor) f.aktuell = archive ? "" : f.aktuell;
-  const result = await (isSuccessor ? listSuccessors(f) : listBusinesses(f,pageSize,archive));
+  const limit = isSuccessor && usePreviewSuccessors ? previewSuccessorPageSize : pageSize;
+  const result = await (isSuccessor ? listSuccessors(f,limit) : listBusinesses(f,limit,archive));
   const alternatives = await Promise.all(!result.count && !result.error
     ? (["q","role","sector","region","max"] as const).filter((k) => Boolean(f[k])).map(async (key) => {
         const relaxed = { ...f, [key]: key === "max" ? null : "", page: 1 };
@@ -86,7 +88,7 @@ export async function Market({mode, query, archive=false}: {mode: "successors" |
       }) : []);
   const alternative = alternatives.find((entry) => entry.count);
   const label = { q: "Suchbegriff", role: "Übernahmeart", sector: "Branche", region: "Region", max: "Preisgrenze" };
-  const pageCount = Math.ceil(result.count / pageSize);
+  const pageCount = Math.ceil(result.count / limit);
 
   return <div className="fd-page">
     {!isSuccessor&&<ListingCatalogueMarker href={searchHref(path,f)}/>}

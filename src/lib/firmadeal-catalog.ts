@@ -2,6 +2,7 @@ import { money } from "@/lib/firmadeal-format";
 export { money };
 import { publicDatabase } from "@/lib/firmadeal-db";
 import { boundedText, optionalInt } from "@/lib/firmadeal-input";
+import { previewSuccessor, previewSuccessors, usePreviewSuccessors } from "@/lib/firmadeal-preview-successors";
 
 import { roles, regions } from "@/lib/firmadeal-taxonomy";
 export * from "@/lib/firmadeal-taxonomy";
@@ -48,6 +49,8 @@ export function budget(s: Successor) {
 }
 
 export function successorTitle(s: Successor) {
+  const preview = previewSuccessor(s.id);
+  if (preview) return preview.title;
   if (s.role === "operator") return `${s.profession} sucht einen Betrieb zur Übernahme`;
   return s.role === "investor" ? `Beteiligung gesucht · ${s.sector}`
     : s.role === "strategic" ? `Zukauf gesucht · ${s.sector}`
@@ -55,6 +58,7 @@ export function successorTitle(s: Successor) {
 }
 
 export async function listSuccessors(f: Filters, limit = pageSize) {
+  if (usePreviewSuccessors) return previewSuccessors(f,limit);
   const db = publicDatabase();
   if (!db) return { rows: [] as Successor[], count: 0, error: true };
   let request = db.from("firmadeal_public_successors").select(successors, { count: "exact" });
@@ -105,6 +109,7 @@ export async function getBusiness(id: string, includeArchive=false): Promise<Bus
 }
 
 export async function getSuccessor(id: string) {
+  if (usePreviewSuccessors) return previewSuccessor(id);
   const { data } = await publicDatabase()?.from("firmadeal_public_successors").select(successors).eq("id", id).maybeSingle() ?? {};
   return (data as Successor | null) ?? null;
 }

@@ -9,7 +9,7 @@ export async function generateMetadata({ searchParams }: {searchParams: Promise<
     title: "Nachfolger für Ihre Firma finden",
     description: "Sehen Sie öffentliche Kaufgesuche von Menschen, die einen Betrieb übernehmen, führen oder sich beteiligen möchten.",
     alternates: { canonical: "/kaufgesuche" },
-    robots: { index: !f.q && !f.sector && !f.region && !f.role && !f.max && f.page === 1, follow: true },
+    robots: { index: process.env.VERCEL_ENV !== "preview" && !f.q && !f.sector && !f.region && !f.role && !f.max && f.page === 1, follow: true },
   };
 }
 

@@ -2,6 +2,7 @@ import rows from "@/data/firmadeal/atlas.json";
 import micro from "@/data/firmadeal/kleinstbetriebe-2024.json";
 import units from "@/data/firmadeal/unternehmensregister-2024.json";
 import { publicDatabase } from "@/lib/firmadeal-db";
+import { previewSuccessorCount,usePreviewSuccessors } from "@/lib/firmadeal-preview-successors";
 
 export type AtlasRegion = {
   id:string; name:string; path:string; transfers:number; rate:number;
@@ -21,7 +22,7 @@ export async function getAtlasRegions():Promise<AtlasRegion[]> {
     const key = row.id as keyof typeof units;
     const reported = totals.get(row.name);
     return {...row,units:units[key],microShare:micro[key]/units[key]*100,
-      businesses:reported?.businesses ?? null,archive:archives ? archiveTotals.get(row.name) ?? 0 : null,successors:reported?.successors ?? null,
+      businesses:reported?.businesses ?? null,archive:archives ? archiveTotals.get(row.name) ?? 0 : null,successors:usePreviewSuccessors ? previewSuccessorCount(row.name) : reported?.successors ?? null,
       median:reported?.median ?? null,priced:reported?.priced ?? 0};
   });
 }
