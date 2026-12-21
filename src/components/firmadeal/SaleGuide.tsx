@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { ArrowRight } from "lucide-react";
+import { buyerIntroductions } from "@/data/firmadeal/track-record";
 
 const steps = [
   { title:"Zahlen zusammentragen", text:"Umsatz, Betriebsergebnis und Teamgröße zusammentragen.",
@@ -20,6 +21,6 @@ export function SaleGuide() {
       <h3>{step.title}</h3><p>{step.text}</p>
       <Link className="fd-text-link" href={step.href}>{step.label} <ArrowRight size={15}/></Link>
     </li>)}</ol>
-    <p className="fd-sale-guide-note">Entwurf kostenlos. Einreichung einmalig 87 € nach Prüfung der Vorschau.</p>
+    <p className="fd-sale-guide-note">{buyerIntroductions.year} hat Firmadeal {buyerIntroductions.buyers} Kaufinteressenten mit Anbietern in Kontakt gebracht.</p>
   </section>;
 }

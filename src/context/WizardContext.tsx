@@ -100,7 +100,8 @@ function useDraft(initial?:SellerSession,prefill?:{sector?:string;region?:string
             legacy = old ? JSON.parse(old) : null;
           }
         } catch {setRestoreError("Dieser Browser kann Entwürfe hier möglicherweise nur vorübergehend halten.");}
-        if (previous && Boolean(previous.paidEdit) === Boolean(initial?.paidEdit) &&
+        if (previous && (!prefill?.successor || previous.successor === prefill.successor) &&
+          Boolean(previous.paidEdit) === Boolean(initial?.paidEdit) &&
           (!initial || (previous.id === initial.id && previous.revision === initial.revision))) {
           const requestedStep = initial && !resume ? incoming.get("schritt") : null;
           setDraft(requestedStep === "2" || requestedStep === "3" ? {...previous,step:Number(requestedStep)} : previous);
@@ -117,7 +118,7 @@ function useDraft(initial?:SellerSession,prefill?:{sector?:string;region?:string
             if (REGIONS_BY_COUNTRY.DE.includes(region)) first.detail.region = region;
             first.successor = prefill?.successor ?? "";
           }
-          if (legacy && typeof legacy.category === "string") {
+          if (legacy && typeof legacy.category === "string" && !prefill?.successor) {
             const {_step,_id,_key,_visibility,_successor,...detail} = legacy;
             first.detail = {...first.detail,...detail,images:[]};
             first.key = uuid.test(_key ?? "") ? _key : first.key;

@@ -55,14 +55,19 @@ export function SuccessorCard({ item }: {item: Successor}) {
 export function SearchFields({mode,f,compact=false,action}: {mode:"successors"|"businesses";f:Filters;compact?:boolean;action?:string}) {
   const isSuccessor = mode === "successors";
   const path = action ?? (isSuccessor ? "/kaufgesuche" : "/listings");
+  const roleFilter = <label>Art der Übernahme<select name="role" defaultValue={f.role}><option value="">Alle Rollen</option>{Object.entries(roles).map(([v,l]) => <option key={v} value={v}>{l}</option>)}</select></label>;
+  const budgetFilter = <label>{isSuccessor ? "Budget abgleichen" : "Maximaler Kaufpreis"}<input name="max" type="number" min={1} max={1000000000} defaultValue={f.max ?? ""} placeholder={f.region === "Schweiz" ? "CHF" : "EUR"}/><small>{isSuccessor ? "Mit Region und Übernahmeart" : "Mit ausgewählter Region"}</small></label>;
   return <form action={path} method="get" className={compact ? "fd-search-bar fd-market-search" : "fd-filter"}>
     {f.aktuell && <input type="hidden" name="aktuell" value={f.aktuell}/>}
     <label className="fd-search-query">Suchbegriff<input name="q" defaultValue={f.q} placeholder={isSuccessor ? "z. B. Produktionsleitung" : "z. B. Metallbetrieb"}/></label>
     <label>Branche<select name="sector" defaultValue={f.sector}><option value="">Alle Branchen</option>{f.sector && !sectors.includes(f.sector) && <option>{f.sector}</option>}{sectors.map((s) => <option key={s}>{s}</option>)}</select></label>
     <label>Region<select name="region" defaultValue={f.region}><option value="">Alle Regionen</option>{regions.map((r) => <option key={r}>{r}</option>)}</select></label>
-    {!compact && isSuccessor && <label>Art der Übernahme<select name="role" defaultValue={f.role}><option value="">Alle Rollen</option>{Object.entries(roles).map(([v,l]) => <option key={v} value={v}>{l}</option>)}</select></label>}
+    {!compact && isSuccessor && roleFilter}
     {!compact && !isSuccessor && <label>Sortieren nach<select name="sort" defaultValue={f.sort}><option value="">Aktualität</option><option value="price">Preis bei gewählter Region</option></select></label>}
-    {!compact && <label>{isSuccessor ? "Budget abgleichen" : "Maximaler Kaufpreis"}<input name="max" type="number" min={1} max={1000000000} defaultValue={f.max ?? ""} placeholder={f.region === "Schweiz" ? "CHF" : "EUR"}/><small>{isSuccessor ? "Mit Region und Übernahmeart" : "Mit ausgewählter Region"}</small></label>}
+    {!compact && budgetFilter}
+    {compact && isSuccessor && <details className="fd-catalogue-refine" open={Boolean(f.role || f.max) || undefined}>
+      <summary>Übernahmeart und Budget</summary><div className="fd-field-row">{roleFilter}{budgetFilter}</div>
+    </details>}
     <button className="fd-button" type="submit"><Search size={17}/>{compact ? (isSuccessor ? "Gesuche suchen" : "Angebote suchen") : "Ergebnisse anzeigen"}</button>
   </form>;
 }
