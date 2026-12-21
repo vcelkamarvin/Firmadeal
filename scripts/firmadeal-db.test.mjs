@@ -41,7 +41,7 @@ async function setup() {
     grant usage on schema auth to service_role;
 
   `);
-  for (const name of ["20261220215738_nachfolge_release","20261220221008_lock_down_marketplace","20261220223606_business_photos","20261220232119_original_listing_archive","20261221000331_seller_media","20261221000334_archive_review","20261221000338_public_analysis_sections"]) {
+  for (const name of ["20261220215738_nachfolge_release","20261220221008_lock_down_marketplace","20261220223606_business_photos","20261220232119_original_listing_archive","20261221000331_seller_media","20261221000334_archive_review","20261221000338_public_analysis_sections","20261221000759_v2_operational_funnel"]) {
     await db.exec(await readFile(new URL(`../supabase/migrations/${name}.sql`,import.meta.url),"utf8"));
   }
   return db;
@@ -158,6 +158,14 @@ test("archive confirmation is bound to the owner, current listing version and pa
     assert.ok(conversation);
     assert.equal(await contact(),conversation);
     assert.equal((await query("select * from firmadeal_messages")).length,1);
+    await query("update firmadeal_threads set created_at=now()-interval '8 days' where id=$1",[conversation]);
+    assert.equal((await query("select firmadeal_reply($1,$2,'reply','Gerne besprechen wir die Übergabe.') as ok",[owner,conversation]))[0].ok,true);
+    await query("update firmadeal_messages set created_at=now()-interval '6 days' where thread_id=$1 and author_id=$2",[conversation,owner]);
+    const [funnel] = await query("select * from firmadeal_operational_funnel(now()-interval '30 days',now()+interval '1 day')");
+    assert.equal(Number(funnel.buyer_enquiries),1);
+    assert.equal(Number(funnel.mature_buyer_enquiries),1);
+    assert.equal(Number(funnel.replied_in_seven_days),1);
+    assert.equal(Number(funnel.archive_reactivations),1);
     assert.equal((await query("select has_table_privilege('anon','public.firmadeal_archive_reviews','select') as ok"))[0].ok,false);
     assert.equal((await query("select has_function_privilege('authenticated','public.firmadeal_confirm_archive(uuid,uuid,timestamptz)','execute') as ok"))[0].ok,false);
   } finally { await db.close(); }

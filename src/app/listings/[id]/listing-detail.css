@@ -117,6 +117,7 @@ body:has(.fd-listing-page) .fd-header-inner { min-height: 64px; }
 }
 @media (max-width: 760px) {
   .fd-listing-page { padding: 2px 0 38px; }
+  .fd-listing-page > .fd-wrap { padding-inline: 0 !important; }
   .fd-listing-toolbar { gap: 2px; margin-bottom: 2px; }
   .fd-listing-toolbar > div { gap: 1px; }
   .fd-listing-toolbar a, .fd-listing-toolbar button { font-size: 12px; }
