@@ -39,12 +39,16 @@ export const pageSize = 12;
 const businesses = "id,title,description,category,region,country,type_of_operation,asking_price,employees_range,revenue_range,updated_at,images";
 const successors = "id,role,sector,region,profession,years,months,budget_min,budget_max,currency,confirmed_at";
 
-export function budget(s: Successor) {
+export function budget(s: Pick<Successor,"currency"|"budget_min"|"budget_max">) {
   const format = (n: number) => money(n, s.currency);
   if (s.budget_min && s.budget_max) return `${format(s.budget_min)} bis ${format(s.budget_max)}`;
   if (s.budget_min) return `Ab ${format(s.budget_min)}`;
   if (s.budget_max) return `Bis ${format(s.budget_max)}`;
   return "Noch offen";
+}
+
+export function successorBudgetLabel(role: Successor["role"]) {
+  return role === "lease" ? "Pacht pro Monat" : role === "investor" ? "Investitionsbetrag" : "Kaufbudget";
 }
 
 export function successorTitle(s: Successor) {

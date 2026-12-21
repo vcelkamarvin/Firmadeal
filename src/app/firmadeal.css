@@ -333,6 +333,16 @@
 .fd-start-cards .fd-business-result img { aspect-ratio: 1.75; }
 .fd-start-cards .fd-start-business .fd-excerpt { margin-top: 6px; }
 .fd-start-cards .fd-start-business > .fd-card-icon { display: none; }
+.fd-buyer-example-card { position: relative; display: grid; align-content: start; gap: 7px; color: inherit; text-decoration: none; }
+.fd-buyer-example-card:hover { border-color: var(--fd-muted); }
+.fd-buyer-example-card:hover h3 { text-decoration: underline; text-underline-offset: 3px; }
+.fd-buyer-example-card h3 { padding-right: 22px; margin: 0; font-size: clamp(17px, 2vw, 21px); line-height: 1.24; }
+.fd-buyer-example-card .fd-meta, .fd-buyer-example-card .fd-facts { margin: 0; }
+.fd-buyer-example-card .fd-meta { padding-right: 22px; }
+.fd-buyer-example-card .fd-facts { margin-top: 5px; gap: 6px 16px; }
+.fd-buyer-example-arrow { position: absolute; top: 17px; right: 17px; }
+.fd-example-message { white-space: pre-wrap; overflow-wrap: anywhere; }
+.fd-buyer-examples { scroll-margin-top: 86px; }
 .fd-start-photos { margin-top: 20px; }
 .fd-start-photos > h3 { margin-bottom: 11px; }
 .fd-photo-example { display: block; border: 1px solid var(--fd-rule); padding: 9px; border-radius: 14px; }

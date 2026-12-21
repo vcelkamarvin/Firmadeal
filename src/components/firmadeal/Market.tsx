@@ -1,11 +1,12 @@
 import Link from "next/link";
 import { ArrowDownRight, ArrowRight, Building2, MapPin, Search, UsersRound } from "lucide-react";
-import { budget, filters, listBusinesses, listSuccessors, money, pageSize, regions, roles, searchHref, sectors, successorTitle,
+import { budget, filters, listBusinesses, listSuccessors, money, pageSize, regions, roles, searchHref, sectors, successorBudgetLabel, successorTitle,
   type Business, type Filters, type Query, type Successor } from "@/lib/firmadeal-catalog";
 import { listingPhotos } from "@/lib/firmadeal-photos";
 import { ListingCatalogueMarker } from "./ListingDetailActions";
 import { BusinessPhoto } from "./BusinessPhoto";
 import { SaveSearch, CompareBusinesses } from "./MarketActions";
+import { buyerExamplesPath } from "@/data/firmadeal/buyer-examples";
 
 export function BusinessCard({ item, tile=false }: {item: Business;tile?:boolean}) {
   const currency = item.country === "CH" ? "CHF" : "EUR";
@@ -45,7 +46,7 @@ export function SuccessorCard({ item }: {item: Successor}) {
     <div><p className="fd-meta"><MapPin size={14}/>{item.region} · {roles[item.role]}</p>
       <h3><Link href={`/kaufgesuche/${item.id}`}>{successorTitle(item)}</Link></h3>
       <p className="fd-excerpt">{item.sector}{item.years === null ? "" : ` · ${item.years} Jahre Erfahrung`}</p>
-      <dl className="fd-facts"><div><dt>{item.role === "lease" ? "Pacht pro Monat" : item.role === "investor" ? "Investitionsbetrag" : "Kaufbudget"}</dt><dd>{budget(item)}</dd></div>
+      <dl className="fd-facts"><div><dt>{successorBudgetLabel(item.role)}</dt><dd>{budget(item)}</dd></div>
         <div><dt>Zeithorizont</dt><dd>{item.months ? `Bis ${item.months} Monate` : "Noch offen"}</dd></div></dl>
     </div>
     <Link aria-label={`Profil ansehen: ${successorTitle(item)}`} className="fd-arrow-button" href={`/kaufgesuche/${item.id}`}><ArrowDownRight size={20}/></Link>
@@ -97,6 +98,7 @@ export async function Market({mode, query, archive=false}: {mode: "successors" |
         <Link aria-current={!isSuccessor&&!archive ? "page" : undefined} href="/listings?aktuell=1">Aktuelle Angebote</Link>
         <Link aria-current={archive ? "page" : undefined} href="/listings/archiv">Frühere Inserate</Link>
         <Link aria-current={isSuccessor ? "page" : undefined} href="/kaufgesuche">Kaufgesuche</Link>
+        {isSuccessor && <Link href={buyerExamplesPath}>Beispiel-Kaufgesuche</Link>}
       </div>
     </header>
     <div className="fd-wrap fd-catalogue">

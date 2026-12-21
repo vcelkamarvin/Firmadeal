@@ -3,6 +3,7 @@ import Link from "next/link";
 import { redirect } from "next/navigation";
 import { ArrowRight } from "lucide-react";
 import { BusinessCard, SearchFields, SuccessorCard } from "@/components/firmadeal/Market";
+import { BuyerExamplesSection } from "@/components/firmadeal/BuyerExamples";
 import MarketMap from "@/components/firmadeal/MarketMap";
 import { SaveSearch } from "@/components/firmadeal/MarketActions";
 import { BusinessPhoto } from "@/components/firmadeal/BusinessPhoto";
@@ -71,6 +72,8 @@ export default async function HomePage({searchParams}: {searchParams:Promise<Que
       <Rechner home/>
     </section>
 
+    <BuyerExamplesSection/>
+
     <section className="fd-wrap fd-start-section" id="angebote" aria-labelledby="market-offers">
       <header className="fd-start-section-head">
         <h2 id="market-offers">Unternehmen entdecken</h2>
@@ -91,16 +94,11 @@ export default async function HomePage({searchParams}: {searchParams:Promise<Que
       </section>}
     </section>
 
-    {successors.rows.length ? <section className="fd-wrap fd-start-section" id="kaufgesuche" aria-labelledby="market-seekers">
+    {successors.rows.length > 0 && <section className="fd-wrap fd-start-section" id="aktuelle-kaufgesuche" aria-labelledby="market-seekers">
       <header className="fd-start-section-head"><h2 id="market-seekers">Wer sucht einen Betrieb?</h2>
         <Link className="fd-text-link" href="/kaufgesuche">Alle Kaufgesuche <ArrowRight size={17}/></Link>
       </header>
       <div className="fd-start-cards">{successors.rows.map(item=><SuccessorCard key={item.id} item={item}/>)}</div>
-    </section> : <section className="fd-wrap fd-start-section" id="kaufgesuche">
-      <div className="fd-card fd-start-empty">
-        <p>{successors.error?"Kaufgesuche können gerade nicht geladen werden.":"Noch nicht das Richtige gefunden?"}</p>
-        <Link className="fd-text-link" href="/kaeufer">Suchprofil anlegen <ArrowRight size={15}/></Link>
-      </div>
     </section>}
 
     <section className="fd-wrap fd-start-section" id="deutschlandkarte" aria-labelledby="regionen-titel">
