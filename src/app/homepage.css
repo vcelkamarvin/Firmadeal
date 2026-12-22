@@ -204,3 +204,7 @@
 @media (max-width: 355px) {
   .fd-seller-home .fd-seller-home-copy h1 { font-size: 30px; }
 }
+
+.fd-seller-home .fd-seller-home-copy h1 span {color:var(--fd-forest);}
+.fd-seller-home .fd-home-buyer-link {margin-top:13px;font-size:15px;}
+.fd-home-seekers .fd-buyer-examples {margin-top:24px;}

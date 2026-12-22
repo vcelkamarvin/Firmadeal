@@ -14,7 +14,7 @@ export default async function Page() {
   if (!admin.ok) notFound();
   const db = privateDatabase();
   if (!db) notFound();
-  const {data,error} = await db.from("listings").select("id,title,description,region,country,category,employees_range,revenue_range,asking_price,price_confidential,images,seller_revision,updated_at,analysis_sections")
+  const {data,error} = await db.from("listings").select("id,title,description,region,country,category,employees_range,revenue_range,asking_price,asking_price_note,operating_summary,price_confidential,images,seller_revision,updated_at,analysis_sections")
     .eq("visibility","public").in("status",["draft","active"]).eq("seller_photos_pending",false).not("paid_at","is",null).not("is_example","is",true).is("approved_at",null)
     .gt("plan_expires_at",new Date().toISOString()).order("updated_at",{ascending:true}).limit(50);
   return <section className="fd-page"><header className="fd-page-head"><h1>Freigaben prüfen</h1>
@@ -25,6 +25,8 @@ export default async function Page() {
         const analysis = sections.length ? previewListingAnalysis(item.category,item.description ?? "") : null;
         return <article key={item.id} className="fd-card fd-prose"><h2>{item.title}</h2><p>{item.description}</p>
         <p>{item.category} · {item.region || item.country} · Team {item.employees_range ?? "k. A."} · Jahresumsatz {item.revenue_range ?? "k. A."} · Preis {item.price_confidential ? "Auf Anfrage" : item.asking_price ?? "k. A."}</p>
+        {item.operating_summary && <><h3>Geschäftsmodell laut Anbieter</h3><p>{item.operating_summary}</p></>}
+        {item.asking_price_note && item.asking_price != null && !item.price_confidential && <><h3>Erläuterung zum Kaufpreis</h3><p>{item.asking_price_note}</p></>}
         <div className="fd-photo-grid">{listingPhotos(item.images).map((src,index) =>
           <BusinessPhoto key={src} src={src} alt={`Inseratsfoto ${index+1} zur Freigabe`}/>)}</div>
         {analysis&&<details><summary>Branchenanalyse</summary>

@@ -270,3 +270,32 @@ test("paid private edits preserve visibility and never create a public moderatio
   assert.equal(app.requests.length,0);
   assert.equal(app.stripeLookups.length,0);
 });
+
+test("seller drafts keep private contacts out of public contact settings and validate inputs", async () => {
+  const app = fixture();
+  app.row.draft_key = listing;
+  const save = data => app.load("app/api/listings/route").POST(new Request("https://www.firmadeal.test/api/listings", {
+    method: "POST",
+    body: JSON.stringify({
+      listing_id: listing, draft_key: listing, seller_revision: revision,
+      category: "Produktion", country: "DE", region: "Bayern", title: "Testbetrieb",
+      type_of_operation: "unternehmensuebertragung", description: "Betrieb mit laufenden Aufträgen.",
+      asking_price: "495000", visibility: "public", confirm_public: true,
+      ...data,
+    }),
+  }));
+  assert.equal((await save({contact_email:"invalid"})).status,400);
+  assert.equal(app.row.contact_email,undefined);
+  assert.equal((await save({phone:"keine Nummer"})).status,400);
+  assert.equal(app.row.phone,undefined);
+  assert.equal((await save({
+    contact_email:" qa@firmadeal.example ", phone:"+49 30 555 0100", show_phone:true,
+    asking_price_note:" Maschinen sind enthalten. ", operating_summary:" Wartungsverträge mit Stammkunden. ",
+  })).status,200);
+  assert.equal(app.row.contact_email,"qa@firmadeal.example");
+  assert.equal(app.row.phone,"+49 30 555 0100");
+  assert.equal(app.row.asking_price_note,"Maschinen sind enthalten.");
+  assert.equal(app.row.operating_summary,"Wartungsverträge mit Stammkunden.");
+  assert.equal(app.row.show_phone,false);
+  assert.equal(app.row.status,"draft");
+});

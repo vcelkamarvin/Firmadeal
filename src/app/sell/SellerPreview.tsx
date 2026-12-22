@@ -32,7 +32,10 @@ export function SellerPreview({data,photos,analysisSections=[],full=false}: {
         {data.revenue_range && <div><dt>Jahresumsatz</dt><dd>{data.revenue_range}</dd></div>}
         {data.employees_range && <div><dt>Team</dt><dd>{data.employees_range}</dd></div>}
       </dl>
+      {full && data.asking_price && !data.price_confidential && data.asking_price_note &&
+        <p className="fd-seller-description"><strong>Zum Kaufpreis</strong><br/>{data.asking_price_note}</p>}
       {data.description && <p className={full ? "fd-seller-description" : "fd-seller-preview-short"}>{data.description}</p>}
+      {full && data.operating_summary && <p className="fd-seller-description"><strong>Geschäftsmodell</strong><br/>{data.operating_summary}</p>}
       {full && analysis && <div className="fd-seller-analysis-preview">
         <h3>Branchenanalyse</h3>
         {analysisSections.includes("summary") && <p>{analysis.summary}</p>}
@@ -46,9 +49,10 @@ export function SellerPreview({data,photos,analysisSections=[],full=false}: {
 export function PrivateSellerFields({data}: {data:Partial<WizardData>}) {
   const values = [
     ["Firmenname",data.company_name],["Ort",data.city],["EBITDA",data.ebitda_range || data.ebitda],
+    ["E-Mail für Rückfragen",data.contact_email],["Telefon für Rückfragen",data.phone],
   ].filter(([,value]) => Boolean(value));
   if (!values.length) return null;
-  return <details className="fd-seller-private"><summary>Nur für Sie sichtbare Angaben</summary><dl>
+  return <details className="fd-seller-private"><summary>Private Angaben zur Einreichung</summary><dl>
     {values.map(([label,value]) => <div key={label}><dt>{label}</dt><dd>{value}</dd></div>)}
   </dl></details>;
 }

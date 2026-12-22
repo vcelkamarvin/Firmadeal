@@ -13,9 +13,26 @@ function analysisSections(input:unknown) {
   return Array.isArray(input) ? analysisSectionNames.filter(section => input.includes(section)) : undefined;
 }
 
+function sellerDetails(data:Record<string,unknown>) {
+  const values: Partial<Record<"contact_email"|"phone"|"asking_price_note"|"operating_summary",string|null>> = {};
+  if (typeof data.contact_email === "string") {
+    const email = data.contact_email.trim();
+    if (email && (email.length>254 || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email))) return null;
+    values.contact_email = email || null;
+  }
+  if (typeof data.phone === "string") {
+    const phone = data.phone.trim();
+    if (phone && (!/^\+?[0-9(). /-]{5,40}$/.test(phone) || phone.replace(/\D/g,"").length<5)) return null;
+    values.phone = phone || null;
+  }
+  if (typeof data.asking_price_note === "string") values.asking_price_note = boundedText(data.asking_price_note,600) || null;
+  if (typeof data.operating_summary === "string") values.operating_summary = boundedText(data.operating_summary,1000) || null;
+  return values;
+}
+
 async function editPaidListing(db:NonNullable<ReturnType<typeof privateDatabase>>,userId:string,id:string,data:Record<string,unknown>) {
   const {data:existing,error} = await db.from("listings")
-    .select("id,title,description,analysis_sections,paid_at,plan_expires_at,status,visibility,approved_at,is_example,seller_revision,seller_photos_pending,updated_at")
+    .select("id,title,description,analysis_sections,contact_email,phone,show_phone,asking_price_note,operating_summary,paid_at,plan_expires_at,status,visibility,approved_at,is_example,seller_revision,seller_photos_pending,updated_at")
     .eq("id",id).eq("user_id",userId).maybeSingle();
   if (error) return NextResponse.json({error:"Das Inserat konnte nicht geladen werden."},{status:503});
   if (!existing || existing.is_example) return NextResponse.json({error:"Inserat nicht gefunden."},{status:404});
@@ -25,10 +42,14 @@ async function editPaidListing(db:NonNullable<ReturnType<typeof privateDatabase>
   const title = boundedText(data.title,120);
   const description = boundedText(data.description,5000);
   if (!title || !description) return NextResponse.json({error:"Bitte prüfen Sie Titel und Beschreibung."},{status:400});
+  const details = sellerDetails(data);
+  if (!details) return NextResponse.json({error:"Bitte prüfen Sie E-Mail-Adresse und Telefonnummer."},{status:400});
   const sections = analysisSections(data.analysis_sections);
   const oldSections = analysisSections(existing.analysis_sections) ?? [];
   const photosPending = existing.seller_photos_pending || data.photos_pending === true;
-  const changed = title !== existing.title || description !== existing.description || photosPending ||
+  const privatePhone = details.phone !== undefined && existing.show_phone === true;
+  const changed = title !== existing.title || description !== existing.description || photosPending || privatePhone ||
+    (Object.keys(details) as (keyof typeof details)[]).some(field=>details[field] !== (existing[field] ?? null)) ||
     Boolean(sections && sections.join(",") !== oldSections.join(","));
   if (!changed) return NextResponse.json({id,revision:existing.seller_revision,photosPending:false});
   const publicListing = existing.visibility === "public";
@@ -37,8 +58,9 @@ async function editPaidListing(db:NonNullable<ReturnType<typeof privateDatabase>
   }
   const now = new Date().toISOString();
   const revision = crypto.randomUUID();
-  const query = db.from("listings").update({title,description,seller_revision:revision,seller_photos_pending:photosPending,updated_at:now,
-    ...(sections ? {analysis_sections:sections} : {}),...(publicListing ? {status:"draft",approved_at:null} : {}),
+  const query = db.from("listings").update({title,description,seller_revision:revision,seller_photos_pending:photosPending,updated_at:now,...details,
+    ...(privatePhone ? {show_phone:false} : {}),...(sections ? {analysis_sections:sections} : {}),
+    ...(publicListing ? {status:"draft",approved_at:null} : {}),
   }).eq("id",id).eq("user_id",userId).eq("seller_revision",existing.seller_revision).eq("visibility",existing.visibility)
     .eq("status",existing.status).eq("paid_at",existing.paid_at).not("is_example","is",true).gt("plan_expires_at",now);
   if (existing.updated_at) query.eq("updated_at",existing.updated_at);
@@ -70,6 +92,8 @@ export async function POST(request:Request) {
     return NextResponse.json({error:"Bitte prüfen Sie Titel, Branche, Land und Übergabeart."},{status:400});
   }
 
+  const details = sellerDetails(data);
+  if (!details) return NextResponse.json({error:"Bitte prüfen Sie E-Mail-Adresse und Telefonnummer."},{status:400});
   const shortRegion = boundedText(data.region,80);
   const successor = typeof data.successor_id === "string" && uuid.test(data.successor_id)
     ? await db.from("firmadeal_public_successors").select("id").eq("id",data.successor_id).maybeSingle()
@@ -77,7 +101,7 @@ export async function POST(request:Request) {
   const revision = crypto.randomUUID();
   const sections = analysisSections(data.analysis_sections);
   const values = {
-    seller_revision:revision,
+    seller_revision:revision,...details,
     ...(sections ? {analysis_sections:sections} : {}),
     ...(data.photos_pending === true ? {seller_photos_pending:true} : {}),
     user_id:user.id,draft_key:draftKey,status:"draft",type_of_operation:type,country,category,title,

@@ -28,7 +28,7 @@
   align-items: center;
   width: fit-content;
   font-size: 27px;
-  font-weight: 750;
+  font-weight: 650;
   letter-spacing: -.065em;
   line-height: 1;
   white-space: nowrap;
@@ -58,7 +58,6 @@
 }
 
 .fd-site-nav > a,
-.fd-site-account,
 .fd-site-disclosure > summary {
   display: inline-flex;
   min-height: 44px;
@@ -66,7 +65,6 @@
 }
 
 .fd-site-nav > a:hover,
-.fd-site-account:hover,
 .fd-site-nav a[aria-current],
 .fd-site-current {
   text-decoration: underline;
@@ -95,27 +93,6 @@
   border: 1px solid var(--fd-rule);
   border-radius: 12px;
   box-shadow: 0 16px 38px #00000014;
-}
-
-.fd-site-panel-market {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 12px;
-  width: min(568px, 60vw);
-  padding: 16px;
-}
-
-.fd-site-panel-market section + section {
-  border-inline-start: 1px solid var(--fd-rule);
-  padding-inline-start: 12px;
-}
-
-.fd-site-panel p {
-  margin: 4px 8px 6px;
-  font-size: 12px;
-  font-weight: 700;
-  letter-spacing: .025em;
-  color: var(--fd-muted);
 }
 
 .fd-site-panel li a {
@@ -151,7 +128,7 @@
   color: var(--fd-surface);
   font-weight: 650;
 }
-.fd-site-sell:hover { background: #373737; color: var(--fd-surface); }
+.fd-site-sell:hover { background: #215544; color: var(--fd-surface); }
 
 .fd-site-mobile,
 .fd-site-mobile .fd-site-menu-close,
@@ -256,5 +233,4 @@
 @media (max-width: 345px) {
   .fd-site-actions { gap: 1px; }
   .fd-site-icon { width: 36px; }
-  .fd-site-account { font-size: 13px; }
 }

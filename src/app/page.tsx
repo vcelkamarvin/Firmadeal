@@ -3,7 +3,8 @@ import Link from "next/link";
 import { redirect } from "next/navigation";
 import { ArrowDown, ArrowRight, BriefcaseBusiness, Factory, Grid2X2, Hammer, HeartPulse, Laptop, Store, Truck, Utensils } from "lucide-react";
 import { BusinessCard, SearchFields, SuccessorCard } from "@/components/firmadeal/Market";
-import { BuyerExamplesSection } from "@/components/firmadeal/BuyerExamples";
+import { BuyerExampleCard } from "@/components/firmadeal/BuyerExamples";
+import { featuredBuyerExamples, buyerExamples } from "@/data/firmadeal/buyer-examples";
 import MarketMap from "@/components/firmadeal/MarketMap";
 import { SaveSearch } from "@/components/firmadeal/MarketActions";
 import { BusinessPhoto } from "@/components/firmadeal/BusinessPhoto";
@@ -61,8 +62,7 @@ export default async function HomePage({ searchParams }: {searchParams: Promise<
     listBlogPosts(undefined, 1),
   ]);
   const archiveSearch = !companies.error && !companies.count && Boolean(archives.count);
-  const searchPath = archiveSearch ? "/listings/archiv" : "/listings";
-  const searchCriteria = archiveSearch ? f : { ...f, aktuell: "1" };
+  const searchPath = "/listings";
   const liveIds = new Set(companies.rows.map(item=>item.id));
   const historical = archives.rows.filter(item=>!liveIds.has(item.id)).slice(0, pageSize - companies.rows.length);
   const feature = [...companies.rows, ...historical].flatMap(item=>{
@@ -81,8 +81,9 @@ export default async function HomePage({ searchParams }: {searchParams: Promise<
     <section className="fd-seller-home-intro" id="bewertung" aria-labelledby="start-titel">
       <div className="fd-wrap fd-start-hero">
         <header className="fd-seller-home-copy">
-          <h1 id="start-titel">Was ist Ihr<br className="fd-home-title-break"/> Unternehmen wert?</h1>
-          <p>Schätzen Sie Ihren Verkaufspreis. Bereiten Sie einen kostenlosen, privaten Entwurf vor und entscheiden Sie später, ob Sie ihn einreichen.</p>
+          <h1 id="start-titel">Finden Sie einen <span>Nachfolger</span> für Ihren Betrieb</h1>
+          <p>Schätzen Sie Ihren Verkaufspreis, sehen Sie Kaufgesuche und erstellen Sie einen privaten Entwurf für Ihr Inserat.</p>
+          <Link className="fd-text-link fd-home-buyer-link" href="/kaufgesuche">Nachfolger und Käufer ansehen <ArrowRight size={17} aria-hidden="true"/></Link>
         </header>
         <Rechner home/>
         {feature && <Link className="fd-home-real-offer" href={`/listings/${feature.item.id}`}>
@@ -103,9 +104,9 @@ export default async function HomePage({ searchParams }: {searchParams: Promise<
 
     <section className="fd-wrap fd-start-section fd-home-marketplace" id="angebote" aria-labelledby="market-offers">
       <h2 id="market-offers">Unternehmen zur Übernahme finden</h2>
-      <SearchFields f={searchCriteria} mode="businesses" action={searchPath} compact/>
+      <SearchFields f={f} mode="businesses" action={searchPath} compact/>
       <nav className="fd-home-categories" aria-label="Unternehmen nach Branche">
-        {categories.map(([sector, label, Icon])=><Link key={label} href={searchHref(searchPath, { ...searchCriteria, sector })} data-all={!sector || undefined}>
+        {categories.map(([sector, label, Icon])=><Link key={label} href={searchHref(searchPath, {sector})} data-all={!sector || undefined}>
           <Icon size={23} strokeWidth={1.7} aria-hidden="true"/><span>{label}</span>
         </Link>)}
       </nav>
@@ -125,7 +126,7 @@ export default async function HomePage({ searchParams }: {searchParams: Promise<
             <p>{archiveSearch ? "Derzeit gibt es keine aktiven Angebote. Preise und Verfügbarkeit sind historisch." : "Originale Angebote. Preise und Verfügbarkeit sind historisch."}</p></div>
           <div className="fd-actions">
             {archiveSearch && <SaveSearch href="/listings?aktuell=1"/>}
-            <Link className="fd-text-link" href="/listings/archiv">Alle früheren Inserate <ArrowRight size={17} aria-hidden="true"/></Link>
+            <Link className="fd-text-link" href="/listings#fruehere-inserate">Alle früheren Inserate <ArrowRight size={17} aria-hidden="true"/></Link>
           </div>
         </header>
         <div className="fd-home-listing-grid">{historical.map(item=><BusinessCard key={item.id} item={item} tile/>)}</div>
@@ -138,8 +139,12 @@ export default async function HomePage({ searchParams }: {searchParams: Promise<
         <Link className="fd-text-link" href="/kaufgesuche">Aktuelle Kaufgesuche <ArrowRight size={17} aria-hidden="true"/></Link>
       </header>
       {successors.rows.length > 0 && <div className="fd-start-cards">{successors.rows.map(item=><SuccessorCard key={item.id} item={item}/>)}</div>}
+      <div className="fd-buyer-examples" id="kaufgesuche">
+        <header className="fd-start-section-head"><div><h3>Beispiel-Kaufgesuche</h3><p>Fiktive Profile, die zeigen, wie ein Kaufgesuch aufgebaut ist.</p></div>
+          <Link className="fd-text-link" href="/kaufgesuche#beispiele">Alle {buyerExamples.length} Beispiele im Katalog <ArrowRight size={17} aria-hidden="true"/></Link></header>
+        <div className="fd-start-cards">{featuredBuyerExamples.map(item=><BuyerExampleCard key={item.id} item={item}/>)}</div>
+      </div>
     </section>
-    <BuyerExamplesSection/>
 
     <FundingInstitutions initialPrice={initialPrice}/>
 

@@ -11,7 +11,7 @@ import { getListingAnalysis } from "@/lib/firmadeal-analysis";
 import { BusinessCard } from "@/components/firmadeal/Market";
 import { ListingGallery } from "@/components/firmadeal/ListingGallery";
 import { ListingInteraction, ListingQuestion, ListingToolbar } from "@/components/firmadeal/ListingDetailActions";
-import { ListingMarketChart } from "@/components/firmadeal/ListingMarketChart";
+import { ListingMarketContext, ListingSectorContext } from "@/components/firmadeal/ListingMarketContext";
 import "./listing-detail.css";
 
 export const dynamic = "force-dynamic";
@@ -138,14 +138,13 @@ export default async function Page({params,searchParams}: {
   const offerSearch = searchHref("/listings",{aktuell:"1",sector:item.category,region:searchRegion});
   const finance = !archived && !isLease && currency==="EUR" && item.asking_price
     ? `/?kaufpreis=${item.asking_price}#finanzierung` : null;
-  const locationHeading = Boolean(market.length);
   const transferHeading = Boolean(transfer.length || risks.length);
   const guide = listingGuide(item);
   const breadcrumbs = {
     "@context":"https://schema.org",
     "@type":"BreadcrumbList",
     itemListElement:[
-      {"@type":"ListItem",position:1,name:archived?"Frühere Inserate":"Unternehmen",item:`https://www.firmadeal.de/listings${archived?"/archiv":""}`},
+      {"@type":"ListItem",position:1,name:"Unternehmen",item:"https://www.firmadeal.de/listings"},
       {"@type":"ListItem",position:2,name:title,item:`https://www.firmadeal.de/listings/${id}`},
     ],
   };
@@ -178,7 +177,14 @@ export default async function Page({params,searchParams}: {
           </div>
         </ListingInteraction>
         <div className="fd-listing-body">
-          {(summary || showOriginal || model.length>0)&&<section className="fd-listing-section" id="betrieb">
+          <nav className="fd-listing-anchors" aria-label="Zum Abschnitt springen">
+            {(summary || showOriginal) && <a href="#betrieb">Überblick</a>}
+            <a href="#zahlen">Zahlen</a>
+            <a href="#geschaeftsmodell">Geschäftsmodell</a>
+            <a href="#standort">Standort</a>
+            {transferHeading&&<a href="#uebergabe">Übergabe</a>}
+          </nav>
+          {(summary || showOriginal)&&<section className="fd-listing-section" id="betrieb">
             <h2>Über den Betrieb</h2>
             {summary&&<p className="fd-listing-summary">{summary}</p>}
             {showOriginal?<details id="originalbeschreibung" className="fd-listing-disclosure">
@@ -186,39 +192,29 @@ export default async function Page({params,searchParams}: {
               {title!==item.title&&<p><strong>{item.title}</strong></p>}
               {item.description&&<p className="fd-listing-original">{item.description}</p>}
             </details>:<span id="originalbeschreibung"/>}
-            {model.length>0&&<div className="fd-listing-model">
-              <h3>So arbeitet der Betrieb</h3>
-              <ul>{model.map(line=><li key={line}>{line}</li>)}</ul>
-            </div>}
           </section>}
-          {ownerAnalysis&&(ownerAnalysis.summary||ownerAnalysis.transferPoints.length>0)&&<section className="fd-listing-section">
-            <h2>Branchenanalyse</h2>
-            <p className="fd-listing-muted">KI-gestützte Einordnung, zur Anzeige vom Anbieter freigegeben.</p>
-            {ownerAnalysis.summary&&<p>{ownerAnalysis.summary}</p>}
-            {!!ownerAnalysis.transferPoints.length&&<ul className="fd-listing-points">
-              {ownerAnalysis.transferPoints.map(point=><li key={point}>{point}</li>)}
-            </ul>}
-            <a className="fd-listing-text-link" href={`mailto:info@firmadeal.de?subject=${encodeURIComponent(`Korrektur zur Einordnung ${id}`)}`}>Fehler melden <ArrowRight aria-hidden="true" size={15}/></a>
-          </section>}
-          <nav className="fd-listing-anchors" aria-label="Zum Abschnitt springen">
-            {(summary || showOriginal || model.length>0)&&<a href="#betrieb">Betrieb</a>}
-            <a href="#zahlen">Zahlen</a>
-            {locationHeading&&<a href="#standort">Standort</a>}
-            {transferHeading&&<a href="#uebergabe">Übergabe</a>}
-          </nav>
           <section className="fd-listing-section" id="zahlen">
             <h2>Zahlen und Kaufpreis</h2>
             <dl className="fd-listing-numbers">
               {[{label:priceLabel,value:price},...ownFacts].map(({label,value})=><div key={label}><dt>{label}</dt><dd>{value}</dd></div>)}
             </dl>
             {archived&&item.asking_price!==null&&<p className="fd-listing-muted">Preis aus dem ursprünglichen Inserat.</p>}
+            {item.asking_price_note && <div className="fd-listing-context-card"><h3>Hinweis des Anbieters zum Kaufpreis</h3>
+              <p className="fd-listing-original">{item.asking_price_note}</p></div>}
             {!item.revenue_range&&!item.employees_range&&canAct&&!questions.includes(financeQuestion)&&
               <ListingQuestion id={id} archived={archived} text={financeQuestion} label="Umsatz und Teamgröße erfragen"/>}
           </section>
-          {locationHeading&&<section className="fd-listing-section" id="standort">
-            <h2>Standort und Markt</h2>
-            <div className="fd-listing-charts">{market.slice(0,2).map(chart=><ListingMarketChart key={chart.id} chart={chart}/>)}</div>
-          </section>}
+          <section className="fd-listing-section" id="geschaeftsmodell">
+            <h2>Geschäftsmodell</h2>
+            {item.operating_summary && <div className="fd-listing-context-card"><h3>So arbeitet der Betrieb laut Anbieter</h3>
+              <p className="fd-listing-original">{item.operating_summary}</p></div>}
+            {model.length>0 && <div className="fd-listing-context-card">
+              <h3>KI-gestützte Einordnung zum früheren Inserat</h3>
+              {model.map(line=><p key={line}>{line}</p>)}
+            </div>}
+            <ListingSectorContext category={item.category} summary={ownerAnalysis?.summary} checks={ownerAnalysis?.transferPoints}/>
+          </section>
+          <ListingMarketContext item={item} charts={market}/>
           {transferHeading&&<section className="fd-listing-section" id="uebergabe">
             <h2>{transfer.length?"Was wird übergeben?":"Vor der Übergabe prüfen"}</h2>
             {!!transfer.length&&<ul className="fd-listing-points">{transfer.map(point=><li key={point}>{point}</li>)}</ul>}

@@ -1,12 +1,14 @@
 import Link from "next/link";
 import { ArrowDownRight, ArrowRight, Building2, MapPin, Search, UsersRound } from "lucide-react";
-import { budget, filters, listBusinesses, listSuccessors, money, pageSize, regions, roles, searchHref, sectors, successorBudgetLabel, successorTitle,
+import { budget, filters, first, listBusinesses, listSuccessors, money, pageSize, regions, roles, searchHref, sectors, successorBudgetLabel, successorTitle,
   type Business, type Filters, type Query, type Successor } from "@/lib/firmadeal-catalog";
 import { listingPhotos } from "@/lib/firmadeal-photos";
 import { ListingCatalogueMarker } from "./ListingDetailActions";
 import { BusinessPhoto } from "./BusinessPhoto";
 import { SaveSearch, CompareBusinesses } from "./MarketActions";
-import { buyerExamplesPath } from "@/data/firmadeal/buyer-examples";
+import { filterBuyerExamples } from "@/data/firmadeal/buyer-examples";
+import { optionalInt } from "@/lib/firmadeal-input";
+import { BuyerExampleCard } from "./BuyerExamples";
 import "./browse-shell.css";
 
 export function BusinessCard({ item, tile=false }: {item: Business;tile?:boolean}) {
@@ -78,67 +80,77 @@ export function SearchFields({mode,f,compact=false,action,catalogue=false}: {mod
   </form>;
 }
 
-export async function Market({mode, query, archive=false}: {mode: "successors" | "businesses"; query: Query; archive?:boolean}) {
+export async function Market({mode, query}: {mode: "successors" | "businesses"; query: Query}) {
   const isSuccessor = mode === "successors";
-  const path = isSuccessor ? "/kaufgesuche" : archive ? "/listings/archiv" : "/listings";
+  const path = isSuccessor ? "/kaufgesuche" : "/listings";
   const f = filters(query);
-  if (!isSuccessor) f.aktuell = archive ? "" : f.aktuell;
-  const result = await (isSuccessor ? listSuccessors(f) : listBusinesses(f,pageSize,archive));
-  const alternatives = await Promise.all(!result.count && !result.error
-    ? (["q","role","sector","region","max"] as const).filter((k) => Boolean(f[k])).map(async (key) => {
-        const relaxed = { ...f, [key]: key === "max" ? null : "", page: 1 };
-        const { count } = await (isSuccessor ? listSuccessors(relaxed, 1) : listBusinesses(relaxed,1,archive));
-        return { key, count, href: searchHref(path, relaxed) };
-      }) : []);
-  const alternative = alternatives.find((entry) => entry.count);
-  const label = { q: "Suchbegriff", role: "Übernahmeart", sector: "Branche", region: "Region", max: "Preisgrenze" };
-  const pageCount = Math.ceil(result.count / pageSize);
+  const archivePage = optionalInt(first(query.archivseite), 100_000) ?? 1;
+  const [results, archive] = await Promise.all([
+    isSuccessor ? listSuccessors(f) : listBusinesses(f),
+    isSuccessor ? null : listBusinesses({...f,page:archivePage},pageSize,true),
+  ]);
+  const examples = isSuccessor ? filterBuyerExamples(f) : [];
+  const sharedFilters = {sector:f.sector,region:f.region};
+  const pageCount = Math.ceil(results.count / pageSize);
+  const archivePageCount = archive ? Math.ceil(archive.count / pageSize) : 0;
+  const active = { ...f, page: 1 };
+  const archiveHref = (page:number) => searchHref(path,page > 1 ? {...f,archivseite:page} : f) + "#fruehere-inserate";
 
   return <div className="fd-page fd-browse-shell">
-    {!isSuccessor && <ListingCatalogueMarker href={searchHref(path,f)}/>}
+    {!isSuccessor && <ListingCatalogueMarker href={searchHref(path,archivePage > 1 ? {...f,archivseite:archivePage} : f)}/>}
     <div className="fd-browse-band">
       <header className="fd-wrap fd-page-head">
-        <h1>{isSuccessor ? "Kaufgesuche" : archive ? "Frühere Inserate" : "Unternehmen zur Übernahme"}</h1>
-        <p>{isSuccessor ? "Sehen Sie, welche Betriebe Nachfolger und Investoren suchen." : archive
-          ? "Originale Inserate aus dem Firmadeal-Archiv. Verfügbarkeit und Preise sind historisch."
-          : "Finden Sie einen Betrieb nach Branche, Region und Kaufpreis."}</p>
+        <h1>Marktplatz für Unternehmensnachfolge</h1>
+        <p>{isSuccessor ? "Finden Sie Menschen, die einen Betrieb übernehmen oder sich beteiligen möchten."
+          : "Finden Sie Unternehmen zur Übernahme nach Branche, Region und Kaufpreis."}</p>
         <nav className="fd-tabs" aria-label="Marktplatz">
-          <Link aria-current={!isSuccessor && !archive ? "page" : undefined} href="/listings?aktuell=1">Aktuelle Angebote</Link>
-          <Link aria-current={archive ? "page" : undefined} href="/listings/archiv">Frühere Inserate</Link>
-          <Link aria-current={isSuccessor ? "page" : undefined} href="/kaufgesuche">Kaufgesuche</Link>
-          {isSuccessor && <Link href={buyerExamplesPath}>Beispiel-Kaufgesuche</Link>}
+          <Link aria-current={!isSuccessor ? "page" : undefined} href={searchHref("/listings",sharedFilters)}>Unternehmen</Link>
+          <Link aria-current={isSuccessor ? "page" : undefined} href={searchHref("/kaufgesuche",sharedFilters)}>Kaufgesuche</Link>
         </nav>
       </header>
     </div>
     <div className="fd-wrap fd-browse-results">
       <SearchFields mode={mode} f={f} action={path} catalogue/>
-      <section>
-        <div className="fd-result-head"><h2>{result.error ? "Suchergebnisse" : `${result.count.toLocaleString("de-DE")} ${isSuccessor ? (result.count === 1 ? "Kaufgesuch" : "Kaufgesuche") : archive ? "frühere Inserate" : "Unternehmen"}`}</h2>
-          {!isSuccessor && !archive && <SaveSearch href={searchHref(path, {...f, page: 1})}/>}</div>
-        <div className="fd-active-filters">{(["q","role","sector","region","max"] as const).filter((k) => Boolean(f[k])).map((key) =>
-          <Link className="fd-tag" key={key} href={searchHref(path, { ...f, [key]: key === "max" ? null : "", page: 1 })}>
-            {key === "role" && f.role ? roles[f.role as keyof typeof roles] : f[key]} <span aria-label="entfernen">×</span>
+      <section aria-labelledby="market-current">
+        <div className="fd-result-head"><h2 id="market-current">{isSuccessor ? "Aktuelle Kaufgesuche" : "Aktuelle Angebote"}</h2>
+          {isSuccessor ? <Link className="fd-text-link" href="/kaeufer">Kaufgesuch erstellen <ArrowRight size={16} aria-hidden="true"/></Link>
+            : <SaveSearch href={searchHref(path,{...active,aktuell:"1"})}/>}</div>
+        <div className="fd-active-filters">{(["q","role","sector","region","max"] as const).filter(key=>Boolean(f[key])).map(key=>
+          <Link className="fd-tag" key={key} href={searchHref(path,{...active,[key]:key==="max" ? null : ""})}>
+            {key==="role" && f.role ? roles[f.role as keyof typeof roles] : f[key]} <span aria-label="entfernen">×</span>
           </Link>)}
           {(f.q || f.role || f.sector || f.region || f.max || f.sort) &&
-            <Link className="fd-text-link fd-browse-clear" href={searchHref(path,{aktuell:f.aktuell})}>Filter zurücksetzen</Link>}
+            <Link className="fd-text-link fd-browse-clear" href={path}>Filter zurücksetzen</Link>}
         </div>
-        {result.error ? <div className="fd-card fd-empty" role="status"><h3>Die Suche ist vorübergehend nicht verfügbar.</h3>
-          <p>Bitte laden Sie die Seite erneut.</p></div>
-          : !result.rows.length ? <div className="fd-card fd-empty"><Search size={26}/>
-            <h3>{f.page > 1 ? "Diese Ergebnisseite ist leer" : "Aktuell keine passenden Treffer"}</h3>
-            {!isSuccessor && !archive && <Link className="fd-text-link" href={searchHref("/listings/archiv",{...f,aktuell:"",page:1})}>Frühere Inserate ansehen <ArrowRight size={16}/></Link>}
-            {alternative && <Link className="fd-text-link" href={alternative.href}>{label[alternative.key]} entfernen · {alternative.count} Treffer <ArrowRight size={16}/></Link>}
-            <Link className="fd-text-link" href={isSuccessor ? "/sell" : "/kaeufer"}>{isSuccessor ? "Kostenlosen Entwurf beginnen" : "Kostenloses Kaufgesuch anlegen"} <ArrowRight size={16}/></Link>
-          </div> : <div className={isSuccessor ? "fd-results fd-browse-buyers" : archive ? "fd-archive-results" : "fd-browse-compare"}>{isSuccessor
-            ? (result.rows as Successor[]).map((item) => <SuccessorCard key={item.id} item={item}/>)
-            : archive ? (result.rows as Business[]).map(item=><BusinessCard key={item.id} item={item} tile/>)
-            : <CompareBusinesses rows={result.rows as Business[]}>{(result.rows as Business[]).map((item) => <BusinessCard key={item.id} item={item} tile/>)}</CompareBusinesses>}</div>}
-        {pageCount > 1 && <nav className="fd-pagination" aria-label="Ergebnisseiten">
-          {f.page > 1 && <Link href={searchHref(path,{...f,page:f.page-1})}>Zurück</Link>}
-          <span>Seite {f.page} von {pageCount}</span>
-          {f.page < pageCount && <Link href={searchHref(path,{...f,page:f.page+1})}>Weiter</Link>}
-        </nav>}
+        {results.error ? <p className="fd-market-notice" role="status">Die Suche ist vorübergehend nicht verfügbar.</p>
+          : !results.rows.length ? <p className="fd-market-notice">{isSuccessor ? "Keine aktuellen Kaufgesuche für diese Auswahl." : "Keine aktuellen Angebote für diese Auswahl."}</p>
+          : isSuccessor ? <div className="fd-results fd-browse-buyers">{(results.rows as Successor[]).map(item=><SuccessorCard key={item.id} item={item}/>)}</div>
+            : <div className="fd-browse-compare"><CompareBusinesses rows={results.rows as Business[]}>
+              {(results.rows as Business[]).map(item=><BusinessCard key={item.id} item={item} tile/>)}
+            </CompareBusinesses></div>}
+        {pageCount > 1 && <Pagination current={f.page} pages={pageCount} href={page=>searchHref(path,{...f,page})}/>}
       </section>
+      {archive && <section className="fd-market-secondary" id="fruehere-inserate" aria-labelledby="market-archive">
+        <header><h2 id="market-archive">Frühere Inserate</h2>
+          <p>Originale Inserate aus dem Archiv. Die heutige Verfügbarkeit ist unbestätigt.</p></header>
+        {archive.error ? <p className="fd-market-notice" role="status">Das Archiv ist vorübergehend nicht verfügbar.</p>
+          : archive.rows.length ? <div className="fd-archive-results">{archive.rows.map(item=><BusinessCard key={item.id} item={item} tile/>)}</div>
+          : <p className="fd-market-notice">Keine früheren Inserate für diese Auswahl.</p>}
+        {archivePageCount > 1 && <Pagination current={archivePage} pages={archivePageCount} href={archiveHref} label="Archivseiten"/>}
+      </section>}
+      {isSuccessor && examples.length > 0 && <section className="fd-market-secondary" id="beispiele" aria-labelledby="market-examples">
+        <header><h2 id="market-examples">Beispiel-Kaufgesuche</h2>
+          <p>Fiktive Profile, die zeigen, wie ein Kaufgesuch aufgebaut ist.</p></header>
+        <div className="fd-results fd-browse-buyers">{examples.map(item=><BuyerExampleCard key={item.id} item={item}/>)}</div>
+      </section>}
     </div>
   </div>;
+}
+
+function Pagination({current,pages,href,label="Ergebnisseiten"}: {current:number;pages:number;href:(page:number)=>string;label?:string}) {
+  return <nav className="fd-pagination" aria-label={label}>
+    {current > 1 && <Link href={href(current-1)}>Zurück</Link>}
+    <span>Seite {current} von {pages}</span>
+    {current < pages && <Link href={href(current+1)}>Weiter</Link>}
+  </nav>;
 }

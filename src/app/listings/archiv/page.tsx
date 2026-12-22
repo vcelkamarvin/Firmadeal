@@ -1,15 +1,7 @@
-import type { Metadata } from "next";
-import { Market } from "@/components/firmadeal/Market";
-import type { Query } from "@/lib/firmadeal-catalog";
-
-export const dynamic = "force-dynamic";
-export const metadata:Metadata = {
-  title:"Frühere Unternehmensinserate",
-  description:"Originale Angebote aus dem Firmadeal-Archiv nach Branche und Region ansehen.",
-  alternates:{canonical:"/listings/archiv"},
-  robots:{index:false,follow:true},
-};
+import { permanentRedirect } from "next/navigation";
+import { filters, searchHref, type Query } from "@/lib/firmadeal-catalog";
 
 export default async function Page({searchParams}: {searchParams:Promise<Query>}) {
-  return <Market mode="businesses" archive query={await searchParams}/>;
+  const {page, ...rest} = filters(await searchParams);
+  permanentRedirect(searchHref("/listings", {...rest,aktuell:"",archivseite:page>1 ? page : undefined}) + "#fruehere-inserate");
 }

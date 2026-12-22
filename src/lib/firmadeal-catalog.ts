@@ -27,7 +27,7 @@ export type Business = {
   id: string; title: string; description: string | null; category: string; region: string | null;
   country: string; type_of_operation: string | null; asking_price: number | null;
   employees_range: string | null; revenue_range: string | null; updated_at: string; images: string[] | null; archived?:boolean;
-  analysis_sections?: string[];
+  analysis_sections?: string[]; asking_price_note?:string|null; operating_summary?:string|null;
 };
 export type Successor = {
   id: string; role: keyof typeof roles; sector: string; region: string; profession: string;
@@ -100,8 +100,9 @@ export async function getBusiness(id: string, includeArchive=false): Promise<Bus
   if (!db) return null;
   const { data } = await db.from("firmadeal_public_listings").select(businesses).eq("id", id).maybeSingle();
   if (data) {
-    const analysis = await db.from("firmadeal_public_analysis_sections").select("analysis_sections").eq("id", id).maybeSingle();
-    return { ...data, analysis_sections: analysis.data?.analysis_sections } as Business;
+    const analysis = await db.from("firmadeal_public_analysis_sections").select("*").eq("id", id).maybeSingle();
+    return { ...data, analysis_sections: analysis.data?.analysis_sections,
+      asking_price_note: analysis.data?.asking_price_note, operating_summary: analysis.data?.operating_summary } as Business;
   }
   if (!includeArchive) return null;
   const {data:archive} = await db.from("firmadeal_public_listing_archive").select(businesses).eq("id",id).maybeSingle();
@@ -113,7 +114,7 @@ export async function getSuccessor(id: string) {
   return (data as Successor | null) ?? null;
 }
 
-export function searchHref(path: string, f: Partial<Filters>) {
+export function searchHref(path: string, f: Partial<Filters> & {archivseite?:number}) {
   const query = new URLSearchParams();
   for (const [k,v] of Object.entries(f)) if (v && !(k === "page" && v === 1)) query.set(k, String(v));
   return query.size ? `${path}?${query}` : path;

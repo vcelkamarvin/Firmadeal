@@ -2,24 +2,9 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { ChevronDown, Heart, Menu, X } from "lucide-react";
+import { ChevronDown, Menu, X } from "lucide-react";
 import { useEffect, useRef } from "react";
 import "./site-navigation.css";
-
-const market = [
-  ["/listings", "Alle Angebote"],
-  ["/listings?aktuell=1", "Aktuelle Angebote"],
-  ["/listings/archiv", "Frühere Inserate"],
-  ["/kaeufer", "Suchprofil erstellen"],
-] as const;
-
-const marketGroups = [
-  { title: "Angebote", links: market },
-  { title: "Branchen", links: ["Handwerk", "Produktion", "Gastronomie", "Einzelhandel"].map(sector =>
-    ["/listings?" + new URLSearchParams({sector}), sector] as const) },
-  { title: "Regionen", links: ["Bayern", "Nordrhein-Westfalen", "Baden-Württemberg", "Berlin"].map(region =>
-    ["/listings?" + new URLSearchParams({region}), region] as const) },
-];
 
 const knowledge = [
   ["/nachfolge-ratgeber", "Ratgeber"],
@@ -81,37 +66,25 @@ export default function Header() {
 
   const on = (route: string) => pathname === route || pathname.startsWith(route + "/");
   const current = (route: string) => pathname === route ? "page" : on(route) ? "location" : undefined;
-  const inMarket = on("/listings");
-  const inKnowledge = ["/blog","/nachfolge-ratgeber","/nachfolge-atlas","/berater"].some(on);
+  const inKnowledge = ["/blog","/nachfolge-ratgeber","/nachfolge-atlas","/berater","/konto","/login"].some(on);
 
   return <header ref={header} className="fd-header">
     <a className="fd-skip-link" href="#hauptinhalt" onClick={closeMenus}>Zum Inhalt springen</a>
     <div className="fd-wrap fd-header-inner">
       <Link href="/" className="fd-brand" aria-label="Firmadeal Startseite" onClick={closeMenus}>Firmadeal</Link>
       <nav className="fd-site-nav" aria-label="Hauptnavigation">
-        {/* Native disclosures can be opened before React hydrates. */}
-        <details className="fd-site-disclosure" name="firmadeal-navigation" suppressHydrationWarning>
-          <summary className={inMarket ? "fd-site-current" : undefined}>Unternehmen kaufen <ChevronDown size={14} aria-hidden="true"/></summary>
-          <div className="fd-site-panel fd-site-panel-market">
-            {marketGroups.map(({title,links}) => <section key={title}>
-              <p>{title}</p>
-              <Links items={links} pathname={pathname} onNavigate={closeMenus}/>
-            </section>)}
-          </div>
-        </details>
+        <Link href="/listings" aria-current={current("/listings")} onClick={closeMenus}>Unternehmen</Link>
         <Link href="/kaufgesuche" aria-current={current("/kaufgesuche")} onClick={closeMenus}>Kaufgesuche</Link>
         <Link href="/unternehmenswert" aria-current={current("/unternehmenswert")} onClick={closeMenus}>Unternehmenswert</Link>
         <Link href="/unternehmen-verkaufen" aria-current={current("/unternehmen-verkaufen")} onClick={closeMenus}>Ablauf</Link>
         <details className="fd-site-disclosure fd-site-disclosure-knowledge" name="firmadeal-navigation" suppressHydrationWarning>
-          <summary className={inKnowledge ? "fd-site-current" : undefined}>Wissen <ChevronDown size={14} aria-hidden="true"/></summary>
+          <summary className={inKnowledge ? "fd-site-current" : undefined}>Mehr <ChevronDown size={14} aria-hidden="true"/></summary>
           <div className="fd-site-panel">
-            <Links items={knowledge} pathname={pathname} onNavigate={closeMenus}/>
+            <Links items={[...knowledge,["/konto","Mein Konto"]]} pathname={pathname} onNavigate={closeMenus}/>
           </div>
         </details>
       </nav>
       <div className="fd-site-actions">
-        <Link href="/konto?bereich=merkliste" className="fd-site-icon" aria-label="Merkliste" onClick={closeMenus}><Heart size={20} aria-hidden="true"/></Link>
-        <Link href="/konto" className="fd-site-account" onClick={closeMenus}>Mein Konto</Link>
         <Link href="/sell" className="fd-site-sell" onClick={closeMenus}>Unternehmen anbieten</Link>
         <details className="fd-site-mobile" name="firmadeal-navigation" suppressHydrationWarning>
           <summary className="fd-site-icon" aria-label="Menü">

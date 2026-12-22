@@ -191,3 +191,14 @@ body:has(.fd-listing-page) .fd-header-inner { min-height: 64px; }
 }
 
 .fd-listing-page .fd-button {border-radius:10px;}
+
+.fd-listing-body > .fd-listing-anchors {padding:0 0 15px;border-bottom:1px solid var(--fd-rule);margin-bottom:2px;}
+.fd-listing-anchors a {background:#edf3ef;color:var(--fd-forest);}
+.fd-listing-anchors a:hover {background:#dfebe2;}
+.fd-listing-context-card {padding:clamp(13px,2.4vw,20px);background:#f5f8f6;border:1px solid #dfe9e1;border-radius:11px;margin-top:12px;}
+.fd-listing-context-card p + p {margin-top:7px;}
+.fd-listing-context-card > .fd-listing-text-link {margin-top:7px;}
+.fd-listing-context-facts {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;padding-block:12px;}
+.fd-listing-context-facts dt {font-size:13px;color:var(--fd-muted);}
+.fd-listing-context-facts dd {font-size:clamp(19px,2.1vw,25px);color:var(--fd-forest);font-weight:690;font-variant-numeric:tabular-nums;}
+.fd-listing-regional .fd-listing-charts {margin-top:13px;}

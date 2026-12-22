@@ -1,11 +1,10 @@
 import type { MetadataRoute } from "next";
 import { guideEditedOn, guides } from "@/data/firmadeal/guides";
 import { blogLastModified } from "@/lib/firmadeal-blog";
-import { filters, listBusinesses } from "@/lib/firmadeal-catalog";
 import { publicDatabase } from "@/lib/firmadeal-db";
 import { canIndexSite, siteOrigin, validSeoDate } from "@/lib/firmadeal-seo";
 
-const pages = ["","/kaeufer","/kaufgesuche","/unternehmen-verkaufen","/unternehmenswert",
+const pages = ["","/listings","/kaeufer","/kaufgesuche","/unternehmen-verkaufen","/unternehmenswert",
   "/unternehmenswert/szenario","/nachfolge-atlas","/nachfolge-ratgeber","/berater","/pricing","/blog","/impressum","/datenschutz","/agb"];
 
 export const dynamic = "force-dynamic";
@@ -20,7 +19,6 @@ export default async function sitemap():Promise<MetadataRoute.Sitemap> {
     {key:"listings",prefix:"/listings/"},
     {key:"blog",prefix:"/blog/"},
   ];
-  const currentOffers = listBusinesses(filters({}),1);
   const [listings,articles] = await Promise.all(tables.map(async ({key,prefix}) => {
     const result:MetadataRoute.Sitemap = [];
     for (let start=0;;start+=500) {
@@ -40,7 +38,5 @@ export default async function sitemap():Promise<MetadataRoute.Sitemap> {
     }
     return result;
   }));
-  const current = await currentOffers;
-  if (!current.error && current.count > 0) entries.push({url:`${siteOrigin}/listings`});
   return entries.concat(listings,articles);
 }
