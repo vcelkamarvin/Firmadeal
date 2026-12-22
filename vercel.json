@@ -38,5 +38,11 @@
         }
       ]
     }
-  ]
+  ],
+  "git": {
+    "deploymentEnabled": {
+      "blog-reports": false,
+      "fix/daily-blog": false
+    }
+  }
 }

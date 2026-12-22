@@ -34,7 +34,7 @@ jobs:
   generate:
     runs-on: ubuntu-latest
     permissions:
-      contents: write          # allows the job to commit + push articles
+      contents: read          # allows the job to commit + push articles
     steps:
       - name: Checkout repo
         uses: actions/checkout@v4
@@ -46,39 +46,10 @@ jobs:
         with:
           node-version: "22"
 
-      - name: Install deps
-        run: npm install @anthropic-ai/sdk @supabase/supabase-js googleapis
-
-      - name: Generate + gate articles
-        id: gen
+      - run: npm ci --no-fund --no-audit
+      - run: node scripts/blog-preflight.mjs
         env:
           ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
           SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
           SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
-          ARTICLE_COUNT: ${{ github.event.inputs.count || '1' }}
-          FORCE_RUN: ${{ github.event.inputs.force || 'false' }}
-          PUBLISH_STATE: live
-          MODEL: claude-sonnet-4-6
-        run: node scripts/generate-articles.mjs
-
-      - name: Commit + push published articles
-        if: steps.gen.outputs.published == 'true'
-        run: |
-          git config user.name  "firmadeal-content-bot"
-          git config user.email "content-bot@users.noreply.github.com"
-          git add -A
-          git commit -m "content: ${{ steps.gen.outputs.slugs }} [auto]"
-          git push
-
-      - name: Wait for Vercel deploy
-        if: steps.gen.outputs.published == 'true'
-        run: sleep 120     # give Vercel time to build the new pages before pinging Google
-
-      - name: Submit sitemap + new URLs to Google Search Console
-        if: steps.gen.outputs.published == 'true'
-        env:
           GOOGLE_SERVICE_ACCOUNT_JSON: ${{ secrets.GOOGLE_SERVICE_ACCOUNT_JSON }}
-          GSC_SITE_URL: "sc-domain:firmadeal.de"
-          SITE_ORIGIN: "https://www.firmadeal.de"
-          NEW_URLS: ${{ steps.gen.outputs.urls }}
-        run: node scripts/gsc-submit.mjs
