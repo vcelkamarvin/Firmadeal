@@ -1,9 +1,9 @@
-import Anthropic from "@anthropic-ai/sdk";
+import { ask, model } from "./blog-model.mjs";
 import { createClient } from "@supabase/supabase-js";
 import { google } from "googleapis";
 
 const env = process.env;
-const model = env.MODEL || "claude-sonnet-4-6";
+
 const checks = {
   async database() {
     const db = createClient(env.SUPABASE_URL, env.SUPABASE_SERVICE_ROLE_KEY);
@@ -12,9 +12,8 @@ const checks = {
     return count + " published";
   },
   async model() {
-    const client = new Anthropic({maxRetries: 0});
-    const result = await client.messages.create({model,max_tokens: 4,messages:[{role:"user",content:"Say OK"}]});
-    return result.model;
+    if (!(await ask('Gib {"ok":true} zurück.',500))?.ok) throw new Error();
+    return model;
   },
   async searchConsole() {
     const auth = new google.auth.GoogleAuth({credentials: JSON.parse(env.GOOGLE_SERVICE_ACCOUNT_JSON),scopes:["https://www.googleapis.com/auth/webmasters"]});
@@ -27,7 +26,7 @@ for (const [name,check] of Object.entries(checks)) {
     console.log(name, await check());
   } catch (e) {
     const status = Number(e.status || e.response?.status) || "configuration";
-    console.log(name, status, /credit balance/i.test(e.message) ? "insufficient_balance" : "unavailable");
+    console.log(name, status, /^model_[a-z0-9_]+$/.test(e.message) ? e.message : "unavailable");
     if (name !== "searchConsole") process.exitCode = 1;
   }
 }
