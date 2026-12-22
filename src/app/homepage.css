@@ -104,8 +104,7 @@
 .fd-home-search summary span:last-child { display:none; }
 .fd-home-search[open] summary { position:absolute; top:0; right:0; }
 .fd-home-categories a:focus-visible { outline-offset:-3px; }
-.fd-home-categories a:hover,.fd-home-search summary:hover,.fd-home-search summary span:last-child { display:none; }
-.fd-home-search[open] summary {
+.fd-home-categories a:hover, .fd-home-search summary:hover, .fd-home-search[open] summary {
   border-color:var(--fd-forest); background:#eef5f1; color:var(--fd-forest);
 }
 .fd-home-search summary::-webkit-details-marker { display:none; }
