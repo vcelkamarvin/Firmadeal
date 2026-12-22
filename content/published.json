@@ -86,5 +86,203 @@
     "author": "Albert Laurin",
     "date": "2026-07-22T07:44:46.006Z",
     "score": 6
+  },
+  {
+    "slug": "gmbh-verkaufen-share-deal-asset-deal",
+    "title": "GmbH verkaufen: Share Deal oder Asset Deal – was ist besser?",
+    "date": "2026-06-26T10:14:56.642017+00:00",
+    "topic_id": null,
+    "branche": "Pflegedienst",
+    "intent": "verkaufen",
+    "score": null
+  },
+  {
+    "slug": "kfz-werkstatt-verkaufen-bewertung-ablauf-steuer",
+    "title": "Kfz-Werkstatt verkaufen ohne Makler – Bewertung, Ablauf & Steuer",
+    "date": "2026-06-30T11:55:13.443579+00:00",
+    "topic_id": null,
+    "branche": "Pflegedienst",
+    "intent": "verkaufen",
+    "score": null
+  },
+  {
+    "slug": "handwerksbetrieb-verkaufen-ohne-nachfolger",
+    "title": "Handwerksbetrieb verkaufen ohne Nachfolger – Bewertung, Ablauf & Steuer",
+    "date": "2026-07-02T07:29:06.014545+00:00",
+    "topic_id": null,
+    "branche": "Pflegedienst",
+    "intent": "verkaufen",
+    "score": null
+  },
+  {
+    "slug": "restaurant-verkaufen-gastronomie-bewertung-ablauf",
+    "title": "Restaurant verkaufen: Gastronomiebetrieb bewerten & übergeben",
+    "date": "2026-07-04T07:21:37.141531+00:00",
+    "topic_id": null,
+    "branche": "Pflegedienst",
+    "intent": "verkaufen",
+    "score": null
+  },
+  {
+    "slug": "online-shop-verkaufen-ecommerce-bewertung",
+    "title": "Online-Shop verkaufen: E-Commerce bewerten & übertragen",
+    "date": "2026-07-05T14:54:10.132582+00:00",
+    "topic_id": null,
+    "branche": "Pflegedienst",
+    "intent": "verkaufen",
+    "score": null
+  },
+  {
+    "slug": "friseursalon-verkaufen-bewertung-ablauf",
+    "title": "Friseursalon verkaufen: Bewertung, Ablauf & Steuer",
+    "date": "2026-07-07T09:25:32.477699+00:00",
+    "topic_id": null,
+    "branche": "Pflegedienst",
+    "intent": "verkaufen",
+    "score": null
+  },
+  {
+    "slug": "fitnessstudio-verkaufen-bewertung-ablauf",
+    "title": "Fitnessstudio verkaufen: Bewertung, Ablauf & Steuer",
+    "date": "2026-07-08T15:24:04.960878+00:00",
+    "topic_id": null,
+    "branche": "Pflegedienst",
+    "intent": "verkaufen",
+    "score": null
+  },
+  {
+    "slug": "gebaeudereinigung-verkaufen-bewertung-ablauf",
+    "title": "Gebäudereinigung verkaufen: Bewertung, Ablauf & Steuer",
+    "date": "2026-07-11T07:10:00+00:00",
+    "topic_id": null,
+    "branche": "Pflegedienst",
+    "intent": "verkaufen",
+    "score": null
+  },
+  {
+    "slug": "hotel-verkaufen-bewertung-ablauf",
+    "title": "Hotel verkaufen: Bewertung, Ablauf & Steuer",
+    "date": "2026-07-12T07:30:00+00:00",
+    "topic_id": null,
+    "branche": "Pflegedienst",
+    "intent": "verkaufen",
+    "score": null
+  },
+  {
+    "slug": "it-dienstleister-verkaufen-bewertung-ablauf",
+    "title": "IT-Dienstleister verkaufen: Softwarehaus bewerten & übertragen",
+    "date": "2026-07-13T07:30:00+00:00",
+    "topic_id": null,
+    "branche": "Pflegedienst",
+    "intent": "verkaufen",
+    "score": null
+  },
+  {
+    "slug": "apotheke-verkaufen-bewertung-ablauf",
+    "title": "Apotheke verkaufen: Bewertung, Ablauf & Steuer",
+    "date": "2026-07-14T07:50:57.539673+00:00",
+    "topic_id": null,
+    "branche": "Pflegedienst",
+    "intent": "verkaufen",
+    "score": null
+  },
+  {
+    "slug": "spedition-verkaufen-bewertung-ablauf",
+    "title": "Spedition verkaufen: Bewertung, Ablauf & Steuer",
+    "date": "2026-07-15T07:30:00+00:00",
+    "topic_id": null,
+    "branche": "Pflegedienst",
+    "intent": "verkaufen",
+    "score": null
+  },
+  {
+    "slug": "steuern-beim-unternehmensverkauf",
+    "title": "Steuern beim Unternehmensverkauf: Asset Deal, Share Deal & Freibetrag",
+    "date": "2026-07-16T07:30:00+00:00",
+    "topic_id": null,
+    "branche": "Pflegedienst",
+    "intent": "verkaufen",
+    "score": null
+  },
+  {
+    "slug": "kalkulatorischer-unternehmerlohn-bewertung",
+    "title": "Kalkulatorischer Unternehmerlohn: Warum Käufer Ihren Gewinn kürzen",
+    "date": "2026-07-16T12:30:00+00:00",
+    "topic_id": null,
+    "branche": "Pflegedienst",
+    "intent": "verkaufen",
+    "score": null
+  },
+  {
+    "slug": "earn-out-unternehmensverkauf-struktur-risiken",
+    "title": "Earn-out beim Unternehmensverkauf: Struktur, Risiken & Steuerfalle",
+    "date": "2026-07-17T07:30:00+00:00",
+    "topic_id": null,
+    "branche": "Pflegedienst",
+    "intent": "verkaufen",
+    "score": null
+  },
+  {
+    "slug": "betriebsuebergang-613a-bgb-pflichten-verkaeufer",
+    "title": "Betriebsübergang nach § 613a BGB: Was Verkäufer wissen müssen",
+    "date": "2026-07-17T12:30:00+00:00",
+    "topic_id": null,
+    "branche": "Pflegedienst",
+    "intent": "verkaufen",
+    "score": null
+  },
+  {
+    "slug": "loi-nda-unternehmensverkauf-absichtserklaerung",
+    "title": "LOI und NDA beim Unternehmensverkauf: Was Sie vor dem Deal unterschreiben",
+    "date": "2026-07-18T07:30:00+00:00",
+    "topic_id": null,
+    "branche": "Pflegedienst",
+    "intent": "verkaufen",
+    "score": null
+  },
+  {
+    "slug": "wettbewerbsverbot-unternehmensverkauf-verkaeufer",
+    "title": "Wettbewerbsverbot beim Unternehmensverkauf: Wie lange dürfen Sie nicht?",
+    "date": "2026-07-18T12:30:00+00:00",
+    "topic_id": null,
+    "branche": "Pflegedienst",
+    "intent": "verkaufen",
+    "score": null
+  },
+  {
+    "slug": "kaufpreis-absichern-escrow-einbehalt-wi-versicherung",
+    "title": "Kaufpreis absichern: Escrow, Einbehalt und W&I-Versicherung",
+    "date": "2026-07-19T13:30:00+00:00",
+    "topic_id": null,
+    "branche": "Pflegedienst",
+    "intent": "verkaufen",
+    "score": null
+  },
+  {
+    "slug": "fahrschule-verkaufen",
+    "title": "Fahrschule verkaufen: Erlaubnis, Fuhrpark und Kaufpreis",
+    "date": "2026-12-18T22:36:20.318933+00:00",
+    "topic_id": null,
+    "branche": "Pflegedienst",
+    "intent": "verkaufen",
+    "score": null
+  },
+  {
+    "slug": "malerbetrieb-verkaufen-stammkunden-team-uebergabe",
+    "title": "Malerbetrieb verkaufen: Stammkunden, Team und Baustellen übergeben",
+    "date": "2026-12-19T12:38:36.598704+00:00",
+    "topic_id": null,
+    "branche": "Pflegedienst",
+    "intent": "verkaufen",
+    "score": null
+  },
+  {
+    "slug": "einmaleffekte-firmenverkauf-maschinenbau",
+    "title": "Welche Einmaleffekte vor dem Firmenverkauf im Maschinenbau aus dem Gewinn herausrechnen?",
+    "date": "2026-12-22T12:36:02.2021+00:00",
+    "topic_id": "998d0326091b0aebaf65",
+    "branche": "Maschinenbau",
+    "intent": "bewerten",
+    "score": 7
   }
 ]

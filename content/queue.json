@@ -5,7 +5,8 @@
     "region": "Deutschland",
     "intent": "verkaufen",
     "score": 88,
-    "published": true
+    "published": true,
+    "id": "e807b35190203223e4aa"
   },
   {
     "title": "Arztpraxis mit Kassensitz verkaufen — was ist sie wert?",
@@ -13,7 +14,8 @@
     "region": "Deutschland",
     "intent": "bewerten",
     "score": 90,
-    "published": true
+    "published": true,
+    "id": "1e1bf8dfc88c79fcfd2e"
   },
   {
     "title": "Bäckerei mit Café verkaufen in Bayern — Steuer & Nachfolge",
@@ -21,7 +23,8 @@
     "region": "Bayern",
     "intent": "nachfolge",
     "score": 84,
-    "published": true
+    "published": true,
+    "id": "30e352fbd35a4508d627"
   },
   {
     "title": "Steuerkanzlei verkaufen — Mandantenstamm richtig bewerten",
@@ -29,7 +32,8 @@
     "region": "Deutschland",
     "intent": "bewerten",
     "score": 86,
-    "published": true
+    "published": true,
+    "id": "d04e7fee20b34b3f20ee"
   },
   {
     "title": "KFZ-Werkstatt mit Immobilie verkaufen — Asset oder Share Deal?",
@@ -37,7 +41,8 @@
     "region": "Deutschland",
     "intent": "ablauf",
     "score": 83,
-    "published": false
+    "published": false,
+    "id": "378759dec9da50229566"
   },
   {
     "title": "Physiotherapie-Praxis verkaufen — Nachfolge ohne Makler",
@@ -45,7 +50,8 @@
     "region": "Deutschland",
     "intent": "verkaufen",
     "score": 81,
-    "published": true
+    "published": true,
+    "id": "19570cc6c1d184f18036"
   },
   {
     "title": "Online-Shop verkaufen — Bewertung nach Umsatz und Marge",
@@ -53,7 +59,8 @@
     "region": "Deutschland",
     "intent": "bewerten",
     "score": 80,
-    "published": true
+    "published": true,
+    "id": "dd19209526e236ccc822"
   },
   {
     "title": "Friseursalon verkaufen in NRW — was zahlen Käufer?",
@@ -61,7 +68,8 @@
     "region": "NRW",
     "intent": "bewerten",
     "score": 78,
-    "published": true
+    "published": true,
+    "id": "3f0cd14507950d489836"
   },
   {
     "title": "Zahnarztpraxis: Nachfolger finden und Praxiswert sichern",
@@ -69,7 +77,8 @@
     "region": "Deutschland",
     "intent": "nachfolge",
     "score": 91,
-    "published": true
+    "published": true,
+    "id": "93d0a6250cb97215536d"
   },
   {
     "title": "Autohaus bewerten: Herstellerbindung als Werttreiber",
@@ -77,7 +86,8 @@
     "region": "Deutschland",
     "intent": "bewerten",
     "score": 87,
-    "published": true
+    "published": true,
+    "id": "248b1e2c5c0a1d80cbf9"
   },
   {
     "title": "Elektrobetrieb übergeben: Meisterpflicht und Auftragsbestand",
@@ -85,7 +95,8 @@
     "region": "Deutschland",
     "intent": "ablauf",
     "score": 86,
-    "published": true
+    "published": true,
+    "id": "e5a8313d0a1adb36d82f"
   },
   {
     "title": "Hausverwaltung verkaufen: Verwaltungsbestand richtig ansetzen",
@@ -93,7 +104,8 @@
     "region": "Deutschland",
     "intent": "verkaufen",
     "score": 85,
-    "published": true
+    "published": true,
+    "id": "e0f7e3bf0da0ea760b80"
   },
   {
     "title": "Fahrschule verkaufen: Fahrlehrererlaubnis und Fuhrpark im Blick",
@@ -101,7 +113,8 @@
     "region": "Deutschland",
     "intent": "verkaufen",
     "score": 84,
-    "published": false
+    "published": false,
+    "id": "2eb55a7154a9c06953a6"
   },
   {
     "title": "Tierarztpraxis übernehmen: Finanzierung und Kaufpreis",
@@ -109,7 +122,8 @@
     "region": "Deutschland",
     "intent": "kaufen",
     "score": 83,
-    "published": false
+    "published": false,
+    "id": "0a22cfd1c96fa9a9f736"
   },
   {
     "title": "Malerbetrieb verkaufen: Stammkunden und Mitarbeiter halten",
@@ -117,7 +131,8 @@
     "region": "Deutschland",
     "intent": "verkaufen",
     "score": 82,
-    "published": false
+    "published": false,
+    "id": "003fc5aa4930b3d9b3ab"
   },
   {
     "title": "Metzgerei mit Filialen: Nachfolge im Familienbetrieb regeln",
@@ -125,6 +140,297 @@
     "region": "Deutschland",
     "intent": "nachfolge",
     "score": 80,
-    "published": false
+    "published": false,
+    "id": "14f5fa135a741bc494ec"
+  },
+  {
+    "title": "Welche Einmaleffekte muss ich vor dem Firmenverkauf aus dem Gewinn herausrechnen?",
+    "branche": "Maschinenbau",
+    "intent": "bewerten",
+    "score": 100,
+    "region": "Deutschland",
+    "published": true,
+    "generated": true,
+    "id": "998d0326091b0aebaf65"
+  },
+  {
+    "title": "Wie übergebe ich die Objektbetreuung an den Nachfolger?",
+    "branche": "Gebäudereinigung",
+    "intent": "nachfolge",
+    "score": 99.5,
+    "region": "Deutschland",
+    "published": false,
+    "generated": true,
+    "id": "4e1f1a028ff83069a85c"
+  },
+  {
+    "title": "Wie belege ich die Abhängigkeit von meinen größten Kunden?",
+    "branche": "Großhandel",
+    "intent": "verkaufen",
+    "score": 99,
+    "region": "Deutschland",
+    "published": false,
+    "generated": true,
+    "id": "72ac814a6d993b810eb2"
+  },
+  {
+    "title": "Wie zeige ich Käufern den Investitionsbedarf meines Maschinenparks?",
+    "branche": "Schreinerei",
+    "intent": "bewerten",
+    "score": 98.5,
+    "region": "Deutschland",
+    "published": false,
+    "generated": true,
+    "id": "078ee550f5ee4fac8f89"
+  },
+  {
+    "title": "Wie trenne ich laufende Kundenbudgets von einmaligen Projekten?",
+    "branche": "Werbeagentur",
+    "intent": "ablauf",
+    "score": 98,
+    "region": "Deutschland",
+    "published": false,
+    "generated": true,
+    "id": "8999446c67077b73a7a9"
+  },
+  {
+    "title": "Welche Filialzahlen gehören ins Verkaufsexposé?",
+    "branche": "Bäckerei",
+    "intent": "verkaufen",
+    "score": 97.5,
+    "region": "Deutschland",
+    "published": false,
+    "generated": true,
+    "id": "84e4f498af4737eb0656"
+  },
+  {
+    "title": "Wie übergebe ich Wissen aus dem Support ohne den Inhaber?",
+    "branche": "IT-Dienstleister",
+    "intent": "nachfolge",
+    "score": 97,
+    "region": "Deutschland",
+    "published": false,
+    "generated": true,
+    "id": "e4cd4cbb9eeecc098ff9"
+  },
+  {
+    "title": "Wie beeinflusst die Miete der eigenen Halle den Betriebsgewinn?",
+    "branche": "Autowerkstatt",
+    "intent": "bewerten",
+    "score": 96.5,
+    "region": "Deutschland",
+    "published": false,
+    "generated": true,
+    "id": "6588287ae6e8bf2eaf95"
+  },
+  {
+    "title": "Wie prüfe ich die Marge offener Aufträge vor dem Verkauf?",
+    "branche": "Druckerei",
+    "intent": "ablauf",
+    "score": 96,
+    "region": "Deutschland",
+    "published": false,
+    "generated": true,
+    "id": "a1456ef979d51c674fd4"
+  },
+  {
+    "title": "Wie erkläre ich saisonale Schwankungen im Käufergespräch?",
+    "branche": "Hotel",
+    "intent": "verkaufen",
+    "score": 95.5,
+    "region": "Deutschland",
+    "published": false,
+    "generated": true,
+    "id": "67817bec4a2c400149cb"
+  },
+  {
+    "title": "Wie dokumentiere ich die Aufgaben der Bauleiter für die Übergabe?",
+    "branche": "Elektrobetrieb",
+    "intent": "nachfolge",
+    "score": 95,
+    "region": "Deutschland",
+    "published": false,
+    "generated": true,
+    "id": "f810ccb6dbb703b17305"
+  },
+  {
+    "title": "Wie bereite ich eine Altersliste für den Warenbestand vor?",
+    "branche": "Fahrradhandel",
+    "intent": "bewerten",
+    "score": 94.5,
+    "region": "Deutschland",
+    "published": false,
+    "generated": true,
+    "id": "501edee698e002cc5e1b"
+  },
+  {
+    "title": "Wie stelle ich Leasingraten und Ersatzbedarf des Fuhrparks gegenüber?",
+    "branche": "Logistik",
+    "intent": "ablauf",
+    "score": 94,
+    "region": "Deutschland",
+    "published": false,
+    "generated": true,
+    "id": "82f299930749ee438f7f"
+  },
+  {
+    "title": "Wie zeige ich den Erlös nach Retouren je Produktgruppe?",
+    "branche": "Onlineshop",
+    "intent": "verkaufen",
+    "score": 93.5,
+    "region": "Deutschland",
+    "published": false,
+    "generated": true,
+    "id": "b46c19f3ec8e65b1d48e"
+  },
+  {
+    "title": "Wie übergebe ich zugesagte Veranstaltungen und Anzahlungen?",
+    "branche": "Catering",
+    "intent": "nachfolge",
+    "score": 93,
+    "region": "Deutschland",
+    "published": false,
+    "generated": true,
+    "id": "dd7136808f03446925fd"
+  },
+  {
+    "title": "Wie kalkuliere ich die Kosten einer zweiten Führungsebene?",
+    "branche": "Gartenbau",
+    "intent": "bewerten",
+    "score": 92.5,
+    "region": "Deutschland",
+    "published": false,
+    "generated": true,
+    "id": "db9f05ca08e382d2bd83"
+  },
+  {
+    "title": "Wie belege ich wiederkehrenden Umsatz nach Kündigungen?",
+    "branche": "Softwarehaus",
+    "intent": "verkaufen",
+    "score": 92,
+    "region": "Deutschland",
+    "published": false,
+    "generated": true,
+    "id": "ee58488421935f3f5178"
+  },
+  {
+    "title": "Wie gleiche ich die BWA mit dem Jahresabschluss ab?",
+    "branche": "Metallbau",
+    "intent": "ablauf",
+    "score": 91.5,
+    "region": "Deutschland",
+    "published": false,
+    "generated": true,
+    "id": "06ab74301d1041c53ab2"
+  },
+  {
+    "title": "Wie plane ich die gemeinsame Einarbeitung beim Schlüsselkunden?",
+    "branche": "Ingenieurbüro",
+    "intent": "nachfolge",
+    "score": 91,
+    "region": "Deutschland",
+    "published": false,
+    "generated": true,
+    "id": "a692270877eef9341eaf"
+  },
+  {
+    "title": "Wie wirkt sich unbezahlte Familienarbeit auf das Ergebnis aus?",
+    "branche": "Restaurant",
+    "intent": "bewerten",
+    "score": 90.5,
+    "region": "Deutschland",
+    "published": false,
+    "generated": true,
+    "id": "a7dca87571c8032dae28"
+  },
+  {
+    "title": "Wie stelle ich die Abhängigkeit von einem Lieferanten dar?",
+    "branche": "Medizintechnik",
+    "intent": "verkaufen",
+    "score": 90,
+    "region": "Deutschland",
+    "published": false,
+    "generated": true,
+    "id": "954b986a0052603b042e"
+  },
+  {
+    "title": "Wie ordne ich Kundenanzahlungen und offene Lieferungen einander zu?",
+    "branche": "Möbelhandel",
+    "intent": "ablauf",
+    "score": 89.5,
+    "region": "Deutschland",
+    "published": false,
+    "generated": true,
+    "id": "4be5bbf80dbdde6a9502"
+  },
+  {
+    "title": "Wie teste ich die Vertretung des Inhabers vor dem Verkauf?",
+    "branche": "Personalvermittlung",
+    "intent": "nachfolge",
+    "score": 89,
+    "region": "Deutschland",
+    "published": false,
+    "generated": true,
+    "id": "804ec25dc441f772a6bc"
+  },
+  {
+    "title": "Wie rechne ich Energiepreisschwankungen in eine Ergebnisplanung ein?",
+    "branche": "Kunststoffverarbeitung",
+    "intent": "bewerten",
+    "score": 88.5,
+    "region": "Deutschland",
+    "published": false,
+    "generated": true,
+    "id": "c349e6f74f672a42571e"
+  },
+  {
+    "title": "Welche Angaben zur Kursauslastung überzeugen Interessenten?",
+    "branche": "Sprachschule",
+    "intent": "verkaufen",
+    "score": 88,
+    "region": "Deutschland",
+    "published": false,
+    "generated": true,
+    "id": "d35e86096289b1b6a93d"
+  },
+  {
+    "title": "Wie trenne ich verbindliche Aufträge von offenen Angeboten?",
+    "branche": "Dachdeckerbetrieb",
+    "intent": "ablauf",
+    "score": 87.5,
+    "region": "Deutschland",
+    "published": false,
+    "generated": true,
+    "id": "8cb85b602248f060eacf"
+  },
+  {
+    "title": "Wie dokumentiere ich die Rentabilität einzelner Liefertouren?",
+    "branche": "Getränkehandel",
+    "intent": "nachfolge",
+    "score": 87,
+    "region": "Deutschland",
+    "published": false,
+    "generated": true,
+    "id": "5924fe70083bf56af501"
+  },
+  {
+    "title": "Wie lässt sich die Auslastung einer Anlage im Kaufpreisgespräch erklären?",
+    "branche": "Textilpflege",
+    "intent": "bewerten",
+    "score": 86.5,
+    "region": "Deutschland",
+    "published": false,
+    "generated": true,
+    "id": "84a0c4731c9c516d20ce"
+  },
+  {
+    "title": "Wie zeige ich den Umsatzanteil kundenspezifischer Produkte?",
+    "branche": "Verpackung",
+    "intent": "verkaufen",
+    "score": 86,
+    "region": "Deutschland",
+    "published": false,
+    "generated": true,
+    "id": "0ca8518623b85eb4db43"
   }
 ]
