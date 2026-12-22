@@ -71,7 +71,7 @@ export default function Header() {
   return <header ref={header} className="fd-header">
     <a className="fd-skip-link" href="#hauptinhalt" onClick={closeMenus}>Zum Inhalt springen</a>
     <div className="fd-wrap fd-header-inner">
-      <Link href="/" className="fd-brand" aria-label="Firmadeal Startseite" onClick={closeMenus}>Firmadeal</Link>
+      <Link href="/" className="fd-brand" aria-label="Firmadeal Startseite" onClick={closeMenus}>Firma<span>deal</span></Link>
       <nav className="fd-site-nav" aria-label="Hauptnavigation">
         <Link href="/listings" aria-current={current("/listings")} onClick={closeMenus}>Unternehmen</Link>
         <Link href="/kaufgesuche" aria-current={current("/kaufgesuche")} onClick={closeMenus}>Kaufgesuche</Link>

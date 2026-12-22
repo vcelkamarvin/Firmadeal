@@ -49,7 +49,7 @@ export default function DatenschutzPage() {
               <li><strong className="text-[var(--ink)]">Registrierungsdaten:</strong> Name, E-Mail-Adresse, Passwort (verschlüsselt)</li>
               <li><strong className="text-[var(--ink)]">Inseratdaten:</strong> Unternehmensinformationen, Finanzangaben, Beschreibungen und Fotos, die Sie beim Erstellen eines Inserats eingeben</li>
               <li><strong className="text-[var(--ink)]">Zahlungsdaten:</strong> Abwicklung über Stripe; wir speichern keine Kartendaten — nur Stripe-Kunden-ID und Abonnement-ID</li>
-              <li><strong className="text-[var(--ink)]">Kommunikationsdaten:</strong> Anfragen, die über die Plattform an Inserenten gesendet werden</li>
+              <li><strong className="text-[var(--ink)]">Kommunikationsdaten:</strong> E-Mail-Adresse oder Telefonnummer, Nachricht und freiwilliger Preisvorschlag bei einer Inseratsanfrage. Firmadeal übermittelt diese Angaben vertraulich an den Inserenten. Bei archivierten Inseraten bearbeitet das Firmadeal-Team die Anfrage zur Verfügbarkeit.</li>
               <li><strong className="text-[var(--ink)]">Nutzungsdaten:</strong> IP-Adresse, Browser-Typ, Seitenaufrufe (für technischen Betrieb)</li>
             </ul>
           </Section>

@@ -46,7 +46,7 @@ export default function Footer() {
   return <footer className="fd-footer"><div className="fd-wrap">
     <div className="fd-footer-top">
       <div className="fd-footer-brand">
-        <Link href="/" className="fd-brand">Firmadeal</Link>
+        <Link href="/" className="fd-brand">Firma<span>deal</span></Link>
         <p>Unternehmensnachfolge in Deutschland, Österreich und der Schweiz.</p>
         <a href="mailto:info@firmadeal.de">info@firmadeal.de</a>
       </div>
