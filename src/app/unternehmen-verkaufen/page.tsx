@@ -13,7 +13,7 @@ export const metadata: Metadata = {
 const steps = [
   { icon: ClipboardList, title: "Inserat vorbereiten", copy: "Beschreiben Sie Ihren Betrieb, ergänzen Sie Fotos und legen Sie Ihren Wunschpreis fest. Den Entwurf können Sie später fortsetzen." },
   { icon: EyeOff, title: "Sichtbarkeit wählen", copy: "Stellen Sie Ihren Betrieb ausgewählten Interessenten vor oder reichen Sie ein öffentliches Inserat zur Prüfung ein." },
-  { icon: MessagesSquare, title: "Mit Käufern sprechen", copy: "Anfragen landen in Ihrem Firmadeal-Postfach. Sie entscheiden, mit wem Sie über die Übergabe sprechen." },
+  { icon: MessagesSquare, title: "Mit Käufern sprechen", copy: "Anfragen zum öffentlichen Inserat kommen per E-Mail. Sie entscheiden, wem Sie antworten." },
 ];
 
 export default function Page() {
@@ -22,9 +22,9 @@ export default function Page() {
       <div className="fd-wrap fd-sale-split">
         <header className="fd-sale-heading">
           <h1>So verkaufen Sie Ihr Unternehmen</h1>
-          <p>Schätzen Sie den Wert Ihres Betriebs oder beginnen Sie direkt mit einem kostenlosen Entwurf. Sie sehen Ihr Inserat, bevor Sie es einreichen.</p>
+          <p>Starten Sie kostenlos. Erst nach der Vorschau zahlen Sie einmalig 87 € für ein Jahr.</p>
           <div className="fd-actions">
-            <Link href="/sell" className="fd-button">Inserat vorbereiten <ArrowRight size={17} aria-hidden="true"/></Link>
+            <Link href="/sell" className="fd-button">Inserat erstellen <ArrowRight size={17} aria-hidden="true"/></Link>
             <Link href="/unternehmenswert" className="fd-button fd-button-outline">Wert berechnen</Link>
           </div>
           <Link className="fd-text-link" href="/kaufgesuche">Kaufgesuche ansehen <ArrowRight size={16} aria-hidden="true"/></Link>

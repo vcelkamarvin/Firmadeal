@@ -105,7 +105,7 @@ export default async function Page({params,searchParams}: {
   const currency = item.country==="CH" ? "CHF" : "EUR";
   const price = item.asking_price===null ? (archived?"Nicht angegeben":"Auf Anfrage") : money(item.asking_price,currency);
   const isLease = item.type_of_operation==="unternehmensverpachtung" || item.type_of_operation==="immobilienvermietung";
-  const priceLabel = archived?"Früherer Angebotspreis":isLease?"Angebotener Pachtpreis":"Kaufpreis";
+  const priceLabel = archived?"Preis im Archiv":isLease?"Angebotener Pachtpreis":"Kaufpreis";
   const photos = listingPhotos(item.images,item.archived);
   const analysis = getListingAnalysis(item);
   const title = analysis?.shortTitle || item.title;
@@ -145,7 +145,6 @@ export default async function Page({params,searchParams}: {
     <script type="application/ld+json" dangerouslySetInnerHTML={{__html:JSON.stringify(breadcrumbs).replace(/</g,"\\u003c")}}/>
     <div className="fd-wrap">
       <ListingToolbar id={id} title={title} archived={archived} canSave={!archived&&!contact.owner}/>
-      <ListingGallery photos={photos} title={title} archived={archived}/>
       <header className="fd-listing-heading">
         <h1>{title}</h1>
         <p className="fd-listing-status">
@@ -154,6 +153,7 @@ export default async function Page({params,searchParams}: {
         </p>
       </header>
       <div className="fd-listing-grid">
+        <ListingGallery photos={photos} title={title} archived={archived}/>
         <ListingInteraction key={id} id={id} price={price} currency={currency} isLease={isLease} email={user?.email} archived={archived}
           owner={contact.owner} thread={contact.thread} resume={query.kontakt==="1" || query.suche==="1"}
           resumeToken={typeof query.entwurf==="string"&&uuid.test(query.entwurf)?query.entwurf:undefined}>
@@ -162,7 +162,7 @@ export default async function Page({params,searchParams}: {
             {!!ownFacts.length&&<dl className="fd-listing-quick-facts">
               {ownFacts.map(({label,value})=><div key={label}><dt>{label}</dt><dd>{value}</dd></div>)}
             </dl>}
-            {archived&&<p className="fd-listing-muted">Verfügbarkeit unbestätigt.</p>}
+
             {finance&&<Link className="fd-listing-text-link fd-listing-finance" href={finance}>Finanzierung berechnen <ArrowRight aria-hidden="true" size={15}/></Link>}
           </div>
         </ListingInteraction>
@@ -188,7 +188,7 @@ export default async function Page({params,searchParams}: {
             <dl className="fd-listing-numbers">
               {[{label:priceLabel,value:price},...ownFacts].map(({label,value})=><div key={label}><dt>{label}</dt><dd>{value}</dd></div>)}
             </dl>
-            {archived&&item.asking_price!==null&&<p className="fd-listing-muted">Preis aus dem ursprünglichen Inserat.</p>}
+
             {item.asking_price_note && <div className="fd-listing-context-card"><h3>Hinweis des Anbieters zum Kaufpreis</h3>
               <p className="fd-listing-original">{item.asking_price_note}</p></div>}
             {!item.revenue_range&&!item.employees_range&&canAct&&!questions.includes(financeQuestion)&&

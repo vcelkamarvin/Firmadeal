@@ -40,7 +40,6 @@ export default async function BlogPage({searchParams}:Props) {
   return <div className="fd-page">
     <header className="fd-wrap fd-page-head fd-blog-head">
       <h1>{topic ? topicTitles[topic] : title}</h1>
-      {!topic&&<p>{description}</p>}
       <nav className="fd-tabs fd-blog-topics" aria-label="Ratgeber nach Thema">
         <Link aria-current={!topic?"page":undefined} href={blogHref(undefined)}>Alle</Link>
         {(Object.keys(blogTopics) as BlogTopic[]).map(key=><Link aria-current={key===topic?"page":undefined} key={key} href={blogHref(key)}>{blogTopics[key].label}</Link>)}

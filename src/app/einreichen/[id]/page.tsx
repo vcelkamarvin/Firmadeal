@@ -38,15 +38,16 @@ export default async function Page({params,searchParams}: {params:Promise<{id:st
           {!paid && <Link className="fd-text-link" href={`/sell?entwurf=${id}&schritt=3`}>Entwurf bearbeiten</Link>}</div>
         <SellerPreview data={session.data} photos={sellerPhotoEntries(session.photos)} analysisSections={session.analysisSections} full/>
         <PrivateSellerFields data={session.data}/>
-        {!paid && <section className="fd-card fd-form">
+        {!paid && Boolean(matches.length || matchesUnavailable || draft.successor_id) && <section className="fd-card fd-form">
           <h2 className="fd-small-title">Passende Kaufgesuche</h2>
           {matchesUnavailable ? <p>Kaufgesuche können gerade nicht geladen werden.</p>
             : matches.length ? matches.map(({person}) => <Link className="fd-text-link" key={person.id} href={`/kaufgesuche/${person.id}`}>{successorTitle(person)}</Link>)
-            : <p>Derzeit gibt es kein passendes öffentliches Kaufgesuch.</p>}
+            : null}
           {draft.successor_id && <Link className="fd-text-link" href={`/kaufgesuche/${draft.successor_id}`}>Ausgewähltes Kaufgesuch ansehen</Link>}
         </section>}
       </div>
       <aside className="fd-card fd-form fd-seller-payment">
+        {!paid && <Link className="fd-text-link fd-seller-mobile-edit" href={`/sell?entwurf=${id}&schritt=3`}>Entwurf bearbeiten</Link>}
         {paid ? <><h2 className="fd-small-title">Einreichung bestätigt</h2>
           <p>{published?.data ? "Ihr Inserat ist im Marktplatz sichtbar." : isPublic ? "Firmadeal prüft Ihr Inserat." : "Sie wählen im Konto, wem Sie den Betrieb vorstellen."}</p>
           {published?.data ? <Link className="fd-button" href={`/listings/${id}`}>Zum Inserat</Link> : <Link className="fd-button" href="/konto">Zum Inserat im Konto</Link>}

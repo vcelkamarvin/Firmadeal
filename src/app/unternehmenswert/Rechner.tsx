@@ -28,24 +28,24 @@ export default function Rechner({ initialBranche, initialRegion, hideHero, compa
   const ready = sector && valid;
   const panel = compact ? "min-w-0" : "min-w-0 rounded-2xl bg-white p-5 sm:p-8 shadow-sm";
   if (home) return <section className="fd-home-estimate" aria-labelledby={id+"-title"} data-clarity-mask="true">
-    <h2 id={id+"-title"}>Verkaufspreis schätzen</h2>
+    <h2 id={id+"-title"}>Was ist Ihr Betrieb wert?</h2>
     <form onSubmit={event=>{event.preventDefault();setEstimateShown(true);}}>
-      <label htmlFor={id+"-sector"}>In welcher Branche sind Sie tätig?</label>
+      <div className="fd-estimate-fields"><div><label htmlFor={id+"-sector"}>Branche</label>
       <select id={id+"-sector"} value={slug} required onChange={event=>{setConsent(false);setEstimateShown(false);setSlug(event.target.value);}}>
-        <option value="">Branche auswählen</option>
+        <option value="">Bitte wählen</option>
         {BRANCHEN.map(b=><option key={b.slug} value={b.slug}>{b.calc}</option>)}
-      </select>
-      <label htmlFor={id+"-earnings"}>Jährliches Betriebsergebnis in Euro</label>
+      </select></div>
+      <div><label htmlFor={id+"-earnings"}>EBITDA pro Jahr (€)</label>
       <input id={id+"-earnings"} inputMode="numeric" autoComplete="off" placeholder="z. B. 120.000" required
         value={input} onChange={event=>{setEstimateShown(false);setInput(event.target.value.trim());}} aria-invalid={estimateShown&&!valid}
         aria-describedby={id+"-hint"+(estimateShown&&!valid ? " "+id+"-error" : "")}/>
-      <p id={id+"-hint"} className="fd-estimate-hint">Geben Sie das EBITDA eines typischen Geschäftsjahres an.</p>
-      <details className="fd-estimate-help">
-        <summary>Wie finde ich mein EBITDA?</summary>
+      </div></div>
+      <details className="fd-estimate-help" id={id+"-hint"}>
+        <summary>Was ist das EBITDA?</summary>
         <p>Das ist der Gewinn vor Zinsen, Steuern und Abschreibungen. Lassen Sie außergewöhnliche Einnahmen oder Kosten weg.</p>
       </details>
-      <button type="submit" className="fd-button">Wert kostenlos schätzen <ArrowRight size={17} aria-hidden="true"/></button>
-      <p className="fd-estimate-reassurance">Ohne Anmeldung oder Kreditkarte</p>
+      <button type="submit" className="fd-button">Kostenlos berechnen <ArrowRight size={17} aria-hidden="true"/></button>
+
     </form>
     <div className="fd-estimate-feedback" role="status" aria-atomic="true">
       {estimateShown && (ready ? <div className="fd-estimate-value">
@@ -58,7 +58,7 @@ export default function Rechner({ initialBranche, initialRegion, hideHero, compa
       {category && <label className="fd-check">
         <input type="checkbox" checked={consent} onChange={event=>setConsent(event.target.checked)}/> Branche „{category}“ in den Entwurf übernehmen
       </label>}
-      <Link className="fd-button" href="/sell" onNavigate={()=>prepareCategory(consent ? category : undefined)}>Kostenlosen Entwurf starten <ArrowRight size={17} aria-hidden="true"/></Link>
+      <Link className="fd-button" href="/sell" onNavigate={()=>prepareCategory(consent ? category : undefined)}>Inserat erstellen <ArrowRight size={17} aria-hidden="true"/></Link>
       <Link className="fd-text-link" href="/unternehmenswert/szenario">Genauer berechnen</Link>
     </div>}
   </section>;
@@ -115,9 +115,9 @@ export default function Rechner({ initialBranche, initialRegion, hideHero, compa
               </label>}
               <Link href="/sell" onNavigate={() => prepareCategory(ready && consent ? category : undefined)}
                 className="block rounded-xl bg-[#1c1c1c] text-white text-center font-bold px-3 py-3 hover:bg-[#111111] focus-visible:outline-offset-4">
-                Unternehmen zum Verkauf einreichen
+                Inserat erstellen
               </Link>
-              {!compact && <p className="mt-3">Berechnung und Entwurf sind kostenlos. Erst wenn Sie die Zahlung im letzten Schritt bestätigen, kostet das Inserat einmalig 87 €. Kein Abo, keine Provision.</p>}
+              {!compact && <p className="mt-3">Entwurf kostenlos · 87 € bei Einreichung · keine Provision</p>}
             </div>
           </div>
         </div>
