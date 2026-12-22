@@ -38,5 +38,10 @@
         }
       ]
     }
-  ]
+  ],
+  "git": {
+    "deploymentEnabled": {
+      "blog-reports": false
+    }
+  }
 }

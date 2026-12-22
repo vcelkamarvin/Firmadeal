@@ -1,44 +1,61 @@
-// Tells Google about new content after each batch.
-// PRIMARY method (fully supported): resubmit the sitemap to Search Console.
-// SECONDARY (optional, read-only): URL Inspection to confirm indexing status.
-//
-// NOTE on the Indexing API: Google's Indexing API is officially only for
-// JobPosting / BroadcastEvent pages. Using it to force-index ordinary articles
-// is against its intended use. The correct, durable signal for normal pages is
-// the sitemap below — Google crawls new URLs from it. We do not call the
-// Indexing API here on purpose.
-
 import { google } from "googleapis";
+import { SITE } from "./content-config.mjs";
 
-const SITE = process.env.GSC_SITE_URL || "sc-domain:firmadeal.de";
-const ORIGIN = process.env.SITE_ORIGIN || "https://www.firmadeal.de";
-const SITEMAP = `${ORIGIN}/sitemap.xml`;
-const NEW_URLS = (process.env.NEW_URLS || "").split(/\s+/).filter(Boolean);
-
-async function main() {
-  const creds = JSON.parse(process.env.GOOGLE_SERVICE_ACCOUNT_JSON);
+const siteUrl = "sc-domain:firmadeal.de";
+function search() {
   const auth = new google.auth.GoogleAuth({
-    credentials: creds,
+    credentials: JSON.parse(process.env.GOOGLE_SERVICE_ACCOUNT_JSON),
     scopes: ["https://www.googleapis.com/auth/webmasters"],
   });
-  const sc = google.searchconsole({ version: "v1", auth });
-
-  // 1) Resubmit sitemap so Google re-reads it and discovers the new URLs.
-  await sc.sitemaps.submit({ siteUrl: SITE, feedpath: SITEMAP });
-  console.log(`Sitemap resubmitted: ${SITEMAP}`);
-
-  // 2) Optional: log current index status of the new URLs (read-only, best effort).
-  for (const url of NEW_URLS) {
-    try {
-      const r = await sc.urlInspection.index.inspect({
-        requestBody: { inspectionUrl: url, siteUrl: SITE, languageCode: "de" },
-      });
-      const v = r.data.inspectionResult?.indexStatusResult?.verdict || "UNKNOWN";
-      console.log(`Index status ${url}: ${v}`);
-    } catch (e) {
-      console.log(`Inspection skipped for ${url}: ${e.message}`);
-    }
+  return google.searchconsole({ version: "v1", auth });
+}
+export function range(now = new Date()) {
+  const today = new Intl.DateTimeFormat("sv-SE", { timeZone: "America/Los_Angeles" }).format(now);
+  const ago = (n) => new Date(Date.parse(today) - n * 86400000).toISOString().slice(0, 10);
+  return { startDate: ago(28), endDate: ago(1) };
+}
+export async function queries() {
+  try {
+    const { data } = await search().searchanalytics.query(
+      {
+        siteUrl,
+        requestBody: {
+          ...range(),
+          dimensions: ["query"],
+          rowLimit: 1000,
+          dataState: "final",
+        },
+      },
+      { timeout: 20000 },
+    );
+    return (data.rows || [])
+      .sort((a, b) => b.impressions - a.impressions)
+      .map((row) => row.keys[0])
+      .filter((q) => /verkauf|nachfolg|unternehmenswert|bewert|kaufpreis|überga|ueberga/i.test(q));
+  } catch {
+    return [];
   }
 }
 
-main().catch(e => { console.error("GSC step failed:", e.message); process.exit(1); });
+export async function submit(url, client = search) {
+  let sc;
+  try {
+    sc = client();
+    await sc.sitemaps.submit({ siteUrl, feedpath: SITE + "/sitemap.xml" }, { timeout: 20000 });
+  } catch {
+    return { gsc_status: "failed", index_status: null };
+  }
+  let index_status = null;
+  try {
+    const r = await sc.urlInspection.index.inspect(
+      {
+        requestBody: { inspectionUrl: url, siteUrl, languageCode: "de" },
+      },
+      { timeout: 20000 },
+    );
+    index_status = r.data.inspectionResult?.indexStatusResult?.verdict || null;
+  } catch {
+    /* Submission succeeded even if inspection is unavailable. */
+  }
+  return { gsc_status: "submitted", index_status };
+}

@@ -1,57 +1,89 @@
-// The anti-slop gate (voice-firewall). Combines cheap deterministic heuristics
-// with a Claude "critic" pass. An article publishes ONLY if every critical
-// dimension clears the threshold AND heuristics pass. Otherwise it's held for review.
+import { marked } from "marked";
+import { plain, slug } from "./blog-web.mjs";
+import { BANNED_PHRASES } from "./content-config.mjs";
 
-const CRITICAL = ["information_gain", "eeat_accuracy", "german_quality"]; // these must clear the bar
+const dims = [
+  "intent_match",
+  "information_gain",
+  "uniqueness",
+  "eeat_accuracy",
+  "factual_safety",
+  "german_quality",
+  "structure",
+];
+const critical = ["information_gain", "eeat_accuracy", "german_quality", "factual_safety"];
+const fail = (reason) => ({ pass: false, reason, min: 0 });
 
-export async function runQualityGate({ client, model, article, niche, threshold, banned }) {
-  const body = `${article.title}\n${article.bodyMdx}\n${(article.faq || []).map(f => f.q + " " + f.a).join("\n")}`;
+export function checkMarkdown(article, evidence) {
+  try {
+    slug(article.slug);
+  } catch {
+    return fail("invalid_slug");
+  }
+  const { content, title, excerpt } = article;
+  if (
+    ![title, excerpt, content].every((x) => typeof x === "string" && x.trim()) ||
+    /[<>\n]/.test(title + excerpt)
+  )
+    return fail("invalid_fields");
+  const text = plain(content);
+  if (text.split(/\s+/).length < 800) return fail("mindestens 800 Wörter im Artikeltext");
+  const body = [title, excerpt, text].join(" ").toLowerCase();
+  const banned = BANNED_PHRASES.find((s) => body.includes(s.toLowerCase()));
+  if (banned) return fail("verbotene Phrase " + banned);
+  if (!body.includes("deutschland") || !/rechenbeispiel/i.test(text) || !/\d/.test(text))
+    return fail("Deutschland und Rechenbeispiel fehlen");
+  const links = new Set();
+  const tokens = marked.lexer(content);
+  let unsafe = false;
+  marked.walkTokens(tokens, (t) => {
+    if (["html", "image", "code", "codespan"].includes(t.type)) unsafe = true;
+    if (t.type === "link") {
+      if (!t.text.trim()) unsafe = true;
+      links.add(t.href);
+    }
+  });
+  const external = evidence.map((s) => s.url);
+  const allowed = ["/sell", "/listings", "/unternehmenswert", ...external];
+  if (unsafe || [...links].some((h) => !allowed.includes(h)))
+    return fail("Nur erlaubte Markdown-Links, kein HTML oder Code");
+  if (!links.has("/sell") || !links.has("/listings"))
+    return fail("Pflichtlinks /sell und /listings einfügen");
+  if (external.filter((h) => links.has(h)).length < 2)
+    return fail("Zwei verschiedene IHK-Belege direkt im Text einbauen");
+  const faq = tokens.findIndex((t) => t.depth === 2 && /häufige fragen|faq/i.test(t.text));
+  let answers = 0;
+  if (faq >= 0) {
+    const rest = tokens.slice(faq + 1).filter((t) => t.type !== "space");
+    for (const [i, t] of rest.entries()) {
+      if (t.depth === 2) break;
+      if (t.depth === 3 && t.text.includes("?") && rest[i + 1]?.type === "paragraph") answers++;
+    }
+  }
+  if (answers < 4) return fail("Vier ### Fragen? mit Antwortabsätzen unter ## Häufige Fragen erforderlich");
+  return { pass: true };
+}
 
-  // 1) Heuristics — fast, deterministic, no tokens.
-  const words = body.split(/\s+/).filter(Boolean).length;
-  if (words < 800) return { pass: false, reason: `zu kurz (${words} Wörter)`, min: 0 };
-  const lc = body.toLowerCase();
-  const hit = banned.find(p => lc.includes(p.toLowerCase()));
-  if (hit) return { pass: false, reason: `verbotene Phrase: "${hit}"`, min: 0 };
-  if (!/\/sell/.test(body) || !/\/listings/.test(body)) return { pass: false, reason: "interne Pflichtlinks fehlen", min: 0 };
-  if ((article.faq || []).length < 4) return { pass: false, reason: "zu wenige FAQ", min: 0 };
-  if (!article.sources || article.sources.length < 1) return { pass: false, reason: "keine Quellen", min: 0 };
-
-  // 2) Claude critic — scores each dimension 0–10 and flags invented figures.
-  const prompt = `Bewerte diesen deutschen SEO-Ratgeber für die Nische "${niche.title}".
-Gib NUR JSON zurück:
-{"intent_match":0-10,"information_gain":0-10,"uniqueness":0-10,"eeat_accuracy":0-10,
-"factual_safety":0-10,"german_quality":0-10,"structure":0-10,
-"invented_numbers":true|false,"notes":"kurz"}
-Sei streng beim Mehrwert: Rehash der Top-Ergebnisse ohne Mehrwert -> information_gain niedrig.
-
-WICHTIG zu Zahlen — unterscheide genau:
-- ERLAUBT (NICHT als erfundene Zahlen werten): klar als Beispiel, Annahme oder Szenario
-  gekennzeichnete Rechenbeispiele, z. B. "Angenommen, der Umsatz beträgt 500.000 €, dann …"
-  oder ein durchgerechnetes Bewertungsbeispiel mit Multiplikator. Solche illustrativen
-  Beispielzahlen sind ausdrücklich gewünscht und KEIN Grund für invented_numbers=true.
-- NICHT ERLAUBT: konkrete STATISTIKEN oder Marktdaten, die als Tatsache dargestellt werden,
-  ohne Quelle (z. B. "73 % aller Praxen werden ohne Makler verkauft", "der Durchschnittspreis
-  liegt bei 1,2 Mio. €"). Nur DAFÜR setze invented_numbers=true und factual_safety niedrig.
-
-Im Zweifel, wenn die Zahl klar als Beispiel/Annahme erkennbar ist: invented_numbers=false.
-
-ARTIKEL:
-${body.slice(0, 12000)}`;
-
-  const msg = await client.messages.create({ model, max_tokens: 600, temperature: 0, messages: [{ role: "user", content: prompt }] });
-  const t = msg.content.map(b => b.text || "").join("");
-  let s;
-  try { s = JSON.parse(t.slice(t.indexOf("{"), t.lastIndexOf("}") + 1)); }
-  catch { return { pass: false, reason: "Critic-Antwort nicht lesbar", min: 0 }; }
-
-  if (s.invented_numbers) return { pass: false, reason: "erfundene Zahlen erkannt", min: 0, scores: s };
-
-  const dims = ["intent_match","information_gain","uniqueness","eeat_accuracy","factual_safety","german_quality","structure"];
-  const min = Math.min(...dims.map(d => Number(s[d] ?? 0)));
-  const criticalFail = CRITICAL.find(d => Number(s[d] ?? 0) < threshold);
-  if (criticalFail) return { pass: false, reason: `${criticalFail}=${s[criticalFail]} < ${threshold}`, min, scores: s };
-  if (min < threshold - 1) return { pass: false, reason: `Dimension unter Bar (min ${min})`, min, scores: s };
-
-  return { pass: true, min, scores: s };
+export async function runQualityGate({ article, topic, evidence, ask, existing = [] }) {
+  const check = checkMarkdown(article, evidence);
+  if (!check.pass) return check;
+  const scores =
+    await ask(`Prüfe als strenger unabhängiger Redakteur den vollständigen Artikel samt Titel und Vorspann.
+Je 0 bis 10 Punkte für ${dims.join(", ")}. 7 ist veröffentlichungsreif. Prüfe natürliche deutsche Sprache, sofortige Antwort, praktischen Nutzen, Branchenbezug, FAQ, alle Rechenschritte und alle Quellenzuordnungen anhand der Auszüge.
+Setze supported=false bei unbelegten Tatsachen, ungestützten rechtlichen oder steuerlichen Aussagen, falschen Rechnungen, erfundenen Versprechen oder fehlendem praktischen Vorgehen. Empfehlungen und ausdrücklich fiktive Annahmen sind erlaubt, keine erfundenen Marktzahlen. Prüfe die Suchabsicht gegen bestehende Beiträge, auch bei anderer Wortwahl. Andere Frage im selben Gewerbe nur bei eigenständigem Nutzen.
+JSON mit allen sieben Punktwerten als Zahlen, supported (boolean), duplicate (boolean), invented_numbers (boolean), notes (konkrete Korrekturen).
+Thema: ${topic.title}
+Bestehende Titel: ${JSON.stringify(existing)}
+Quellenauszüge: ${JSON.stringify(evidence)}
+Artikel: ${JSON.stringify([article.title, article.excerpt, article.content])}`);
+  if (!dims.every((k) => Number.isFinite(scores?.[k]) && scores[k] >= 0 && scores[k] <= 10))
+    return fail("invalid_critic");
+  const min = Math.min(...dims.map((k) => scores[k]));
+  const pass =
+    scores.supported === true &&
+    scores.duplicate === false &&
+    scores.invented_numbers === false &&
+    min >= 6 &&
+    critical.every((k) => scores[k] >= 7);
+  return { pass, min, reason: pass ? null : JSON.stringify(scores) };
 }

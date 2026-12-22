@@ -1,60 +1,30 @@
-// The "skills" as data: brand memory, verified facts, template, banned phrases.
-// Edit these to tune voice and (critically) to keep figures real and sourced.
-// Everything the generator is allowed to claim numerically should live in eeatFacts.
-
-export const brandMemory = `
-Firmadeal ist ein diskreter Unternehmensverkauf mit privatem Investoren-Netzwerk.
-- Die meisten Mandate laufen vertraulich/off-market; eine kuratierte Auswahl ist öffentlich.
-- Modell: einmalig €87, 0% Provision, kein Makler, anonym bis zum Abschluss.
-- Ton: sachlich, vertrauenswürdig, kompetent, KEIN Hype, keine Superlative, keine Verkaufsfloskeln.
-- Zielgruppe: Inhaber von KMU in DACH, die verkaufen oder eine Nachfolge regeln wollen.
-- Verboten: erfundene Statistiken, "#1"/"führend"-Behauptungen, gefälschte Testimonials.
-- Jeder Artikel verlinkt natürlich auf /sell (vertraulich einreichen) und /listings (Auswahl).
-`;
-
-// Real, citable figures only. Replace placeholders with sources you trust before scaling.
-// If a branche isn't listed, the generator gets the general block and must avoid specific multiples.
-const FACTS = {
-  general: `
-- Unternehmensbewertung KMU erfolgt meist über EBIT-/EBITDA-Multiple oder Ertragswert (Quelle: IDW S1; DUB KMU Multiples).
-- Asset Deal vs. Share Deal unterscheiden sich steuerlich und haftungsrechtlich erheblich (Quelle: IHK-Merkblätter Unternehmensnachfolge).
-- In Deutschland stehen laut KfW jährlich Zehntausende Unternehmensnachfolgen an (Quelle: KfW-Nachfolgemonitoring — konkrete Jahreszahl nur mit aktueller Quelle nennen).
-- Verkaufsprozesse dauern typischerweise mehrere Monate bis über ein Jahr (Quelle: DIHK/IHK Nachfolgereports).
-`,
-  "Arztpraxis": `- Praxiswert = materieller Wert + ideeller Wert (Goodwill); Kassensitz ist eigenständig bewertungsrelevant (Quelle: Ärztekammer/KBV-Bewertungshinweise, modifizierte Ertragswertmethode).`,
-  "Steuerkanzlei": `- Bewertung oft als Faktor auf den Jahresumsatz/Mandantenstamm; Mandantenbindung ist zentral (Quelle: BStBK-Hinweise zur Kanzleibewertung).`,
-  "Bäckerei": `- Handwerksbetriebe: Substanzwert + Ertragswert; Standort und Filialstruktur prägen den Preis (Quelle: Handwerkskammer-Nachfolgeberatung).`,
-};
-
-export function eeatFacts(branche) {
-  return `${FACTS.general}\n${FACTS[branche] || "(Keine branchenspezifischen Multiples hinterlegt — KEINE konkreten Multiples erfinden, allgemein bleiben.)"}`;
-}
-
-// Authoritative German sources to cite as real external backlinks (boosts E-E-A-T).
-export const externalSources = `
-- IHK (Industrie- und Handelskammer) Nachfolge: https://www.ihk.de/
-- KfW Nachfolgemonitoring: https://www.kfw.de/
-- Statistisches Bundesamt (Destatis): https://www.destatis.de/
-- IDW (Bewertungsstandard IDW S1): https://www.idw.de/
-- Gesetze im Internet (z. B. HGB, UmwG, EStG): https://www.gesetze-im-internet.de/
-- BStBK (Kanzleibewertung): https://www.bstbk.de/
-Verlinke nur, was inhaltlich zur Nische passt. Nutze beschreibenden deutschen Ankertext, keine nackten URLs.
-`;
-
-export const articleTemplate = `
-1. Direkte Antwort in den ersten 2–3 Sätzen (für AI Overviews / Featured Snippet).
-2. ## Wie wird [Branche] in dieser Konstellation bewertet? — Methode + GERECHNETES Beispiel (Zahlen).
-3. ## Was den Wert in dieser Nische besonders beeinflusst (branchenspezifische Faktoren).
-4. ## Ablauf des Verkaufs Schritt für Schritt.
-5. ## Steuer & rechtliche Besonderheiten (Asset vs. Share Deal, mit Quelle).
-6. ## Häufige Fehler / worauf Käufer achten.
-7. ## Anonym & ohne Makler verkaufen — dezenter Firmadeal-Bezug + interner Link /sell.
-8. ## Häufige Fragen — 4–6 FAQ.
-9. Abschluss-CTA: kostenlose Bewertung (/#bewertung) + vertraulich einreichen (/sell).
-Tabellen (Markdown) für Bewertungs-Beispiele nutzen, wo sinnvoll.
-`;
-
+export const SITE = "https://www.firmadeal.de";
 export const BANNED_PHRASES = [
-  "Deutschlands #1", "führender Marktplatz", "garantiert", "100% sicher",
-  "in nur wenigen Klicks", "revolutionär", "16.000", "€2,3 Mrd",
+  "Deutschlands #1",
+  "führender Marktplatz",
+  "garantiert",
+  "100% sicher",
+  "in nur wenigen Klicks",
+  "revolutionär",
+  "16.000",
+  "€2,3 Mrd",
 ];
+export const sources = [
+  "https://www.ihk.de/schleswig-holstein/starthilfe/unternehmensnachfolge/berechnung-untwert-1359522",
+  "https://www.ihk.de/berlin/service-und-beratung/unternehmensnachfolge/unternehmenswert-2264536",
+  "https://www.ihk.de/heilbronn-franken/produktmarken/gruendung-foerderung/unternehmensnachfolge/unternehmensbewertung-5887208",
+  "https://www.ihk.de/meo/produktmarken/unternehmensfoerderung/nachfolge/unternehmenswertermittlung-6402118",
+  "https://www.frankfurt-main.ihk.de/hauptnavigation/gruendung-und-foerderung/unternehmensnachfolge/wirtschaftliche-vorbereitung-5193506",
+];
+
+export function brief(topic, evidence) {
+  return `Schreibe einen eigenständigen deutschen Fachbeitrag für Inhaber kleiner Betriebe vor dem Verkauf in Deutschland.
+Thema und Suchabsicht: ${JSON.stringify(topic)}
+Siezen, klar und präzise. Beantworte die konkrete Frage in den ersten zwei Sätzen. Zeige einen praktischen Ablauf mit echten Arbeitsschritten, einer Vorlage oder Prüfliste, einer typischen Fehlentscheidung und einer konkreten Alternative. Mindestens 60 Prozent branchenspezifisch. Keine Wiederholungen, Werbesprache oder abstrakten Ratschläge.
+Ziel 1500 deutsche Wörter. Schreibe vollständiges Markdown, kein H1 oder HTML. Nach dem Einstieg ## Das Wichtigste in Kürze mit 3–5 Punkten, danach Zwischenüberschriften. Ein Abschnitt ## Rechenbeispiel mit klar fiktiven Annahmen und nachvollziehbaren Rechenschritten, kein Branchenrichtwert. Ende mit ## Häufige Fragen und 4–6 Fragen als ### Frage? jeweils mit einer konkreten Antwort.
+Verlinke im passenden Kontext unbedingt [einen vertraulichen Entwurf erstellen](/sell) und [veröffentlichte Angebote vergleichen](/listings) sowie bei Bewertung [Unternehmenswert einschätzen](/unternehmenswert). Ankertext darf variieren.
+Nenne Deutschland. Keine Rechts- oder Steuerberatung, Statistiken, Multiplikatoren, Verkaufsversprechen, Preise von Firmadeal, Namen oder Kontaktdaten. Verboten: ${BANNED_PHRASES.join(", ")}.
+Verwende mindestens zwei der folgenden IHK-Quellen mit exakten URLs direkt bei den belegten Aussagen als Markdown-Links. Nutze nur Tatsachen, die im Auszug stehen. Eigene Schritte als Empfehlung und Beispiel kennzeichnen. Keine erfundenen Quellen, keine langen Zitate.
+${JSON.stringify(evidence)}
+Antwort als JSON {"title":"bis 75 Zeichen","slug":"klein-nur-ascii-mit-bindestrichen","excerpt":"bis 160 Zeichen","content":"vollständiger Markdown","summary_cs":"jedna krátká česká věta o obsahu","seller_takeaway_cs":"jedna konkrétní česká rada prodejci","reason_cs":"stručně česky proč je otázka důležitá pro prodejce"}. Keine persönlichen Daten.`;
+}
