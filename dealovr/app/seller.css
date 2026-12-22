@@ -279,3 +279,175 @@
     max-width: 100%;
   }
 }
+
+/* The first screen serves owners. Search and listings stay on the same page. */
+.ownerHome {
+  padding: 38px 0 22px;
+}
+.ownerHome .sellerCopy {
+  padding: 0;
+  align-self: center;
+  position: static;
+}
+.ownerHome .sellerCopy h1 {
+  font-size: clamp(44px, 4.65vw, 66px);
+  line-height: 1.02;
+}
+.ownerHome .sellerCopy p {
+  margin: 16px 0 22px;
+  max-width: 470px;
+}
+.ownerHome .sellerSplit {
+  gap: 5%;
+}
+.ownerHome .box {
+  padding: 26px 30px;
+}
+.ownerHome .box h2 {
+  margin-bottom: 12px;
+}
+.ownerHome .estimate .basisHelp {
+  font-size: 13px;
+  margin: 8px 0;
+}
+.ownerHome .estimate .primary {
+  margin-top: 16px;
+}
+.ownerNote {
+  text-align: center;
+  margin-top: 10px;
+}
+.sectorExample {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  font-size: 12px;
+  color: #506358;
+}
+.sectorExample .do-art {
+  width: 28%;
+  max-width: 140px;
+}
+.sectorExample b {
+  font-size: 14px;
+  color: #25352e;
+}
+.sectorFigures,
+.ownerLinks,
+.draftLink {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px 24px;
+  align-items: center;
+}
+.sectorFigures {
+  margin: 6px 0;
+}
+.sectorFigures strong {
+  font-size: 22px;
+  line-height: 1.15;
+  display: block;
+  letter-spacing: -0.04em;
+  color: var(--green);
+}
+.sectorFigures small {
+  font-size: 12px;
+}
+.ownerLinks.wrap {
+  justify-content: center;
+  font-size: 14px;
+  margin-top: 24px;
+}
+.draftLink {
+  margin: 24px 0;
+}
+.hero.buyerSearch {
+  background: white;
+  border: 0;
+  padding: 26px 5% 0;
+}
+.buyerSearch h2 {
+  margin-bottom: 16px;
+}
+.lenderIndex {
+  margin: 50px 0;
+  padding: 34px 0;
+  border-block: 1px solid var(--border);
+}
+.lenderIndex p {
+  margin: 12px 0 22px;
+}
+.bankLinks {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(215px, 100%), 1fr));
+  gap: 12px;
+  margin-bottom: 14px;
+}
+.bankLinks a {
+  padding: 18px;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+}
+.bankLinks a:hover {
+  background: var(--soft);
+  border-color: var(--green);
+}
+.bankLinks b {
+  color: var(--green);
+  font-size: 18px;
+  letter-spacing: -0.03em;
+}
+.bankLinks span {
+  display: block;
+  margin-top: 5px;
+  font-size: 14px;
+}
+@media (max-width: 900px) {
+  .ownerHome {
+    padding: 24px 0 18px;
+  }
+  .ownerHome .sellerSplit {
+    max-width: 620px;
+    gap: 18px;
+  }
+  .ownerHome .sellerCopy {
+    display: contents;
+  }
+  .ownerHome .sellerCopy h1 {
+    margin: 0;
+    font-size: clamp(36px, 8.9vw, 48px);
+  }
+  .ownerHome .sellerCopy p {
+    margin: -6px 0 0;
+  }
+  .ownerHome .box {
+    padding: 18px;
+  }
+  .ownerLinks.wrap {
+    margin-top: 16px;
+    gap: 10px 16px;
+    font-size: 13px;
+  }
+  .sectorExample {
+    order: 2;
+    justify-content: center;
+    gap: 8px;
+  }
+  .sectorExample .do-art {
+    width: 20%;
+  }
+  .sectorFigures {
+    gap: 6px 12px;
+  }
+  .sectorFigures strong {
+    font-size: 19px;
+  }
+  .sectorFigures small {
+    font-size: 11px;
+  }
+}
+@media (max-width: 370px) {
+  .sectorExample .do-art {
+    display: none;
+  }
+}

@@ -5,7 +5,7 @@ import { Heart, Menu, X, ChevronDown, Scale, ArrowRight } from "lucide-react";
 import { Session, useSession, useUser, Form } from "./state";
 import { Hero, Catalog } from "./catalog";
 import { Detail, Calc } from "./detail";
-import { IndustryArt } from "./steps";
+import { IndustryArt, Steps } from "./steps";
 import { Grid, Heading } from "./cards";
 import {
   inventory,
@@ -23,6 +23,7 @@ import {
   byId,
   cats,
 } from "../core/data";
+import { OwnerValuation, LenderDirectory } from "./seller";
 import { Extra, HomeEnd } from "./extra";
 import photos from "../core/photos.json";
 const buy = [
@@ -199,8 +200,19 @@ function Content({ path, query }: { path: string[]; query: Form }) {
   if (!route)
     return (
       <>
+        <OwnerValuation />
         <Hero />
         <div className="wrap">
+          <Steps seller />
+          <div className="draftLink">
+            <a className="primary" href="#estimate">
+              Get my free valuation ↑
+            </a>
+            <a className="link" href="/pricing">
+              See listing fees
+            </a>
+          </div>
+          <LenderDirectory />
           <Heading title="New to Dealovr" href="/new" />
           <Grid items={newest.slice(0, 4)} recent />
           <Heading title="Shop by industry" href="/categories" />
@@ -292,7 +304,9 @@ function Content({ path, query }: { path: string[]; query: Form }) {
   if (route === "financing")
     return (
       <main className="wrap narrow">
+        <h1>Finance a business purchase</h1>
         <Calc />
+        <LenderDirectory />
       </main>
     );
   return <Extra route={route} name={name} />;

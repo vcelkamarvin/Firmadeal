@@ -200,21 +200,9 @@ export function Hero() {
     rail = useRef<HTMLDivElement>(null);
   return (
     <>
-      <div className="hero">
-        <h1>
-          Find a business <span>to call your own.</span>
-        </h1>
-        <p>
-          Browse U.S. businesses for sale, review their financials and connect
-          directly with owners.
-        </p>
+      <div className="hero buyerSearch" id="browse">
+        <h2>Explore businesses for sale</h2>
         <SearchBox />
-        <div className="selling">
-          Thinking about selling?{" "}
-          <a className="link" href="/valuation">
-            Get a free business valuation <span>→</span>
-          </a>
-        </div>
       </div>
       <div className="wrap">
         <div className="rail">

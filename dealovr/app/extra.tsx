@@ -1,4 +1,4 @@
-import { Seller, MiniValuation, Savings } from "./seller";
+import { Seller, Savings } from "./seller";
 import { Steps, IndustryArt } from "./steps";
 import { ComparePage, Account } from "./account";
 import { Heading } from "./cards";
@@ -137,7 +137,6 @@ export function HomeEnd() {
   return (
     <>
       <Steps />
-      <MiniValuation />
       <Heading title="Acquisition services" href="/services" />
       <Services short />
       <Heading title="Guides for buyers and sellers" href="/resources" />

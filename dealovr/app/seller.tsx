@@ -20,7 +20,7 @@ import {
 import { rates } from "../core/market";
 import { commission } from "../shared/firmadeal-model";
 import { useUser, Form } from "./state";
-import { Steps } from "./steps";
+import { Steps, IndustryArt } from "./steps";
 import { track } from "./analytics";
 import "./seller.css";
 
@@ -213,6 +213,7 @@ function Estimate({
   listing?: boolean;
   mini?: boolean;
 }) {
+  const [help, setHelp] = useState(false);
   const [started, start] = useState(false),
     [invalid, setInvalid] = useState(false),
     [result, show] = useState(false);
@@ -276,14 +277,27 @@ function Estimate({
         value={v.industry || ""}
         onChange={(x) => change("industry", x)}
       />
-      <label>
-        How do you track earnings?
-        <select value={basis} onChange={(e) => change("basis", e.target.value)}>
-          <option value="SDE">I know my annual owner earnings</option>
-          <option value="EBITDA">I know my EBITDA</option>
-          <option value="Help">Help me calculate my earnings</option>
-        </select>
-      </label>
+      {mini && !help ? (
+        <button
+          type="button"
+          className="basisHelp link"
+          onClick={() => setHelp(true)}
+        >
+          Need help calculating earnings?
+        </button>
+      ) : (
+        <label>
+          How do you track earnings?
+          <select
+            value={basis}
+            onChange={(e) => change("basis", e.target.value)}
+          >
+            <option value="SDE">I know my annual owner earnings</option>
+            <option value="EBITDA">I know my EBITDA</option>
+            <option value="Help">Help me calculate my earnings</option>
+          </select>
+        </label>
+      )}
       {basis === "SDE" ? (
         input("sde", "Annual owner earnings ($)", true, 1)
       ) : (
@@ -308,10 +322,17 @@ function Estimate({
           <b>Estimated owner earnings · {usd(sde)}</b>
         </>
       )}
-      <small>
-        Owner earnings (SDE) include one owner’s pay and benefits, plus profit
-        before tax, interest, depreciation and amortization.
-      </small>
+      {mini ? (
+        <small>
+          Use annual profit plus one working owner’s pay and eligible add-backs.
+          Enter earnings, not revenue.
+        </small>
+      ) : (
+        <small>
+          Owner earnings (SDE) include one owner’s pay and benefits, plus profit
+          before tax, interest, depreciation and amortization.
+        </small>
+      )}
       {v.industry && !rate && (
         <>
           <p>
@@ -321,22 +342,24 @@ function Estimate({
           {input("multiple", "Illustrative earnings multiple", true, 0.01)}
         </>
       )}
-      <details ref={more}>
-        <summary>Optional details</summary>
-        <div className="fields">
-          <Location value={v.state} onChange={(x) => change("state", x)} />
-          {input("revenue", "Annual revenue ($)")}
-          {input("years", "Years in business")}
-          {input("employees", "Employees")}
-          {input("recurring", "Recurring revenue (%)")}
-          {input("share", "Largest customer (%)")}
-        </div>
-        <small>
-          These details carry over to your draft. They don’t change the national
-          multiple.
-        </small>
-      </details>
-      {valid && (
+      {(!mini || result) && (
+        <details ref={more}>
+          <summary>Optional details</summary>
+          <div className="fields">
+            <Location value={v.state} onChange={(x) => change("state", x)} />
+            {input("revenue", "Annual revenue ($)")}
+            {input("years", "Years in business")}
+            {input("employees", "Employees")}
+            {input("recurring", "Recurring revenue (%)")}
+            {input("share", "Largest customer (%)")}
+          </div>
+          <small>
+            These details carry over to your draft. They don’t change the
+            national multiple.
+          </small>
+        </details>
+      )}
+      {valid && (!mini || result) && (
         <div ref={quote} className="quote" aria-live="polite">
           <div>
             {rate ? "Estimated business value" : "Illustrative value"}
@@ -380,7 +403,7 @@ function Estimate({
               · {rate.sales} reported U.S. sales in 2025 · {v.industry}
             </small>
           )}
-          {result && (
+          {result && !mini && (
             <>
               <dl>
                 <div>
@@ -416,10 +439,19 @@ function Estimate({
         {result && valid
           ? listing
             ? "Prepare my draft"
-            : "Create my free listing draft"
+            : mini
+              ? "Create my private draft"
+              : "Create my free listing draft"
           : "Get my free valuation"}
         <ArrowRight size={17} />
       </button>
+      {mini && (
+        <small className="ownerNote">
+          {result && valid
+            ? "Review before publishing. Creating a draft is free. Paid plans start at $79 monthly or $399 annually."
+            : "Free estimate · No email or credit card required"}
+        </small>
+      )}
       {result && valid && (
         <>
           <button
@@ -435,7 +467,7 @@ function Estimate({
           >
             Refine my valuation
           </button>
-          <details open>
+          <details open={!mini}>
             <summary>How is this calculated?</summary>
             <p>
               {rate
@@ -1257,20 +1289,89 @@ function SellerStart({
     update({ draft: draftFrom(v), photos: [] });
     redirect(true);
   }
+  if (mini) {
+    const example = !v.industry;
+    const industry = v.industry || "Cleaning";
+    const rate = rates[industry];
+    return (
+      <section
+        className="sellerStart ownerHome"
+        id="estimate"
+        aria-labelledby="owner-title"
+      >
+        <div className="wrap sellerSplit">
+          <div className="sellerCopy">
+            <h1 id="owner-title">
+              What’s your
+              <br />
+              <span>business worth?</span>
+            </h1>
+            <p>
+              See how long similar businesses spent on the market. Create a
+              private draft for free and pay no commission when you sell.
+            </p>
+            {rate && (
+              <div className="sectorExample">
+                <IndustryArt industry={industry} />
+                <div>
+                  <b>
+                    {example ? "Example · " : ""}
+                    {industry}
+                  </b>
+                  <div className="sectorFigures">
+                    <div>
+                      <strong>{pct(rate.multiple)}</strong>
+                      <small>Avg. cash flow multiple</small>
+                    </div>
+                    <div>
+                      <strong>~{months(rate.days)}</strong>
+                      <small>Median time on market</small>
+                    </div>
+                  </div>
+                  <a
+                    className="link"
+                    href={rate.source}
+                    target="_blank"
+                    rel="noreferrer"
+                  >
+                    BizBuySell ↗
+                  </a>{" "}
+                  · {rate.sales} U.S. sales in 2025
+                </div>
+              </div>
+            )}
+          </div>
+          <div className="box">
+            <h2>Estimate your sale price</h2>
+            <Estimate v={v} change={change} proceed={proceed} mini />
+            <small className="ownerNote">
+              Preview only. Use sample figures.
+            </small>
+          </div>
+        </div>
+        <div className="ownerLinks wrap">
+          <a className="link" href="#selling-steps">
+            How selling works ↓
+          </a>
+          <a className="link" href="/create-listing">
+            {data.draft.title ? "Resume my draft" : "Start a listing"} →
+          </a>
+          <a className="link" href="#browse">
+            Browse businesses ↓
+          </a>
+        </div>
+      </section>
+    );
+  }
   const price =
     Math.round(amount(v) * (rates[v.industry]?.multiple || +v.multiple)) ||
     500000;
   return (
     <>
-      <div
-        className={mini ? "sellerStart miniSeller" : "sellerStart"}
-        id="estimate"
-      >
-        <div className={mini ? "sellerSplit" : "wrap sellerSplit"}>
+      <div className="sellerStart" id="estimate">
+        <div className="wrap sellerSplit">
           <div className="sellerCopy">
-            {mini ? (
-              <h2>What is your business worth?</h2>
-            ) : valuation ? (
+            {valuation ? (
               <h1>
                 What could your business <span>sell for?</span>
               </h1>
@@ -1293,17 +1394,13 @@ function SellerStart({
                 </b>
               ))}
             </div>
-            {!mini && (
-              <>
-                <a className="link" href="#selling-steps">
-                  See how selling works ↓
-                </a>
-                <div className="line muted">
-                  <LockKeyhole size={15} />
-                  Your estimate stays in this browser.
-                </div>
-              </>
-            )}
+            <a className="link" href="#selling-steps">
+              See how selling works ↓
+            </a>
+            <div className="line muted">
+              <LockKeyhole size={15} />
+              Your estimate stays in this browser.
+            </div>
           </div>
           <div className="box">
             <h2>Get your free valuation</h2>
@@ -1311,25 +1408,71 @@ function SellerStart({
           </div>
         </div>
       </div>
-      {!mini && (
-        <div className="wrap">
-          <Steps seller />
-          <Timeline v={v} change={change} />
-          <section>
-            <Legacy v={v} change={change} />
-          </section>
-          <Savings price={price} />
-          <Pricing />
-          <Faq />
-          <a href="#estimate" className="primary">
-            Get my free valuation
-          </a>
-        </div>
-      )}
+      <div className="wrap">
+        <Steps seller />
+        <Timeline v={v} change={change} />
+        <section>
+          <Legacy v={v} change={change} />
+        </section>
+        <Savings price={price} />
+        <LenderDirectory />
+        <Pricing />
+        <Faq />
+        <a href="#estimate" className="primary">
+          Get my free valuation
+        </a>
+      </div>
     </>
   );
 }
-export function MiniValuation() {
+const lenders = [
+  [
+    "OakStar Bank",
+    "Business acquisitions and ownership transitions",
+    "https://www.oakstarbank.com/business/business-home",
+  ],
+  [
+    "Live Oak Bank",
+    "Buying an existing business",
+    "https://www.liveoak.bank/business-loans/acquisition-loans/",
+  ],
+  [
+    "Byline Bank",
+    "Acquisitions by self-funded searchers",
+    "https://www.bylinebank.com/small-business-capital/search-acquisition/",
+  ],
+  [
+    "Ameris Bank",
+    "SBA loans for business purchases",
+    "https://www.amerisbank.com/small-business/loans/sba-loans",
+  ],
+];
+
+export function LenderDirectory() {
+  return (
+    <section className="lenderIndex" aria-labelledby="bank-title">
+      <h2 id="bank-title">How buyers can finance a purchase</h2>
+      <p>
+        Buyers can ask these U.S. lenders about acquisition loans. Each bank
+        sets its own eligibility requirements.
+      </p>
+      <div className="bankLinks">
+        {lenders.map(([name, product, url]) => (
+          <a key={name} href={url} target="_blank" rel="noreferrer">
+            <b>{name} ↗</b>
+            <span>{product}</span>
+          </a>
+        ))}
+      </div>
+      <small>
+        Independent resources. These lenders are not Dealovr partners and do not
+        endorse listings.
+      </small>
+    </section>
+  );
+}
+
+export function OwnerValuation() {
   return <SellerStart mini />;
 }
 export function Seller({ route, name }: { route: string; name: string }) {

@@ -35,10 +35,12 @@ export async function generateMetadata({ params }: Props) {
         ? name.replaceAll("-", " ").replace(/\b\w/g, (x) => x.toUpperCase())
         : title ||
           route?.replaceAll("-", " ") ||
-          "Find a business to call your own",
+          "What’s your business worth? | Free business valuation",
     description: b
       ? b.operation
-      : "Explore illustrative U.S. business listings, asking prices and owner earnings on Dealovr.",
+      : !route
+        ? "Estimate your business value, check typical time on market and prepare a private listing draft. Explore the U.S. marketplace preview."
+        : "Explore illustrative U.S. business listings, asking prices and owner earnings on Dealovr.",
     alternates: { canonical: "https://dealovr.vercel.app/" + path.join("/") },
     openGraph: {
       images: ["https://dealovr.vercel.app" + (b?.photos[0] || "/social.png")],

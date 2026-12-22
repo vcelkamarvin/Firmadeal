@@ -21,6 +21,39 @@ const assert = require("node:assert/strict");
         });
       const click = async (text) =>
         p.getByRole("button", { name: text, exact: true }).click();
+      await go("/");
+      assert.equal(await p.locator("h1").count(), 1);
+      assert.equal(await p.locator("#estimate").count(), 1);
+      assert.equal(await p.locator(".bankLinks a").count(), 4);
+      assert.ok(
+        await p
+          .locator("#estimate")
+          .evaluate(
+            (el) =>
+              el.getBoundingClientRect().top <
+              document.getElementById("browse").getBoundingClientRect().top,
+          ),
+      );
+      await shot("owner-home");
+      await p.locator("#estimate select").first().selectOption("HVAC");
+      await p.getByText("2.80×", { exact: true }).first().waitFor();
+      await p.locator("#estimate select").first().selectOption("Cleaning");
+      await p
+        .getByLabel("Annual owner earnings ($)", { exact: true })
+        .fill("180000");
+      await click("Get my free valuation");
+      assert.match(await p.locator("#estimate .quote").innerText(), /153 days/);
+      assert.match(
+        await p.locator("#estimate .quote").innerText(),
+        /\$414,000/,
+      );
+      await click("Create my private draft");
+      await p.waitForURL(/create-listing/);
+      assert.equal(
+        await p.getByLabel("Asking price ($)").inputValue(),
+        "414000",
+      );
+      await p.evaluate(() => localStorage.removeItem("dealovr-us-v1"));
       await go("/sell");
       await p.locator("#estimate select").first().selectOption("Cleaning");
       await p
