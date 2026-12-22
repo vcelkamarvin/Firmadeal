@@ -1,0 +1,281 @@
+.sellerStart {
+  background: #f5f7f3;
+  border-bottom: 1px solid var(--border);
+  padding: 56px 0;
+}
+.sellerSplit {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 7%;
+  align-items: center;
+}
+.sellerSplit > * {
+  min-width: 0;
+}
+.sellerStart .sellerSplit {
+  max-width: 1180px;
+  grid-template-columns: 1.04fr 1fr;
+}
+.sellerCopy {
+  align-self: start;
+  position: sticky;
+  top: 80px;
+  padding-top: 76px;
+}
+.sellerCopy h1 {
+  font-size: clamp(35px, 4vw, 52px);
+  letter-spacing: -0.055em;
+  line-height: 1.1;
+}
+.sellerCopy p {
+  font-size: 18px;
+  max-width: 510px;
+  margin: 20px 0 24px;
+}
+.sellerCopy .actions {
+  font-size: 14px;
+}
+.sellerCopy svg,
+.sellerCopy h1 span,
+.quote strong,
+.bigNumber {
+  color: var(--green);
+}
+.sellerCopy > a,
+.sellerSplit .box > a {
+  display: block;
+  margin: 26px 0 12px;
+}
+.sellerStart .box {
+  padding: 32px;
+  box-shadow: 0 6px 24px #173a2910;
+}
+.sellerStart .box h2 {
+  font-size: 25px;
+  margin-bottom: 20px;
+}
+.sellerSplit .box small,
+.estimate small {
+  display: block;
+  line-height: 1.5;
+}
+.estimate .primary {
+  width: 100%;
+  margin-top: 8px;
+}
+.estimate .refine {
+  margin: 16px auto 0;
+}
+.estimate details {
+  border: none;
+  padding: 6px 0;
+}
+.estimate details summary {
+  color: var(--green);
+  font-size: 14px;
+}
+.quote {
+  padding: 20px;
+  background: #eff5ef;
+  border-radius: 12px;
+  margin: 14px 0;
+}
+.quote .between {
+  margin: 10px 0;
+  gap: 6px;
+}
+.quote strong,
+.bigNumber {
+  font-size: clamp(30px, 3vw, 40px);
+  display: block;
+  letter-spacing: -0.04em;
+  overflow-wrap: anywhere;
+}
+.valuationBar {
+  display: flex;
+  gap: 4px;
+  margin: 9px 0;
+}
+.valuationBar i {
+  height: 7px;
+  background: var(--green);
+  border-radius: 8px;
+}
+.miniSeller {
+  margin: 56px 0 0;
+  padding: 40px 5%;
+  border-radius: 18px;
+}
+#timeline {
+  align-items: start;
+}
+.saleTimeline {
+  list-style: none;
+  padding: 0;
+  counter-reset: stage;
+}
+.saleTimeline li {
+  position: relative;
+  counter-increment: stage;
+  margin-left: 20px;
+  padding: 4px 0 18px 34px;
+  border-left: 1px solid #c9d8cd;
+}
+.saleTimeline li:last-child {
+  border-color: transparent;
+}
+.saleTimeline li:before {
+  content: counter(stage);
+  position: absolute;
+  left: -18px;
+  top: -3px;
+  background: #e6efe7;
+  color: var(--green);
+  font-weight: bold;
+  width: 35px;
+  height: 35px;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+}
+.saleTimeline p {
+  font-size: 15px;
+  margin: 8px 0;
+}
+.plans {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 15px;
+}
+.plans .box {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  padding: 21px;
+}
+.plans .box h3 {
+  margin-bottom: 13px;
+  font-size: 20px;
+}
+.plans .box p {
+  font-size: 15px;
+}
+.plans .box button {
+  margin-top: auto;
+}
+.plans .box:nth-child(2) {
+  border-color: var(--green);
+  background: #f5f8f5;
+}
+.narrow .plans .box {
+  padding: 15px;
+}
+.wizardRail {
+  display: flex;
+  gap: 10px;
+  margin-bottom: 28px;
+}
+.wizardRail span {
+  flex: 1;
+  padding-top: 10px;
+  border-top: 4px solid var(--border);
+  font-weight: 550;
+  color: var(--dim);
+}
+.wizardRail .done {
+  border-color: var(--green);
+  color: var(--green);
+}
+.publicDraft {
+  margin: 18px 0;
+  overflow-wrap: anywhere;
+}
+.publicDraft h2 {
+  margin-top: 16px;
+}
+.publicDraft img {
+  max-width: 100%;
+  max-height: 300px;
+  object-fit: cover;
+  border-radius: 8px;
+  display: block;
+  margin: 12px 0;
+}
+.sellerPhotos {
+  display: flex;
+  overflow: auto;
+  gap: 12px;
+}
+.photoControls {
+  margin: 12px 0;
+}
+@media (max-width: 900px) {
+  .sellerSplit,
+  .sellerStart .sellerSplit {
+    grid-template-columns: 1fr;
+    gap: 24px;
+  }
+  .sellerCopy {
+    position: static;
+    padding: 0;
+  }
+  .sellerStart {
+    padding: 32px 0;
+  }
+  .sellerCopy p {
+    font-size: 16px;
+    margin: 12px 0;
+  }
+  .sellerCopy > a {
+    margin-top: 12px;
+  }
+  .miniSeller {
+    padding: 24px;
+  }
+  .plans {
+    grid-template-columns: 1fr;
+  }
+  .sellerStart .box {
+    padding: 20px;
+  }
+  .sellerStart .box h2 {
+    font-size: 22px;
+  }
+  .sellerCopy h1 {
+    font-size: clamp(31px, 8vw, 40px);
+    margin-bottom: 10px;
+  }
+  .sellerCopy .actions {
+    gap: 9px;
+    font-size: 12px;
+  }
+  .sellerCopy .muted {
+    font-size: 13px;
+  }
+  .sellerCopy .line {
+    gap: 3px;
+  }
+  .miniSeller {
+    padding: 24px 12px;
+  }
+  .wizardRail {
+    font-size: 12px;
+  }
+  .quote {
+    padding: 13px;
+  }
+  .sellerSplit input,
+  .sellerSplit select,
+  .estimate input,
+  .estimate select {
+    font-size: 16px;
+  }
+  .sellerSplit .fields label {
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+  }
+  .sellerSplit .fields input {
+    max-width: 100%;
+  }
+}

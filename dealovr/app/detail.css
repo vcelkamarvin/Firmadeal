@@ -1,0 +1,165 @@
+.detail .gallery {
+  margin-top: 0;
+  aspect-ratio: 3.5;
+}
+.detail .dealTitle {
+  margin: 24px 0 4px;
+}
+.detail .panelTop strong {
+  font-size: 30px;
+  line-height: 1.1;
+  letter-spacing: -0.04em;
+  margin-top: 0;
+}
+.detail .mobileFigures {
+  display: none;
+}
+.detail .cityMap {
+  width: 100%;
+  height: 265px;
+  border: 0;
+  border-radius: 12px;
+}
+.detail .priceBars i {
+  height: 12px;
+  border-radius: 8px;
+  display: block;
+  background: var(--green);
+  margin: 7px 0 18px;
+}
+.detail .priceBars div + div i {
+  background: #a4b9af;
+}
+#calculator {
+  scroll-margin: 20px;
+}
+#calculator .whatIf {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 12px;
+  align-items: center;
+  margin-bottom: 20px;
+}
+#calculator .whatIf button {
+  background: var(--soft);
+  border-radius: 8px;
+  min-height: 40px;
+  padding: 8px 12px;
+  text-align: left;
+  font-size: 14px;
+}
+#calculator details[open] summary {
+  margin-bottom: 16px;
+}
+#calculator .box {
+  margin-bottom: 10px;
+}
+#calculator .box details {
+  border-top: none;
+  padding-top: 0;
+}
+#calculator .actions {
+  gap: 8px;
+}
+#calculator .actions button {
+  padding: 9px 14px;
+}
+#calculator .fields {
+  margin-bottom: 4px;
+}
+.detail .dealDialog {
+  padding: 0;
+  border: 0;
+}
+.detail .dealDialog::backdrop {
+  background: transparent;
+}
+.detail .dealDialog form {
+  min-width: 0;
+  width: 100%;
+}
+.detail .dealDialog button:disabled {
+  opacity: 0.55;
+}
+@media (max-width: 940px) {
+  .detail .mobileFigures {
+    display: block;
+    border-bottom: 1px solid var(--border);
+    padding-bottom: 18px;
+  }
+  .detail .mobileFigures strong {
+    font-size: 29px;
+  }
+  .detail .gallery {
+    aspect-ratio: 2.6;
+  }
+}
+@media (max-width: 680px) {
+  .detail .gallery {
+    aspect-ratio: 1.42;
+  }
+  .detail .dealTitle {
+    margin: 18px 0 8px;
+    gap: 0;
+  }
+  .detail .dealTitle h1 {
+    font-size: 28px;
+    margin-bottom: 6px;
+  }
+  .detail .dealTitle .actions {
+    margin: 0;
+    gap: 14px;
+  }
+  .detail .dealDialog .overlay {
+    padding: 12px;
+  }
+  .detail .dealDialog .box {
+    max-height: 90dvh;
+  }
+  #calculator .fields label {
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+  }
+  #calculator .fields input {
+    font-size: 16px;
+  }
+  .detail .chart {
+    font-size: 12px;
+  }
+}
+.detail .panelTop {
+  margin-top: -6px;
+  gap: 8px;
+}
+.detail .panelTop .primary {
+  padding: 10px 13px;
+}
+.detail .panel {
+  padding: 22px;
+}
+.detail .detailBody > div > section:nth-child(2) {
+  padding-top: 12px;
+}
+#calculator .whatIf {
+  margin: 20px 0;
+}
+#calculator .whatIf button:hover {
+  background: #e2eee8;
+}
+.detail .panel .primary,
+.detail .stickyContact .primary {
+  min-height: 44px;
+}
+@media (min-width: 941px) {
+  .detail .gallery {
+    max-height: 38vh;
+    width: 100%;
+  }
+  .detail.page {
+    padding-top: 24px;
+  }
+  .detail .crumb {
+    margin-bottom: 14px;
+  }
+}

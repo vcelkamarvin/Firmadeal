@@ -1,0 +1,30 @@
+{
+  "name": "dealovr",
+  "private": true,
+  "engines": {
+    "node": "22.x"
+  },
+  "scripts": {
+    "dev": "node sync.mjs && next dev --webpack",
+    "build": "node sync.mjs && next build --webpack",
+    "start": "next start",
+    "lint": "eslint app core --ext ts,tsx",
+    "typecheck": "node sync.mjs && tsc --noEmit",
+    "test": "node sync.mjs && node --experimental-strip-types --test tests/*.mjs"
+  },
+  "dependencies": {
+    "next": "16.2.9",
+    "react": "18.3.1",
+    "react-dom": "18.3.1",
+    "lucide-react": "0.462.0",
+    "stripe": "^17.3.0"
+  },
+  "devDependencies": {
+    "@types/node": "^22",
+    "@types/react": "^18",
+    "@types/react-dom": "^18",
+    "typescript": "^5.8",
+    "eslint": "^8",
+    "eslint-config-next": "14.2.29"
+  }
+}

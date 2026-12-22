@@ -1,0 +1,41 @@
+export const funnels = {
+  Seller: [
+    "seller_page_viewed",
+    "valuation_started",
+    "valuation_completed",
+    "listing_draft_started",
+    "listing_previewed",
+    "checkout_started",
+    "checkout_completed",
+  ],
+  Buyer: [
+    "homepage_viewed",
+    "marketplace_searched",
+    "listing_viewed",
+    "listing_saved",
+    "seller_contact_completed",
+    "document_requested",
+    "acquisition_progress",
+  ],
+};
+export const logKey = "dealovr-events-v1";
+export function track(event: string) {
+  if (typeof window === "undefined") return;
+  try {
+    const history = JSON.parse(localStorage.getItem(logKey) || "[]");
+    history.push({
+      market: "US",
+      event,
+      page: location.pathname.split("/")[1] || "home",
+      time: new Date().toISOString(),
+      variant: "baseline",
+      stage:
+        /^(seller_registered|pricing_|photo_|listing_draft_|valuation_|checkout_)/.test(
+          event,
+        ) || funnels.Seller.includes(event)
+          ? "Seller"
+          : "Buyer",
+    });
+    localStorage.setItem(logKey, JSON.stringify(history.slice(-1000)));
+  } catch {}
+}

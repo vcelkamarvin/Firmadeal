@@ -4,6 +4,7 @@ import type { Metadata } from "next";
 export const metadata:Metadata = {robots:{index:false,follow:false}};
 
 const NAV_ITEMS = [
+  ...(process.env.FIRMADEAL_MARKET_SWITCH === "1" ? [{href:"/admin/markets",label:"Marktplätze",short:"Märkte"}] : []),
   { href: "/admin",           label: "📊 Übersicht",  short: "📊" },
   { href: "/admin/listings",  label: "📋 Inserate",   short: "📋" },
   { href: "/admin/nachfolge", label: "Nachfolge und Umsatz", short: "Umsatz" },
