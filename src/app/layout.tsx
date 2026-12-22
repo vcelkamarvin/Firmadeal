@@ -6,6 +6,7 @@ import Header from "@/components/firmadeal/Header";
 import "./firmadeal.css";
 import Footer from "@/components/Footer";
 import CookieBanner from "@/components/CookieBanner";
+import { canIndexSite, seoJsonLd, siteOrigin, siteShareImage } from "@/lib/firmadeal-seo";
 
 export const viewport: Viewport = {
   width: "device-width",
@@ -13,61 +14,46 @@ export const viewport: Viewport = {
   maximumScale: 5,
 };
 
+const siteTitle = "Firmadeal – Marktplatz für Unternehmenskauf und Nachfolge";
+const siteDescription = "Unternehmenswert einschätzen, einen Verkauf vorbereiten oder einen Betrieb übernehmen. Firmadeal verbindet Inhaber und Kaufinteressenten im DACH-Raum.";
+
 export const metadata: Metadata = {
   title: {
-    default: "Firmadeal.de — Unternehmensnachfolge: den richtigen Nachfolger finden",
+    default: siteTitle,
     template: "%s | Firmadeal.de",
   },
-  description:
-    "Unternehmen vertraulich verkaufen, ohne Makler. Einmalig 87 € pro Inserat. Kein Abo, keine Verkaufsprovision.",
-  keywords: [
-    "Unternehmensnachfolge",
-    "Nachfolger finden",
-    "Nachfolge Unternehmen",
-    "Betriebsübergabe",
-    "Unternehmen übergeben",
-    "Unternehmen übernehmen",
-    "Nachfolge ohne Makler",
-    "Übernahmefinanzierung",
-    "Firma verkaufen",
-    "Unternehmen verkaufen",
-    "Unternehmensverkauf ohne Makler",
-    "GmbH verkaufen",
-    "Mittelstand Nachfolge",
-    "Firmadeal",
-  ],
+  description: siteDescription,
   robots: {
-    index: process.env.VERCEL_ENV !== "preview",
-    follow: true,
+    index: canIndexSite(),
+    follow: canIndexSite(),
     googleBot: {
-      index: process.env.VERCEL_ENV !== "preview",
-      follow: true,
+      index: canIndexSite(),
+      follow: canIndexSite(),
       "max-video-preview": -1,
       "max-image-preview": "large",
       "max-snippet": -1,
     },
   },
   openGraph: {
-    title: "Firmadeal.de — Unternehmensnachfolge: den richtigen Nachfolger finden",
-    description: "Unternehmen vertraulich verkaufen, ohne Makler. Einmalig 87 € pro Inserat. Kein Abo, keine Verkaufsprovision.",
-    url: "https://www.firmadeal.de",
+    title: siteTitle,
+    description: siteDescription,
     siteName: "Firmadeal.de",
     locale: "de_DE",
     type: "website",
     images: [{
-      url: "https://www.firmadeal.de/opengraph-image",
+      url: siteShareImage,
       width: 1200,
       height: 630,
-      alt: "Firmadeal — Unternehmensnachfolge, den richtigen Nachfolger finden",
+      alt: "Firmadeal – Marktplatz für Unternehmensnachfolge",
     }],
   },
   twitter: {
     card: "summary_large_image",
-    title: "Firmadeal.de — Unternehmensnachfolge: den richtigen Nachfolger finden",
-    description: "Ihr Lebenswerk in die richtigen Hände. Diskret den passenden Nachfolger finden — ohne Makler, 0 % Provision.",
-    images: ["https://www.firmadeal.de/opengraph-image"],
+    title: siteTitle,
+    description: siteDescription,
+    images: [siteShareImage],
   },
-  metadataBase: new URL("https://www.firmadeal.de"),
+  metadataBase: new URL(siteOrigin),
   icons: {
     icon: [{ url: "/favicon.svg", type: "image/svg+xml" }, { url: "/firmadeal/symbol-32.png", sizes: "32x32" }],
     shortcut: "/favicon.svg",
@@ -84,21 +70,16 @@ export default function RootLayout({
     "@context": "https://schema.org",
     "@type": "WebSite",
     name: "Firmadeal.de",
-    url: "https://www.firmadeal.de",
-    description: "Marktplatz für Unternehmensnachfolge in Deutschland, Österreich und der Schweiz",
-    potentialAction: {
-      "@type": "SearchAction",
-      target: "https://www.firmadeal.de/listings?q={search_term}",
-      "query-input": "required name=search_term",
-    },
+    url: siteOrigin,
+    description: siteDescription,
   };
 
   const orgJsonLd = {
     "@context": "https://schema.org",
     "@type": "Organization",
     name: "Firmadeal.de",
-    url: "https://www.firmadeal.de",
-    logo: "https://www.firmadeal.de/firmadeal/logo.svg",
+    url: siteOrigin,
+    logo: `${siteOrigin}/firmadeal/logo.svg`,
     description: "Marktplatz für Unternehmensnachfolge in DACH — Nachfolger finden, Unternehmen übergeben und übernehmen, ohne Provision.",
     contactPoint: {
       "@type": "ContactPoint",
@@ -114,17 +95,17 @@ export default function RootLayout({
       <head>
         <script
           type="application/ld+json"
-          dangerouslySetInnerHTML={{ __html: JSON.stringify(websiteJsonLd) }}
+          dangerouslySetInnerHTML={{ __html: seoJsonLd(websiteJsonLd) }}
         />
         <script
           type="application/ld+json"
-          dangerouslySetInnerHTML={{ __html: JSON.stringify(orgJsonLd) }}
+          dangerouslySetInnerHTML={{ __html: seoJsonLd(orgJsonLd) }}
         />
       </head>
       <body className="min-h-screen flex flex-col">
         <LanguageProvider>
           <Header />
-          <main className="flex-1">{children}</main>
+          <main id="hauptinhalt" className="flex-1" tabIndex={-1}>{children}</main>
           <Footer />
           <CookieBanner />
         </LanguageProvider>

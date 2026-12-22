@@ -3,20 +3,29 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { ArrowRight } from "lucide-react";
 import { blogHref,blogPageSize,blogQuery,blogTopic,blogTopics,dateLabel,listBlogPosts,type BlogTopic } from "@/lib/firmadeal-blog";
+import { canIndexSite, siteShareImage } from "@/lib/firmadeal-seo";
 
 type Props={searchParams:Promise<{thema?:string;seite?:string}>};
-const title="Wissen zur Unternehmensnachfolge";
-const description="Ratgeber zum Kauf, Verkauf, Unternehmenswert und zur Finanzierung einer Betriebsübernahme.";
+const title="Wissen zu Firmenkauf und Unternehmensnachfolge";
+const description="Ratgeber für Inhaber und Käufer. Erfahren Sie, wie Sie einen Betrieb bewerten, den Verkauf vorbereiten oder eine Übernahme finanzieren.";
+const topicTitles = {
+  kaufen: "Unternehmen kaufen",
+  verkaufen: "Unternehmen verkaufen",
+  bewerten: "Unternehmenswert ermitteln",
+  finanzierung: "Unternehmenskauf finanzieren",
+};
 
 export const dynamic="force-dynamic";
 export async function generateMetadata({searchParams}:Props):Promise<Metadata> {
   const {thema,seite}=await searchParams;
   const {topic,page}=blogQuery(thema,seite);
-  const canonical=blogHref(undefined,page);
+  const canonical=blogHref(topic,page);
+  const heading=topic ? topicTitles[topic] : title;
+  const pageTitle=page>1?`${heading} – Seite ${page}`:heading;
   return {
-    title:page>1?`${title} – Seite ${page}`:title,description,
-    alternates:{canonical},robots:{index:!thema&&process.env.VERCEL_ENV!=="preview",follow:true},
-    openGraph:{title,description,url:canonical},
+    title:pageTitle,description,
+    alternates:{canonical},robots:{index:!topic&&canIndexSite(),follow:canIndexSite()},
+    openGraph:{title:pageTitle,description,url:canonical,images:[siteShareImage]},
   };
 }
 
@@ -30,14 +39,15 @@ export default async function BlogPage({searchParams}:Props) {
 
   return <div className="fd-page">
     <header className="fd-wrap fd-page-head fd-blog-head">
-      <h1>{title}</h1>
+      <h1>{topic ? topicTitles[topic] : title}</h1>
+      {!topic&&<p>{description}</p>}
       <nav className="fd-tabs fd-blog-topics" aria-label="Ratgeber nach Thema">
         <Link aria-current={!topic?"page":undefined} href={blogHref(undefined)}>Alle</Link>
         {(Object.keys(blogTopics) as BlogTopic[]).map(key=><Link aria-current={key===topic?"page":undefined} key={key} href={blogHref(key)}>{blogTopics[key].label}</Link>)}
       </nav>
     </header>
     <div className="fd-wrap">
-      {next&&<p className="fd-blog-next"><Link className="fd-text-link" href={next.href}>{next.action} <ArrowRight size={16}/></Link></p>}
+      <p className="fd-blog-next"><Link className="fd-text-link" href={next?.href??"/nachfolge-ratgeber"}>{next?.action??"Checkliste für die Betriebsübergabe"} <ArrowRight size={16} aria-hidden="true"/></Link></p>
       {error ? <p className="fd-status" role="status">Die Ratgeber können gerade nicht geladen werden.</p> : data?.length
         ? <div className="fd-blog-grid">{data.map(post=>{
           const key=blogTopic(post.category,post.slug);

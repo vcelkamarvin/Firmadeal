@@ -1,5 +1,7 @@
 import { cache } from "react";
+import { blogRevisionDate, blogRevisions } from "@/data/firmadeal/blog-revisions";
 import { publicDatabase } from "@/lib/firmadeal-db";
+import { siteOrigin, validSeoDate } from "@/lib/firmadeal-seo";
 
 const fields="id,slug,title,excerpt,category,author,reading_time_minutes,published_at";
 export const blogPageSize=12;
@@ -30,6 +32,17 @@ export function blogHref(topic:BlogTopic|undefined,page=1) {
   if (topic) query.set("thema",topic);
   if (page>1) query.set("seite",String(page));
   return query.size?`/blog?${query}`:"/blog";
+}
+
+export function blogArticleUrl(slug: string) {
+  return `${siteOrigin}/blog/${encodeURIComponent(slug)}`;
+}
+
+export function blogLastModified(slug: string, updated: string | null, published: string | null) {
+  const updatedAt = validSeoDate(updated);
+  const publishedAt = validSeoDate(published);
+  const revisedAt = Object.hasOwn(blogRevisions,slug) ? validSeoDate(blogRevisionDate) : undefined;
+  return [updatedAt, publishedAt, revisedAt].filter((date): date is string => Boolean(date)).sort().at(-1);
 }
 
 export async function listBlogPosts(topic:BlogTopic|undefined,page:number) {

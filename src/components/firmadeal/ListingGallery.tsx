@@ -12,6 +12,7 @@ export function ListingGallery({photos:images,title,archived=false,preview=false
   const [unavailable,setUnavailable] = useState<string[]>([]);
   const dialog = useRef<HTMLDialogElement>(null);
   const opener = useRef<HTMLButtonElement>(null);
+  const lastTrigger = useRef<HTMLButtonElement|null>(null);
   const touch = useRef<number|null>(null);
   const photos = images.filter(src=>!unavailable.includes(src));
   const current = Math.min(index,photos.length-1);
@@ -39,14 +40,16 @@ export function ListingGallery({photos:images,title,archived=false,preview=false
     touch.current=null;
   }
 
-  function show() {
+  function show(trigger:HTMLButtonElement, photoIndex=current) {
+    lastTrigger.current=trigger;
+    setIndex(photoIndex);
     dialog.current?.showModal();
     setDialogOpen(true);
   }
 
   function closed() {
     setDialogOpen(false);
-    opener.current?.focus({preventScroll:true});
+    (lastTrigger.current?.isConnected ? lastTrigger.current : opener.current)?.focus({preventScroll:true});
   }
 
   if (!photos.length) return <div className="fd-listing-photo-empty" aria-label="Kein Foto veröffentlicht" role="img"><Store aria-hidden="true" size={50} strokeWidth={1.2}/></div>;
@@ -65,12 +68,25 @@ export function ListingGallery({photos:images,title,archived=false,preview=false
     <button type="button" onClick={()=>move(1)} aria-label="Nächstes Foto"><ChevronRight aria-hidden="true" size={22}/></button>
   </div>;
 
+  const previews = preview ? [] : photos.filter((_, position)=>position!==current).slice(0,4);
   return <section className="fd-listing-gallery" aria-label="Fotos zum Inserat" onKeyDown={keys}>
-    <div className="fd-listing-gallery-frame" onPointerDown={begin} onPointerUp={end} onPointerCancel={()=>{touch.current=null;}}>
-      {image(photos[current])}
-      {illustrative&&<span className="fd-listing-photo-label">Symbolfoto</span>}
-      {many && controls}
-      {!preview&&<button ref={opener} className="fd-listing-gallery-expand" type="button" onClick={show}><Images aria-hidden="true" size={17}/>{many?"Alle Fotos":"Foto öffnen"}</button>}
+    <div className={previews.length ? "fd-listing-photo-layout fd-listing-photo-layout-multiple" : "fd-listing-photo-layout"}>
+      <div className="fd-listing-gallery-frame" onPointerDown={begin} onPointerUp={end} onPointerCancel={()=>{touch.current=null;}}>
+        {image(photos[current])}
+        {illustrative&&<span className="fd-listing-photo-label">Symbolfoto</span>}
+        {many && controls}
+        {!preview&&<button ref={opener} className="fd-listing-gallery-expand" type="button" onClick={(event)=>show(event.currentTarget)}><Images aria-hidden="true" size={17}/>{many?`Alle ${photos.length} Fotos`:"Foto öffnen"}</button>}
+      </div>
+      {previews.length>0&&<div className="fd-listing-photo-previews" data-count={previews.length}>
+        {previews.map(src=>{
+          const position=photos.indexOf(src);
+          return <button key={src} type="button" aria-label={`Foto ${position+1} öffnen`} onClick={event=>show(event.currentTarget,position)}>
+            <Image src={src} alt="" fill sizes={previews.length<=3 ? "(min-width: 900px) 44vw, 1px" : "(min-width: 900px) 23vw, 1px"} loading="lazy"
+              unoptimized={!["https://dgfradkmlelexoaayqfg.supabase.co/","https://images.unsplash.com/"].some(prefix=>src.startsWith(prefix))}
+              onError={()=>setUnavailable(values=>values.includes(src)?values:[...values,src])}/>
+          </button>;
+        })}
+      </div>}
     </div>
     {!preview&&<dialog ref={dialog} className="fd-listing-lightbox" aria-label="Fotogalerie" onClose={closed}>
       <button className="fd-listing-lightbox-close" onClick={()=>dialog.current?.close()} type="button" aria-label="Galerie schließen"><X aria-hidden="true" size={25}/></button>

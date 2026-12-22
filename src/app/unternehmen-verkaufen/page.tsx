@@ -1,40 +1,59 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { ArrowRight } from "lucide-react";
+import { ArrowRight, ClipboardList, EyeOff, MessagesSquare } from "lucide-react";
+import { SellerPackage } from "@/components/firmadeal/SellerOffer";
+import "../sale-shell.css";
 
-export const metadata:Metadata = {
-  title:"Unternehmen auf Firmadeal anbieten",
-  description:"Betrieb als Entwurf vorbereiten, Sichtbarkeit wählen und die Einreichung vor der Zahlung prüfen.",
-  alternates:{canonical:"/unternehmen-verkaufen"},
+export const metadata: Metadata = {
+  title: "Unternehmen verkaufen und Nachfolger finden",
+  description: "Bereiten Sie Ihr Firmeninserat kostenlos vor. Finden Sie passende Kaufgesuche und entscheiden Sie, wie Sie Ihren Betrieb vorstellen. Einmalig 87 € bei Einreichung.",
+  alternates: { canonical: "/unternehmen-verkaufen" },
 };
 
+const steps = [
+  { icon: ClipboardList, title: "Inserat vorbereiten", copy: "Beschreiben Sie Ihren Betrieb, ergänzen Sie Fotos und legen Sie Ihren Wunschpreis fest. Den Entwurf können Sie später fortsetzen." },
+  { icon: EyeOff, title: "Sichtbarkeit wählen", copy: "Stellen Sie Ihren Betrieb ausgewählten Interessenten vor oder reichen Sie ein öffentliches Inserat zur Prüfung ein." },
+  { icon: MessagesSquare, title: "Mit Käufern sprechen", copy: "Anfragen landen in Ihrem Firmadeal-Postfach. Sie entscheiden, mit wem Sie über die Übergabe sprechen." },
+];
+
 export default function Page() {
-  return <div className="fd-page">
-    <header className="fd-wrap fd-page-head fd-wizard-head"><h1>Unternehmen verkaufen</h1>
-      <p>Wenn Sie Ihren Betrieb zum ersten Mal verkaufen, starten Sie mit seinen Eckdaten und überlegen Sie, welche Übergabe zu Ihnen passt. Sie können den kostenlosen Entwurf jederzeit später fortsetzen.</p>
-      <div className="fd-actions mt-5"><Link href="/sell?neu=1" className="fd-button">Neuen Entwurf starten <ArrowRight size={17}/></Link>
-        <Link href="/sell" className="fd-button fd-button-outline">Entwurf fortsetzen</Link></div>
-    </header>
-    <div className="fd-wrap fd-detail fd-order">
-      <section className="fd-card fd-form">
-        <h2 className="fd-small-title">So funktioniert es</h2>
-        <ol className="fd-entry-steps">
-          <li><div><h3>Inserat vorbereiten</h3><p>Branche, Region und Eckdaten eintragen. Der Entwurf ist kostenlos.</p></div></li>
-          <li><div><h3>Sichtbarkeit wählen</h3><p>Den Betrieb gezielt vorstellen oder ein anonymes Inserat zur Prüfung einreichen.</p></div></li>
-          <li><div><h3>Vorschau und Leistung prüfen</h3><p>Sie sehen den Eintrag und die vollständige Leistung, bevor Sie zur Zahlung wechseln.</p></div></li>
-          <li><div><h3>Anfragen im Konto bearbeiten</h3><p>Sie entscheiden, mit wem Sie über die Übergabe sprechen.</p></div></li>
-        </ol>
-      </section>
-      <aside className="fd-card fd-form">
-        <h2 className="fd-small-title">Was ist öffentlich?</h2>
-        <dl className="fd-form">
-          <div><dt><strong>Im Inserat bei Freigabe</strong></dt><dd>Titel, Beschreibung, Branche, Region, freigegebene Fotos und Ihre gewählten Eckdaten</dd></div>
-          <div><dt><strong>Bleibt intern</strong></dt><dd>Firmenname, Stadt, Kontaktdaten und EBITDA</dd></div>
-        </dl>
-        <Link className="fd-text-link" href="/unternehmenswert">Unternehmenswert berechnen <ArrowRight size={16}/></Link>
-        <Link className="fd-text-link" href="/kaufgesuche">Nachfolger und Investoren ansehen <ArrowRight size={16}/></Link>
-        <Link className="fd-text-link" href="/nachfolge-ratgeber">Ratgeber für die erste Übergabe <ArrowRight size={16}/></Link>
-      </aside>
-    </div>
+  return <div className="fd-page fd-sale-shell">
+    <section className="fd-sale-band">
+      <div className="fd-wrap fd-sale-split">
+        <header className="fd-sale-heading">
+          <h1>So verkaufen Sie Ihr Unternehmen</h1>
+          <p>Schätzen Sie den Wert Ihres Betriebs oder beginnen Sie direkt mit einem kostenlosen Entwurf. Sie sehen Ihr Inserat, bevor Sie es einreichen.</p>
+          <div className="fd-actions">
+            <Link href="/sell" className="fd-button">Inserat vorbereiten <ArrowRight size={17} aria-hidden="true"/></Link>
+            <Link href="/unternehmenswert" className="fd-button fd-button-outline">Wert berechnen</Link>
+          </div>
+          <Link className="fd-text-link" href="/kaufgesuche">Kaufgesuche ansehen <ArrowRight size={16} aria-hidden="true"/></Link>
+        </header>
+        <div className="fd-sale-offer">
+          <SellerPackage/>
+          <Link className="fd-text-link" href="/pricing">Preise und Leistungen <ArrowRight size={16} aria-hidden="true"/></Link>
+        </div>
+      </div>
+    </section>
+    <section className="fd-wrap fd-sale-section" id="ablauf">
+      <h2>Vom Entwurf zur ersten Anfrage</h2>
+      <ol className="fd-sale-steps">
+        {steps.map(({ icon: Icon, title, copy }) => <li key={title}>
+          <Icon size={23} strokeWidth={1.7} aria-hidden="true"/>
+          <h3>{title}</h3>
+          <p>{copy}</p>
+        </li>)}
+      </ol>
+    </section>
+    <section className="fd-wrap fd-sale-section fd-sale-split fd-sale-privacy" aria-labelledby="seller-privacy-title">
+      <div><h2 id="seller-privacy-title">Was erfahren Käufer über Ihren Betrieb?</h2>
+        <p>Sie prüfen die Vorschau und stimmen der gewünschten Sichtbarkeit vor der Einreichung zu.</p>
+        <Link className="fd-text-link" href="/nachfolge-ratgeber">Ratgeber für die erste Übergabe <ArrowRight size={16} aria-hidden="true"/></Link>
+      </div>
+      <dl>
+        <div><dt>Im Inserat nach Freigabe</dt><dd>Titel, Beschreibung, Branche, Region, freigegebene Fotos und Ihre gewählten Eckdaten.</dd></div>
+        <div><dt>Bleibt intern</dt><dd>Firmenname, Stadt, Kontaktdaten und EBITDA.</dd></div>
+      </dl>
+    </section>
   </div>;
 }

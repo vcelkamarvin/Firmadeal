@@ -156,3 +156,38 @@ body:has(.fd-listing-page) .fd-header-inner { min-height: 64px; }
 @media (prefers-reduced-motion: reduce) {
   .fd-listing-chart-track span { transition: none; }
 }
+
+.fd-listing-page {background:#fff;}
+.fd-listing-heading {padding-block:clamp(16px,3vw,30px) clamp(14px,2.4vw,25px);}
+.fd-listing-heading h1 {font-size:clamp(28px,4.4vw,48px);letter-spacing:-.05em;line-height:1.04;}
+.fd-listing-heading .fd-listing-status {margin-top:8px;font-size:13px;}
+.fd-listing-heading .fd-listing-location {color:inherit;}
+.fd-listing-photo-layout {isolation:isolate;border-radius:15px;overflow:hidden;}
+.fd-listing-photo-layout .fd-listing-gallery-frame {border-radius:0;height:clamp(280px,30vw,392px);}
+.fd-listing-photo-layout:not(.fd-listing-photo-layout-multiple) .fd-listing-gallery-frame img {object-fit:contain;}
+.fd-listing-gallery-expand {background:white;color:var(--fd-ink);border-radius:9px;box-shadow:0 2px 6px #0002;}
+.fd-listing-gallery-expand:hover {background:#ededeb;}
+.fd-listing-photo-previews {display:none;}
+.fd-listing-photo-empty {height:auto;min-height:110px;}
+.fd-listing-sidebar {grid-area:1 / 2;}
+.fd-listing-body {grid-area:1 / 1;}
+.fd-listing-price {margin-top:3px;}
+.fd-listing-section h2 {font-size:clamp(21px,2.4vw,30px);}
+@media (min-width:900px) {
+  .fd-listing-photo-layout-multiple {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:5px;}
+  .fd-listing-photo-previews {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));grid-template-rows:repeat(2,minmax(0,1fr));gap:5px;}
+  .fd-listing-photo-previews[data-count="1"] {grid-template:1fr / 1fr;}
+  .fd-listing-photo-previews[data-count="2"] {grid-template:repeat(2,minmax(0,1fr)) / 1fr;}
+  .fd-listing-photo-previews[data-count="3"] > button:first-child {grid-column:span 2;}
+  .fd-listing-photo-previews button {position:relative;min-width:0;min-height:0;background:#f2f2f2;overflow:hidden;}
+  .fd-listing-photo-previews button:focus-visible {outline-offset:-3px;z-index:1;}
+  .fd-listing-photo-previews img {object-fit:cover;}
+}
+@media (max-width:760px) {
+  .fd-listing-photo-layout {border-radius:10px;}
+  .fd-listing-photo-layout .fd-listing-gallery-frame {height:clamp(180px,56vw,275px);}
+  .fd-listing-sidebar {grid-area:1 / 1;}
+  .fd-listing-body {grid-area:2 / 1;}
+}
+
+.fd-listing-page .fd-button {border-radius:10px;}
