@@ -21,7 +21,7 @@ async function setup() {
       plan_expires_at timestamptz,title text,description text,category text,region text,country text,
       type_of_operation text,price_confidential boolean,asking_price bigint,employees integer,
       annual_revenue bigint,created_at timestamptz,updated_at timestamptz,plan text,plan_price integer,
-      stripe_customer_id text, images text[]);
+      stripe_customer_id text, images text[], inquiries_count integer);
     create table public.buyer_leads(email text,name text,buyer_type text,branchen text[],regionen text[],
       budget_min bigint,budget_max bigint,note text,source text);
     create table public.payments(id uuid default gen_random_uuid(),user_id uuid,listing_id uuid,stripe_session_id text unique,
@@ -42,7 +42,7 @@ async function setup() {
     grant usage on schema auth to service_role;
 
   `);
-  for (const name of ["20261220215738_nachfolge_release","20261220221008_lock_down_marketplace","20261220223606_business_photos","20261220232119_original_listing_archive","20261221000331_seller_media","20261221000334_archive_review","20261221000338_public_analysis_sections","20261221000759_v2_operational_funnel","20261222150614_firmadeal_listing_inquiries"]) {
+  for (const name of ["20261220215738_nachfolge_release","20261220221008_lock_down_marketplace","20261220223606_business_photos","20261220232119_original_listing_archive","20261221000331_seller_media","20261221000334_archive_review","20261221000338_public_analysis_sections","20261221000759_v2_operational_funnel","20261222151100_firmadeal_listing_inquiries","20261222151200_firmadeal_inquiry_counter"]) {
     await db.exec(await readFile(new URL(`../supabase/migrations/${name}.sql`,import.meta.url),"utf8"));
   }
   return db;
@@ -196,6 +196,8 @@ test("guest listing enquiries are private, idempotent and routed by listing stat
 
     const saved = await query("select sender_email,sender_phone,offer_amount,offer_currency,inquiry_type from inquiries order by id");
     assert.equal(saved.length,3);
+    const [counts] = await query("select (select inquiries_count from listings where id=$1) as active, (select inquiries_count from listings where id=$2) as archive",[listing,archive]);
+    assert.deepEqual(counts,{active:1,archive:2});
     assert.deepEqual(saved[0],{sender_email:"Bieter@example.invalid",sender_phone:" +41 44 555 01 23",offer_amount:450000,offer_currency:"CHF",inquiry_type:"listing_contact"});
     assert.equal(saved[1].inquiry_type,"archive_interest");
     assert.equal(saved[1].offer_currency,"EUR");
