@@ -57,6 +57,26 @@ export function report(previous, state, now = new Date()) {
   };
 }
 
+export function metrics(daily) {
+  const keys = [
+    "date",
+    "status",
+    "last_result",
+    "error_code",
+    "last_error_code",
+    "next_retry_at",
+    "attempts",
+    "queue_remaining",
+    "quality_min",
+    "gsc_status",
+    "index_status",
+    "url",
+    "publication_run_url",
+    "last_run_url",
+  ];
+  return JSON.stringify(keys.map((key) => [key, daily[key] ?? null]));
+}
+
 async function writeReport(state) {
   const endpoint =
     "https://api.github.com/repos/" + env.GITHUB_REPOSITORY + "/contents/daily/" + date + ".json";
@@ -106,6 +126,8 @@ if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) 
     daily.last_error_code = "report_write_failed";
     process.exitCode = 1;
   } finally {
-    if (!start) console.log("BLOG_RUN_METRICS " + JSON.stringify(daily));
+    // GitHub masks standalone braces from multiline secrets. A JSON array of
+    // key/value pairs remains parseable in the downloaded log (Object.fromEntries).
+    if (!start) console.log("BLOG_RUN_METRICS " + metrics(daily));
   }
 }

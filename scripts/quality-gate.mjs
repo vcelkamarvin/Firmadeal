@@ -26,6 +26,10 @@ export function checkMarkdown(article, evidence) {
     /[<>\n]/.test(title + excerpt)
   )
     return fail("invalid_fields");
+  if (title.length > 75 || excerpt.length > 160)
+    return fail("Titel maximal 75 Zeichen und Vorspann maximal 160 Zeichen");
+  if (marked.lexer(content).find((t) => t.type !== "space")?.type !== "paragraph")
+    return fail("Direkte Antwort als Absatz vor der ersten Überschrift");
   const text = plain(content);
   if (text.split(/\s+/).length < 800) return fail("mindestens 800 Wörter im Artikeltext");
   const body = [title, excerpt, text].join(" ").toLowerCase();
@@ -70,7 +74,7 @@ export async function runQualityGate({ article, topic, evidence, ask, existing =
   const scores =
     await ask(`Prüfe als strenger unabhängiger Redakteur den vollständigen Artikel samt Titel und Vorspann.
 Je 0 bis 10 Punkte für ${dims.join(", ")}. 7 ist veröffentlichungsreif. Prüfe natürliche deutsche Sprache, sofortige Antwort, praktischen Nutzen, Branchenbezug, FAQ, alle Rechenschritte und alle Quellenzuordnungen anhand der Auszüge.
-Setze supported=false bei unbelegten Tatsachen, ungestützten rechtlichen oder steuerlichen Aussagen, falschen Rechnungen, erfundenen Versprechen oder fehlendem praktischen Vorgehen. Empfehlungen und ausdrücklich fiktive Annahmen sind erlaubt, keine erfundenen Marktzahlen. Prüfe die Suchabsicht gegen bestehende Beiträge, auch bei anderer Wortwahl. Andere Frage im selben Gewerbe nur bei eigenständigem Nutzen.
+Gib für fehlerhafte Grammatik oder unidiomatische deutsche Sätze höchstens 5 Punkte in german_quality. Prüfe, dass die Handlungsempfehlungen zum gezeigten Beispiel passen. Setze supported=false bei unbelegten Verallgemeinerungen über Betriebe oder Käufer, bei unbelegten Tatsachen, ungestützten rechtlichen oder steuerlichen Aussagen, falschen Rechnungen, erfundenen Versprechen oder fehlendem praktischen Vorgehen. Empfehlungen und ausdrücklich fiktive Annahmen sind erlaubt, keine erfundenen Marktzahlen. Prüfe die Suchabsicht gegen bestehende Beiträge, auch bei anderer Wortwahl. Andere Frage im selben Gewerbe nur bei eigenständigem Nutzen.
 JSON mit allen sieben Punktwerten als Zahlen, supported (boolean), duplicate (boolean), invented_numbers (boolean), notes (konkrete Korrekturen).
 Thema: ${topic.title}
 Bestehende Titel: ${JSON.stringify(existing)}

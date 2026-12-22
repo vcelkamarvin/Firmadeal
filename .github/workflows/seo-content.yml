@@ -59,7 +59,6 @@ jobs:
           if [ "$LIVE" = true ]; then
             node scripts/generate-articles.mjs
           else
-            node scripts/blog-preflight.mjs
             node scripts/generate-articles.mjs --dry-run
           fi
       - name: Persist queue and publication history only

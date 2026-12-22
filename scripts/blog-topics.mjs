@@ -165,7 +165,6 @@ export function rank(pool, queries, history) {
         ...t,
         priority: score,
         signal: match ? "gsc_28d" : "editorial_gap",
-        keyword_de: t.branche + " " + t.title,
       };
     })
     .sort((a, b) => b.priority - a.priority);

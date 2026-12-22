@@ -1,7 +1,7 @@
 import fs from "node:fs";
 import { execute } from "./blog-run.mjs";
 import { blogStore } from "./blog-db.mjs";
-import { date, run, current, checkpoint } from "./blog-report.mjs";
+import { date, run, current, checkpoint, metrics, report } from "./blog-report.mjs";
 import { ask } from "./blog-model.mjs";
 import { research, verify } from "./blog-web.mjs";
 import { queries, submit } from "./gsc-submit.mjs";
@@ -26,6 +26,7 @@ const held = reviews.flatMap((name) => {
   return [niche, { title: article.title, slug: article.slug }];
 });
 const store = blogStore();
+let modelCalls = 0;
 const result = await execute({
   store,
   date,
@@ -33,7 +34,10 @@ const result = await execute({
   queue: read("queue"),
   history: read("published"),
   held,
-  ask,
+  ask: (...args) => {
+    modelCalls++;
+    return ask(...args);
+  },
   research,
   queries,
   submit,
@@ -43,11 +47,14 @@ const result = await execute({
   previous: dry ? {} : current(),
   dry,
 });
+if (dry) console.log("BLOG_DRY_METRICS " + metrics(report(null,result)));
 console.log(
   "Blog",
   result.status,
   result.result,
   result.error_code ?? "",
+  "model_calls",
+  modelCalls,
   "remaining",
   result.queue_remaining,
   "quality",

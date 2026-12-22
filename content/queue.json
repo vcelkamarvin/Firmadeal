@@ -113,7 +113,7 @@
     "region": "Deutschland",
     "intent": "verkaufen",
     "score": 84,
-    "published": false,
+    "published": true,
     "id": "2eb55a7154a9c06953a6"
   },
   {
@@ -131,7 +131,7 @@
     "region": "Deutschland",
     "intent": "verkaufen",
     "score": 82,
-    "published": false,
+    "published": true,
     "id": "003fc5aa4930b3d9b3ab"
   },
   {
