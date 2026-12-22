@@ -30,3 +30,13 @@ for (const [name,check] of Object.entries(checks)) {
     if (name !== "searchConsole") process.exitCode = 1;
   }
 }
+if (process.env.BLOG_AI_GATEWAY_KEY && process.exitCode) {
+  for (const id of [model,"openai/gpt-4.1-mini","google/gemini-3-flash","openai/gpt-5-mini"]) {
+    const r = await fetch("https://ai-gateway.vercel.sh/v1/chat/completions",{method:"POST",
+      headers:{Authorization:"Bearer "+env.BLOG_AI_GATEWAY_KEY,"Content-Type":"application/json"},
+      body:JSON.stringify({model:id,messages:[{role:"user",content:"Say OK"}],max_tokens:25})});
+    const message = JSON.stringify(await r.json());
+    console.log(id,r.status, message.match(/customer_verification_required|verification required|payment method|free tier|free_tier|insufficient_funds|quota_for_entity_exceeded|forbidden|credit balance|not available|not allowed|restricted/gi)?.slice(0,4));
+    if (r.ok) break;
+  }
+}
