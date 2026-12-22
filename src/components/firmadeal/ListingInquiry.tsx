@@ -8,8 +8,9 @@ type Suggestion = {value:string;sequence:number};
 export function ListingInquiry({id,archived,currency,isLease,email,suggestion,resumeToken}: {
   id:string;archived:boolean;currency:string;isLease:boolean;email?:string;suggestion?:Suggestion;resumeToken?:string;
 }) {
-  const [message,setMessage] = useState("");
+  const messageField = useRef<HTMLTextAreaElement>(null);
   const [error,setError] = useState("");
+  const [ready,setReady] = useState(false);
   const [pending,setPending] = useState(false);
   const [delivery,setDelivery] = useState("");
   const attempt = useRef<{key:string;content:string}|null>(null);
@@ -17,6 +18,7 @@ export function ListingInquiry({id,archived,currency,isLease,email,suggestion,re
   const applied = useRef(0);
 
   useEffect(()=>{
+    setReady(true);
     try {
       const key = `firmadeal:contact:${id}`;
       let draft = sessionStorage.getItem(key);
@@ -32,19 +34,18 @@ export function ListingInquiry({id,archived,currency,isLease,email,suggestion,re
           history.replaceState(history.state,"",url);
         }
       }
-      if (draft) setMessage(draft.slice(0,2000));
+      if (draft && messageField.current && !messageField.current.value) messageField.current.value=draft.slice(0,2000);
     } catch { /* The form remains available when draft storage is disabled. */ }
   },[id,resumeToken]);
 
   useEffect(()=>{
     if (!suggestion || suggestion.sequence<=applied.current || delivery) return;
     applied.current=suggestion.sequence;
-    const text=suggestion.value;
-    setMessage(value=>{
-      if (value.split("\n").includes(text)) return value;
-      const updated=[value,text].filter(Boolean).join("\n");
-      return updated.length<=2000 ? updated : value;
-    });
+    const field=messageField.current;
+    if (!field || field.value.split("\n").includes(suggestion.value)) return;
+    const updated=[field.value,suggestion.value].filter(Boolean).join("\n");
+    if (updated.length<=2000) field.value=updated;
+    else setError("Kürzen Sie Ihre Nachricht, um die Frage hinzuzufügen.");
   },[suggestion,delivery]);
 
   async function submit(event:FormEvent<HTMLFormElement>) {
@@ -54,8 +55,9 @@ export function ListingInquiry({id,archived,currency,isLease,email,suggestion,re
     const sender_email = String(fields.get("email")??"").trim();
     const sender_phone = String(fields.get("phone")??"").trim();
     const offer_amount = String(fields.get("offer")??"").trim();
+    const message = String(fields.get("message")??"").trim();
     if (!sender_email && !sender_phone) {setError("Geben Sie eine E-Mail-Adresse oder Telefonnummer für die Antwort an.");return;}
-    if (!message.trim() && !offer_amount) {setError("Schreiben Sie eine Nachricht oder machen Sie einen Preisvorschlag.");return;}
+    if (!message && !offer_amount) {setError("Schreiben Sie eine Nachricht oder machen Sie einen Preisvorschlag.");return;}
     setError("");
     busy.current=true;
     setPending(true);
@@ -84,17 +86,17 @@ export function ListingInquiry({id,archived,currency,isLease,email,suggestion,re
     <p>{delivery==="archive"?"Das Firmadeal-Team prüft, ob der Betrieb noch verfügbar ist.":"Ihre Anfrage zum Betrieb wurde gespeichert. Der Anbieter erhält sie per E-Mail."}</p>
   </div>;
 
-  return <form className="fd-form fd-listing-inquiry" onSubmit={(event)=>void submit(event)}>
+  return <form method="post" className="fd-form fd-listing-inquiry" onSubmit={(event)=>void submit(event)}>
     <p>{archived?"Firmadeal prüft die Verfügbarkeit für Sie.":"Schreiben Sie dem Anbieter direkt. Ohne Anmeldung."}</p>
     <label>E-Mail <input type="email" name="email" autoComplete="email" maxLength={254} defaultValue={email} placeholder="name@beispiel.de"/></label>
     <label>Telefon <input type="tel" name="phone" autoComplete="tel" maxLength={50} placeholder="+49 …"/></label>
     <label>{isLease?"Pachtvorschlag":"Preisvorschlag"} ({currency}) <input type="number" name="offer" inputMode="numeric"
       min={1} max={1_000_000_000} step={1} placeholder="Optional"/></label>
-    <label>Nachricht <textarea name="message" maxLength={2000} value={message} onChange={(event)=>setMessage(event.target.value)}
+    <label>Nachricht <textarea name="message" ref={messageField} maxLength={2000}
       placeholder="Was möchten Sie über den Betrieb wissen?"/></label>
     <div hidden><label>Website<input name="website" tabIndex={-1} autoComplete="off"/></label></div>
     {error&&<p className="fd-error" role="alert">{error}</p>}
-    <button className="fd-button" disabled={pending}>{pending?"Wird gesendet…":"Anfrage senden"}</button>
+    <button className="fd-button" disabled={!ready || pending}>{pending?"Wird gesendet…":"Anfrage senden"}</button>
     <p className="fd-inquiry-privacy">Ihre Kontaktdaten werden vertraulich übermittelt. <Link href="/datenschutz">Datenschutz</Link></p>
   </form>;
 }
