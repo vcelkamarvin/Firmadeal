@@ -1,0 +1,29 @@
+.fd-browse-shell { background:#fff; }
+.fd-browse-band { background:#f5f5f3; border-bottom:1px solid var(--fd-rule); }
+.fd-browse-band .fd-page-head { padding-block:clamp(23px,5vw,53px) 0; }
+.fd-browse-band .fd-page-head h1 { font-size:clamp(30px,5vw,55px); max-width:none; line-height:1.04; letter-spacing:-.054em; }
+.fd-browse-band .fd-page-head p:not(.fd-kicker) { margin-top:10px; }
+.fd-browse-band .fd-tabs { flex-wrap:wrap; gap:0 20px; border-bottom:0; padding-top:16px; }
+.fd-browse-results { padding-top:clamp(18px,3vw,32px); }
+.fd-browse-search { display:grid; grid-template-columns:minmax(0,1.3fr) repeat(2,minmax(0,1fr)) auto; align-items:start; gap:10px 16px; border:1px solid var(--fd-rule); border-radius:15px; padding:16px; margin-bottom:30px; box-shadow:0 4px 16px rgb(23 23 23 / 5%); }
+.fd-browse-search > .fd-button { grid-column:4; grid-row:1; margin-top:28px; border-radius:10px; }
+.fd-browse-refine { grid-column:1/-1; }
+.fd-browse-refine summary { cursor:pointer; padding:5px 0; width:fit-content; font-weight:650; font-size:14px; }
+.fd-browse-refine .fd-field-row { margin-top:6px; max-width:650px; }
+.fd-browse-refine small { font-size:12px; color:var(--fd-muted); font-weight:400; }
+.fd-browse-shell .fd-browse-clear { font-size:13px; align-self:center; min-height:28px; }
+.fd-browse-shell .fd-browse-compare > .fd-results { grid-template-columns:repeat(3,minmax(0,1fr)); gap:15px; }
+.fd-browse-shell .fd-browse-compare > .fd-results > div { display:grid; align-content:start; }
+.fd-browse-shell .fd-browse-buyers { grid-template-columns:repeat(2,minmax(0,1fr)); }
+.fd-browse-shell .fd-browse-buyers .fd-result { height:100%; }
+.fd-browse-shell .fd-market-tile > a:hover h3 { text-decoration:underline; text-underline-offset:3px; }
+@media (max-width:880px) {
+  .fd-browse-shell .fd-browse-compare > .fd-results, .fd-browse-shell .fd-browse-buyers { grid-template-columns:repeat(2,minmax(0,1fr)); }
+}
+@media (max-width:680px) {
+  .fd-browse-search { grid-template-columns:repeat(2,minmax(0,1fr)); gap:8px; padding:12px; margin-bottom:20px; }
+  .fd-browse-search > .fd-search-query, .fd-browse-search > .fd-button { grid-column:1/-1; }
+  .fd-browse-search > .fd-button { grid-row:auto; margin:0; }
+  .fd-browse-shell .fd-browse-compare > .fd-results, .fd-browse-shell .fd-browse-buyers { grid-template-columns:minmax(0,1fr); gap:10px; }
+  .fd-browse-band .fd-tabs { gap:0 12px; font-size:14px; }
+}

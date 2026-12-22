@@ -158,23 +158,22 @@ function Wizard({signedIn,paidEdit=false,buyers,exampleTitle,review,publishedOff
     } finally {setPending("");}
   }
 
-  return <div className="fd-page fd-seller-page"><div className="fd-wrap fd-seller-shell">
-    <header className="fd-seller-head"><div><h1>{paidEdit ? "Inserat bearbeiten" : "Unternehmen anbieten"}</h1>{paidEdit ? <Link className="fd-text-link" href="/konto?bereich=inserate">Zurück zu meinen Inseraten</Link> : <p>Kostenlos starten · {sellerPrice} bei Einreichung</p>}</div>
-      {ready && step < 3 && <button className="fd-button fd-button-outline fd-seller-preview-toggle" type="button" aria-pressed={preview} onClick={() => setPreview(!preview)}><Eye size={16} aria-hidden="true"/> {preview ? "Formular" : "Vorschau"}</button>}</header>
+  return <div className="fd-page fd-seller-page fd-wizard-page"><div className="fd-wrap fd-seller-shell">
+    <nav className="fd-seller-journey" aria-label="Schritte der Einreichung">
+      <ol>{steps.map((label,index)=>{
+        const number = index+1;
+        const completed = number < step;
+        return <li key={label} aria-current={number === step ? "step" : undefined} data-completed={completed || undefined}>
+          {completed ? <button type="button" disabled={Boolean(pending)} onClick={()=>go(number)}>
+            <span className="fd-seller-step-number"><Check size={14} aria-hidden="true"/><span className="sr-only">{number}.</span></span>{label}
+          </button> : <span><span className="fd-seller-step-number">{number}.</span>{label}</span>}
+        </li>;
+      })}</ol>
+    </nav>
+    <header className="fd-seller-head"><div><h1>{paidEdit ? "Inserat bearbeiten" : "Unternehmen anbieten"}</h1>
+      {!paidEdit && <p><LockKeyhole size={15} aria-hidden="true"/> Kostenloser Entwurf <span aria-hidden="true">·</span> <Link href="/pricing">{sellerPrice} bei Einreichung</Link></p>}</div>
+      {ready && step < 3 && <button type="button" className="fd-button fd-button-outline fd-seller-preview-toggle" aria-pressed={preview} onClick={() => setPreview(!preview)}><Eye size={16} aria-hidden="true"/> {preview ? "Formular" : "Vorschau"}</button>}</header>
     {!ready ? <p role="status">Entwurf wird geladen …</p> : <>
-      <nav className="fd-seller-journey" aria-label="Schritte der Einreichung">
-        <ol>{steps.map((label,index)=>{
-          const number = index+1;
-          const completed = number < step;
-          return <li key={label} aria-current={number === step ? "step" : undefined}>
-            {completed ? <button type="button" disabled={Boolean(pending)} onClick={()=>go(number)}>
-              <span className="fd-seller-step-number"><Check size={14} aria-hidden="true"/></span>{label}
-            </button> : <span><span className="fd-seller-step-number">{number}</span>{label}</span>}
-          </li>;
-        })}</ol>
-      </nav>
-      {!paidEdit && step < 3 && <SellerPackage compact/>}
-      {!paidEdit && <SellerReach publishedOffers={publishedOffers} compact/>}
       <div className={`fd-seller-layout${preview ? " fd-seller-show-preview" : ""}${step===3 ? " fd-seller-review" : ""}`}>
       <form className="fd-card fd-form fd-seller-form" onSubmit={submit}>
         <h2 className="fd-seller-step-title" ref={stepHeading} tabIndex={-1}>{heading}</h2>
@@ -265,13 +264,13 @@ function Wizard({signedIn,paidEdit=false,buyers,exampleTitle,review,publishedOff
           <button type="button" className="fd-text-link" onClick={() => setResetting(false)}>Abbrechen</button></div>}
       </form>
       <aside className="fd-seller-preview-column">
-        {!paidEdit && step===1 && <SellerDemand buyers={buyers} sector={data.category} region={data.region}/>}
         <p ref={reviewHeading} tabIndex={step===3 ? -1 : undefined}>{step===3 ? "Inseratsvorschau" : "Live-Vorschau"}</p><SellerPreview data={data} photos={photos} analysisSections={draft.analysisSections} full={step===3}/>
         {!paidEdit && step < 3 && <p className="fd-seller-privacy"><LockKeyhole size={15} aria-hidden="true"/> Ihre Angaben bleiben beim Erstellen privat.</p>}
-        {!paidEdit && step===2 && <SellerDemand buyers={buyers} sector={data.category} region={data.region}/>}
+        {!paidEdit && step < 3 && <><SellerPackage compact/><SellerDemand buyers={buyers} sector={data.category} region={data.region}/></>}
       </aside>
       </div>
-      {!paidEdit && step < 3 && !preview && <div className="fd-seller-mobile-demand"><SellerDemand buyers={buyers} sector={data.category} region={data.region}/></div>}
+      {!paidEdit && <div className="fd-wizard-reach"><SellerReach publishedOffers={publishedOffers} compact/></div>}
+      {!paidEdit && step < 3 && !preview && <div className="fd-seller-mobile-demand"><SellerPackage compact/><SellerDemand buyers={buyers} sector={data.category} region={data.region}/></div>}
       {!paidEdit && step===1 && <div className="fd-seller-proof fd-seller-proof-after">
         <strong>{buyerIntroductions.buyers}</strong><p>Kaufinteressenten hat Firmadeal {buyerIntroductions.year} mit Anbietern in Kontakt gebracht.</p>
       </div>}

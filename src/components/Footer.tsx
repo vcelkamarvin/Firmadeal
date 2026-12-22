@@ -1,17 +1,46 @@
 import Link from "next/link";
-import { ChevronDown } from "lucide-react";
 import { CookieSettingsButton } from "./CookieBanner";
 
 const groups = [
-  {title:"Marktplatz",links:[["/listings","Unternehmen kaufen"],["/kaufgesuche","Kaufgesuche"],["/kaeufer","Suchprofil erstellen"],["/listings/archiv","Frühere Inserate"]]},
-  {title:"Verkaufen",links:[["/sell","Inserat erstellen"],["/unternehmenswert","Unternehmenswert"],["/unternehmen-verkaufen","Ablauf und Preise"],["/konto","Mein Konto"]]},
-  {title:"Wissen",links:[["/nachfolge-atlas","Nachfolge-Atlas"],["/nachfolge-ratgeber","Ratgeber"],["/#finanzierung","Finanzierung"],["/berater","Beratung"],["/blog","Blog"]]},
+  {
+    title: "Kaufen",
+    links: [
+      ["/listings", "Unternehmen kaufen"],
+      ["/listings?aktuell=1", "Aktuelle Angebote"],
+      ["/listings/archiv", "Frühere Inserate"],
+      ["/kaeufer", "Suchprofil erstellen"],
+    ],
+  },
+  {
+    title: "Verkaufen",
+    links: [
+      ["/sell", "Unternehmen anbieten"],
+      ["/unternehmen-verkaufen", "Ablauf der Übergabe"],
+      ["/unternehmenswert", "Unternehmenswert berechnen"],
+      ["/pricing", "Preise"],
+      ["/kaufgesuche", "Kaufgesuche ansehen"],
+    ],
+  },
+  {
+    title: "Markt und Finanzierung",
+    links: [
+      ["/nachfolge-atlas", "Nachfolge-Atlas"],
+      ["/#finanzierung", "Finanzierung"],
+      ["/berater", "Beratung"],
+    ],
+  },
+  {
+    title: "Wissen und Konto",
+    links: [
+      ["/nachfolge-ratgeber", "Ratgeber"],
+      ["/blog", "Blog"],
+      ["/konto", "Mein Konto"],
+      ["/konto?bereich=merkliste", "Merkliste"],
+    ],
+  },
 ];
-const legal = [["/impressum","Impressum"],["/datenschutz","Datenschutz"],["/agb","AGB"],["/agb#widerruf","Widerruf"]];
 
-function FooterLinks({links}:{links:string[][]}) {
-  return <ul>{links.map(([href,label])=><li key={href}><Link href={href}>{label}</Link></li>)}</ul>;
-}
+const legal = [["/impressum","Impressum"],["/datenschutz","Datenschutz"],["/agb","AGB"],["/agb#widerruf","Widerruf"]];
 
 export default function Footer() {
   return <footer className="fd-footer"><div className="fd-wrap">
@@ -22,12 +51,9 @@ export default function Footer() {
         <a href="mailto:info@firmadeal.de">info@firmadeal.de</a>
       </div>
       <nav className="fd-footer-nav" aria-label="Weitere Seiten">
-        {groups.map(({title,links})=><section key={title}><h2>{title}</h2><FooterLinks links={links}/></section>)}
-      </nav>
-      <nav className="fd-footer-mobile" aria-label="Weitere Seiten">
-        {groups.map(({title,links})=><details key={title}>
-          <summary>{title}<ChevronDown size={16} aria-hidden="true"/></summary><FooterLinks links={links}/>
-        </details>)}
+        {groups.map(({title,links})=><section key={title}><h2>{title}</h2>
+          <ul>{links.map(([href,label])=><li key={href}><Link href={href}>{label}</Link></li>)}</ul>
+        </section>)}
       </nav>
     </div>
     <div className="fd-footer-legal">

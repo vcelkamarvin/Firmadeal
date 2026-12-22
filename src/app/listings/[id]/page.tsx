@@ -154,17 +154,21 @@ export default async function Page({params,searchParams}: {
     <script type="application/ld+json" dangerouslySetInnerHTML={{__html:JSON.stringify(breadcrumbs).replace(/</g,"\\u003c")}}/>
     <div className="fd-wrap">
       <ListingToolbar id={id} title={title} archived={archived} canSave={!archived&&!contact.owner}/>
+      <ListingGallery photos={photos} title={title} archived={archived}/>
+      <header className="fd-listing-heading">
+        <h1>{title}</h1>
+        <p className="fd-listing-status">
+          <span>{archived ? "Archiv" : "Aktuelles Angebot"}</span><span>{item.category}</span>
+          {place&&<span className="fd-listing-location"><MapPin aria-hidden="true" size={15}/>{place}</span>}
+        </p>
+      </header>
       <div className="fd-listing-grid">
-        <ListingGallery photos={photos} title={title} archived={archived}/>
         <ListingInteraction id={id} title={title} price={price} signedIn={Boolean(user)} archived={archived}
           owner={contact.owner} thread={contact.thread} available={contact.available}
           resume={archived?query.suche==="1":query.kontakt==="1"}
           resumeToken={typeof query.entwurf==="string"&&uuid.test(query.entwurf)?query.entwurf:undefined}
           sector={item.category} region={searchRegion}>
           <div className="fd-listing-sidebar-header">
-            <p className="fd-listing-status"><span>{archived?"Archiv":"Aktuelles Angebot"}</span><span>{item.category}</span></p>
-            <h1>{title}</h1>
-            {place&&<p className="fd-listing-location"><MapPin aria-hidden="true" size={15}/>{place}</p>}
             <p className="fd-listing-price"><span>{priceLabel}</span><strong>{price}</strong></p>
             {!!ownFacts.length&&<dl className="fd-listing-quick-facts">
               {ownFacts.map(({label,value})=><div key={label}><dt>{label}</dt><dd>{value}</dd></div>)}
@@ -175,7 +179,7 @@ export default async function Page({params,searchParams}: {
         </ListingInteraction>
         <div className="fd-listing-body">
           {(summary || showOriginal || model.length>0)&&<section className="fd-listing-section" id="betrieb">
-            <h2>Auf einen Blick</h2>
+            <h2>Über den Betrieb</h2>
             {summary&&<p className="fd-listing-summary">{summary}</p>}
             {showOriginal?<details id="originalbeschreibung" className="fd-listing-disclosure">
               <summary>Originalbeschreibung</summary>

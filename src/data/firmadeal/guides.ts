@@ -8,6 +8,8 @@ type Guide = {
   sources:[string,string][]; region?:string; sector?:string; atlasCode?:string;
 };
 
+export const guideEditedOn = "2026-12-20";
+
 export const guides:Record<string,Guide> = {
   "elektro-shk": {
     title:"Elektro- oder SHK-Betrieb übergeben",sector:"Handwerk",

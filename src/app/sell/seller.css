@@ -100,3 +100,35 @@
 @media (max-width:360px) {.fd-seller-head {align-items:start;flex-wrap:wrap;}.fd-seller-photo-list {grid-template-columns:minmax(0,1fr);}}
 
 .fd-seller-page :is(#fotos,#analyse) {scroll-margin-top:88px;}
+
+.fd-wizard-page {background:#fff;}
+.fd-wizard-page .fd-seller-shell {max-width:1100px;}
+.fd-wizard-page .fd-seller-journey {max-width:850px;margin-bottom:clamp(20px,4vw,36px);}
+.fd-wizard-page .fd-seller-journey ol {gap:10px;}
+.fd-wizard-page .fd-seller-journey li {background:none;border-top:3px solid #e6e6e4;border-radius:0;color:#5a5a58;}
+.fd-wizard-page .fd-seller-journey li:is([aria-current="step"],[data-completed]) {background:none;color:#181818;border-color:#1c1c1c;}
+.fd-wizard-page .fd-seller-journey li>span,.fd-wizard-page .fd-seller-journey li>button {gap:5px;padding:2px 0;min-height:42px;}
+.fd-wizard-page .fd-seller-journey li>button:hover {text-decoration:underline;text-underline-offset:3px;background:none;}
+.fd-wizard-page .fd-seller-step-number {width:auto;height:auto;display:inline-flex;border:0;border-radius:0;font:inherit;}
+.fd-wizard-page .fd-seller-head {margin-bottom:clamp(18px,3vw,30px);}
+.fd-wizard-page .fd-seller-head h1 {font-size:clamp(30px,4.7vw,50px);letter-spacing:-.055em;line-height:1.04;}
+.fd-wizard-page .fd-seller-head p {display:flex;align-items:center;gap:7px;flex-wrap:wrap;}
+.fd-wizard-page .fd-seller-head p a {text-decoration:underline;text-underline-offset:3px;}
+.fd-wizard-page .fd-seller-layout {grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:clamp(22px,6vw,65px);}
+.fd-wizard-page .fd-seller-form {border:0;box-shadow:none;padding:0;gap:17px;}
+.fd-wizard-page .fd-seller-form .fd-seller-step-title {font-size:clamp(21px,3vw,30px);margin-bottom:2px;}
+.fd-wizard-page .fd-seller-prompts {padding:9px 0;border-top:1px solid var(--seller-border);}
+.fd-wizard-page .fd-seller-preview-column {gap:12px;}
+.fd-wizard-page .fd-seller-proof {max-width:580px;}
+.fd-wizard-reach {max-width:580px;margin-top:24px;}
+@media (max-width:850px) {
+  .fd-wizard-page .fd-seller-layout {grid-template-columns:minmax(0,1fr);gap:19px;}
+  .fd-wizard-page .fd-seller-head {align-items:start;flex-wrap:wrap;gap:10px;}
+  .fd-wizard-page .fd-seller-form .fd-seller-actions .fd-button[type=submit] {flex:1;justify-content:center;}
+  .fd-wizard-page .fd-seller-mobile-demand {display:grid;gap:10px;}
+}
+@media (max-width:380px) {
+  .fd-wizard-page .fd-seller-form .fd-seller-actions .fd-button[type=submit] {flex-basis:100%;}
+}
+
+.fd-wizard-page .fd-button {border-radius:10px;}

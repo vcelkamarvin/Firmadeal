@@ -1,5 +1,11 @@
 import { createServerClient } from "@supabase/ssr";
 import { NextResponse, type NextRequest } from "next/server";
+import { canIndexSite } from "@/lib/firmadeal-seo";
+
+function indexingHeaders(response: NextResponse) {
+  if (!canIndexSite()) response.headers.set("X-Robots-Tag", "noindex, nofollow");
+  return response;
+}
 
 export async function middleware(request: NextRequest) {
   const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL;
@@ -7,11 +13,9 @@ export async function middleware(request: NextRequest) {
   const path = request.nextUrl.pathname;
   if (!supabaseUrl || !supabaseKey) {
     if (path === "/admin" || path.startsWith("/admin/")) {
-      return NextResponse.redirect(new URL("/login",request.url));
+      return indexingHeaders(NextResponse.redirect(new URL("/login",request.url)));
     }
-    const response = NextResponse.next({request});
-    if (process.env.VERCEL_ENV === "preview") response.headers.set("X-Robots-Tag","noindex, nofollow");
-    return response;
+    return indexingHeaders(NextResponse.next({request}));
   }
   let supabaseResponse = NextResponse.next({ request });
 
@@ -45,7 +49,7 @@ export async function middleware(request: NextRequest) {
     const url = request.nextUrl.clone();
     url.pathname = "/login";
     url.searchParams.set("redirect", path);
-    return NextResponse.redirect(url);
+    return indexingHeaders(NextResponse.redirect(url));
   }
 
   // Protect /admin — requires login + (is_admin flag OR ADMIN_EMAIL match)
@@ -54,7 +58,7 @@ export async function middleware(request: NextRequest) {
       const url = request.nextUrl.clone();
       url.pathname = "/login";
       url.searchParams.set("redirect", path);
-      return NextResponse.redirect(url);
+      return indexingHeaders(NextResponse.redirect(url));
     }
     const adminEmail = process.env.ADMIN_EMAIL;
     if (adminEmail && user.email === adminEmail) {
@@ -66,13 +70,12 @@ export async function middleware(request: NextRequest) {
         .eq("id", user.id)
         .single();
       if (!profile?.is_admin) {
-        return NextResponse.redirect(new URL("/", request.url));
+        return indexingHeaders(NextResponse.redirect(new URL("/", request.url)));
       }
     }
   }
 
-  if (process.env.VERCEL_ENV === "preview") supabaseResponse.headers.set("X-Robots-Tag","noindex, nofollow");
-  return supabaseResponse;
+  return indexingHeaders(supabaseResponse);
 }
 
 export const config = {
