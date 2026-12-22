@@ -53,7 +53,13 @@ body:has(.fd-listing-page) .fd-header-inner { min-height: 64px; }
 .fd-listing-sidebar > .fd-button { margin-top: 15px; }
 .fd-listing-editor .fd-check { display: flex; align-items: center; gap: 8px !important; }
 .fd-listing-editor .fd-check input { flex: 0 0 16px; min-height: 16px; width: 16px; }
-.fd-listing-editor .fd-listing-archive-form ul { font-size: 12px; padding-left: 18px; list-style: disc; }
+.fd-listing-editor .fd-listing-inquiry label { font-size: 13px; font-weight: 550; }
+.fd-listing-inquiry input { min-height: 42px; }
+.fd-listing-inquiry button { width: 100%; }
+.fd-listing-inquiry .fd-inquiry-privacy a { text-decoration: underline; text-underline-offset: 3px; }
+.fd-listing-inquiry-sent { border-radius: 9px; padding: 12px; background: var(--fd-tint); }
+.fd-listing-inquiry-sent p { margin-top: 4px; font-size: 13px; }
+.fd-listing-existing-thread { margin-top: 12px; }
 .fd-listing-body { grid-area: 2 / 1; min-width: 0; }
 .fd-listing-section { scroll-margin-block-start: 84px; border-bottom: 1px solid var(--fd-rule); padding: 19px 0 23px; }
 .fd-listing-body > .fd-listing-section:first-child { padding-top: 0; }

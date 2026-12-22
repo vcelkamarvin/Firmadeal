@@ -21,12 +21,13 @@ async function setup() {
       plan_expires_at timestamptz,title text,description text,category text,region text,country text,
       type_of_operation text,price_confidential boolean,asking_price bigint,employees integer,
       annual_revenue bigint,created_at timestamptz,updated_at timestamptz,plan text,plan_price integer,
-      stripe_customer_id text, images text[]);
+      stripe_customer_id text, images text[], inquiries_count integer);
     create table public.buyer_leads(email text,name text,buyer_type text,branchen text[],regionen text[],
       budget_min bigint,budget_max bigint,note text,source text);
     create table public.payments(id uuid default gen_random_uuid(),user_id uuid,listing_id uuid,stripe_session_id text unique,
       stripe_payment_intent text,amount integer,plan text,status text,created_at timestamptz default now());
-    create table public.inquiries(id uuid);
+    create table public.inquiries(id uuid primary key default gen_random_uuid(),listing_id uuid not null references public.listings on delete cascade,
+      sender_email text not null,sender_name text not null,message text not null,created_at timestamptz default now());
     create table public.profiles(id uuid,is_admin boolean,full_name text,company_name text,phone text);
     create function public.activate_listing_after_payment(uuid,text,timestamptz,text,text,boolean)
       returns integer language sql as 'select 1';
@@ -41,7 +42,7 @@ async function setup() {
     grant usage on schema auth to service_role;
 
   `);
-  for (const name of ["20261220215738_nachfolge_release","20261220221008_lock_down_marketplace","20261220223606_business_photos","20261220232119_original_listing_archive","20261221000331_seller_media","20261221000334_archive_review","20261221000338_public_analysis_sections","20261221000759_v2_operational_funnel"]) {
+  for (const name of ["20261220215738_nachfolge_release","20261220221008_lock_down_marketplace","20261220223606_business_photos","20261220232119_original_listing_archive","20261221000331_seller_media","20261221000334_archive_review","20261221000338_public_analysis_sections","20261221000759_v2_operational_funnel","20261222151100_firmadeal_listing_inquiries","20261222151200_firmadeal_inquiry_counter"]) {
     await db.exec(await readFile(new URL(`../supabase/migrations/${name}.sql`,import.meta.url),"utf8"));
   }
   return db;
@@ -169,4 +170,51 @@ test("archive confirmation is bound to the owner, current listing version and pa
     assert.equal((await query("select has_table_privilege('anon','public.firmadeal_archive_reviews','select') as ok"))[0].ok,false);
     assert.equal((await query("select has_function_privilege('authenticated','public.firmadeal_confirm_archive(uuid,uuid,timestamptz)','execute') as ok"))[0].ok,false);
   } finally { await db.close(); }
+});
+
+test("guest listing enquiries are private, idempotent and routed by listing status", async () => {
+  const db = await setup();
+  const query = async (sql, params = []) => (await db.query(sql,params)).rows;
+  const archive = "10000000-0000-4000-8000-000000000006";
+  const draft = "10000000-0000-4000-8000-000000000007";
+  const key = "a".repeat(64);
+  try {
+    await query("insert into auth.users values ($1,'seller@example.invalid',now())",[owner]);
+    await query(`insert into listings(id,user_id,status,is_example,title,visibility,approved_at,country,created_at)
+      values ($1,$2,'active',false,'Aktuell','public',now(),'CH',now()),
+        ($3,$2,'active',true,'Archiv','public',null,'DE','2026-05-01'),
+        ($4,$2,'draft',false,'Entwurf','private',null,'DE',now())`,[listing,owner,archive,draft]);
+    const submit = async (...params) => (await query("select firmadeal_submit_listing_inquiry($1,$2,$3,$4,$5,$6,$7,$8) as result",params))[0].result;
+    const activeArgs = [buyer,listing,"Bieter@example.invalid",""," +41 44 555 01 23",450000,"Ist der Betrieb noch verfügbar?",key];
+    assert.equal(await submit(...activeArgs),"active");
+    assert.equal(await submit(...activeArgs),"active");
+    assert.equal(await submit(...activeArgs.map((v,i)=>i===6 ? "Andere Anfrage" : v)),"invalid");
+    assert.equal(await submit(other,draft,"Bieter@example.invalid","",null,null,"Diese Nachricht darf nicht gespeichert werden.",key),"unavailable");
+    assert.equal(await submit(other,archive,"","",null,420000,"",key),"invalid");
+    assert.equal(await submit(other,archive,"","","+49 30 555 0234",420000,"",key),"archive");
+    assert.equal(await submit(lead,archive,"check@example.invalid","",null,null,"Ist der Betrieb verfügbar?",key),"archive");
+
+    const saved = await query("select sender_email,sender_phone,offer_amount,offer_currency,inquiry_type from inquiries order by id");
+    assert.equal(saved.length,3);
+    const [counts] = await query("select (select inquiries_count from listings where id=$1) as active, (select inquiries_count from listings where id=$2) as archive",[listing,archive]);
+    assert.deepEqual(counts,{active:1,archive:2});
+    assert.deepEqual(saved[0],{sender_email:"Bieter@example.invalid",sender_phone:" +41 44 555 01 23",offer_amount:450000,offer_currency:"CHF",inquiry_type:"listing_contact"});
+    assert.equal(saved[1].inquiry_type,"archive_interest");
+    assert.equal(saved[1].offer_currency,"EUR");
+    assert.equal(saved[2].offer_currency,null);
+    assert.deepEqual(await query("select account_id,address,template,inquiry_id from firmadeal_mail_outbox order by inquiry_id"),[
+      {account_id:owner,address:"",template:"listing_inquiry",inquiry_id:buyer},
+      {account_id:null,address:"",template:"listing_inquiry",inquiry_id:other},
+      {account_id:null,address:"",template:"listing_inquiry",inquiry_id:lead},
+    ]);
+    await query("update listings set status='expired' where id=$1",[listing]);
+    assert.equal(await submit(...activeArgs),"active");
+    assert.equal(await submit(owner,listing,"late@example.invalid","",null,null,"Ist der Betrieb noch verfügbar?",key),"unavailable");
+    for (const role of ["anon","authenticated"]) {
+      const [access] = await query(`select has_table_privilege($1,'public.inquiries','select') as read,
+        has_table_privilege($1,'public.inquiries','insert') as write,
+        has_function_privilege($1,'public.firmadeal_submit_listing_inquiry(uuid,uuid,text,text,text,bigint,text,text)','execute') as call`,[role]);
+      assert.deepEqual(access,{read:false,write:false,call:false});
+    }
+  } finally {await db.close();}
 });

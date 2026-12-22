@@ -1,0 +1,100 @@
+"use client";
+
+import Link from "next/link";
+import { useEffect, useRef, useState, type FormEvent } from "react";
+
+type Suggestion = {value:string;sequence:number};
+
+export function ListingInquiry({id,archived,currency,isLease,email,suggestion,resumeToken}: {
+  id:string;archived:boolean;currency:string;isLease:boolean;email?:string;suggestion?:Suggestion;resumeToken?:string;
+}) {
+  const [message,setMessage] = useState("");
+  const [error,setError] = useState("");
+  const [pending,setPending] = useState(false);
+  const [delivery,setDelivery] = useState("");
+  const attempt = useRef<{key:string;content:string}|null>(null);
+  const busy = useRef(false);
+  const applied = useRef(0);
+
+  useEffect(()=>{
+    try {
+      const key = `firmadeal:contact:${id}`;
+      let draft = sessionStorage.getItem(key);
+      if (resumeToken) {
+        const resumeKey = `${key}:verification`;
+        const verification = JSON.parse(localStorage.getItem(resumeKey)??"null");
+        if (verification?.token===resumeToken && verification.expires>Date.now() && typeof verification.message==="string") {
+          draft ??= String(verification.message);
+          sessionStorage.setItem(key,draft);
+          localStorage.removeItem(resumeKey);
+          const url = new URL(location.href);
+          url.searchParams.delete("entwurf");
+          history.replaceState(history.state,"",url);
+        }
+      }
+      if (draft) setMessage(draft.slice(0,2000));
+    } catch { /* The form remains available when draft storage is disabled. */ }
+  },[id,resumeToken]);
+
+  useEffect(()=>{
+    if (!suggestion || suggestion.sequence<=applied.current || delivery) return;
+    applied.current=suggestion.sequence;
+    const text=suggestion.value;
+    setMessage(value=>{
+      if (value.split("\n").includes(text)) return value;
+      const updated=[value,text].filter(Boolean).join("\n");
+      return updated.length<=2000 ? updated : value;
+    });
+  },[suggestion,delivery]);
+
+  async function submit(event:FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    if (busy.current) return;
+    const fields = new FormData(event.currentTarget);
+    const sender_email = String(fields.get("email")??"").trim();
+    const sender_phone = String(fields.get("phone")??"").trim();
+    const offer_amount = String(fields.get("offer")??"").trim();
+    if (!sender_email && !sender_phone) {setError("Geben Sie eine E-Mail-Adresse oder Telefonnummer für die Antwort an.");return;}
+    if (!message.trim() && !offer_amount) {setError("Schreiben Sie eine Nachricht oder machen Sie einen Preisvorschlag.");return;}
+    setError("");
+    busy.current=true;
+    setPending(true);
+    try {
+      const payload = {listing_id:id,sender_email,sender_phone,offer_amount,message,website:fields.get("website")};
+      const content = JSON.stringify(payload);
+      const key = attempt.current?.content===content ? attempt.current.key : crypto.randomUUID();
+      attempt.current={key,content};
+      const response = await fetch("/api/inquiries",{
+        method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({...payload,requestId:key}),
+      });
+      const result = await response.json();
+      if (!response.ok || !result.ok) {
+        setError(typeof result.error==="string"?result.error:"Die Anfrage konnte nicht gesendet werden. Bitte versuchen Sie es erneut.");
+        return;
+      }
+      try {sessionStorage.removeItem(`firmadeal:contact:${id}`);} catch {}
+      setDelivery(result.delivery);
+    } catch {
+      setError("Die Anfrage konnte nicht gesendet werden. Bitte versuchen Sie es erneut.");
+    } finally {busy.current=false;setPending(false);}
+  }
+
+  if (delivery) return <div className="fd-listing-inquiry-sent" role="status" tabIndex={-1} ref={element=>element?.focus({preventScroll:true})}>
+    <strong>Anfrage eingegangen</strong>
+    <p>{delivery==="archive"?"Das Firmadeal-Team prüft, ob der Betrieb noch verfügbar ist.":"Ihre Anfrage zum Betrieb wurde gespeichert. Der Anbieter erhält sie per E-Mail."}</p>
+  </div>;
+
+  return <form className="fd-form fd-listing-inquiry" onSubmit={(event)=>void submit(event)}>
+    <p>{archived?"Firmadeal prüft die Verfügbarkeit für Sie.":"Schreiben Sie dem Anbieter direkt. Ohne Anmeldung."}</p>
+    <label>E-Mail <input type="email" name="email" autoComplete="email" maxLength={254} defaultValue={email} placeholder="name@beispiel.de"/></label>
+    <label>Telefon <input type="tel" name="phone" autoComplete="tel" maxLength={50} placeholder="+49 …"/></label>
+    <label>{isLease?"Pachtvorschlag":"Preisvorschlag"} ({currency}) <input type="number" name="offer" inputMode="numeric"
+      min={1} max={1_000_000_000} step={1} placeholder="Optional"/></label>
+    <label>Nachricht <textarea name="message" maxLength={2000} value={message} onChange={(event)=>setMessage(event.target.value)}
+      placeholder="Was möchten Sie über den Betrieb wissen?"/></label>
+    <div hidden><label>Website<input name="website" tabIndex={-1} autoComplete="off"/></label></div>
+    {error&&<p className="fd-error" role="alert">{error}</p>}
+    <button className="fd-button" disabled={pending}>{pending?"Wird gesendet…":"Anfrage senden"}</button>
+    <p className="fd-inquiry-privacy">Ihre Kontaktdaten werden vertraulich übermittelt. <Link href="/datenschutz">Datenschutz</Link></p>
+  </form>;
+}

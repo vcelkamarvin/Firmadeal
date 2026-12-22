@@ -66,21 +66,14 @@ export async function generateMetadata({params}: {params:Promise<{id:string}>}):
 }
 
 async function contactState(item:Business,userId?:string) {
-  const missing = {owner:false,available:false,thread:undefined};
-  if (item.archived) return missing;
+  if (!userId || item.archived) return {owner:false,thread:undefined};
   const db = privateDatabase();
-  if (!db) return missing;
+  if (!db) return {owner:false,thread:undefined};
   const [listing,thread] = await Promise.all([
     db.from("listings").select("user_id").eq("id",item.id).maybeSingle(),
-    userId ? db.from("firmadeal_threads").select("id").eq("listing_id",item.id).eq("buyer_id",userId).maybeSingle() : null,
+    db.from("firmadeal_threads").select("id").eq("listing_id",item.id).eq("buyer_id",userId).maybeSingle(),
   ]);
-  const ownerId = listing.data?.user_id;
-  if (listing.error || typeof ownerId!=="string" || !uuid.test(ownerId)) return missing;
-  const owner = ownerId===userId;
-  const existingThread = thread?.data?.id as string|undefined;
-  if (owner || existingThread) return {owner,available:true,thread:existingThread};
-  const {data} = await db.auth.admin.getUserById(ownerId);
-  return {owner,available:Boolean(data.user?.email_confirmed_at && !data.user.is_anonymous),thread:undefined};
+  return {owner:listing.data?.user_id===userId,thread:thread.data?.id as string|undefined};
 }
 
 async function relatedListings(item:Business) {
@@ -123,8 +116,7 @@ export default async function Page({params,searchParams}: {
   const transfer = (analysis?.kind==="reviewed" ? analysis.transferPoints : []).filter(point=>!risks.includes(point));
   const model = analysis?.kind==="reviewed" ? analysis.businessModel : [];
   const ownerAnalysis = analysis?.kind==="owner-approved" ? analysis : null;
-  const canWrite = contact.available && !contact.owner && !contact.thread;
-  const canAct = archived || canWrite;
+  const canAct = !contact.owner;
   const ownFacts = [
     {label:"Jahresumsatz",value:item.revenue_range? `${item.revenue_range} ${currency}`:undefined},
     {label:"Beschäftigte",value:item.employees_range},
@@ -162,11 +154,9 @@ export default async function Page({params,searchParams}: {
         </p>
       </header>
       <div className="fd-listing-grid">
-        <ListingInteraction id={id} title={title} price={price} signedIn={Boolean(user)} archived={archived}
-          owner={contact.owner} thread={contact.thread} available={contact.available}
-          resume={archived?query.suche==="1":query.kontakt==="1"}
-          resumeToken={typeof query.entwurf==="string"&&uuid.test(query.entwurf)?query.entwurf:undefined}
-          sector={item.category} region={searchRegion}>
+        <ListingInteraction key={id} id={id} price={price} currency={currency} isLease={isLease} email={user?.email} archived={archived}
+          owner={contact.owner} thread={contact.thread} resume={query.kontakt==="1" || query.suche==="1"}
+          resumeToken={typeof query.entwurf==="string"&&uuid.test(query.entwurf)?query.entwurf:undefined}>
           <div className="fd-listing-sidebar-header">
             <p className="fd-listing-price"><span>{priceLabel}</span><strong>{price}</strong></p>
             {!!ownFacts.length&&<dl className="fd-listing-quick-facts">
@@ -202,7 +192,7 @@ export default async function Page({params,searchParams}: {
             {item.asking_price_note && <div className="fd-listing-context-card"><h3>Hinweis des Anbieters zum Kaufpreis</h3>
               <p className="fd-listing-original">{item.asking_price_note}</p></div>}
             {!item.revenue_range&&!item.employees_range&&canAct&&!questions.includes(financeQuestion)&&
-              <ListingQuestion id={id} archived={archived} text={financeQuestion} label="Umsatz und Teamgröße erfragen"/>}
+              <ListingQuestion id={id} text={financeQuestion} label="Umsatz und Teamgröße erfragen"/>}
           </section>
           <section className="fd-listing-section" id="geschaeftsmodell">
             <h2>Geschäftsmodell</h2>
@@ -226,7 +216,7 @@ export default async function Page({params,searchParams}: {
           {!!questions.length&&<section className="fd-listing-section">
             <h2>Fragen vor der Übernahme</h2>
             <ol className="fd-listing-questions">{questions.map(question=><li key={question}>
-              <p>{question}</p>{canAct&&<ListingQuestion id={id} text={question} archived={archived}/>}
+              <p>{question}</p>{canAct&&<ListingQuestion id={id} text={question}/>}
             </li>)}</ol>
           </section>}
           {analysis?.kind==="reviewed"&&<details className="fd-listing-disclosure fd-listing-analysis">

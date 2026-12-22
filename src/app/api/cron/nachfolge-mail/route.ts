@@ -2,6 +2,7 @@ import { createHash } from "node:crypto";
 import { NextResponse } from "next/server";
 import { Resend } from "resend";
 import { privateDatabase } from "@/lib/firmadeal-db";
+import { deliverListingInquiry } from "@/lib/firmadeal-inquiry-mail";
 
 export const dynamic = "force-dynamic";
 export const maxDuration = 30;
@@ -36,6 +37,14 @@ export async function GET(request:Request) {
       if (markError) failed++;
       else sent++;
     } catch {failed++;}
+  }
+  const {data:inquiries,error:inquiryError} = await db.from("firmadeal_mail_outbox")
+    .select("id,dedupe_key,account_id,inquiry_id").eq("template","listing_inquiry").is("sent_at",null)
+    .order("created_at").limit(15);
+  if (inquiryError) failed++;
+  for (const result of await Promise.all((inquiries ?? []).map(notice=>deliverListingInquiry(db,process.env.RESEND_API_KEY!,notice)))) {
+    if (result) sent++;
+    else failed++;
   }
   const {data:due,error:dueError} = await db.rpc("firmadeal_due_searches");
   if (dueError) failed++;

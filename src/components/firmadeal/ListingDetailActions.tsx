@@ -2,9 +2,10 @@
 
 import Link from "next/link";
 import { ArrowLeft, Share2, X } from "lucide-react";
-import { useEffect, useRef, useState, type FormEvent, type ReactNode } from "react";
+import { useEffect, useRef, useState, type ReactNode } from "react";
 import { useRouter } from "next/navigation";
-import { Contact, AccountAction } from "./Contact";
+import { AccountAction } from "./Contact";
+import { ListingInquiry } from "./ListingInquiry";
 
 const listingCatalogueKey="firmadeal:listing-catalogue";
 const catalogueRestoreKey="firmadeal:catalogue-restore";
@@ -70,79 +71,12 @@ export function ListingToolbar({id,title,archived,canSave}: {id:string;title:str
   </nav>;
 }
 
-function archiveStorageKey(id:string){return `firmadeal:archive-search:${id}`;}
-function archiveQuestionKey(id:string){return `firmadeal:archive-questions:${id}`;}
-function archiveQuestions(id:string):string[] {
-  try {
-    const saved=JSON.parse(sessionStorage.getItem(archiveQuestionKey(id))??"[]");
-    return Array.isArray(saved) ? saved.filter(row=>typeof row==="string").slice(0,3) : [];
-  } catch {return [];}
-}
-
-function ArchiveSearch({id,sector,region,signedIn,resume}: {id:string;sector:string;region:string;signedIn:boolean;resume:boolean}) {
-  const [maximum,setMaximum]=useState("");
-  const [frequency,setFrequency]=useState("off");
-  const [questions,setQuestions]=useState<string[]>([]);
-  const [pending,setPending]=useState(false);
-  const [result,setResult]=useState("");
-  const busy=useRef(false);
-  const router=useRouter();
-  const storage=archiveStorageKey(id);
-  const allOffers=new URLSearchParams({aktuell:"1",sector});
-  if(region) allOffers.set("region",region);
-
-  useEffect(()=>{
-    try {
-      const value=JSON.parse(sessionStorage.getItem(storage)??"null");
-      if(typeof value?.maximum==="string")setMaximum(value.maximum);
-      if(["off","weekly"].includes(value?.frequency))setFrequency(value.frequency);
-    } catch {}
-    function read(){setQuestions(archiveQuestions(id));}
-    read();
-    document.addEventListener(questionEvent,read);
-    return ()=>document.removeEventListener(questionEvent,read);
-  },[id,storage]);
-
-  async function submit(event:FormEvent<HTMLFormElement>) {
-    event.preventDefault();
-    if(busy.current)return;
-    const query=new URLSearchParams(allOffers);
-    if(maximum)query.set("max",maximum);
-    const login=()=>{
-      try{sessionStorage.setItem(storage,JSON.stringify({maximum,frequency}));}
-      catch{setResult("Die Suche kann nach der Anmeldung erneut eingestellt werden.");}
-      router.push(`/login?redirect=${encodeURIComponent(`/listings/${id}?suche=1`)}`);
-    };
-    if(!signedIn){login();return;}
-    busy.current=true;
-    setPending(true);
-    setResult("");
-    try{
-      const response=await fetch("/api/nachfolge/suchen",{method:"POST",headers:{"Content-Type":"application/json"},
-        body:JSON.stringify({href:`/listings?${query}`,frequency:frequency==="weekly"?frequency:undefined})});
-      if(response.status===401){login();return;}
-      if(!response.ok)throw new Error();
-      try{sessionStorage.removeItem(storage);}catch{}
-      setResult("Suche gespeichert.");
-    }catch{setResult("Die Suche konnte nicht gespeichert werden. Versuchen Sie es erneut.");}
-    finally{busy.current=false;setPending(false);}
-  }
-  return <form className="fd-form fd-listing-archive-form" onSubmit={(event)=>void submit(event)}>
-    <p>{sector}{region&&` · ${region}`}</p>
-    {region&&<label>Maximaler Kaufpreis <input type="number" min={1} max={1000000000} step={1} value={maximum} onChange={(event)=>setMaximum(event.target.value)} placeholder="Optional" autoFocus={resume}/></label>}
-    {!!questions.length&&<details><summary>Gemerkte Fragen ({questions.length})</summary><ul>{questions.map(question=><li key={question}>{question}</li>)}</ul></details>}
-    <label className="fd-check"><input type="checkbox" checked={frequency==="weekly"} onChange={(event)=>setFrequency(event.target.checked?"weekly":"off")}/> Wöchentlich per E-Mail informieren</label>
-    <button className="fd-button" disabled={pending}>{pending?"Wird gespeichert…":signedIn?"Suche speichern":"Anmelden und Suche speichern"}</button>
-    {result&&<p role="status">{result} {result==="Suche gespeichert."&&<Link href="/konto">Zum Konto →</Link>}</p>}
-  </form>;
-}
-
 type InteractionProps={
-  id:string;title:string;price:string;signedIn:boolean;archived:boolean;resume:boolean;sector:string;region:string;
-  owner?:boolean;thread?:string;available:boolean;resumeToken?:string;children:ReactNode;
+  id:string;price:string;currency:string;isLease:boolean;email?:string;archived:boolean;resume:boolean;
+  owner:boolean;thread?:string;resumeToken?:string;children:ReactNode;
 };
 
-export function ListingInteraction({id,title,price,signedIn,archived,resume,resumeToken,sector,region,owner,thread,available,children}:InteractionProps) {
+export function ListingInteraction({id,price,currency,isLease,email,archived,resume,resumeToken,owner,thread,children}:InteractionProps) {
   const dialog=useRef<HTMLDialogElement>(null);
   const trigger=useRef<HTMLButtonElement>(null);
   const [compact,setCompact]=useState(false);
@@ -152,11 +86,11 @@ export function ListingInteraction({id,title,price,signedIn,archived,resume,resu
   const shortTrigger=useRef<HTMLButtonElement>(null);
   const lastFocus=useRef<HTMLElement|null>(null);
   const didResume=useRef(false);
+  const focusQuestion=useRef(false);
   const router=useRouter();
-  const editorTitle=archived?"Ähnlichen Betrieb suchen":"Nachricht schreiben";
-  const link=owner?`/sell?entwurf=${id}`:thread?`/konto/nachrichten/${thread}`:null;
-  const action=owner?"Inserat bearbeiten":thread?"Gespräch öffnen":editorTitle;
-  const hasAction=Boolean(link)||available||archived;
+  const editorTitle=archived?"Verfügbarkeit anfragen":"Anbieter kontaktieren";
+  const ownerLink=owner?`/sell?entwurf=${id}`:null;
+  const action=owner?"Inserat bearbeiten":editorTitle;
 
   function restoreFocus() {
     requestAnimationFrame(()=>{
@@ -165,10 +99,8 @@ export function ListingInteraction({id,title,price,signedIn,archived,resume,resu
     });
   }
 
-  function focusEditor() {
-    const panel=dialog.current;
-    const element=panel?.querySelector<HTMLElement>("textarea,input")??panel?.querySelector<HTMLElement>("button,a");
-    element?.focus({preventScroll:true});
+  function focusEditor(selector:string) {
+    dialog.current?.querySelector<HTMLElement>(selector)?.focus();
   }
 
   function closeEditor() {
@@ -201,7 +133,7 @@ export function ListingInteraction({id,title,price,signedIn,archived,resume,resu
 
   useEffect(()=>{
     const panel=dialog.current;
-    if(!panel||link)return;
+    if(!panel||owner)return;
     if(!compact){
       panel.open=true;
       return;
@@ -210,16 +142,17 @@ export function ListingInteraction({id,title,price,signedIn,archived,resume,resu
     else if(!panel.matches(":modal")){
       panel.close();
       panel.showModal();
-      requestAnimationFrame(focusEditor);
+      if (focusQuestion.current) requestAnimationFrame(()=>focusEditor("textarea"));
+      focusQuestion.current=false;
     }
-  },[link,compact,modal]);
+  },[owner,compact,modal]);
 
   useEffect(()=>{
-    if(!resume||!compact||!hasAction||link||didResume.current)return;
+    if(!resume||!compact||owner||didResume.current)return;
     didResume.current=true;
     if(history.state?.fdListingEditor!==id)history.pushState({...history.state,fdListingEditor:id},"",location.href);
     setModal(true);
-  },[id,resume,compact,hasAction,link]);
+  },[id,resume,compact,owner]);
 
   useEffect(()=>{
     if(!modal||!window.visualViewport)return;
@@ -235,60 +168,60 @@ export function ListingInteraction({id,title,price,signedIn,archived,resume,resu
   },[modal]);
 
   function openEditor() {
-    if(link){router.push(link);return;}
+    if(ownerLink){router.push(ownerLink);return;}
     if(compact){
       lastFocus.current=document.activeElement instanceof HTMLElement?document.activeElement:null;
       if(!modal&&history.state?.fdListingEditor!==id)history.pushState({...history.state,fdListingEditor:id},"",location.href);
       setModal(true);
     } else {
-      focusEditor();
+      focusEditor('input[type="email"]');
     }
   }
 
   useEffect(()=>{
     function add(event:Event){
       const detail=(event as CustomEvent<{id:string;value:string}>).detail;
-      if(!detail||detail.id!==id||link||!hasAction)return;
-      if(!archived)setQuestion({value:detail.value,sequence:++sequence.current});
+      if(!detail||detail.id!==id||owner)return;
+      setQuestion({value:detail.value,sequence:++sequence.current});
       if(compact){
         lastFocus.current=document.activeElement instanceof HTMLElement?document.activeElement:null;
         if(!modal&&history.state?.fdListingEditor!==id)history.pushState({...history.state,fdListingEditor:id},"",location.href);
         setModal(true);
-      }else focusEditor();
+        focusQuestion.current=true;
+        if (modal) focusEditor("textarea");
+      }else focusEditor("textarea");
     }
     document.addEventListener(questionEvent,add);
     return ()=>document.removeEventListener(questionEvent,add);
-  },[id,link,archived,compact,modal,hasAction]);
+  },[id,owner,compact,modal]);
 
   return <>
     <aside className="fd-listing-sidebar" id="kontakt" aria-label="Angebotsdaten und nächste Schritte">
       {children}
-      {link?<Link className="fd-button" href={link}>{action}</Link>:hasAction?<>
+      {ownerLink?<Link className="fd-button" href={ownerLink}>{action}</Link>:<>
         <button ref={shortTrigger} className="fd-button fd-listing-short-editor" onClick={openEditor} type="button"
           aria-haspopup="dialog" aria-controls="listing-editor">{action}</button>
         <dialog ref={dialog} id="listing-editor" className="fd-listing-editor" aria-label={editorTitle}
           onCancel={(event)=>{event.preventDefault();closeEditor();}}>
           <div className="fd-listing-editor-head"><h2>{editorTitle}</h2><button type="button" onClick={closeEditor} aria-label="Schließen"><X aria-hidden="true" size={22}/></button></div>
-          {archived?<ArchiveSearch id={id} signedIn={signedIn} sector={sector} region={region} resume={resume}/>:
-            <Contact listing={id} signedIn={signedIn} resume={resume} resumeToken={resumeToken} suggestion={question} recipient={title} />}
-        </dialog></>:<p className="fd-listing-muted">Kontakt zurzeit nicht verfügbar.</p>}
+          <ListingInquiry id={id} archived={archived} currency={currency} isLease={isLease} email={email} resumeToken={resumeToken} suggestion={question}/>
+        </dialog>
+        {thread&&<Link className="fd-listing-text-link fd-listing-existing-thread" href={`/konto/nachrichten/${thread}`}>Bisheriges Gespräch öffnen</Link>}
+      </>}
     </aside>
-    {hasAction&&!modal&&<div className="fd-listing-bottom"><span>{price}</span>
+    {!modal&&<div className="fd-listing-bottom"><span>{price}</span>
       <button ref={trigger} className="fd-button" type="button" onClick={openEditor}
-        aria-haspopup={link?undefined:"dialog"} aria-controls={link?undefined:"listing-editor"}>{action}</button></div>}
+        aria-haspopup={ownerLink?undefined:"dialog"} aria-controls={ownerLink?undefined:"listing-editor"}>{action}</button></div>}
   </>;
 }
 
-export function ListingQuestion({id,text,archived,label}: {id:string;text:string;archived:boolean;label?:string}) {
+export function ListingQuestion({id,text,label}: {id:string;text:string;label?:string}) {
   const [added,setAdded]=useState(false);
   function add(){
-    if (archived) {
-      try {sessionStorage.setItem(archiveQuestionKey(id),JSON.stringify([...new Set([...archiveQuestions(id),text])].slice(0,3)));} catch {}
-    }
     document.dispatchEvent(new CustomEvent(questionEvent,{detail:{id,value:text}}));
     setAdded(true);
   }
   return <button type="button" className="fd-text-link" onClick={add}>
-    {added?"Hinzugefügt":label ?? (archived?"Für ähnliche Betriebe merken":"In Nachricht übernehmen")}
+    {added?"Hinzugefügt":label ?? "In Nachricht übernehmen"}
   </button>;
 }
