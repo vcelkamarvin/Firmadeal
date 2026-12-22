@@ -1,7 +1,13 @@
 export const SITE = "https://www.firmadeal.de";
 export const BANNED_PHRASES = [
-  "Deutschlands #1", "führender Marktplatz", "garantiert", "100% sicher",
-  "in nur wenigen Klicks", "revolutionär", "16.000", "€2,3 Mrd",
+  "Deutschlands #1",
+  "führender Marktplatz",
+  "garantiert",
+  "100% sicher",
+  "in nur wenigen Klicks",
+  "revolutionär",
+  "16.000",
+  "€2,3 Mrd",
 ];
 export const sources = [
   "https://www.ihk.de/schleswig-holstein/starthilfe/unternehmensnachfolge/berechnung-untwert-1359522",
