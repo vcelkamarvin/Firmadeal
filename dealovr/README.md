@@ -4,6 +4,12 @@
 
 The home page starts with an industry and annual owner earnings. The estimate opens a prefilled private draft. Returning sellers can resume from the home page. Editing the valuation refreshes suggested text and pricing while preserving manual changes. Optional details and sample photos can be skipped. The final step records a local demo submission, with no public listing or payment.
 
+## Private previews and messaging
+
+Sellers can share a snapshot from step 3 without picking a plan. The preview has a separate, explicit action. Only the title, summary and asking price go online. Edits to the local draft do not change a shared snapshot. Share the link directly with a buyer. Open Messages in the original browser to read or reply, refresh a conversation, or delete a preview and its threads.
+
+The US production project uses a dedicated private Vercel Blob store for this feature. The server requires BLOB_READ_WRITE_TOKEN. An unlisted link grants access to the snapshot for seven days. The browser holds a session cookie and a local list of links. The API separates buyer conversations by cookie. Clearing cookies loses access to existing threads and seller controls. The server checks expiration on read and sets a storage TTL on writes. Use only sample data. This preview does not verify identities, moderate listings, send mail or recover accounts. Before wider release, add persistent abuse prevention, account recovery and support for reporting content. The in-memory burst limit is per instance.
+
 ## Local development
 
 Run these commands from the dealovr directory with Node 22. The repository root remains the DACH application.
@@ -21,9 +27,12 @@ npx playwright install chromium
 node tests/browser.cjs
 node tests/buyer.cjs
 node tests/seller.cjs
+node tests/conversions.cjs
 ```
 
 The BASE variable selects a preview origin. The default is http://localhost:3187. WIDTHS sets a comma-separated list for browser.cjs. SHOTS can point to an existing screenshot directory. Check search, card carousels, seller valuation through submission, saved comparisons, messages and the sample NDA. Reset demo state from dashboard settings.
+
+For the optional online test, point BASE at an isolated server configured with private storage and run node tests/sharing.cjs. It creates a sample link, tests a seller and two buyers in separate contexts, and revokes the link. It writes real temporary storage records.
 
 ## Deployment and separation
 
@@ -46,7 +55,7 @@ The stable Vercel alias is the production slot of the isolated demo project. Do 
 
 - Home and catalog lead to a detail page without an account. Search and filters are URL-based. Zoom from state to city by filtering. ZIP search covers fixture cities only. Map markers and radius calculations use representative city ZIP centroids. State shapes use US Atlas 3.0.1 and point data uses zipcodes 8.0.0. See the accompanying license files.
 - All 100 offers are fictional. The 28 industry templates, time series, dates, terms and statuses are deterministic examples. Representative photos recur across some galleries. See CREDITS.json and the [Unsplash license](https://unsplash.com/license). Replace both sizes of each image with approved material before publication.
-- Buyers compare up to four businesses and model first-year debt costs. They can act on both sides of a simulated inquiry and document request. Demo sample records have no confidentiality or legal effect. The preview has no genuine authentication, real buyer matching or alerts. All profiles, sample images, event logs and messages share one local browser workspace. Never enter private data.
+- Buyers compare up to four businesses and model first-year debt costs. They can act on both sides of a simulated inquiry and document request. Demo sample records have no confidentiality or legal effect. The preview has no genuine authentication, real buyer matching or alerts. Profiles, sample uploads, event logs and fictional listing inquiries stay in one local browser workspace. Messages on shared previews use separate online storage. Never enter private data.
 - Sellers can enter two values for a first estimate, refine it and prepare a private draft. The template uses supplied facts. Missing fields are left editable. This is a local template, with no external AI or background job. There is one draft per browser. The plan picker simulates checkout and sends no data to Stripe. Simulated submission never publishes a listing.
 - US admin pages require a server-side DEALOVR_ADMIN_PASSWORD and HTTP Basic credentials with user admin. They fail closed on the public deployment. The local funnel counts ordered events within a 30-minute session and cannot measure customers across devices. Do not equate simulated checkouts with subscription revenue. Internal scenario models are assumptions. The optional DACH admin link is behind FIRMADEAL_MARKET_SWITCH=1. It aggregates only published DACH counts, keeping US demos out of real totals. [Offline prospect queue](https://github.com/vcelkamarvin/firmadeal-lead-engine/tree/feat/dealovr-us/lead_engine/us) runs separately. No campaigns are scheduled.
 
@@ -55,7 +64,7 @@ The stable Vercel alias is the production slot of the isolated demo project. Do 
 1. Confirm domain, trademark, data use permissions and legal notices. Commission comparisons exclude legal, professional, financing and closing expenses. Validate fees, tax treatment and renewal disclosures for the product offered.
 2. Provision isolated US authentication and storage. Require verified sessions, account-level authorization, role checks and an audit log. infra/us.sql is a draft migration for a separate US database, never applied. Test storage isolation, document approvals and revocation against real RLS before allowing uploads. infra/services.ts contains a short-lived URL authorization contract and sample email copy. It has no production adapters.
 3. Replace fixtures with owner-approved records. Validate the business schema server-side, store monetary values as integer cents, check photo rights and require moderation before publication. Add verified owner identity, restricted data rooms, e-signatures, and an authorized review workflow. External integrations and customer messaging remain disconnected.
-4. Configure independent US Supabase URL, public and server-only credentials, Stripe test credentials, product IDs, signed webhook handling and transactional mail credentials. Implement real checkout reconciliation and idempotent entitlements in a separate sandbox. The demo needs no external credentials. No DACH secrets should be copied.
+4. Configure independent US Supabase URL, public and server-only credentials, Stripe test credentials, product IDs, signed webhook handling and transactional mail credentials. Implement real checkout reconciliation and idempotent entitlements in a separate sandbox. The local marketplace works without credentials. Shared previews need the dedicated US Blob store. No DACH secrets should be copied.
 5. Connect consent-aware US analytics and anonymized aggregate reporting. Recheck privacy and indexing on reviewed live inventory only. Add CI for the US project independently of Firmadeal CI.
 
 ## Evidence and design decisions

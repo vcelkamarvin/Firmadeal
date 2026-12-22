@@ -1,4 +1,6 @@
+import "@fontsource-variable/dm-sans";
 import "./style.css";
+import "./polish.css";
 export const metadata = {
   title: {
     default: "Dealovr | US businesses for sale",

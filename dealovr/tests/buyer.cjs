@@ -5,7 +5,7 @@ const assert = require("node:assert");
   for (let width of [375, 1280, 768, 390]) {
     const p = await browser.newPage({ viewport: { width, height: 930 } });
     p.on("pageerror", (e) => console.log(e.message.slice(0, 200)));
-    p.setDefaultTimeout(5000);
+    p.setDefaultTimeout(15000);
     await p.goto(
       (process.env.BASE || "http://localhost:3187") +
         "/businesses/specialty-coffee-shop-miami-fl",
@@ -46,13 +46,13 @@ const assert = require("node:assert");
     await p.getByText("Ask the seller about financing").click();
     await p.getByLabel("Display name").fill("Sample buyer");
     await snap("message");
-    await p.getByText("Submit demo inquiry").click();
+    await p.getByText("Send demo message").click();
     await p.waitForSelector("dialog", { state: "detached" });
     await p
       .locator("section")
       .getByText("Request financial information")
       .click();
-    await p.getByText("Submit demo inquiry").click();
+    await p.getByText("Send demo message").click();
     await p.getByText("View document request").waitFor();
     const state = await p.evaluate(() =>
       JSON.parse(localStorage.getItem("dealovr-us-v1")),

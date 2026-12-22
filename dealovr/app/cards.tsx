@@ -6,6 +6,7 @@ import {
   ChevronRight,
   MapPin,
   ArrowRight,
+  MessageCircle,
 } from "lucide-react";
 import { IndustryArt } from "./steps";
 import { Biz, usd, detailUrl } from "../core/data";
@@ -106,35 +107,31 @@ export function Card({ b, recent = false }: { b: Biz; recent?: boolean }) {
         {buttons}
       </div>
       <div className="info">
+        <div className="muted line locationLine">
+          <MapPin size={14} />
+          {b.place}
+        </div>
         <h3>
           <a href={detailUrl(b)}>{b.title}</a>
         </h3>
-        <div className="muted line">
-          <MapPin size={15} />
-          {b.place}
-        </div>
-        <div className="between">
-          <strong>{usd(b.price)}</strong>
-          <Compare b={b} />
-        </div>
         <div className="stats">
-          {["Revenue", "Cash flow", "Multiple"].map((l, i) => (
-            <div
-              key={l}
-              title={
-                [
-                  "Annual sales",
-                  "Annual seller’s discretionary earnings",
-                  "Asking price divided by SDE",
-                ][i]
-              }
-            >
-              {l}
-              <b>
-                {[usd(b.revenue), usd(b.sde), b.multiple.toFixed(2) + "x"][i]}
-              </b>
-            </div>
-          ))}
+          <div>
+            Asking price<b>{usd(b.price)}</b>
+          </div>
+          <div title="Annual seller’s discretionary earnings">
+            Owner earnings<b>{usd(b.sde)}</b>
+          </div>
+        </div>
+        <div className="cardActions">
+          <a
+            className="line link"
+            href={detailUrl(b) + "?contact=1"}
+            aria-label={"Message seller about " + b.title}
+          >
+            <MessageCircle size={17} />
+            Message seller
+          </a>
+          <Compare b={b} label />
         </div>
       </div>
     </article>

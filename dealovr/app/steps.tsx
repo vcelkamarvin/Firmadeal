@@ -413,13 +413,13 @@ const sell = [
   [
     "Matching",
     "Meet interested buyers",
-    "Ask about their plans before sharing sensitive records.",
+    "Share a preview link and answer buyers’ questions.",
     "/dashboard/inquiries",
   ],
   [
     "Handover",
     "Plan the handoff",
-    "Set terms and decide how to introduce the new owner to your team.",
+    "Agree on training, timing and team introductions.",
     "/services",
   ],
 ];

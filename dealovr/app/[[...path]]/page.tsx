@@ -72,6 +72,7 @@ export default async function Page({ params, searchParams }: Props) {
     (place && route !== "categories") ||
     (route &&
       ![
+        "preview",
         "businesses",
         "categories",
         "states",

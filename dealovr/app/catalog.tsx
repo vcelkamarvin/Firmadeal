@@ -35,12 +35,10 @@ import {
   collections,
   categoryUrl,
   usd,
-  cityUrl,
-  stateUrl,
   detailUrl,
   Biz,
 } from "../core/data";
-import { Grid, Heading } from "./cards";
+import { Grid } from "./cards";
 import { Form, useUser } from "./state";
 const categories = [
   "All",
@@ -197,14 +195,40 @@ export function SearchBox({ q = {} }: { q?: Form }) {
 }
 export function Hero() {
   const [cat, choose] = useState("All"),
+    [expanded, expand] = useState(false),
+    [count, more] = useState(4),
+    matches = inventory.filter((b) => cat === "All" || b.cat === cat),
     rail = useRef<HTMLDivElement>(null);
   return (
     <>
-      <div className="hero buyerSearch" id="browse">
-        <h2>Explore businesses for sale</h2>
-        <SearchBox />
-      </div>
-      <div className="wrap">
+      <div className="wrap showcase" id="browse">
+        <div className="between marketTop">
+          <div>
+            <h2>Businesses for sale</h2>
+            <small>
+              {matches.length} demo listings {cat !== "All" && "· " + cat}
+            </small>
+          </div>
+          <div className="actions">
+            <button
+              aria-expanded={expanded}
+              className="secondary quickSearch"
+              onClick={() => expand(!expanded)}
+            >
+              <Search size={16} />
+              Search
+            </button>
+            <a
+              className="link line"
+              href={cat === "All" ? "/businesses" : categoryUrl(cat)}
+            >
+              View all <ChevronRight size={16} />
+            </a>
+          </div>
+        </div>
+        <div className={"inlineSearch " + (expanded ? "reveal" : "")}>
+          <SearchBox />
+        </div>
         <div className="rail">
           <div ref={rail}>
             {categories.map((x, i) => {
@@ -216,6 +240,7 @@ export function Hero() {
                   onClick={(e) => {
                     track("category_selected");
                     choose(x);
+                    more(4);
                     e.currentTarget.scrollIntoView({
                       block: "nearest",
                       inline: "center",
@@ -245,15 +270,14 @@ export function Hero() {
             <ChevronRight />
           </button>
         </div>
-        <Heading
-          title={cat === "All" ? "Featured businesses" : cat + " businesses"}
-          href={cat === "All" ? "/featured" : categoryUrl(cat)}
-        />
-        <Grid
-          items={inventory
-            .filter((b) => cat === "All" || b.cat === cat)
-            .slice(0, 8)}
-        />
+        <Grid items={matches.slice(0, count)} />
+        {matches.length > count && (
+          <div className="showMore">
+            <button className="secondary" onClick={() => more(count + 4)}>
+              Show more businesses <ChevronDown size={16} />
+            </button>
+          </div>
+        )}
       </div>
     </>
   );
@@ -384,6 +408,9 @@ export function Catalog({ path, query }: { path: string[]; query: Form }) {
         <aside className={open ? "filters open" : "filters"}>
           <div className="between">
             <h3>Filters</h3>
+            <button className="mobile link" onClick={() => show(false)}>
+              Close
+            </button>
             <a href="/businesses" className="link">
               Clear all
             </a>
@@ -424,7 +451,7 @@ export function Catalog({ path, query }: { path: string[]; query: Form }) {
               ))}
             </select>
           </label>
-          <h3>Price & financials</h3>
+          <h3>Price & earnings</h3>
           <input
             aria-label="Maximum price slider"
             type="range"
@@ -434,41 +461,56 @@ export function Catalog({ path, query }: { path: string[]; query: Form }) {
             value={q.max || 5000000}
             onChange={(e) => change("max", e.target.value)}
           />
-          <div className="fields">
-            {Object.entries(metrics).map(([k, [l]], i) => (
-              <label key={k}>
-                {l}
+          {["main", "more"].map((group) => {
+            const fields = (
+              <div className="fields">
+                {Object.entries(metrics)
+                  .filter((_, i) => (group === "main" ? i < 4 : i >= 4))
+                  .map(([k, [l]]) => (
+                    <label key={k}>
+                      {l}
+                      <input
+                        type="number"
+                        step="any"
+                        min={0}
+                        placeholder="Any"
+                        value={q[k] || ""}
+                        onChange={(e) => change(k, e.target.value)}
+                      />
+                    </label>
+                  ))}
+              </div>
+            );
+            return group === "main" ? (
+              <div key={group}>{fields}</div>
+            ) : (
+              <details key={group}>
+                <summary>More financial filters</summary>
+                {fields}
+              </details>
+            );
+          })}
+          <details>
+            <summary>Business features</summary>
+            {collections.map((t) => (
+              <label className="check" key={t}>
                 <input
-                  type="number"
-                  step="any"
-                  min={0}
-                  placeholder="Any"
-                  value={q[k] || ""}
-                  onChange={(e) => change(k, e.target.value)}
+                  type="checkbox"
+                  checked={tags.includes(t)}
+                  onChange={() =>
+                    change(
+                      "tag",
+                      (tags.includes(t)
+                        ? tags.filter((a) => a !== t)
+                        : [...tags, t]
+                      ).join("|"),
+                    )
+                  }
                 />
-                {i === 1 && null}
+                {t}
               </label>
             ))}
-          </div>
-          <h3>Characteristics</h3>
-          {collections.map((t) => (
-            <label className="check" key={t}>
-              <input
-                type="checkbox"
-                checked={tags.includes(t)}
-                onChange={() =>
-                  change(
-                    "tag",
-                    (tags.includes(t)
-                      ? tags.filter((a) => a !== t)
-                      : [...tags, t]
-                    ).join("|"),
-                  )
-                }
-              />
-              {t}
-            </label>
-          ))}
+          </details>
           <button className="primary mobile" onClick={() => show(false)}>
             Show {items.length} businesses
           </button>
@@ -518,7 +560,12 @@ export function Catalog({ path, query }: { path: string[]; query: Form }) {
               .filter(([k, v]) => v && !["page", "view", "sort"].includes(k))
               .map(([k, v]) => (
                 <button className="chip" key={k} onClick={() => change(k, "")}>
-                  {metrics[k]?.[0]} {v} ×
+                  {metrics[k]?.[0]}{" "}
+                  {["max", "min", "sales", "earnings", "ebitda"].includes(k) &&
+                  Number.isFinite(+v)
+                    ? usd(+v)
+                    : v}{" "}
+                  ×
                 </button>
               ))}
           </div>
@@ -549,36 +596,6 @@ export function Catalog({ path, query }: { path: string[]; query: Form }) {
                 )}
               </div>
             </>
-          )}
-          {items[0] && (
-            <section>
-              <h2>
-                Buying {q.cat || "a business"} {q.where && "in " + q.where}
-              </h2>
-              <p>
-                {items[0].sub} example. {items[0].operation} Ask how{" "}
-                {items[0].risk} affect margins and how the owner spends a
-                typical week.
-              </p>
-              <details>
-                <summary>What should I check locally?</summary>Compare lease
-                terms, travel times, staffing costs and local permit
-                requirements.{" "}
-                <a className="link" href="https://data.census.gov/">
-                  Explore Census data
-                </a>
-              </details>
-              <div className="actions">
-                {[...new Set(items.map((x) => x.city))].slice(0, 5).map((c) => (
-                  <a key={c} href={cityUrl(items.find((b) => b.city === c)!)}>
-                    {c}
-                  </a>
-                ))}
-                <a href={stateUrl(items[0].state)}>
-                  All in {states[items[0].state]}
-                </a>
-              </div>
-            </section>
           )}
         </div>
       </div>

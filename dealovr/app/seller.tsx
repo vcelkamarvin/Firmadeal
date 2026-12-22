@@ -1,7 +1,10 @@
 "use client";
+import { ShareDraft } from "./sharing";
 import { useEffect, useRef, useState } from "react";
 import {
   ArrowRight,
+  ArrowDown,
+  WandSparkles,
   Check,
   LockKeyhole,
   ImagePlus,
@@ -334,9 +337,6 @@ function Estimate({
       {mini ? (
         <>
           {" "}
-          <small>
-            Include annual profit and one working owner’s pay and benefits.
-          </small>
           {!help && (
             <button
               type="button"
@@ -346,7 +346,7 @@ function Estimate({
                 change("basis", "Help");
               }}
             >
-              Need help calculating earnings?
+              Help me calculate this
             </button>
           )}
         </>
@@ -476,8 +476,8 @@ function Estimate({
       {mini && (
         <small className="ownerNote">
           {result && valid
-            ? "Review before publishing. Creating a draft is free. Paid plans start at $79 monthly or $399 annually."
-            : "No email or credit card required"}
+            ? "Free private draft · Listing plans from $79/month"
+            : "Demo · No sign-up or credit card"}
         </small>
       )}
       {result && valid && (
@@ -1047,13 +1047,11 @@ function Wizard() {
   if (!ready) return <div>Restoring your draft…</div>;
   if (step === 5)
     return (
-      <main className="wrap page narrow">
+      <main className="wrap page narrow finished">
         <ShieldCheck size={44} className="green" />
-        <h1>Your demo listing is in review</h1>
-        <p>
-          Saved in this browser only. You haven’t been charged. No listing or
-          documents were published.
-        </p>
+        <h1>Your demo listing is ready</h1>
+        <p>Saved on this device. No charge or public listing.</p>
+        <ShareDraft draft={v} />
         <a className="primary" href="/dashboard/listings">
           Manage my listing
         </a>
@@ -1064,21 +1062,24 @@ function Wizard() {
     <main className="wrap page narrow listingFlow">
       <div className="wizardRail">
         {["Valuation", "Listing", "Preview", "Plan"].map((x, i) => (
-          <span
+          <button
+            type="button"
+            disabled={i + 1 >= step}
+            onClick={() => next(i + 1)}
             aria-current={i + 1 === step ? "step" : undefined}
             className={i + 1 <= step ? "done" : ""}
             key={x}
           >
-            {i + 1}. {x}
-          </span>
+            <i>{i + 1 < step ? <Check size={14} /> : i + 1}</i> {x}
+          </button>
         ))}
       </div>
       <h1>
         {
           [
             "Value your business",
-            "Review your draft",
-            "Photos and preview",
+            "Check your listing",
+            "What buyers will see",
             "Choose a plan",
           ][step - 1]
         }
@@ -1092,19 +1093,16 @@ function Wizard() {
         )}
         <small>
           <LockKeyhole size={14} />
-          Private demo · Saved in this browser
+          Private · Saved on this device
         </small>
       </div>
       {step === 2 ? (
         <p className="draftHint">
-          We filled in the basics from your estimate. Edit the asking price or
-          go straight to preview. Use sample information only.
+          We filled this in from your estimate. Edit any field or continue.
         </p>
       ) : (
         step === 1 && (
-          <p>
-            Use sample figures. Leave out personal and confidential details.
-          </p>
+          <p>Start with sample figures. You can edit the price later.</p>
         )
       )}
       {step === 1 && (
@@ -1162,6 +1160,7 @@ function Wizard() {
             <input
               required
               pattern=".*\S.*"
+              maxLength={1000}
               value={v.summary || ""}
               onChange={(e) => change("summary", e.target.value)}
             />
@@ -1202,7 +1201,7 @@ function Wizard() {
             <Legacy v={v} change={change} />
           </details>
           <button className="primary nextStep">
-            Review photos and listing <ArrowRight size={17} />
+            Preview listing <ArrowRight size={17} />
           </button>
         </form>
       )}
@@ -1305,6 +1304,10 @@ function Wizard() {
           >
             Choose a plan <ArrowRight size={17} />
           </button>
+          <details className="shareOption">
+            <summary>Share a preview for free</summary>
+            <ShareDraft draft={v} />
+          </details>
         </>
       )}
       {step === 4 && (
@@ -1329,7 +1332,7 @@ function Wizard() {
           />
           {plan && (
             <div id="pay" className="box soft">
-              <h2>Submit for demo review</h2>
+              <h2>Ready to submit?</h2>
               <p>
                 {plan.name} · {usd(plan.price)} per{" "}
                 {plan.months === 1 ? "month" : "year"}. No charge, renewal or
@@ -1343,7 +1346,7 @@ function Wizard() {
                   next(5, { status: "In review" });
                 }}
               >
-                Complete demo checkout and submit
+                Submit demo listing <ArrowRight size={17} />
               </button>
             </div>
           )}
@@ -1396,14 +1399,23 @@ function SellerStart({
       >
         <div className="wrap sellerSplit">
           <div className="sellerCopy">
+            <div className="ownerIntro">
+              {" "}
+              <a href="#owner-calculator" aria-current="true">
+                Sell a business
+              </a>
+              <a href="#browse">
+                Buy a business <ArrowDown size={14} />
+              </a>
+            </div>
             <h1 id="owner-title">
               What’s your
               <br />
               <span>business worth?</span>
             </h1>
             <p>
-              See how long similar businesses spent on the market. Create a
-              private draft for free and pay no commission when you sell.
+              See your estimated price and typical time on the market. Sell with
+              0% commission.
             </p>
             {rate && (
               <div className="sectorExample">
@@ -1416,11 +1428,11 @@ function SellerStart({
                   <div className="sectorFigures">
                     <div>
                       <strong>{pct(rate.multiple)}</strong>
-                      <small>Avg. cash flow multiple</small>
+                      <small>Avg. multiple</small>
                     </div>
                     <div>
                       <strong>~{months(rate.days)}</strong>
-                      <small>Median time on market</small>
+                      <small>Time on market</small>
                     </div>
                   </div>
                   <a
@@ -1452,21 +1464,26 @@ function SellerStart({
                 <ArrowRight size={16} />
               </a>
             )}
-            <h2>Estimate your sale price</h2>
+            <div className="between formTop">
+              <h2>Free valuation</h2>
+              <button
+                type="button"
+                className="line link"
+                onClick={() => {
+                  set({ industry: "Cleaning", sde: "180000" });
+                  track("valuation_started");
+                  document
+                    .querySelector<HTMLSelectElement>(
+                      "#owner-calculator select",
+                    )
+                    ?.focus();
+                }}
+              >
+                <WandSparkles size={15} /> Try an example
+              </button>
+            </div>
             <Estimate v={v} change={change} proceed={proceed} mini />
-            <small className="ownerNote">Demo only · Use sample figures</small>
           </div>
-        </div>
-        <div className="ownerLinks wrap">
-          <a className="link" href="#selling-steps">
-            How selling works ↓
-          </a>
-          <a className="link" href="/pricing">
-            See listing fees →
-          </a>
-          <a className="link" href="#browse">
-            Browse businesses ↓
-          </a>
         </div>
       </section>
     );
@@ -1491,8 +1508,8 @@ function SellerStart({
               </h1>
             )}
             <p>
-              Estimate your sale price, see how long similar businesses spent on
-              the market and compare listing fees with a broker’s commission.
+              Get a free estimate, check your draft and start talking to buyers.
+              Pay no sales commission.
             </p>
             <div className="actions">
               {["Free valuation", "No credit card", "No sign-up"].map((t) => (
@@ -1518,13 +1535,14 @@ function SellerStart({
       </div>
       <div className="wrap">
         <Steps seller />
-        <Timeline v={v} change={change} />
-        <section>
+        <details>
+          <summary>Plan your timeline and handover</summary>
+          <Timeline v={v} change={change} />
           <Legacy v={v} change={change} />
-        </section>
+        </details>
         <Savings price={price} />
-        <LenderDirectory />
         <Pricing />
+        <LenderDirectory />
         <Faq />
         <a href="#estimate" className="primary">
           Get my free valuation
@@ -1559,11 +1577,7 @@ const lenders = [
 export function LenderDirectory() {
   return (
     <section className="lenderIndex" aria-labelledby="bank-title">
-      <h2 id="bank-title">How buyers can finance a purchase</h2>
-      <p>
-        Buyers can ask these U.S. lenders about acquisition loans. Each bank
-        sets its own eligibility requirements.
-      </p>
+      <h2 id="bank-title">Acquisition financing</h2>
       <div className="bankLinks">
         {lenders.map(([name, product, url]) => (
           <a key={name} href={url} target="_blank" rel="noreferrer">
@@ -1572,10 +1586,7 @@ export function LenderDirectory() {
           </a>
         ))}
       </div>
-      <small>
-        Independent resources. These lenders are not Dealovr partners and do not
-        endorse listings.
-      </small>
+      <small>Independent lenders · No affiliation with Dealovr.</small>
     </section>
   );
 }

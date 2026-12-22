@@ -1,3 +1,5 @@
+import { ShareDraft, SharedLinks } from "./sharing";
+import { ArrowRight, Store, Search, Send } from "lucide-react";
 import { useState } from "react";
 import {
   byId,
@@ -26,7 +28,9 @@ const pipeline = [
 ];
 function match(b: Biz, p: Form) {
   return (
-    (!p.industry || [b.sub, b.cat].includes(p.industry)) &&
+    (!p.industry ||
+      [b.sub, b.cat].includes(p.industry) ||
+      (p.industry === "Franchises" && b.tags.includes("Franchise"))) &&
     (!p.state || p.state === b.state) &&
     (!+p.budget || b.price <= +p.budget)
   );
@@ -154,7 +158,136 @@ export function ComparePage() {
     </main>
   );
 }
-function Settings({ login = false }: { login?: boolean }) {
+function Welcome() {
+  const { data, saveBeforeNavigation } = useUser();
+  const [buyer, choose] = useState(false),
+    [prefs, set] = useState<Form>(data.profile);
+  const matched = inventory.filter((b) => match(b, prefs));
+  const url =
+    "/businesses?" +
+    new URLSearchParams({
+      cat: prefs.industry || "",
+      where: prefs.state || "",
+      max: prefs.budget || "",
+    });
+  return (
+    <main className="wrap page narrow welcome">
+      {!buyer ? (
+        <>
+          <h1>What’s your next move?</h1>
+          <a
+            className="pathChoice"
+            href={data.draft.step ? "/create-listing" : "/sell"}
+          >
+            <Store />
+            <div>
+              <b>Sell my business</b>
+              <small>
+                {data.draft.step
+                  ? "Continue my listing"
+                  : "Estimate the price and start a private listing."}
+              </small>
+            </div>
+            <ArrowRight />
+          </a>
+          <button className="pathChoice" onClick={() => choose(true)}>
+            <Search />
+            <div>
+              <b>Buy a business</b>
+              <small>Match businesses to my budget and location.</small>
+            </div>
+            <ArrowRight />
+          </button>
+          <a href="/businesses" className="link">
+            Browse all listings →
+          </a>
+        </>
+      ) : (
+        <>
+          <button className="link" onClick={() => choose(false)}>
+            ← Back
+          </button>
+          <h1>Find businesses that fit</h1>
+          <form
+            className="box"
+            onSubmit={(e) => {
+              e.preventDefault();
+              if (
+                matched.length > 0 &&
+                saveBeforeNavigation({ profile: { ...prefs, role: "Buyer" } })
+              ) {
+                track("buyer_preferences_set");
+                location.assign(url);
+              }
+            }}
+          >
+            <label>
+              Industry
+              <select
+                value={prefs.industry || ""}
+                onChange={(e) => set({ ...prefs, industry: e.target.value })}
+              >
+                <option value="">All industries</option>
+                {groups.map((c) => (
+                  <option key={c}>{c}</option>
+                ))}
+              </select>
+            </label>
+            <div className="fields">
+              <label>
+                State
+                <select
+                  value={prefs.state || ""}
+                  onChange={(e) => set({ ...prefs, state: e.target.value })}
+                >
+                  <option value="">Any state</option>
+                  {Object.entries(states).map(([v, n]) => (
+                    <option value={v} key={v}>
+                      {n}
+                    </option>
+                  ))}
+                </select>
+              </label>
+              <label>
+                Max price ($)
+                <input
+                  inputMode="numeric"
+                  min="1"
+                  type="number"
+                  placeholder="Any price"
+                  value={prefs.budget || ""}
+                  onChange={(e) => set({ ...prefs, budget: e.target.value })}
+                />
+              </label>
+            </div>
+            {matched.length ? (
+              <button className="primary">
+                Show {matched.length}{" "}
+                {matched.length === 1 ? "business" : "businesses"}{" "}
+                <ArrowRight size={17} />
+              </button>
+            ) : (
+              <p>
+                No matches.{" "}
+                <button
+                  type="button"
+                  className="link"
+                  onClick={() =>
+                    set({ ...prefs, state: "", industry: "", budget: "" })
+                  }
+                >
+                  Clear filters
+                </button>
+              </p>
+            )}
+            <small>Demo listings · Preferences stay in this browser</small>
+          </form>
+        </>
+      )}
+    </main>
+  );
+}
+function Settings() {
   const { data, update, notify } = useUser(),
     [p, set] = useState(data.profile);
   function field(
@@ -198,29 +331,16 @@ function Settings({ login = false }: { login?: boolean }) {
       onSubmit={(e) => {
         e.preventDefault();
         update({ profile: p });
-        if (login)
-          track(p.role === "Seller" ? "seller_registered" : "buyer_registered");
-        notify("Demo profile saved");
-        if (login)
-          setTimeout(
-            () =>
-              location.assign(
-                p.role === "Seller" ? "/dashboard/listings" : "/dashboard",
-              ),
-            250,
-          );
+        notify("Demo preferences saved");
       }}
     >
-      <h2>{login ? "Open a demo profile" : "Your preferences"}</h2>
-      <p>
-        No password or email needed. One local workspace per browser. Use sample
-        information only.
-      </p>
+      <h2>Your preferences</h2>
+      <small>Stored in this browser. Use sample information.</small>
       <div className="fields">
         {field("name", "Display name")}
         {field("role", "I’m a", { Buyer: "Buyer", Seller: "Seller" })}
       </div>
-      <details open={!login}>
+      <details open>
         <summary>Optional buyer preferences</summary>
         <div className="fields">
           {field(
@@ -258,10 +378,7 @@ function Settings({ login = false }: { login?: boolean }) {
         ))}
       </details>
       <div className="actions">
-        <button className="primary">
-          {login ? "Continue to dashboard" : "Save preferences"}
-        </button>
-        {login && <a href="/dashboard">Explore as guest</a>}
+        <button className="primary">Save preferences</button>
       </div>
     </form>
   );
@@ -285,14 +402,15 @@ export function Account({
   tab?: string;
   login?: boolean;
 }) {
-  const { data: d, update, notify } = useUser(),
+  const { data: d, update, notify, ready } = useUser(),
     p = d.profile,
     v = d.draft,
     isSeller = tab === "inquiries",
     plans = v.plan || "No plan selected";
   const docs = Object.entries(d.docs),
     jobs = Object.entries(d.stages);
-  const [reply, set] = useState("");
+  const [replies, set] = useState<Form>({});
+
   const recommendations = inventory.filter((b) => match(b, p));
   const empty = (text: string) => (
     <div className="box">
@@ -303,28 +421,26 @@ export function Account({
     </div>
   );
   const priorities = (v.continuity || "").split("|").filter(Boolean);
-  if (login)
-    return (
-      <main className="wrap page narrow">
-        <Settings login />
-      </main>
-    );
+  if (!ready) return <main className="wrap page">Opening workspace…</main>;
+  if (login) return <Welcome />;
   return (
     <main className="wrap page account">
       <div className="between">
         <h1>{tabs[tab] || "Dashboard"}</h1>
-        <small>Demo workspace · This browser only</small>
+        <small>US preview</small>
       </div>
       <div className="actions tabs">
-        {Object.entries(tabs).map(([key, l]) => (
-          <a
-            href={"/dashboard/" + key}
-            key={key}
-            className={tab === key ? "primary" : ""}
-          >
-            {l}
-          </a>
-        ))}
+        {Object.entries(tabs)
+          .sort(([a], [b]) => Number(b === tab) - Number(a === tab))
+          .map(([key, l]) => (
+            <a
+              href={"/dashboard/" + key}
+              key={key}
+              className={tab === key ? "primary" : ""}
+            >
+              {l}
+            </a>
+          ))}
         <a href="/compare">Compare</a>
       </div>
       {tab === "overview" && (
@@ -358,7 +474,11 @@ export function Account({
           <button
             className="secondary"
             onClick={() => {
-              if (confirm("Delete all local demo data, including drafts?")) {
+              if (
+                confirm(
+                  "Delete local demo data? Shared links stay active until revoked or expired.",
+                )
+              ) {
                 localStorage.removeItem("dealovr-us-v1");
                 localStorage.removeItem("dealovr-events-v1");
                 location.assign("/");
@@ -400,27 +520,30 @@ export function Account({
                   </button>
                 ))}
               </div>
-              <Heading title="Buyer fit" />
-              <p>
-                No verified buyers in this demo. Compare your saved buyer
-                profile with your listing below.
-              </p>
-              <Rows
-                rows={{
-                  Budget: !+p.budget
-                    ? "Unspecified"
-                    : +p.budget >= +v.price
-                      ? "Within budget"
-                      : "Below asking price",
-                  Industry:
-                    p.industry === v.industry ? "Matches" : "No exact match",
-                  Location:
-                    p.state && p.state === v.state ? "Matches" : "No match",
-                  Continuity:
-                    priorities.filter((x) => p[x]).join(", ") ||
-                    "No shared preferences",
-                }}
-              />
+              {v.step === "5" && <ShareDraft draft={v} />}
+              <details>
+                <summary>Check buyer fit</summary>
+                <p>
+                  No verified buyers in this demo. Compare your saved buyer
+                  profile with your listing below.
+                </p>
+                <Rows
+                  rows={{
+                    Budget: !+p.budget
+                      ? "Unspecified"
+                      : +p.budget >= +v.price
+                        ? "Within budget"
+                        : "Below asking price",
+                    Industry:
+                      p.industry === v.industry ? "Matches" : "No exact match",
+                    Location:
+                      p.state && p.state === v.state ? "Matches" : "No match",
+                    Continuity:
+                      priorities.filter((x) => p[x]).join(", ") ||
+                      "No shared preferences",
+                  }}
+                />
+              </details>
             </div>
           ) : (
             <div className="box">
@@ -480,55 +603,97 @@ export function Account({
           : empty(
               "Save a search from the catalog to run it here. Email alerts are disabled.",
             ))}
-      {(tab === "messages" || isSeller) &&
-        (d.messages.length ? (
-          <>
-            <p>
-              Practice both sides of the conversation. Replies stay on this
-              device.
-            </p>
-            {[...new Set(d.messages.map((m) => m.id))].map((id) => (
-              <section key={id}>
-                <h3>{byId(id).title}</h3>
-                {d.messages
-                  .filter((m) => m.id === id)
-                  .map((m, i) => (
-                    <p key={i}>{m.text}</p>
-                  ))}
-                <form
-                  onSubmit={(e) => {
-                    e.preventDefault();
-                    update({
-                      messages: [
-                        ...d.messages,
-                        {
-                          id,
-                          text: (isSeller ? "Seller" : "Buyer") + " · " + reply,
-                        },
-                      ],
-                    });
-                    set("");
-                    notify("Reply added to this device");
-                  }}
-                >
-                  <label>
-                    Reply as {isSeller ? "seller" : "buyer"}
-                    <textarea
-                      required
-                      value={reply}
-                      onChange={(e) => set(e.target.value)}
-                    />
-                  </label>
-                  <button className="secondary">Save reply</button>
-                </form>
-              </section>
-            ))}
-          </>
-        ) : (
-          empty(
-            "Open a demo listing and contact the seller to start a conversation.",
-          )
-        ))}
+      {(tab === "messages" || isSeller) && (
+        <>
+          <SharedLinks />
+          <div className="between">
+            <h2>Demo inbox</h2>
+            <a
+              className="link"
+              href={isSeller ? "/dashboard/messages" : "/dashboard/inquiries"}
+            >
+              Switch to {isSeller ? "buyer" : "seller"} view →
+            </a>
+          </div>
+          {d.messages.length ? (
+            <>
+              <small>Local practice messages · This browser only</small>
+              {[...new Set(d.messages.map((m) => m.id))].reverse().map((id) => {
+                const b = byId(id),
+                  reply = replies[id] || "";
+                return (
+                  <section className="demoThread" id={"demo-" + id} key={id}>
+                    <a className="messageListing" href={detailUrl(b)}>
+                      <img alt="" src={b.photos[0]} />
+                      <div>
+                        <b>{b.title}</b>
+                        <small>
+                          {b.place} · {usd(b.price)}
+                        </small>
+                      </div>
+                    </a>
+                    <div className="transcript">
+                      {d.messages
+                        .filter((m) => m.id === id)
+                        .map((m, i) => {
+                          const seller = m.text.startsWith("Seller · ");
+                          return (
+                            <div
+                              key={i}
+                              className={seller === isSeller ? "mine" : ""}
+                            >
+                              <small>{seller ? "Seller" : "Buyer"}</small>
+                              {m.text.replace(/^[^·]+ · /, "")}
+                            </div>
+                          );
+                        })}
+                    </div>
+                    <form
+                      onSubmit={(e) => {
+                        e.preventDefault();
+                        if (!reply.trim()) return;
+                        update({
+                          messages: [
+                            ...d.messages,
+                            {
+                              id,
+                              text:
+                                (isSeller ? "Seller" : "Buyer") +
+                                " · " +
+                                reply.trim(),
+                            },
+                          ],
+                        });
+                        set({ ...replies, [id]: "" });
+                      }}
+                    >
+                      <label>
+                        Reply as {isSeller ? "seller" : "buyer"}
+                        <textarea
+                          required
+                          maxLength={1500}
+                          value={reply}
+                          onChange={(e) =>
+                            set({ ...replies, [id]: e.target.value })
+                          }
+                        />
+                      </label>
+                      <button className="primary" disabled={!reply.trim()}>
+                        <Send size={15} />
+                        Send demo reply
+                      </button>
+                    </form>
+                  </section>
+                );
+              })}
+            </>
+          ) : (
+            empty(
+              "Choose Message seller on a demo listing to try a conversation.",
+            )
+          )}
+        </>
+      )}
       {tab === "documents" &&
         (docs.length ? (
           <>

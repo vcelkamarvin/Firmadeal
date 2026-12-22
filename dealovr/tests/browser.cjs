@@ -45,6 +45,7 @@ const base = process.env.BASE || "http://localhost:3187";
       await go("/saved");
       assert.equal(await p.locator(".card").count(), 1);
       await go("/");
+      await p.locator(".quickSearch").click();
       await p.locator("input[name=q]").fill("Manufacturing");
       await p.locator(".searchbox .primary").click();
       await p.waitForURL(/businesses\?/);

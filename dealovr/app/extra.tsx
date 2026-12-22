@@ -159,13 +159,13 @@ const info: Record<string, [string, string, string, string]> = {
   ],
   privacy: [
     "Your information",
-    "This preview stores drafts, images, preferences, demo conversations and activity in this browser. Anyone using the same profile can view them. Use fictional details only. Public search filters appear in URLs. Hosting may log requests, and loading maps contacts OpenStreetMap. Reset the workspace in Settings to clear local information.",
+    "Drafts and demo messages stay in your browser. Creating a preview link stores the title, price, summary and conversations in private US storage. Anyone with the link sees the preview. Each buyer sees only their own thread with the owner. Access uses a 30-day browser cookie. Links expire after 7 days and stored data expires automatically. Owners can delete previews and messages sooner. Use sample information only. Search filters appear in URLs. Hosting may log requests. Maps load from OpenStreetMap.",
     "/dashboard/settings",
     "Open settings",
   ],
   contact: [
     "Contact an owner",
-    "Open a business and select Contact seller. Your message stays in this browser so you can try the conversation from both sides. Live seller and support channels are disabled.",
+    "Use Message seller on a sample listing to try the local inbox. To reach a real person, open their shared preview link and send a message. Return to Messages in the same browser to check for replies.",
     "/businesses",
     "Choose a business",
   ],

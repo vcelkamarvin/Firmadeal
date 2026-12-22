@@ -1,0 +1,95 @@
+const { chromium } = require("playwright");
+const assert = require("node:assert/strict");
+const base = process.env.BASE || "http://localhost:3191";
+(async () => {
+  const browser = await chromium.launch();
+  const owner = await browser.newPage({
+    viewport: { width: 1280, height: 950 },
+  });
+  const buyer = await browser.newPage({
+    viewport: { width: 390, height: 844 },
+  });
+  const other = await browser.newPage();
+  let id;
+  const click = (p, name) =>
+    p.getByRole("button", { name, exact: true }).click();
+  const wait = async (p, loc) => {
+    await loc
+      .or(p.locator("main [role=alert]"))
+      .first()
+      .waitFor({ timeout: 15000 });
+    if (await p.locator("main [role=alert]").count())
+      throw Error(await p.locator("main [role=alert]").first().innerText());
+  };
+  const shot = async (p, key) => {
+    if (process.env.SHOTS)
+      await p.screenshot({
+        path: process.env.SHOTS + "/" + key + ".jpg",
+        quality: 90,
+      });
+  };
+  try {
+    await owner.goto(base, { waitUntil: "networkidle" });
+    await click(owner, "Try an example");
+    await click(owner, "Get my free valuation");
+    await click(owner, "Create my private draft");
+    await click(owner, "Preview listing");
+    await owner.locator(".shareOption summary").click();
+    await click(owner, "Create preview link");
+    const link = owner.getByLabel("Preview link");
+    await wait(owner, link);
+    const url = await link.inputValue();
+    id = url.split("#")[1];
+    assert.match(id, /^[a-f0-9]{64}$/);
+    await owner.goto(base + "/dashboard/messages");
+    await owner.locator(".sharedLinks a").first().click();
+    await wait(owner, owner.getByText("Buyer messages"));
+    await buyer.goto(url);
+    await wait(buyer, buyer.locator("main textarea"));
+    await buyer
+      .locator("main textarea")
+      .fill("What training would be included?");
+    await click(buyer, "Send message");
+    await wait(buyer, buyer.locator(".transcript .mine"));
+    await click(owner, "Refresh");
+    await wait(owner, owner.getByText("What training would be included?"));
+    await owner.locator("main textarea").fill("Two weeks of on-site training.");
+    await click(owner, "Send message");
+    await wait(owner, owner.locator(".transcript .mine"));
+    await shot(owner, "shared-owner");
+    await click(buyer, "Refresh");
+    await wait(buyer, buyer.getByText("Two weeks of on-site training."));
+    await shot(buyer, "shared-buyer");
+    await other.goto(url);
+    await wait(other, other.locator("main textarea"));
+    assert.equal(await other.locator(".transcript>div").count(), 0);
+    const unauthorized = await other.request.post(base + "/api/inquiries", {
+      headers: { origin: base },
+      data: { action: "revoke", id },
+    });
+    assert.equal(unauthorized.status(), 403);
+    owner.once("dialog", (d) => d.accept());
+    await click(owner, "Stop sharing and delete messages");
+    await wait(owner, owner.getByText("Preview deleted"));
+    id = null;
+    await buyer.reload();
+    await buyer
+      .getByText(/expired or the owner stopped/)
+      .waitFor({ timeout: 10000 });
+    console.log(
+      "Shared preview, private inquiry, seller reply, third-party isolation, revocation passed",
+    );
+  } finally {
+    if (id)
+      await owner.request
+        .post(base + "/api/inquiries", {
+          headers: { origin: base },
+          data: { action: "revoke", id },
+        })
+        .catch(() => {});
+    await browser.close();
+  }
+})().catch((e) => {
+  console.error(e.message.replace(/[a-f0-9]{64}/g, "[preview]"));
+  process.exit(1);
+});

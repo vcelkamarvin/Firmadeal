@@ -1,7 +1,15 @@
 "use client";
 import { track } from "./analytics";
 import { useState, useEffect } from "react";
-import { Heart, Menu, X, ChevronDown, Scale, ArrowRight } from "lucide-react";
+import {
+  Heart,
+  MessageCircle,
+  Menu,
+  X,
+  ChevronDown,
+  Scale,
+  ArrowRight,
+} from "lucide-react";
 import { Session, useSession, useUser, Form } from "./state";
 import { Hero, Catalog } from "./catalog";
 import { Detail, Calc } from "./detail";
@@ -19,12 +27,12 @@ import {
   priceLink,
   cityUrl,
   stateUrl,
-  newest,
   byId,
   cats,
 } from "../core/data";
 import { OwnerValuation, LenderDirectory } from "./seller";
-import { Extra, HomeEnd } from "./extra";
+import { SharedPreview } from "./sharing";
+import { Extra } from "./extra";
 import photos from "../core/photos.json";
 const buy = [
   ["All businesses", "/businesses"],
@@ -43,7 +51,6 @@ const ranges = budgets.map((_, i) => [budget(i), priceLink(i)]);
 const industries = groups.map((c) => [c, categoryUrl(c)]);
 const curated = collections.map((c) => [c, "/collections/" + slug(c)]);
 const menus = [
-  ["Buy a Business", ...buy, ...curated.slice(3, 10), ...ranges],
   ["Categories", ["All industries", "/categories"], ...industries],
   [
     "Locations",
@@ -53,15 +60,19 @@ const menus = [
   ],
 ] as [string, ...string[][]][];
 const footer: Record<string, string[][]> = {
-  "Buy a business": buy,
+  "Buy a business": [...buy, ["Buying guides", "/resources"]],
   "Sell a business": [
     ["Sell your business", "/sell"],
     ["Free valuation", "/valuation"],
     ["Create a listing", "/create-listing"],
     ["Pricing", "/pricing"],
   ],
-  Industries: industries.slice(0, 5),
-  Locations: popular.slice(0, 5),
+  Discover: [...curated.slice(3, 5), ...ranges.slice(0, 3)],
+  Browse: [
+    ["Industries", "/categories"],
+    ["Locations", "/locations"],
+    ["Messages", "/dashboard/messages"],
+  ],
   Services: [
     ["All services", "/services"],
     ["Financing", "/financing"],
@@ -94,6 +105,16 @@ function Header() {
   const [menu, show] = useState(-1),
     [mobile, toggle] = useState(false),
     { data } = useUser();
+  const sellHref = data.draft.step
+    ? data.draft.step === "5"
+      ? "/dashboard/listings"
+      : "/create-listing"
+    : "/#owner-calculator";
+  const sellLabel = data.draft.step
+    ? data.draft.step === "5"
+      ? "My listing"
+      : "Resume listing"
+    : "Sell your business";
   return (
     <header
       onKeyDown={(e) => {
@@ -108,6 +129,7 @@ function Header() {
           <img className="logo" src="/wordmark.svg" alt="Dealovr" />
         </a>
         <nav className={mobile ? "open" : ""}>
+          <a href="/businesses">Businesses for sale</a>
           {menus.map(([title, ...items], i) => (
             <div key={title}>
               <button
@@ -124,13 +146,13 @@ function Header() {
               )}
             </div>
           ))}
-          <a href="/valuation">Business Valuation</a>
-          <a href="/how-it-works">How It Works</a>
+          <a href="/how-it-works">How it works</a>
+          <a href="/pricing">Pricing</a>
           <a className="mobile" href="/dashboard">
             Dashboard
           </a>
-          <a className="mobile primary" href="/sell">
-            Sell your business
+          <a className="mobile primary" href={sellHref}>
+            {sellLabel}
           </a>
         </nav>
         <div className="actions">
@@ -138,11 +160,29 @@ function Header() {
             <Heart size={22} />
             {data.saved.length || ""}
           </a>
-          <a href={data.profile.name ? "/dashboard" : "/login"}>
-            {data.profile.name ? "Dashboard" : "Sign in"}
+          <a
+            href="/dashboard/messages"
+            className="line"
+            aria-label="Messages"
+            title="Messages"
+          >
+            <MessageCircle size={21} />
           </a>
-          <a className="primary desktop" href="/sell">
-            Sell your business
+          <a
+            href={
+              data.draft.step
+                ? "/dashboard/listings"
+                : data.profile.name || data.profile.role
+                  ? "/dashboard"
+                  : "/login"
+            }
+          >
+            {data.profile.name || data.profile.role || data.draft.step
+              ? "Dashboard"
+              : "Get started"}
+          </a>
+          <a className="primary desktop" href={sellHref}>
+            {sellLabel}
           </a>
           <button
             aria-label="Menu"
@@ -197,6 +237,7 @@ function Tiles({ location = false }) {
 function Content({ path, query }: { path: string[]; query: Form }) {
   const [route, name] = path,
     { data } = useUser();
+  if (route === "preview") return <SharedPreview />;
   if (!route)
     return (
       <>
@@ -223,17 +264,6 @@ function Content({ path, query }: { path: string[]; query: Form }) {
             </a>
           </div>
           <LenderDirectory />
-          <Heading title="New to Dealovr" href="/new" />
-          <Grid items={newest.slice(0, 4)} recent />
-          <Heading title="Shop by industry" href="/categories" />
-          <Tiles />
-          <Heading title="Find a business within your budget" />
-          <Links items={ranges} />
-          <Heading title="Curated collections" />
-          <Links items={curated.slice(3, 12)} />
-          <Heading title="Popular locations" href="/locations" />
-          <Tiles location />
-          <HomeEnd />
         </div>
       </>
     );
@@ -358,8 +388,7 @@ export default function App(props: { path: string[]; query: Form }) {
               </div>
             ))}
           </div>
-          <hr />© 2026 Dealovr by Firmadeal · US marketplace preview · Fictional
-          listings only
+          <hr />© 2026 Dealovr by Firmadeal · US preview · Demo inventory
         </div>
       </footer>
       {session.note && (
@@ -368,9 +397,14 @@ export default function App(props: { path: string[]; query: Form }) {
         </div>
       )}
       {session.data.compare.length > 0 &&
-        !["compare", "create-listing", "valuation", "sell"].includes(
-          props.path[0],
-        ) && (
+        ![
+          "compare",
+          "create-listing",
+          "valuation",
+          "sell",
+          "preview",
+          "dashboard",
+        ].includes(props.path[0]) && (
           <a href="/compare" className="primary float">
             <Scale size={18} />
             Compare ({session.data.compare.length}) <ArrowRight size={17} />

@@ -3,8 +3,8 @@ import { rates } from "../core/market";
 import { geo } from "../core/geo";
 import "./detail.css";
 import { useEffect, useState, useRef } from "react";
-import { Share, Images, X, Lock, MapPin } from "lucide-react";
-import { Biz, usd, categoryUrl, inventory, states, byId } from "../core/data";
+import { Share, MessageCircle, Images, X, Lock, MapPin } from "lucide-react";
+import { Biz, usd, categoryUrl, inventory, states } from "../core/data";
 import { acquire, benchmarks } from "../core/math";
 import { Grid, Save, Compare, useGallery, Heading } from "./cards";
 import { useUser } from "./state";
@@ -514,19 +514,45 @@ export function Detail({ b }: { b: Biz }) {
     [gallery, open] = useState(false),
     [contact, ask] = useState(""),
     [question, write] = useState(""),
-    { data, set, update, ready, notify } = useUser();
+    [sent, markSent] = useState(false),
+    { data, set, update, ready, notify, saveBeforeNavigation } = useUser();
   const modal = useRef<HTMLDialogElement>(null);
+  const draftKey = "dealovr-question-" + b.id;
+  function editMessage(text: string) {
+    write(text);
+    try {
+      sessionStorage.setItem(draftKey, text);
+    } catch {}
+  }
+  function restore() {
+    try {
+      return sessionStorage.getItem(draftKey) || "";
+    } catch {
+      return "";
+    }
+  }
   const request = contact === "Request financial information";
   useEffect(() => {
     if (new URLSearchParams(location.search).has("contact")) {
       track("seller_contact_started");
-      ask("Contact seller");
+      ask("Message seller");
+      try {
+        write(sessionStorage.getItem(draftKey) || "");
+      } catch {}
     }
-  }, []);
+  }, [draftKey]);
   function inquire(q = "", docs = false) {
     track("seller_contact_started");
-    ask(docs ? "Request financial information" : "Contact seller");
-    write(q);
+    ask(docs ? "Request financial information" : "Message seller");
+    const previous = restore();
+    write(
+      docs
+        ? q
+        : [previous, q && !previous.includes(q) ? q : ""]
+            .filter(Boolean)
+            .join("\n")
+            .slice(0, 1500),
+    );
   }
   useEffect(() => {
     if (ready)
@@ -549,11 +575,13 @@ export function Detail({ b }: { b: Biz }) {
   }, [contact, gallery]);
   const cta = (
     <button className="primary" onClick={() => inquire()}>
-      Contact seller
+      <MessageCircle size={18} /> Message seller
     </button>
   );
   const stage = data.stages[b.id];
   const close = () => {
+    if (new URLSearchParams(location.search).has("contact"))
+      history.replaceState(null, "", location.pathname);
     ask("");
     open(false);
   };
@@ -589,9 +617,7 @@ export function Detail({ b }: { b: Biz }) {
           All {b.photos.length} photos
         </button>
       </div>
-      <small>
-        Representative photos · Fictional business, unavailable for purchase
-      </small>
+      <small>Demo only · Representative photos</small>
       <div className="between dealTitle">
         <h1>{b.title}</h1>
         <div className="actions">
@@ -614,8 +640,25 @@ export function Detail({ b }: { b: Biz }) {
       </div>
       <div className="line muted">
         <MapPin size={17} />
-        {b.place} · {b.sub} · DO-{b.id}
+        {b.place} · {b.sub} · Est. {b.year}
       </div>
+      <div className="jump">
+        <a href="#overview">Overview</a>
+        <a href="#financials">Financials</a>
+        <a href="#calculator">Financing</a>
+        <a href="#handoff">Handover</a>
+        <a href="#records">Documents</a>
+      </div>
+      {(sent || data.messages.some((x) => x.id === b.id)) && (
+        <a
+          role="status"
+          href={"/dashboard/messages#demo-" + b.id}
+          className="threadLink link line"
+        >
+          <MessageCircle size={17} />
+          {sent ? "Demo inquiry saved · " : ""}Open conversation →
+        </a>
+      )}
       <div className="detailBody">
         <div>
           <div className="mobileFigures">
@@ -625,12 +668,11 @@ export function Detail({ b }: { b: Biz }) {
               Calculate financing →
             </a>
           </div>
-          <section>
-            <h2>About the business</h2>
+          <section id="overview">
+            <h2>At a glance</h2>
             <p>{b.operation}</p>
             <Rows
               rows={{
-                Established: b.year,
                 Employees: b.staff - 1 + " full-time, 1 part-time",
                 "Owner involvement": b.hours + " hours a week",
                 "Recurring sales": b.recurring + "%",
@@ -643,22 +685,22 @@ export function Detail({ b }: { b: Biz }) {
                       " a month",
               }}
             />
-          </section>
-          <section>
-            <h2>How this business works</h2>
-            <p>
-              The owner spends {b.hours} hours a week on{" "}
-              {b.hours < 25
-                ? "pricing and account reviews while a manager runs daily scheduling"
-                : "scheduling, purchasing and resolving customer issues"}
-              . Ask to shadow a full week before making an offer.
-            </p>
-            <p>
-              {b.recurring
-                ? usd((b.revenue * b.recurring) / 100) +
-                  " of last year’s sales came from recurring work. Check which customers are likely to stay after a change of ownership."
-                : "Sales depend on individual purchases. Check the mix of new and returning customers."}
-            </p>
+            <details>
+              <summary>Day-to-day operations</summary>
+              <p>
+                The owner spends {b.hours} hours a week on{" "}
+                {b.hours < 25
+                  ? "pricing and account reviews while a manager runs daily scheduling"
+                  : "scheduling, purchasing and resolving customer issues"}
+                . Ask to shadow a full week before making an offer.
+              </p>
+              <p>
+                {b.recurring
+                  ? usd((b.revenue * b.recurring) / 100) +
+                    " of last year’s sales came from recurring work. Check which customers are likely to stay after a change of ownership."
+                  : "Sales depend on individual purchases. Check the mix of new and returning customers."}
+              </p>
+            </details>
           </section>
           <History b={b} />
           <section>
@@ -694,25 +736,7 @@ export function Detail({ b }: { b: Biz }) {
           </section>
           <PriceContext b={b} />
           <Calc price={b.price} sde={b.sde} onAsk={inquire} />
-          <section>
-            <h2>Dealovr’s business overview</h2>
-            <p>
-              The business has operated for {2026 - b.year} years. Check how{" "}
-              {b.risk} could affect earnings. Ask whether the team has capacity
-              for {b.growth}.
-            </p>
-            <details>
-              <summary>Five questions for the seller</summary>
-              <ol>
-                <li>How do you manage {b.risk}?</li>
-                <li>Which of the {b.assets} will need replacement?</li>
-                <li>What share of revenue comes from your top customer?</li>
-                <li>Which duties require the owner personally?</li>
-                <li>Will staff stay beyond the {b.training}-week handoff?</li>
-              </ol>
-            </details>
-          </section>
-          <section>
+          <section id="handoff">
             <h2>Taking over from the seller</h2>
             <Rows
               rows={{
@@ -723,21 +747,13 @@ export function Detail({ b }: { b: Biz }) {
                   : "Ask the owner",
               }}
             />
-            <p>
-              Confirm who will introduce you to employees, key customers and
-              suppliers. Agree on a handoff schedule before closing.
-            </p>
             <button className="secondary" onClick={() => inquire(questions[3])}>
               Ask about the transition
             </button>
           </section>
-          <section>
+          <section id="records">
             <h2>Confidential documents</h2>
-            <p>
-              Review a sample financial statement after a simulated
-              confidentiality agreement and seller approval. No real files or
-              identities are shared.
-            </p>
+            <p>Try the demo NDA and request a sample financial statement.</p>
             {data.docs[b.id] ? (
               <a href="/dashboard/documents" className="link">
                 View document request →
@@ -753,12 +769,6 @@ export function Detail({ b }: { b: Biz }) {
             )}
           </section>
           <section>
-            <h2>How to buy this business</h2>
-            <p>
-              Contact the owner, agree on confidentiality and review the
-              records. Discuss terms, complete due diligence and arrange
-              funding. Work with qualified professionals on closing.
-            </p>
             {stage ? (
               <a className="link" href="/dashboard/acquisitions">
                 Track acquisition · {stage} →
@@ -794,7 +804,18 @@ export function Detail({ b }: { b: Biz }) {
           <a className="link" href="#calculator">
             Calculate financing →
           </a>
-          <small>Owner direct · Unverified demo</small>
+          <div className="askQuick">
+            <b>Ask the seller</b>
+            {[
+              ["What’s included?", 4],
+              ["Owner’s role", 2],
+              ["Training", 3],
+            ].map(([label, index]) => (
+              <button key={label} onClick={() => inquire(questions[+index])}>
+                {label} ↗
+              </button>
+            ))}
+          </div>
         </aside>
       </div>
       <div className="stickyContact">
@@ -805,26 +826,6 @@ export function Detail({ b }: { b: Biz }) {
       <Grid
         items={inventory.filter((x) => x.cat === b.cat && x !== b).slice(0, 4)}
       />
-      <Heading
-        title={"More in " + states[b.state]}
-        href={"/businesses?where=" + states[b.state]}
-      />
-      <Grid
-        items={inventory
-          .filter((x) => x.state === b.state && x !== b)
-          .slice(0, 4)}
-      />
-      {data.recent.length > 1 && (
-        <>
-          <Heading title="Recently viewed" />
-          <Grid
-            items={data.recent
-              .filter((n) => n !== b.id)
-              .slice(0, 4)
-              .map(byId)}
-          />
-        </>
-      )}
       {(contact || gallery) && (
         <dialog
           className="dealDialog"
@@ -852,29 +853,41 @@ export function Detail({ b }: { b: Biz }) {
                   const f = new FormData(e.currentTarget);
                   const name = String(f.get("name")).trim();
                   if (!name || !question.trim()) return;
-                  update({
-                    messages: [
-                      ...data.messages,
-                      { id: b.id, text: contact + " · " + question.trim() },
-                    ],
-                    stages: {
-                      ...data.stages,
-                      [b.id]:
-                        !stage || stage === "Interested" ? "Contacted" : stage,
-                    },
-                    profile: { ...data.profile, name },
-                    docs:
-                      request && !data.docs[b.id]
-                        ? { ...data.docs, [b.id]: "Requested" }
-                        : data.docs,
-                  });
+                  if (
+                    !saveBeforeNavigation({
+                      messages: [
+                        ...data.messages,
+                        { id: b.id, text: contact + " · " + question.trim() },
+                      ],
+                      stages: {
+                        ...data.stages,
+                        [b.id]:
+                          !stage || stage === "Interested"
+                            ? "Contacted"
+                            : stage,
+                      },
+                      profile: { ...data.profile, name },
+                      docs:
+                        request && !data.docs[b.id]
+                          ? { ...data.docs, [b.id]: "Requested" }
+                          : data.docs,
+                    })
+                  )
+                    return;
+                  if (!request)
+                    try {
+                      sessionStorage.removeItem(draftKey);
+                    } catch {}
+                  markSent(true);
                   track("seller_contact_completed");
                   if (request) {
                     track("document_requested");
                     track("nda_requested");
                   }
                   close();
-                  notify("Saved in your demo dashboard");
+                  document
+                    .querySelector(".dealTitle")
+                    ?.scrollIntoView({ block: "start" });
                 }}
               >
                 <div className="between">
@@ -883,10 +896,16 @@ export function Detail({ b }: { b: Biz }) {
                     <X />
                   </button>
                 </div>
-                <p>
-                  {b.title} · Use sample details. This demo saves the message on
-                  this device only.
-                </p>
+                <div className="messageListing">
+                  <img alt="" src={b.photos[0]} />
+                  <div>
+                    <b>{b.title}</b>
+                    <small>
+                      {b.place} · {usd(b.price)}
+                    </small>
+                  </div>
+                </div>
+                <small>Demo · Only saved on this device</small>
                 <label>
                   Display name
                   <input
@@ -898,18 +917,30 @@ export function Detail({ b }: { b: Biz }) {
                   />
                 </label>
                 {!request && (
-                  <label>
-                    Start with a question
-                    <select
-                      value={questions.includes(question) ? question : ""}
-                      onChange={(e) => write(e.target.value)}
-                    >
-                      <option value="">Write your own message</option>
-                      {questions.map((q) => (
-                        <option key={q}>{q}</option>
-                      ))}
-                    </select>
-                  </label>
+                  <div className="askQuick">
+                    {[
+                      "Financials",
+                      "Financing",
+                      "Owner’s role",
+                      "Handover",
+                      "What’s included?",
+                    ].map((label, i) => (
+                      <button
+                        type="button"
+                        key={label}
+                        aria-pressed={question.includes(questions[i])}
+                        onClick={() => {
+                          const q = questions[i];
+                          const next = question.includes(q)
+                            ? question.replace(q, "").trim()
+                            : [question.trim(), q].filter(Boolean).join("\n");
+                          if (next.length <= 1500) editMessage(next);
+                        }}
+                      >
+                        {label}
+                      </button>
+                    ))}
+                  </div>
                 )}
                 <label>
                   Message
@@ -918,12 +949,16 @@ export function Detail({ b }: { b: Biz }) {
                     required
                     maxLength={1500}
                     value={question}
-                    onChange={(e) => write(e.target.value)}
+                    onChange={(e) =>
+                      request
+                        ? write(e.target.value)
+                        : editMessage(e.target.value)
+                    }
                     placeholder="What would you like to know?"
                   />
                 </label>
                 <button disabled={!question.trim()} className="primary">
-                  Submit demo inquiry
+                  <MessageCircle size={16} /> Send demo message
                 </button>
               </form>
             </div>
