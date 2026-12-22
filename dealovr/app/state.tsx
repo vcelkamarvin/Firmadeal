@@ -46,6 +46,20 @@ export function useSession() {
   function update(changes: Partial<User>) {
     set((old) => ({ ...old, ...changes }));
   }
+  // A full page navigation cannot wait for the next React persistence effect.
+  function saveBeforeNavigation(changes: Partial<User>) {
+    const next = { ...data, ...changes };
+    try {
+      localStorage.setItem("dealovr-us-v1", JSON.stringify(next));
+      set(next);
+      return true;
+    } catch {
+      notify(
+        "Couldn’t save your draft. Allow browser storage or free up space and try again.",
+      );
+      return false;
+    }
+  }
   function toggle(k: "saved" | "compare", id: number) {
     const list = data[k],
       has = list.includes(id);
@@ -61,7 +75,16 @@ export function useSession() {
           : "Added to comparison",
     );
   }
-  return { data, ready, note, notify, update, toggle, set };
+  return {
+    data,
+    ready,
+    note,
+    notify,
+    update,
+    toggle,
+    set,
+    saveBeforeNavigation,
+  };
 }
 export const Session = createContext<ReturnType<typeof useSession>>(null!);
 export const useUser = () => useContext(Session);

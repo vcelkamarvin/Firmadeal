@@ -203,7 +203,17 @@ function Content({ path, query }: { path: string[]; query: Form }) {
         <OwnerValuation />
         <Hero />
         <div className="wrap">
-          <Steps seller />
+          <Steps
+            seller
+            valuationHref="#estimate"
+            draftHref={
+              data.draft.step
+                ? data.draft.step === "5"
+                  ? "/dashboard/listings"
+                  : "/create-listing"
+                : "#owner-calculator"
+            }
+          />
           <div className="draftLink">
             <a className="primary" href="#estimate">
               Get my free valuation ↑
@@ -327,6 +337,8 @@ export default function App(props: { path: string[]; query: Form }) {
             } as Form
           )[route || "home"];
     if (event) track(event);
+    if (!route || route === "valuation" || route === "create-listing")
+      track("seller_page_viewed");
   }, [route, name]);
   return (
     <Session.Provider value={session}>
@@ -355,12 +367,15 @@ export default function App(props: { path: string[]; query: Form }) {
           {session.note}
         </div>
       )}
-      {session.data.compare.length > 0 && props.path[0] !== "compare" && (
-        <a href="/compare" className="primary float">
-          <Scale size={18} />
-          Compare ({session.data.compare.length}) <ArrowRight size={17} />
-        </a>
-      )}
+      {session.data.compare.length > 0 &&
+        !["compare", "create-listing", "valuation", "sell"].includes(
+          props.path[0],
+        ) && (
+          <a href="/compare" className="primary float">
+            <Scale size={18} />
+            Compare ({session.data.compare.length}) <ArrowRight size={17} />
+          </a>
+        )}
     </Session.Provider>
   );
 }

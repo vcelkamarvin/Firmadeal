@@ -232,6 +232,22 @@ function Estimate({
         {l}
         <input
           type="number"
+          inputMode={k === "sde" ? "numeric" : undefined}
+          onPaste={
+            k === "sde"
+              ? (e) => {
+                  const value = e.clipboardData.getData("text").trim();
+                  if (/^\$?(?:\d+|\d{1,3}(?:,\d{3})+)(?:\.00)?$/.test(value)) {
+                    e.preventDefault();
+                    if (!started) {
+                      start(true);
+                      track("valuation_started");
+                    }
+                    change(k, value.replace(/[$,]/g, "").split(".")[0]);
+                  }
+                }
+              : undefined
+          }
           step={k === "multiple" ? ".01" : "1"}
           min={min}
           max={
@@ -243,7 +259,7 @@ function Estimate({
           }
           required={required}
           value={v[k] || ""}
-          placeholder={k === "sde" ? "e.g. 180000" : "0"}
+          placeholder={k === "sde" ? "e.g. 180,000" : "0"}
           onChange={(e) => change(k, e.target.value)}
         />
       </label>
@@ -252,6 +268,7 @@ function Estimate({
   return (
     <form
       className="estimate"
+      id={mini ? "owner-calculator" : undefined}
       onChange={() => {
         if (!started) {
           start(true);
@@ -277,15 +294,7 @@ function Estimate({
         value={v.industry || ""}
         onChange={(x) => change("industry", x)}
       />
-      {mini && !help ? (
-        <button
-          type="button"
-          className="basisHelp link"
-          onClick={() => setHelp(true)}
-        >
-          Need help calculating earnings?
-        </button>
-      ) : (
+      {(!mini || help) && (
         <label>
           How do you track earnings?
           <select
@@ -323,10 +332,24 @@ function Estimate({
         </>
       )}
       {mini ? (
-        <small>
-          Use annual profit plus one working owner’s pay and eligible add-backs.
-          Enter earnings, not revenue.
-        </small>
+        <>
+          {" "}
+          <small>
+            Include annual profit and one working owner’s pay and benefits.
+          </small>
+          {!help && (
+            <button
+              type="button"
+              className="basisHelp link"
+              onClick={() => {
+                setHelp(true);
+                change("basis", "Help");
+              }}
+            >
+              Need help calculating earnings?
+            </button>
+          )}
+        </>
       ) : (
         <small>
           Owner earnings (SDE) include one owner’s pay and benefits, plus profit
@@ -360,7 +383,12 @@ function Estimate({
         </details>
       )}
       {valid && (!mini || result) && (
-        <div ref={quote} className="quote" aria-live="polite">
+        <div
+          ref={quote}
+          id={mini ? "owner-result" : undefined}
+          className="quote"
+          aria-live="polite"
+        >
           <div>
             {rate ? "Estimated business value" : "Illustrative value"}
             {v.state ? " · " + states[v.state] : ""}
@@ -449,7 +477,7 @@ function Estimate({
         <small className="ownerNote">
           {result && valid
             ? "Review before publishing. Creating a draft is free. Paid plans start at $79 monthly or $399 annually."
-            : "Free estimate · No email or credit card required"}
+            : "No email or credit card required"}
         </small>
       )}
       {result && valid && (
@@ -740,7 +768,46 @@ const faq = [
     "The preview lets you test local conversations. Messages do not reach real buyers.",
   ],
 ];
-function Pricing({ choose }: { choose?: (x: string) => void }) {
+function Pricing({
+  choose,
+  selected,
+}: {
+  choose?: (x: string) => void;
+  selected?: string;
+}) {
+  if (choose)
+    return (
+      <section className="selectPlan">
+        <p>Choose a demo plan. There’s no charge or success commission.</p>
+        {plans.map((p) => (
+          <button
+            type="button"
+            className="planOption"
+            key={p.name}
+            aria-label={"Choose " + p.name}
+            aria-pressed={p.name === selected}
+            onClick={() => choose(p.name)}
+          >
+            <span className="choiceMark">
+              {selected === p.name && <Check size={14} />}
+            </span>
+            <span>
+              <span className="between">
+                <b>{p.name}</b>
+                <b>
+                  {usd(p.price)} / {p.months === 1 ? "month" : "year"}
+                </b>
+              </span>
+              <small>{p.detail}</small>
+            </span>
+          </button>
+        ))}
+        <small>
+          Plans would renew each billing period until canceled. The demo has no
+          active billing.
+        </small>
+      </section>
+    );
   return (
     <section id="plans">
       <h2>One listing. No success commission.</h2>
@@ -764,11 +831,6 @@ function Pricing({ choose }: { choose?: (x: string) => void }) {
                   " per month, billed annually"}
             </small>
             <p>{p.detail}</p>
-            {choose ? (
-              <button className="secondary" onClick={() => choose(p.name)}>
-                Choose {p.name}
-              </button>
-            ) : null}
           </div>
         ))}
       </div>
@@ -777,11 +839,9 @@ function Pricing({ choose }: { choose?: (x: string) => void }) {
         Your listing runs through the paid term. Preview features are simulated.
         No live billing, buyer network or publication.
       </p>
-      {!choose && (
-        <a href="/create-listing" className="primary">
-          Create my free listing draft <ArrowRight size={17} />
-        </a>
-      )}
+      <a href="/create-listing" className="primary">
+        Create my free listing draft <ArrowRight size={17} />
+      </a>
       <details>
         <summary>Compare plans</summary>
         <div className="scroll">
@@ -845,27 +905,38 @@ function draftFrom(v: Form): Form {
       Math.round((rates[v.industry]?.multiple || Number(v.multiple)) * 100)) /
       100,
   );
+  const suggestedSummary = [
+    v.industry + " business for sale",
+    v.years && v.years + " years in operation",
+    v.employees && v.employees + " employees",
+  ]
+    .filter(Boolean)
+    .join(" · ");
+  const suggestedFinancials =
+    "Estimated annual owner earnings of " +
+    usd(sde) +
+    (Number(v.revenue) ? " on " + usd(+v.revenue) + " in annual sales" : "") +
+    ".";
+  // Regenerate untouched suggestions only when the owner revisits valuation.
+  function keepEdit(current: string, previous: string, suggestion: string) {
+    return current && current !== previous ? current : suggestion;
+  }
   return {
     ...v,
     sde: String(sde),
     status: "Draft",
     step: "2",
-    price: v.price || String(estimate),
+    price: keepEdit(v.price, v.suggestedPrice, String(estimate)),
+    suggestedPrice: String(estimate),
     title: v.title || defaultTitle(v),
-    summary:
-      v.summary ||
-      [
-        v.industry + " business for sale",
-        v.years && v.years + " years in operation",
-        v.employees && v.employees + " employees",
-      ]
-        .filter(Boolean)
-        .join(" · "),
-    financials:
-      "Estimated annual owner earnings of " +
-      usd(sde) +
-      (Number(v.revenue) ? " on " + usd(+v.revenue) + " in annual sales" : "") +
-      ".",
+    summary: keepEdit(v.summary, v.suggestedSummary, suggestedSummary),
+    suggestedSummary,
+    financials: keepEdit(
+      v.financials,
+      v.suggestedFinancials,
+      suggestedFinancials,
+    ),
+    suggestedFinancials,
     training: v.training || v.transition || "",
   };
 }
@@ -901,7 +972,7 @@ function PublicDraft({ v }: { v: Form }) {
       </p>
       <strong>{usd(+v.price)}</strong>
       <p>{v.summary}</p>
-      <p>{v.description}</p>
+      {v.description && <p>{v.description}</p>}
       <dl>
         {Object.entries({
           "Business model": v.model,
@@ -928,7 +999,7 @@ function Wizard() {
   useEffect(() => {
     if (location.search.includes("edit=1")) edit(true);
   }, []);
-  const step = editing && v.title ? 2 : Number(v.step) || 1;
+  const step = editing && v.step ? 2 : Number(v.step) || 1;
   const patch = (changes: Form) => update({ draft: { ...v, ...changes } });
   const change = (k: string, x: string) => {
     const changes: Form = { [k]: x };
@@ -940,6 +1011,7 @@ function Wizard() {
     patch(changes);
   };
   function next(n: number, changes: Form = {}) {
+    if (editing) window.history.replaceState(null, "", "/create-listing");
     edit(false);
     patch({ ...changes, step: String(n) });
     window.scrollTo(0, 0);
@@ -989,10 +1061,14 @@ function Wizard() {
     );
   const plan = plans.find((p) => p.name === v.plan);
   return (
-    <main className="wrap page narrow">
+    <main className="wrap page narrow listingFlow">
       <div className="wizardRail">
         {["Valuation", "Listing", "Preview", "Plan"].map((x, i) => (
-          <span className={i + 1 <= step ? "done" : ""} key={x}>
+          <span
+            aria-current={i + 1 === step ? "step" : undefined}
+            className={i + 1 <= step ? "done" : ""}
+            key={x}
+          >
             {i + 1}. {x}
           </span>
         ))}
@@ -1007,15 +1083,29 @@ function Wizard() {
           ][step - 1]
         }
       </h1>
-      <p>
-        Demo draft · Saved in this browser only. Use sample information. Leave
-        out personal and confidential details.
-      </p>
-      {step > 1 && (
-        <button className="link" onClick={() => next(step - 1)}>
-          <ArrowLeft size={16} />
-          Back
-        </button>
+      <div className="wizardMeta">
+        {step > 1 && (
+          <button className="link" onClick={() => next(step - 1)}>
+            <ArrowLeft size={16} />
+            Back
+          </button>
+        )}
+        <small>
+          <LockKeyhole size={14} />
+          Private demo · Saved in this browser
+        </small>
+      </div>
+      {step === 2 ? (
+        <p className="draftHint">
+          We filled in the basics from your estimate. Edit the asking price or
+          go straight to preview. Use sample information only.
+        </p>
+      ) : (
+        step === 1 && (
+          <p>
+            Use sample figures. Leave out personal and confidential details.
+          </p>
+        )
       )}
       {step === 1 && (
         <>
@@ -1076,114 +1166,123 @@ function Wizard() {
               onChange={(e) => change("summary", e.target.value)}
             />
           </label>
-          {Object.entries({
-            description: "What does your business do?",
-            model: "How does it earn money?",
-            financials: "Financial overview",
-            highlights: "What makes it stand out?",
-            growth: "Growth opportunities",
-            training: "Training and transition",
-          }).map(([k, label]) => (
-            <label key={k}>
-              {label}
-              <textarea
-                value={v[k] || ""}
-                placeholder={
-                  (
-                    {
-                      description: "Describe your services and a typical week.",
-                      model: "How do customers pay and how often?",
-                      highlights: "Include only facts you can document.",
-                      growth: "What could the next owner test?",
-                      training: "How long could you help the new owner?",
-                    } as Form
-                  )[k]
-                }
-                onChange={(e) => change(k, e.target.value)}
-              />
-            </label>
-          ))}
+          <details className="extraFields">
+            <summary>Business details and financials (optional)</summary>
+            {Object.entries({
+              description: "What does your business do?",
+              model: "How does it earn money?",
+              financials: "Financial overview",
+              highlights: "What makes it stand out?",
+              growth: "Growth opportunities",
+              training: "Training and transition",
+            }).map(([k, label]) => (
+              <label key={k}>
+                {label}
+                <textarea
+                  value={v[k] || ""}
+                  placeholder={
+                    (
+                      {
+                        description:
+                          "Describe your services and a typical week.",
+                        model: "How do customers pay and how often?",
+                        highlights: "Include only facts you can document.",
+                        growth: "What could the next owner test?",
+                        training: "How long could you help the new owner?",
+                      } as Form
+                    )[k]
+                  }
+                  onChange={(e) => change(k, e.target.value)}
+                />
+              </label>
+            ))}
+          </details>
           <details>
             <summary>What matters to you in a buyer?</summary>
             <Legacy v={v} change={change} />
           </details>
-          <button className="primary">
+          <button className="primary nextStep">
             Review photos and listing <ArrowRight size={17} />
           </button>
         </form>
       )}
       {step === 3 && (
         <>
-          <label>
-            <ImagePlus size={18} /> Add sample photos (optional)
-            <input
-              type="file"
-              multiple
-              accept="image/png,image/jpeg,image/webp"
-              onChange={(e) => {
-                void upload(e.target.files);
-                e.target.value = "";
-              }}
-            />
-          </label>
-          <small>
-            Up to 5 photos, under 700 KB each and 2 MB total. The first is your
-            cover.
-          </small>
-          {data.photos.map((src, i) => (
-            <div className="actions photoControls" key={i}>
-              <img src={src} width={90} alt={"Photo " + (i + 1)} />
-              {i > 0 && (
+          <details className="uploadOptions">
+            <summary>
+              <ImagePlus size={17} /> Add photos (optional)
+            </summary>
+            <label>
+              Choose sample photos
+              <input
+                type="file"
+                multiple
+                accept="image/png,image/jpeg,image/webp"
+                onChange={(e) => {
+                  void upload(e.target.files);
+                  e.target.value = "";
+                }}
+              />
+            </label>
+            <small>
+              Up to 5 photos, under 700 KB each and 2 MB total. The first is
+              your cover.
+            </small>
+            {data.photos.map((src, i) => (
+              <div className="actions photoControls" key={i}>
+                <img src={src} width={90} alt={"Photo " + (i + 1)} />
+                {i > 0 && (
+                  <button
+                    onClick={() =>
+                      update({
+                        photos: [src, ...data.photos.filter((_, n) => n !== i)],
+                      })
+                    }
+                  >
+                    Make cover
+                  </button>
+                )}
+                {i > 1 && (
+                  <button
+                    onClick={() => {
+                      const photos = [...data.photos];
+                      photos.splice(i, 1);
+                      photos.splice(i - 1, 0, src);
+                      update({ photos });
+                    }}
+                  >
+                    Move earlier
+                  </button>
+                )}
                 <button
                   onClick={() =>
-                    update({
-                      photos: [src, ...data.photos.filter((_, n) => n !== i)],
-                    })
+                    update({ photos: data.photos.filter((_, n) => n !== i) })
                   }
                 >
-                  Make cover
+                  <Trash2 size={16} />
+                  Remove
                 </button>
+              </div>
+            ))}
+            {!data.photos.length &&
+              inventory.some(
+                (b) =>
+                  b.cat === v.industry ||
+                  b.sub === v.industry ||
+                  v.industry === "Laundromats",
+              ) && (
+                <label className="check">
+                  <input
+                    type="checkbox"
+                    checked={v.example === "yes"}
+                    onChange={(e) =>
+                      change("example", e.target.checked ? "yes" : "")
+                    }
+                  />
+                  Use a representative photo
+                </label>
               )}
-              {i > 1 && (
-                <button
-                  onClick={() => {
-                    const photos = [...data.photos];
-                    photos.splice(i, 1);
-                    photos.splice(i - 1, 0, src);
-                    update({ photos });
-                  }}
-                >
-                  Move earlier
-                </button>
-              )}
-              <button
-                onClick={() =>
-                  update({ photos: data.photos.filter((_, n) => n !== i) })
-                }
-              >
-                <Trash2 size={16} />
-                Remove
-              </button>
-            </div>
-          ))}
-          {!data.photos.length &&
-            inventory.some(
-              (b) =>
-                b.cat === v.industry ||
-                b.sub === v.industry ||
-                v.industry === "Laundromats",
-            ) && (
-              <label className="check">
-                <input
-                  type="checkbox"
-                  checked={v.example === "yes"}
-                  onChange={(e) =>
-                    change("example", e.target.checked ? "yes" : "")
-                  }
-                />
-                Use a representative photo
-              </label>
-            )}
+          </details>
           <label className="check">
             <input
               type="checkbox"
@@ -1193,12 +1292,12 @@ function Wizard() {
             Hide state in location and default title
           </label>
           <small>
-            Check your text and photos for identifying details. Real
-            confidential document uploads are disabled in this demo.
+            Check your text and photos for identifying details. Use samples
+            only.
           </small>
           <PublicDraft v={v} />
           <button
-            className="primary"
+            className="primary nextStep"
             onClick={() => {
               track("pricing_viewed");
               next(4);
@@ -1215,18 +1314,22 @@ function Wizard() {
             <PublicDraft v={v} />
           </details>
           <Pricing
+            selected={v.plan}
             choose={(x) => {
               change("plan", x);
-              track("checkout_started");
+              if (!v.plan) track("checkout_started");
               setTimeout(
-                () => document.getElementById("pay")?.scrollIntoView(),
+                () =>
+                  document
+                    .getElementById("pay")
+                    ?.scrollIntoView({ block: "nearest" }),
                 50,
               );
             }}
           />
           {plan && (
             <div id="pay" className="box soft">
-              <h2>Simulated checkout</h2>
+              <h2>Submit for demo review</h2>
               <p>
                 {plan.name} · {usd(plan.price)} per{" "}
                 {plan.months === 1 ? "month" : "year"}. No charge, renewal or
@@ -1236,6 +1339,7 @@ function Wizard() {
                 className="primary"
                 onClick={() => {
                   track("checkout_completed");
+                  track("demo_listing_submitted");
                   next(5, { status: "In review" });
                 }}
               >
@@ -1257,37 +1361,28 @@ function SellerStart({
   mini?: boolean;
   valuation?: boolean;
 }) {
-  const { data, update } = useUser();
+  const { data, saveBeforeNavigation, ready } = useUser();
   const [v, set] = useState<Form>({
     industry:
       Object.keys(rates).find(
         (x) => slug(x) === name.replace(/-business$/, ""),
       ) || "",
   });
-  const [go, redirect] = useState(false);
-  useEffect(() => {
-    if (go && data.draft.step === "2") {
-      const timer = setTimeout(
-        () => window.location.assign("/create-listing"),
-        30,
-      );
-      return () => clearTimeout(timer);
-    }
-  }, [go, data.draft.step]);
   function change(k: string, x: string) {
     set((prev) => ({ ...prev, [k]: x }));
   }
   function proceed() {
     if (
-      data.draft.title &&
+      data.draft.step &&
       !confirm(
         "Replace your saved demo listing and photos with this new draft? Cancel to keep your existing listing.",
       )
     )
       return;
+    if (!ready || !saveBeforeNavigation({ draft: draftFrom(v), photos: [] }))
+      return;
     track("listing_draft_started");
-    update({ draft: draftFrom(v), photos: [] });
-    redirect(true);
+    window.location.assign("/create-listing");
   }
   if (mini) {
     const example = !v.industry;
@@ -1342,19 +1437,32 @@ function SellerStart({
             )}
           </div>
           <div className="box">
+            {data.draft.step && (
+              <a
+                className="resumeDraft link"
+                href={
+                  data.draft.step === "5"
+                    ? "/dashboard/listings"
+                    : "/create-listing"
+                }
+              >
+                {data.draft.step === "5"
+                  ? "Manage my listing"
+                  : "Resume my draft"}{" "}
+                <ArrowRight size={16} />
+              </a>
+            )}
             <h2>Estimate your sale price</h2>
             <Estimate v={v} change={change} proceed={proceed} mini />
-            <small className="ownerNote">
-              Preview only. Use sample figures.
-            </small>
+            <small className="ownerNote">Demo only · Use sample figures</small>
           </div>
         </div>
         <div className="ownerLinks wrap">
           <a className="link" href="#selling-steps">
             How selling works ↓
           </a>
-          <a className="link" href="/create-listing">
-            {data.draft.title ? "Resume my draft" : "Start a listing"} →
+          <a className="link" href="/pricing">
+            See listing fees →
           </a>
           <a className="link" href="#browse">
             Browse businesses ↓
@@ -1444,7 +1552,7 @@ const lenders = [
   [
     "Ameris Bank",
     "SBA loans for business purchases",
-    "https://www.amerisbank.com/small-business/loans/sba-loans",
+    "https://www.amerisbank.com/commercial/loans/business-acquisition-loans",
   ],
 ];
 

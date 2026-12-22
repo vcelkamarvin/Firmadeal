@@ -7,6 +7,7 @@ export const funnels = {
     "listing_previewed",
     "checkout_started",
     "checkout_completed",
+    "demo_listing_submitted",
   ],
   Buyer: [
     "homepage_viewed",

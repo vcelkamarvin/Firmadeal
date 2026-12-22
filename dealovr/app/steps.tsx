@@ -465,7 +465,15 @@ function StepArt({ industry, photo }: { industry: string; photo?: string }) {
   );
 }
 
-export function Steps({ seller = false }: { seller?: boolean }) {
+export function Steps({
+  seller = false,
+  valuationHref,
+  draftHref,
+}: {
+  seller?: boolean;
+  valuationHref?: string;
+  draftHref?: string;
+}) {
   return (
     <section
       className="do-steps"
@@ -483,7 +491,18 @@ export function Steps({ seller = false }: { seller?: boolean }) {
             />
             <div>
               <h3>
-                <span>0{i + 1}</span> <a href={url}>{title}</a>
+                <span>0{i + 1}</span>{" "}
+                <a
+                  href={
+                    seller && i === 0 && valuationHref
+                      ? valuationHref
+                      : seller && i === 1 && draftHref
+                        ? draftHref
+                        : url
+                  }
+                >
+                  {title}
+                </a>
               </h3>
               <p>{text}</p>
             </div>

@@ -47,12 +47,48 @@ const assert = require("node:assert/strict");
         await p.locator("#estimate .quote").innerText(),
         /\$414,000/,
       );
+      await shot("owner-result");
       await click("Create my private draft");
       await p.waitForURL(/create-listing/);
       assert.equal(
         await p.getByLabel("Asking price ($)").inputValue(),
         "414000",
       );
+      await shot("owner-draft");
+      const price = p.getByLabel("Asking price ($)");
+      await price.fill("420000");
+      await go("/");
+      await p.getByRole("link", { name: "Resume my draft" }).click();
+      await p.waitForURL(/create-listing/);
+      assert.equal(await price.inputValue(), "420000");
+      await click("Back");
+      await p
+        .getByLabel("Annual owner earnings ($)", { exact: true })
+        .fill("190000");
+      await click("Get my free valuation");
+      await click("Prepare my draft");
+      assert.equal(await price.inputValue(), "420000");
+      await click("Review photos and listing");
+      assert.match(await p.locator(".publicDraft").innerText(), /190,000/);
+      await shot("owner-preview");
+      await click("Choose a plan");
+      await shot("owner-plans");
+      await click("Choose Annual");
+      await click("Complete demo checkout and submit");
+      await p.getByText("Your demo listing is in review").waitFor();
+      const events = await p.evaluate(() =>
+        JSON.parse(localStorage.getItem("dealovr-events-v1")),
+      );
+      assert.equal(
+        events.filter((x) => x.event === "demo_listing_submitted").length,
+        1,
+      );
+      assert.ok(
+        events.some(
+          (x) => x.event === "seller_page_viewed" && x.page === "home",
+        ),
+      );
+      assert.doesNotMatch(JSON.stringify(events), /180000|190000|420000/);
       await p.evaluate(() => localStorage.removeItem("dealovr-us-v1"));
       await go("/sell");
       await p.locator("#estimate select").first().selectOption("Cleaning");

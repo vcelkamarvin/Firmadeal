@@ -2,6 +2,8 @@
 
 [Public demo](https://dealovr.vercel.app) · [Seller experience](https://dealovr.vercel.app/sell) · [Brand and art](ART.md)
 
+The home page starts with an industry and annual owner earnings. The estimate opens a prefilled private draft. Returning sellers can resume from the home page. Editing the valuation refreshes suggested text and pricing while preserving manual changes. Optional details and sample photos can be skipped. The final step records a local demo submission, with no public listing or payment.
+
 ## Local development
 
 Run these commands from the dealovr directory with Node 22. The repository root remains the DACH application.

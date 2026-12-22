@@ -451,3 +451,223 @@
     display: none;
   }
 }
+
+.ownerHome .estimate .basisHelp {
+  margin: 4px 0 0;
+  min-height: 26px;
+}
+.ownerHome .ownerNote {
+  margin-top: 6px;
+}
+.ownerHome .estimate > label {
+  margin: 14px 0 7px;
+}
+.ownerHome .estimate > label > input,
+.ownerHome .estimate > label > select {
+  font-size: 16px;
+}
+.ownerHome .estimate > .primary {
+  min-height: 50px;
+  font-size: 16px;
+}
+.ownerHome .resumeDraft {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 12px 14px;
+  margin-bottom: 18px;
+  border-radius: 8px;
+  background: #eff5ef;
+}
+#owner-calculator {
+  scroll-margin-top: 82px;
+}
+.wizardMeta {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  flex-wrap: wrap;
+}
+.wizardMeta small {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+.listingFlow h1 {
+  margin-bottom: 10px;
+}
+.listingFlow .draftHint {
+  max-width: 660px;
+  margin: 12px 0 22px;
+}
+.listingFlow .fields {
+  margin: 0;
+  gap: 12px;
+}
+.listingFlow form > details {
+  border: 0;
+  border-top: 1px solid var(--border);
+  margin: 0;
+  padding: 14px 0;
+}
+.listingFlow form > details summary {
+  color: var(--green);
+}
+.listingFlow .nextStep {
+  margin-top: 12px;
+}
+.listingFlow input,
+.listingFlow textarea,
+.listingFlow select {
+  font-size: 16px;
+}
+@media (max-width: 680px) {
+  .listingFlow .wizardRail {
+    margin-bottom: 18px;
+  }
+  .listingFlow .draftHint {
+    font-size: 14px;
+    line-height: 1.45;
+    margin-block: 12px;
+  }
+  .listingFlow .nextStep {
+    width: 100%;
+    min-height: 48px;
+    font-size: 16px;
+  }
+  .listingFlow form > details {
+    padding: 12px 0;
+  }
+  .listingFlow .fields label {
+    margin: 0;
+  }
+  .listingFlow .fields input,
+  .listingFlow .fields select {
+    padding: 10px 8px;
+  }
+  .ownerHome .box {
+    padding: 17px;
+  }
+  .ownerHome .sellerCopy p {
+    line-height: 1.45;
+  }
+  .ownerHome .estimate > .primary {
+    margin-top: 10px;
+  }
+  .ownerHome .ownerNote {
+    font-size: 12px;
+  }
+  .ownerHome .sectorExample {
+    margin-top: 3px;
+  }
+  .ownerHome .sectorExample > div {
+    min-width: 0;
+  }
+  .ownerHome .ownerLinks {
+    justify-content: space-between;
+    gap: 10px 6px;
+  }
+  .ownerHome .ownerLinks a {
+    padding-block: 7px;
+  }
+}
+.listingFlow .selectPlan {
+  padding: 0 0 18px;
+  border: 0;
+}
+.selectPlan p {
+  margin-bottom: 14px;
+}
+.planOption {
+  display: grid;
+  grid-template-columns: 22px 1fr;
+  width: 100%;
+  text-align: left;
+  padding: 15px;
+  gap: 12px;
+  border: 1px solid #dcdeda;
+  border-radius: 12px;
+  margin: 10px 0;
+}
+.planOption .between {
+  gap: 4px 12px;
+}
+.planOption small {
+  display: block;
+  margin-top: 3px;
+}
+.choiceMark {
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  border: 1px solid #b5c3bb;
+  display: grid;
+  place-items: center;
+}
+.planOption[aria-pressed="true"],
+.planOption:hover {
+  background: #f5f8f5;
+  border-color: var(--green);
+}
+.planOption[aria-pressed="true"] .choiceMark {
+  color: #fff;
+  background: var(--green);
+  border-color: var(--green);
+}
+#pay {
+  scroll-margin-bottom: 15px;
+}
+#pay .primary {
+  width: 100%;
+}
+#pay h2 {
+  font-size: 22px;
+}
+#pay p {
+  font-size: 14px;
+  margin: 6px 0 14px;
+}
+@media (max-width: 680px) {
+  .planOption {
+    padding: 12px 10px;
+    gap: 8px;
+    font-size: 14px;
+  }
+  .planOption small {
+    font-size: 12px;
+  }
+  .ownerHome .ownerLinks.wrap {
+    display: grid;
+    grid-template-columns: auto auto;
+    justify-content: center;
+    justify-items: center;
+    gap: 0 18px;
+  }
+  .ownerLinks a:last-child {
+    grid-column: span 2;
+  }
+  .ownerHome .ownerLinks a {
+    padding: 6px 0;
+  }
+  .ownerHome .sectorExample {
+    justify-content: flex-start;
+  }
+  .ownerHome .quote .between {
+    font-size: 13px;
+  }
+}
+
+.uploadOptions summary svg {
+  vertical-align: middle;
+  margin: 0 4px;
+}
+.listingFlow .publicDraft p {
+  margin: 8px 0;
+}
+.listingFlow .publicDraft dl {
+  margin-bottom: 0;
+}
+.listingFlow .publicDraft dl > div:last-child {
+  border-bottom: 0;
+  padding-bottom: 0;
+}
