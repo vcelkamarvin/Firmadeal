@@ -1,11 +1,11 @@
 :root {
   --fd-ink: #151515;
-  --fd-forest: #171717;
+  --fd-forest: #174838;
   --fd-paper: #f8f8f8;
   --fd-surface: #fff;
   --fd-rule: #dfdfdf;
   --fd-muted: #565656;
-  --fd-copper: #4a4a4a;
+  --fd-copper: #2e644e;
   --fd-tint: #ededed;
 }
 .fd-page {
@@ -28,7 +28,7 @@
 }
 .fd-mobile-filter { display: none; }
 .fd-button { display: inline-flex; align-items: center; justify-content: center; gap: 9px; min-height: 48px; padding: 10px 20px; border: 1px solid var(--fd-forest); border-radius: 999px; background: var(--fd-forest); color: #fff; font-size: 15px; font-weight: 650; line-height: 1.25; text-decoration: none; cursor: pointer; transition: background .17s, border-color .17s; }
-.fd-button:hover { background: #373737; color: #fff; }
+.fd-button:hover { background: #215544; color: #fff; }
 .fd-button:disabled { opacity: .65; cursor: wait; }
 .fd-button-outline { border-color: #bcbcbc; background: transparent; color: var(--fd-ink); }
 .fd-button-outline:hover { background: var(--fd-tint); color: var(--fd-forest); border-color: var(--fd-forest); }
@@ -602,3 +602,5 @@
 @media (max-width:540px) {
   .fd-page:is(.fd-seller-home,.fd-sale-shell,.fd-browse-shell) .fd-wrap {padding-inline:0!important;}
 }
+
+.fd-example-tag {display:inline-flex;justify-self:start;margin-top:3px;padding:3px 8px;border-radius:4px;background:#edf3ef;color:var(--fd-forest);font-size:12px;font-weight:650;}

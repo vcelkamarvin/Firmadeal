@@ -34,7 +34,7 @@ function cataloguePath(value:string) {
 }
 
 export function ListingToolbar({id,title,archived,canSave}: {id:string;title:string;archived:boolean;canSave:boolean}) {
-  const fallback=archived?"/listings/archiv":"/listings";
+  const fallback=archived?"/listings#fruehere-inserate":"/listings";
   const [back,setBack]=useState(fallback);
   const [feedback,setFeedback]=useState("");
   useEffect(()=>{

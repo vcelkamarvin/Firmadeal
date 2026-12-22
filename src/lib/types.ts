@@ -91,10 +91,13 @@ export interface WizardData {
   // Step 2
   title: string;
   asking_price: string;
+  asking_price_note: string;
+  operating_summary: string;
   price_confidential: boolean;
   description: string;
   images: File[];
   phone: string;
+  contact_email: string;
   show_phone: boolean;
   reason_for_sale: string;
   status_business: BusinessStatus | "";

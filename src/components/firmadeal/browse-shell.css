@@ -27,3 +27,8 @@
   .fd-browse-shell .fd-browse-compare > .fd-results, .fd-browse-shell .fd-browse-buyers { grid-template-columns:minmax(0,1fr); gap:10px; }
   .fd-browse-band .fd-tabs { gap:0 12px; font-size:14px; }
 }
+
+.fd-market-notice {margin:8px 0 0;padding:13px 15px;border:1px solid var(--fd-rule);border-radius:10px;background:var(--fd-paper);}
+.fd-market-secondary {margin-top:clamp(24px,4vw,47px);border-top:1px solid var(--fd-rule);padding-top:clamp(20px,3vw,34px);scroll-margin-top:15px;}
+.fd-market-secondary > header {margin-bottom:16px;}
+.fd-market-secondary > header p {margin-top:5px;}

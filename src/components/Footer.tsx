@@ -6,8 +6,8 @@ const groups = [
     title: "Kaufen",
     links: [
       ["/listings", "Unternehmen kaufen"],
-      ["/listings?aktuell=1", "Aktuelle Angebote"],
-      ["/listings/archiv", "Frühere Inserate"],
+      ["/listings#market-current", "Aktuelle Angebote"],
+      ["/listings#fruehere-inserate", "Frühere Inserate"],
       ["/kaeufer", "Suchprofil erstellen"],
     ],
   },

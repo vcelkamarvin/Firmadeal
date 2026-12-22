@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { ExampleProposal } from "@/components/firmadeal/ExampleProposal";
-import { buyerExamples, buyerExamplesPath } from "@/data/firmadeal/buyer-examples";
+import { buyerExamples } from "@/data/firmadeal/buyer-examples";
 import { budget, roles, successorBudgetLabel } from "@/lib/firmadeal-catalog";
 
 export const metadata: Metadata = {title:"Beispielprofil ansehen",robots:{index:false,follow:true}};
@@ -18,7 +18,7 @@ export default async function Page({params}: {params: Promise<{id:string}>}) {
 
   return <div className="fd-page">
     <header className="fd-wrap fd-page-head">
-      <Link className="fd-crumb" href={buyerExamplesPath}>← Alle {buyerExamples.length} Beispiele</Link>
+      <Link className="fd-crumb" href="/kaufgesuche#beispiele">← Alle {buyerExamples.length} Beispiele</Link>
       <p className="fd-kicker">Beispielprofil · {roles[item.role]}</p>
       <h1>{item.title}</h1>
       <p>{item.sector} · {item.region}</p>

@@ -94,7 +94,7 @@ export default function MarketMap({rows,initialState,listings}: {rows:AtlasRegio
               <div><h3>{row.name}</h3><span>{row[metric]==null?"Keine Daten":`${mapNumber(row[metric])} ${layer.unit}`}</span></div>
               <div className="fd-count-track" aria-hidden="true"><div className={index?"fd-count-other":undefined}
                 style={{width:`${(row[metric]??0)/max*100}%`}}/></div>
-              {metric==="archive" ? <Link href={`/listings/archiv?region=${encodeURIComponent(row.name)}`} className="fd-text-link">Frühere Inserate in {row.name} <ArrowRight size={15}/></Link>
+              {metric==="archive" ? <Link href={`/listings?region=${encodeURIComponent(row.name)}#fruehere-inserate`} className="fd-text-link">Frühere Inserate in {row.name} <ArrowRight size={15}/></Link>
                 : row.businesses===0 ? <SaveSearch href={href} label={`Suche für ${row.name} speichern`}/>
                 : <Link href={href} className="fd-text-link">Angebote in {row.name} <ArrowRight size={15}/></Link>}
             </div>;

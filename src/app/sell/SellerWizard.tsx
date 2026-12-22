@@ -120,6 +120,7 @@ function Wizard({signedIn,paidEdit=false,buyers,exampleTitle,review,publishedOff
         method:"POST",headers:{"Content-Type":"application/json"},
         body:JSON.stringify(paidEdit ? {
           edit_mode:"paid",listing_id:draft.id,seller_revision:draft.revision,title:data.title.trim() || title,description:data.description,
+          contact_email:data.contact_email,phone:data.phone,asking_price_note:data.asking_price_note,operating_summary:data.operating_summary,
           confirm_public_edit:confirmed,photos_pending:draft.photoChanges,analysis_sections:draft.analysisSections,
         } : {...data,title:data.title.trim() || title,asking_price:data.price_confidential ? null : data.asking_price,
           listing_id:draft.id,draft_key:draft.key,seller_revision:draft.revision,successor_id:successor,photos_pending:draft.photoChanges,
@@ -206,23 +207,37 @@ function Wizard({signedIn,paidEdit=false,buyers,exampleTitle,review,publishedOff
         {step===2 && <>
           <SellerPhotoEditor photos={photos} onChange={next => update({photos:next,photoChanges:true})}/>
           {!paidEdit && <><label>Kaufpreis ({currency})<input type="number" min={1} max={1000000000} disabled={data.price_confidential} value={data.asking_price} onChange={event => updateData({asking_price:event.target.value})} placeholder="Auf Anfrage"/></label>
-          <label className="fd-check"><input type="checkbox" checked={data.price_confidential} onChange={event => updateData({price_confidential:event.target.checked})}/>Preis nur auf Anfrage</label>
-          <div className="fd-field-row"><Range label={`Jahresumsatz (${currency}), optional`} value={data.revenue_range} options={revenue} change={value => updateData({revenue_range:value})}/>
-            <Range label="Teamgröße, optional" value={data.employees_range} options={employees} change={value => updateData({employees_range:value})}/></div>
-          <details className="fd-seller-private"><summary>Mehr Angaben</summary><div className="fd-form">
+          <label className="fd-check"><input type="checkbox" checked={data.price_confidential} onChange={event => updateData({price_confidential:event.target.checked})}/>Preis nur auf Anfrage</label></>}
+          {data.asking_price && !data.price_confidential && <label>Kaufpreis erläutern (optional)
+            <textarea rows={3} maxLength={600} value={data.asking_price_note} onChange={event=>updateData({asking_price_note:event.target.value})}
+              placeholder="Zum Beispiel: Maschinen und Warenbestand sind enthalten."/>
+          </label>}
+          {!paidEdit && <div className="fd-field-row"><Range label={`Jahresumsatz (${currency}), optional`} value={data.revenue_range} options={revenue} change={value => updateData({revenue_range:value})}/>
+            <Range label="Teamgröße, optional" value={data.employees_range} options={employees} change={value => updateData({employees_range:value})}/></div>}
+          <details className="fd-seller-prompts" open={data.operating_summary ? true : undefined}><summary>Geschäftsmodell beschreiben (optional)</summary>
+            <label>Wie verdient Ihr Betrieb Geld?<textarea rows={4} maxLength={1000} value={data.operating_summary} onChange={event=>updateData({operating_summary:event.target.value})}
+              placeholder="Zum Beispiel: Wartungsverträge mit Stammkunden und einzelne Reparaturaufträge."/></label>
+          </details>
+          <details className="fd-seller-private"><summary>Kontaktdaten hinterlegen (optional)</summary><div className="fd-form">
+            <p className="fd-seller-subtle">E-Mail und Telefon sind nur für Sie und Firmadeal sichtbar. Käufer schreiben Ihnen über das Postfach.</p>
+            <div className="fd-field-row">
+              <label>E-Mail für Rückfragen<input type="email" autoComplete="email" maxLength={254} value={data.contact_email} onChange={event=>updateData({contact_email:event.target.value})}/></label>
+              <label>Telefon für Rückfragen<input type="tel" autoComplete="tel" maxLength={40} value={data.phone} onChange={event=>updateData({phone:event.target.value})}/></label>
+            </div>
+          </div></details>
+          {!paidEdit && <details className="fd-seller-private"><summary>Mehr Angaben</summary><div className="fd-form">
             <p className="fd-seller-subtle">Diese Angaben bleiben privat.</p>
             <div className="fd-field-row"><label>Firmenname<input maxLength={160} value={data.company_name} onChange={event => updateData({company_name:event.target.value})}/></label>
               <label>Ort<input maxLength={120} value={data.city} onChange={event => updateData({city:event.target.value})}/></label></div>
             <Range label={`EBITDA (${currency})`} value={data.ebitda_range} options={ebitda} change={value => updateData({ebitda_range:value})}/>
-          </div></details>
-          </>}
+          </div></details>}
           <button type="button" className="fd-button fd-button-outline" onClick={() => setSuggestedText(data.description.trim().replace(/\s+([,.!?;:])/g,"$1").replace(/[^\S\n]{2,}/g," ").replace(/(^|[.!?]\s+)([a-zäöü])/g,(_match,prefix,letter) => prefix+letter.toUpperCase()))}>Text verbessern</button>
           {suggestedText!==null && <div className="fd-seller-analysis-option"><p className="fd-seller-subtle">Original</p><p>{data.description}</p>
             <label>Vorschlag bearbeiten<textarea value={suggestedText} rows={4} maxLength={5000} onChange={event => setSuggestedText(event.target.value)}/></label>
             <div className="fd-seller-actions"><button type="button" className="fd-button" onClick={() => {updateData({description:suggestedText});setSuggestedText(null);}}>Übernehmen</button>
               <button type="button" className="fd-text-link" onClick={() => setSuggestedText(null)}>Verwerfen</button></div></div>}
-          <div id="analyse" className="fd-seller-analysis-option"><button type="button" className="fd-text-link" aria-expanded={analysisOpen} onClick={() => setAnalysisOpen(!analysisOpen)}>KI-Analyse hinzufügen</button>
-            <p className="fd-seller-subtle">Zeigen Sie Interessenten, wie Ihr Betrieb arbeitet und was den Standort auszeichnet. In der Einreichung enthalten.</p>
+          <div id="analyse" className="fd-seller-analysis-option"><button type="button" className="fd-text-link" aria-expanded={analysisOpen} onClick={() => setAnalysisOpen(!analysisOpen)}>Branchenhinweise auswählen</button>
+            <p className="fd-seller-subtle">Ergänzen Sie Ihr Inserat um Hinweise zur Branche und zur Übergabe.</p>
             {analysis && <div className="fd-form"><p>Wählen Sie, welche vorbereiteten Hinweise im Inserat erscheinen sollen.</p>
               {[["summary","Branchenüberblick",analysis.summary],["transferPoints","Übergabe prüfen",analysis.transferPoints.join(" ")],["questions","Fragen zur Übernahme",analysis.questions.join(" ")]].map(([key,label,copy]) => <div key={key}>
                 <label className="fd-check"><input type="checkbox" checked={draft.analysisSections.includes(key)} onChange={event => update({analysisSections:event.target.checked ? [...draft.analysisSections,key] : draft.analysisSections.filter(value => value!==key)})}/>{label}</label>
