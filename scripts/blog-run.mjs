@@ -94,7 +94,7 @@ export async function execute({
       if (history.some((h) => h.slug === p.slug)) continue;
       const a = attempts.find((a) => a.slug === p.slug && a.state === "published");
       if (!a && history[0] && p.published_at < history[0].date && p !== existing) continue;
-      const t = queue.find((t) => t.id === a?.topic_id);
+      const t = a?.topic_id ? queue.find((t) => t.id === a.topic_id) : null;
       if (t) t.published = true;
       history.push({
         slug: slug(p.slug),
@@ -188,14 +188,15 @@ export async function execute({
     const skipTitles = new Set(held.map((t) => t.title));
     for (const t of queue) if (blocked.has(t.id)) skipTitles.add(t.title);
     const selection = await ask(
-      `Wähle die zwei besten unterschiedlichen Themen für deutsche Verkäufer, in Prioritätsreihenfolge. Vermeide gleiche Suchabsichten trotz anderer Titel. Nur bei eindeutig neuem Nutzen dieselbe Branche. Bevorzuge konkrete Fragen zur Bewertung, Unterlagen oder Übergabe, für die die IHK-Quellen zu Ertragswert und Kaufpreis passen. Berücksichtige die Vorsortierung nach GSC-Signalen und Aktualität. Antworte als JSON {"choices":[{"id":"exakte id","keyword":"kurze deutsche Suchphrase ohne Namen"}]}. Archiv und bereits reservierte Themen: ${JSON.stringify([...titles, ...skipTitles])}. Vorschläge: ${JSON.stringify(ranked)}`,
+      `Wähle die zwei besten unterschiedlichen Themen für deutsche Verkäufer, in Prioritätsreihenfolge. Vermeide gleiche Suchabsichten trotz anderer Titel. Nur bei eindeutig neuem Nutzen dieselbe Branche. Bevorzuge konkrete Fragen zur Bewertung, Unterlagen oder Übergabe, für die die IHK-Quellen zu Ertragswert und Kaufpreis passen. Berücksichtige die Vorsortierung nach GSC-Signalen und Aktualität. Antworte als JSON {"choices":[{"id":"exakte id","keyword":"3 bis 7 deutsche Suchwörter ohne Namen, keine ganze Frage"}]}. Archiv und bereits reservierte Themen: ${JSON.stringify([...titles, ...skipTitles])}. Vorschläge: ${JSON.stringify(ranked)}`,
     );
     const used = new Set();
     for (const choice of (selection?.choices || []).slice(0, 2)) {
       const topic = ranked.find((t) => t.id === choice.id);
       if (!topic || used.has(topic.id) || daily.length >= 2) continue;
       used.add(topic.id);
-      const keyword = safeText(choice.keyword) || topic.title;
+      const keyword =
+        safeText(choice.keyword) && choice.keyword.split(/\s+/).length <= 9 ? choice.keyword : topic.title;
       if (!dry) {
         const claim = await store.claim(date, topic.id, run);
         if (claim === "published") return await finish(today(await store.posts(), date), "already_published");

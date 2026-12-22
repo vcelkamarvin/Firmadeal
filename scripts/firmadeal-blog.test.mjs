@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { berlinDay, date, report } from "./blog-report.mjs";
+import { berlinDay, date, report, metrics } from "./blog-report.mjs";
 import { draft, execute, today } from "./blog-run.mjs";
 import { identify, refill, rank } from "./blog-topics.mjs";
 import { range, submit } from "./gsc-submit.mjs";
@@ -246,4 +246,31 @@ test("Dry run executes the gate without writes", async () => {
   opt.ask = async () => answers.shift();
   opt.save = opt.checkpoint = opt.store.claim = opt.store.update = opt.store.publish = () => assert.fail();
   assert.equal((await execute({ ...opt, dry: true })).status, "dry_run");
+});
+
+test("Manual publication does not match an unrelated legacy queue item with no ID", async () => {
+  const opt = base();
+  opt.store.posts = async () => [row];
+  opt.queue = [
+    {
+      title: "Reparaturkosten für die Fräsmaschine",
+      branche: "Maschinenbau",
+      intent: "bewerten",
+      published: false,
+    },
+  ];
+  const result = await execute(opt);
+  assert.equal(result.status, "live");
+  assert.equal(opt.history[0].branche, null);
+  assert.equal(opt.history[0].topic_id, null);
+  assert.equal(opt.queue[0].published, false);
+  assert.equal(result.publication_run_url, null);
+});
+test("Metrics survive masking of single braces in a multiline GitHub secret", () => {
+  const daily = report(null, { status: "failed", error_code: "database_error" });
+  const log = metrics(daily).replace(/[{}]/g, "***");
+  const parsed = Object.fromEntries(JSON.parse(log));
+  assert.equal(parsed.error_code, "database_error");
+  assert.equal(parsed.status, "failed");
+  assert.equal(parsed.date, date);
 });
