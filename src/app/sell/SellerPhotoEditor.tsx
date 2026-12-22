@@ -49,7 +49,7 @@ async function resized(file:Blob,rotate=false,crop=false) {
 
 type Problem = { file:File; reason:string };
 
-export default function SellerPhotoEditor({photos,onChange}: {photos:SellerPhoto[];onChange:(photos:SellerPhoto[])=>void}) {
+export default function SellerPhotoEditor({photos,onChange,onBusy}: {photos:SellerPhoto[];onBusy:(busy:boolean)=>void;onChange:(photos:SellerPhoto[])=>void}) {
   const input = useRef<HTMLInputElement>(null);
   const camera = useRef<HTMLInputElement>(null);
   const dragging = useRef<string|null>(null);
@@ -60,7 +60,7 @@ export default function SellerPhotoEditor({photos,onChange}: {photos:SellerPhoto
 
   async function add(files:File[]) {
     if (!files.length || busy.current) return;
-    busy.current = true;
+    busy.current = true;onBusy(true);
     setError("");
     setStatus("Fotos werden vorbereitet …");
     const added:SellerPhoto[] = [];
@@ -81,7 +81,7 @@ export default function SellerPhotoEditor({photos,onChange}: {photos:SellerPhoto
     }
     if (added.length) onChange([...photos,...added]);
     setProblems(items => [...items.filter(item => !files.includes(item.file)),...failed]);
-    busy.current = false;
+    busy.current = false;onBusy(false);
     setStatus("");
   }
 
@@ -95,7 +95,7 @@ export default function SellerPhotoEditor({photos,onChange}: {photos:SellerPhoto
 
   async function transform(photo:SellerPhoto,rotate:boolean) {
     if (busy.current) return;
-    busy.current = true;
+    busy.current = true;onBusy(true);
     setStatus("Foto wird bearbeitet …");
     setError("");
     try {
@@ -106,7 +106,7 @@ export default function SellerPhotoEditor({photos,onChange}: {photos:SellerPhoto
       const changed = await resized(image,rotate,!rotate);
       onChange(photos.map(item => item.id === photo.id ? {id:crypto.randomUUID(),file:changed,name:"Inseratsfoto.webp"} : item));
     } catch {setError("Das Foto konnte nicht bearbeitet werden. Laden Sie es als JPG oder PNG hoch.");}
-    finally {busy.current = false;setStatus("");}
+    finally {busy.current = false;onBusy(false);setStatus("");}
   }
 
   return <section id="fotos" className="fd-seller-photos" aria-label="Inseratsfotos">

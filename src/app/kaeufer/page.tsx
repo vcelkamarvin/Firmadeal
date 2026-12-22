@@ -10,16 +10,15 @@ export const metadata: Metadata = {
 
 export default async function Page({searchParams}: {searchParams:Promise<{region?:string;sector?:string}>}) {
   const {region,sector} = await searchParams;
-  return <div className="fd-page">
+  return <div className="fd-page fd-buyer-flow">
     <header className="fd-wrap fd-page-head"><p className="fd-kicker">Kostenlos für Nachfolger</p>
-      <h1>Welchen Betrieb möchten Sie übernehmen?</h1>
-      <p>Halten Sie Ihre Suche fest. Sie entscheiden, ob Inhaberinnen und Inhaber Ihr Gesuch sehen dürfen.</p>
+      <h1>Kaufgesuch erstellen</h1>
     </header>
     <div className="fd-wrap fd-two">
       <KaeuferForm initialRegion={region && regions.includes(region) ? region : ""} initialSector={sector&&sectors.includes(sector) ? sector : ""}/>
       <aside className="fd-card">
-        <h2 className="fd-small-title">Ihre Suche bleibt unter Ihrer Kontrolle.</h2>
-        <p>Die öffentliche Karte zeigt Ihre Suchkriterien und Ihren beruflichen Hintergrund. Kontaktdaten und private Notizen bleiben geschützt.</p>
+        <h2 className="fd-small-title">Wer sieht Ihre Angaben?</h2>
+        <p>Sie entscheiden im letzten Schritt, ob Ihr Gesuch öffentlich wird. Kontaktdaten und Notizen bleiben privat.</p>
       </aside>
     </div>
   </div>;

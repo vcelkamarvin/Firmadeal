@@ -10,8 +10,8 @@ export const sellerPrice = money(listingPrice / 100,listingCurrency.toUpperCase(
 export const sellerFeatures = [
   `1 Unternehmensinserat mit ${listingDurationDays} Tagen Laufzeit`,
   "Öffentlich nach Prüfung oder gezielt einzelnen Käufern vorstellen",
-  "Fotos und Inseratsvorschau",
-  "Anfragen im Firmadeal-Postfach",
+  "Bis zu 12 Fotos und Vorschau",
+  "Anfragen zum öffentlichen Inserat per E-Mail",
   "Kein Abo und 0 % Verkaufsprovision",
 ];
 
@@ -20,7 +20,7 @@ export function SellerPackage({ compact = false }: {compact?: boolean}) {
     ? ["1 Unternehmensinserat",`${listingDurationDays} Tage Laufzeit`,"Kein Abo","0 % Verkaufsprovision"]
     : sellerFeatures;
   return <section className={`fd-offer-summary${compact ? " fd-offer-summary-compact" : ""}`} aria-label="Preis und Leistung">
-    <div className="fd-offer-price"><div><p>{compact ? "Ihr Inserat" : "Leistung Ihrer Einreichung"}</p><small>Einmaliger Gesamtpreis</small></div>
+    <div className="fd-offer-price"><div><p>Ihr Inserat</p><small>Einmaliger Gesamtpreis</small></div>
       <strong>{sellerPrice}</strong></div>
     <ul className="fd-offer-features">
       {features.map(feature=><li key={feature}><Check size={15} aria-hidden="true"/>{feature}</li>)}

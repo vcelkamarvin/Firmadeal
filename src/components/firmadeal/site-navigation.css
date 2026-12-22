@@ -191,9 +191,11 @@
 }
 .fd-footer-legal button { cursor: pointer; }
 
+.fd-site-actions .fd-mobile-catalog { display: none; }
 @media (max-width: 1140px) {
-  .fd-site-nav,
-  .fd-site-actions > .fd-site-sell { display: none; }
+  .fd-site-actions .fd-mobile-catalog { display: inline-flex; background: var(--fd-paper); color: var(--fd-forest); }
+  .fd-site-actions .fd-mobile-catalog + .fd-site-sell { display: none; }
+  .fd-site-nav { display: none; }
   .fd-site-mobile { display: block; }
   .fd-site-mobile .fd-site-panel {
     display: grid;
@@ -215,6 +217,7 @@
 @media (max-width: 760px) {
   .fd-header-inner { min-height: 64px; gap: 10px; }
   .fd-site-actions { gap: 7px; }
+  .fd-site-actions > .fd-site-sell { padding: 8px 11px; font-size: 13px; min-height: 39px; white-space: nowrap; }
   .fd-header .fd-brand { font-size: 25px; }
   .fd-footer {
     padding-block: 34px 42px;
@@ -234,5 +237,6 @@
 
 @media (max-width: 345px) {
   .fd-site-actions { gap: 1px; }
+  .fd-site-actions > .fd-site-sell { font-size: 12px; padding-inline: 8px; }
   .fd-site-icon { width: 36px; }
 }

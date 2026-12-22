@@ -62,6 +62,7 @@ function emptyDraft(initial?:SellerSession):LocalSellerDraft {
 
 function useDraft(initial?:SellerSession,prefill?:SellerPrefill) {
   const [draft,setDraft] = useState(() => emptyDraft(initial));
+  const [savedDraft,setSavedDraft] = useState<LocalSellerDraft|null>(null);
   const [ready,setReady] = useState(false);
   const [restoreError,setRestoreError] = useState("");
   const active = useRef(true);
@@ -79,6 +80,7 @@ function useDraft(initial?:SellerSession,prefill?:SellerPrefill) {
     const snapshot = {...value,expires:Date.now()+sellerDraftLifetime};
     const write = saving.current.catch(() => {}).then(async () => {
       await writeLocalDraft(snapshot);
+      if (active.current) setSavedDraft(value);
       if (!snapshot.paidEdit) {
         try { sessionStorage.setItem(draftPointer,snapshot.key); localStorage.setItem(draftPointer,snapshot.key); } catch {}
       }
@@ -142,16 +144,28 @@ function useDraft(initial?:SellerSession,prefill?:SellerPrefill) {
   },[initial,prefill,draftPointer,exampleId]);
 
   useEffect(() => {
-    if (!ready || !draft.key || finished.current) return;
-    const timer = setTimeout(() => {
+    if (!ready || !draft.key || finished.current || savedDraft === draft) return;
+    let queued = false;
+    function flush() {
+      if (queued) return;
+      queued = true;
+      clearTimeout(timer);
       void persist(draft).catch(() => {
         if (active.current) setRestoreError("Lokales Speichern war nicht möglich. Lassen Sie dieses Fenster geöffnet.");
       });
-    },280);
-    return () => clearTimeout(timer);
+    }
+    const timer = setTimeout(flush,280);
+    function saveOnHide() {
+      if (document.visibilityState === "hidden") flush();
+    }
+    document.addEventListener("visibilitychange",saveOnHide);
+    return () => {
+      clearTimeout(timer);
+      document.removeEventListener("visibilitychange",saveOnHide);
+    };
     // persist uses the snapshot and the write queue; changes are tracked on the full draft.
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  },[draft,ready]);
+  },[draft,ready,savedDraft]);
 
   async function reset() {
     try { await saving.current; await removeLocalDraft(draft.key); } catch {}
@@ -179,7 +193,7 @@ function useDraft(initial?:SellerSession,prefill?:SellerPrefill) {
     } catch {}
   }
 
-  return {draft,ready,restoreError,update,updateData,persist,reset,complete};
+  return {draft,ready,saved:savedDraft===draft,restoreError,update,updateData,persist,reset,complete};
 }
 
 const WizardContext = createContext<ReturnType<typeof useDraft>|null>(null);

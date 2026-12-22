@@ -3,11 +3,11 @@ import { ArrowRight } from "lucide-react";
 import { buyerIntroductions } from "@/data/firmadeal/track-record";
 
 const steps = [
-  { title:"Zahlen zusammentragen", text:"Umsatz, Betriebsergebnis und Teamgröße zusammentragen.",
+  { title:"Wert einschätzen", text:"Mit Branche und Betriebsergebnis eine erste Preisspanne ermitteln.",
     href:"/unternehmenswert", label:"Unternehmenswert berechnen" },
   { title:"Angebot vorbereiten", text:"Betrieb beschreiben, Sichtbarkeit wählen und Vorschau prüfen.",
-    href:"/sell?neu=1", label:"Entwurf starten" },
-  { title:"Mit Interessenten sprechen", text:"Anfragen im Konto lesen und Gespräche vereinbaren.",
+    href:"/sell", label:"Entwurf starten" },
+  { title:"Mit Interessenten sprechen", text:"Anfragen beantworten oder selbst passende Käufer auswählen.",
     href:"/kaufgesuche", label:"Kaufgesuche ansehen" },
 ];
 

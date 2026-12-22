@@ -86,17 +86,17 @@ export function ListingInquiry({id,archived,currency,isLease,email,suggestion,re
     <p>{delivery==="archive"?"Das Firmadeal-Team prüft, ob der Betrieb noch verfügbar ist.":"Ihre Anfrage zum Betrieb wurde gespeichert. Der Anbieter erhält sie per E-Mail."}</p>
   </div>;
 
-  return <form method="post" className="fd-form fd-listing-inquiry" onSubmit={(event)=>void submit(event)}>
-    <p>{archived?"Firmadeal prüft die Verfügbarkeit für Sie.":"Schreiben Sie dem Anbieter direkt. Ohne Anmeldung."}</p>
+  return <form method="post" data-clarity-mask="true" className="fd-form fd-listing-inquiry" onSubmit={(event)=>void submit(event)}>
+    <p>{archived?"Firmadeal prüft, ob der Betrieb noch verfügbar ist.":"Schreiben Sie dem Anbieter direkt. Ohne Anmeldung."}</p>
+    <label>Nachricht <textarea name="message" ref={messageField} maxLength={2000}
+      placeholder={archived ? "Ist der Betrieb noch zu haben?" : "Was möchten Sie über den Betrieb wissen?"}/></label>
     <label>E-Mail <input type="email" name="email" autoComplete="email" maxLength={254} defaultValue={email} placeholder="name@beispiel.de"/></label>
     <label>Telefon <input type="tel" name="phone" autoComplete="tel" maxLength={50} placeholder="+49 …"/></label>
     <label>{isLease?"Pachtvorschlag":"Preisvorschlag"} ({currency}) <input type="number" name="offer" inputMode="numeric"
       min={1} max={1_000_000_000} step={1} placeholder="Optional"/></label>
-    <label>Nachricht <textarea name="message" ref={messageField} maxLength={2000}
-      placeholder="Was möchten Sie über den Betrieb wissen?"/></label>
     <div hidden><label>Website<input name="website" tabIndex={-1} autoComplete="off"/></label></div>
     {error&&<p className="fd-error" role="alert">{error}</p>}
     <button className="fd-button" disabled={!ready || pending}>{pending?"Wird gesendet…":"Anfrage senden"}</button>
-    <p className="fd-inquiry-privacy">Ihre Kontaktdaten werden vertraulich übermittelt. <Link href="/datenschutz">Datenschutz</Link></p>
+    <p className="fd-inquiry-privacy">E-Mail oder Telefon genügt. <Link href="/datenschutz">Datenschutz</Link></p>
   </form>;
 }
