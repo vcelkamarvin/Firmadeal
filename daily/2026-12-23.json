@@ -18,8 +18,8 @@
   "attempts": 2,
   "date": "2026-12-23",
   "status": "live",
-  "updated_at": "2026-12-23T12:24:28.234Z",
-  "last_run_url": "https://github.com/vcelkamarvin/Firmadeal/actions/runs/51331034307",
-  "last_result": "published",
+  "updated_at": "2026-12-23T14:14:50.834Z",
+  "last_run_url": "https://github.com/vcelkamarvin/Firmadeal/actions/runs/51353291291",
+  "last_result": "started",
   "last_error_code": null
 }
