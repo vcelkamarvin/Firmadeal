@@ -284,5 +284,14 @@
     "branche": "Maschinenbau",
     "intent": "bewerten",
     "score": 7
+  },
+  {
+    "slug": "investitionsbedarf-maschinenpark-bewerten-schreinerei",
+    "title": "Investitionsbedarf des Maschinenparks für Käufer transparent darstellen",
+    "date": "2026-12-23T12:24:17.613355+00:00",
+    "topic_id": "078ee550f5ee4fac8f89",
+    "branche": "Schreinerei",
+    "intent": "bewerten",
+    "score": 7
   }
 ]
