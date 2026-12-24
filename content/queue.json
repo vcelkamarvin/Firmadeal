@@ -159,7 +159,7 @@
     "intent": "nachfolge",
     "score": 99.5,
     "region": "Deutschland",
-    "published": false,
+    "published": true,
     "generated": true,
     "id": "4e1f1a028ff83069a85c"
   },

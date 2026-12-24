@@ -293,5 +293,14 @@
     "branche": "Schreinerei",
     "intent": "bewerten",
     "score": 7
+  },
+  {
+    "slug": "objektbetreuung-nachfolger-uebergabe-gebaeudereinigung",
+    "title": "Objektbetreuung an Nachfolger in der Gebäudereinigung erfolgreich übergeben",
+    "date": "2026-12-24T12:33:07.661258+00:00",
+    "topic_id": "4e1f1a028ff83069a85c",
+    "branche": "Gebäudereinigung",
+    "intent": "nachfolge",
+    "score": 7
   }
 ]
