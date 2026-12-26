@@ -302,5 +302,14 @@
     "branche": "Gebäudereinigung",
     "intent": "nachfolge",
     "score": 7
+  },
+  {
+    "slug": "marge-offener-auftraege-pruefen-verkauf-druckerei",
+    "title": "Marge offener Aufträge vor dem Verkauf einer Druckerei prüfen",
+    "date": "2026-12-26T11:44:08.457437+00:00",
+    "topic_id": "a1456ef979d51c674fd4",
+    "branche": "Druckerei",
+    "intent": "ablauf",
+    "score": 7
   }
 ]
