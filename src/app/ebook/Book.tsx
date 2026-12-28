@@ -1,3 +1,4 @@
+import Offer from "./Offer";
 import Image from "next/image";
 import { ArrowDown, Check } from "lucide-react";
 import Paywall from "./Paywall";
@@ -9,9 +10,9 @@ export default function Book({
   mode = "closed",
 }: {
   free: boolean;
-  mode?: "sandbox" | "live" | "closed" | "drain";
+  mode?: "simulation" | "sandbox" | "live" | "closed" | "drain";
 }) {
-  const open = mode === "live" || mode === "sandbox";
+  const open = mode === "simulation" || mode === "live" || mode === "sandbox";
   const points = [
     [
       "Eine Preisspanne herleiten",
@@ -40,7 +41,7 @@ export default function Book({
           className="bookBtn"
           href={free || open ? "#anfordern" : "#leseprobe"}
         >
-          {free ? "PDF für 0 €" : open ? "Zur Zahlung" : "Leseprobe"}{" "}
+          {free ? "PDF für 0 €" : open ? "Zum Zahlungstest" : "Leseprobe"}{" "}
           <ArrowDown size={16} />
         </a>
       </header>
@@ -87,11 +88,23 @@ export default function Book({
             <strong>{free ? "0 €" : "38 €"}</strong>
             <span>48 Seiten · PDF</span>
             <small>
-              {free ? "Kostenlos" : open ? "inkl. MwSt." : "Geplanter Preis"}
+              {free
+                ? "Kostenlos"
+                : mode === "simulation"
+                  ? "Testpreis"
+                  : open
+                    ? "inkl. MwSt."
+                    : "Geplanter Preis"}
             </small>
           </div>
           <BookView variant={free ? "free" : "paid"} />
-          {free ? <LeadForm /> : <Paywall mode={mode} />}
+          {free ? (
+            <LeadForm />
+          ) : mode === "simulation" ? (
+            <Offer us={false} free={false} />
+          ) : (
+            <Paywall mode={mode} />
+          )}
         </section>
       </div>
       <section className="bookInside">
@@ -134,7 +147,7 @@ export default function Book({
           {free
             ? "E-Book kostenlos anfordern"
             : open
-              ? "Zur Zahlung · 38 € ↑"
+              ? "Zum Zahlungstest · 38 € ↑"
               : "Zum kostenlosen E-Book →"}
         </a>
         <details>
@@ -146,7 +159,7 @@ export default function Book({
           <p>
             {free
               ? "Sie erhalten die vollständige Ausgabe „Unternehmensverkauf & Nachfolge“ als PDF-Anhang. Alle 48 Seiten sind kostenlos."
-              : "Nach der Zahlung können Sie die PDF-Datei direkt hier im selben Browser herunterladen. Der Download ist einmalig für 24 Stunden verfügbar."}
+              : "Im Test können Sie die vollständige Ausgabe direkt herunterladen. Es wird kein Geld abgebucht."}
           </p>
         </details>
         <details>

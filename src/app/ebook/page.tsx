@@ -1,4 +1,3 @@
-import { config } from "@/lib/firmadeal-ebook";
 export const dynamic = "force-dynamic";
 import Book from "./Book";
 export const metadata = {
@@ -8,19 +7,5 @@ export const metadata = {
   alternates: { canonical: "/ebook" },
 };
 export default function Page() {
-  const c = config();
-  return (
-    <Book
-      free={false}
-      mode={
-        !c
-          ? "closed"
-          : !c.checkoutEnabled
-            ? "drain"
-            : c.live
-              ? "live"
-              : "sandbox"
-      }
-    />
-  );
+  return <Book free={false} mode="simulation" />;
 }

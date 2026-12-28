@@ -1,4 +1,5 @@
 import { readFile } from "node:fs/promises";
+import { openUS, usMail } from "@/lib/us48";
 import { openEdition } from "@/lib/de48";
 import { createHmac } from "node:crypto";
 import { createClient } from "@supabase/supabase-js";
@@ -19,6 +20,8 @@ export async function POST(req: Request) {
   if (Number(req.headers.get("content-length")) > 2048) return response(413);
   const data = await req.json().catch(() => null);
   if (!data || typeof data !== "object") return response(400);
+  const us = data.market === "us";
+  if (us && data.action !== "request") return response(400);
   const v = data.variant;
   const confirm = data.action === "confirm";
   const view = data.action === "view";
@@ -70,15 +73,25 @@ export async function POST(req: Request) {
       email_key: hash(lead.email),
     });
     if (err || !allowed) return response(err ? 503 : 429);
-    const message = bookMail(
-      openEdition(
-        await readFile(process.cwd() + "/src/lib/de48.bin"),
-        process.env.FD_GUIDE_DE48_V1,
-      ),
-    );
+    const message = us
+      ? usMail(
+          openUS(
+            await readFile(process.cwd() + "/src/lib/us48.bin"),
+            process.env.FD_GUIDE_DE48_V1,
+          ),
+        )
+      : bookMail(
+          openEdition(
+            await readFile(process.cwd() + "/src/lib/de48.bin"),
+            process.env.FD_GUIDE_DE48_V1,
+          ),
+        );
     const { data: row, error } = await db
       .from("fd_book_leads")
-      .insert(lead)
+      .insert({
+        ...lead,
+        consent_version: us ? "us-guide-48-v1" : "de-guide-48-v1",
+      })
       .select("id")
       .single();
     if (error || !row) return response(503);
