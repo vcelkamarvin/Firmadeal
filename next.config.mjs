@@ -1,5 +1,6 @@
 /** @type {import('next').NextConfig} */
 const nextConfig = {
+  outputFileTracingIncludes: { "/api/buch": ["./public/ebook-de/Firma-verkaufen.pdf"] },
   images: {
     remotePatterns: [
       { protocol: "https", hostname: "dgfradkmlelexoaayqfg.supabase.co" },
