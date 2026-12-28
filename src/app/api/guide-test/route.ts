@@ -1,21 +1,43 @@
 import { readFile } from "node:fs/promises";
 import { openEdition } from "@/lib/de48";
 import { openUS } from "@/lib/us48";
-// Both editions are free. This demo makes no charge and never records a sale.
+import { session } from "@/lib/guide-checkout";
+const json = (data: object, status = 200) =>
+  Response.json(data, {
+    status,
+    headers: { "Cache-Control": "private, no-store" },
+  });
 export async function POST(req: Request) {
   if (
     req.headers.get("origin") !== "https://www.firmadeal.de" ||
     !req.headers
       .get("content-type")
       ?.startsWith("application/x-www-form-urlencoded") ||
-    Number(req.headers.get("content-length")) > 256
+    Number(req.headers.get("content-length")) > 768
   )
     return new Response(null, { status: 403 });
   const f = new URLSearchParams(await req.text()),
     market = f.get("market");
-  if (f.get("demo") !== "confirmed" || (market !== "de" && market !== "us"))
-    return new Response(null, { status: 400 });
+  const action = f.get("action"),
+    nonce = f.get("nonce") || "",
+    receipt = f.get("receipt") || "";
+  if (
+    (market !== "de" && market !== "us") ||
+    !/^[a-f0-9]{64}$/.test(nonce) ||
+    !action ||
+    !["start", "status", "download"].includes(action)
+  )
+    return json({}, 400);
+  if (
+    action !== "start" &&
+    !/^cs_test_[a-zA-Z0-9]{10,150}\.[a-f0-9]{64}$/.test(receipt)
+  )
+    return json({}, 403);
   try {
+    if (action === "start") return json(await session(market, nonce));
+    const checked = await session(market, nonce, receipt);
+    if (action === "status") return json({ paid: checked.paid === true });
+    if (!checked.paid) return json({}, 403);
     const us = market === "us";
     const pdf = (us ? openUS : openEdition)(
       await readFile(

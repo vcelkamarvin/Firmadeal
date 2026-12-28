@@ -1,18 +1,11 @@
-import Offer from "./Offer";
 import Image from "next/image";
 import { ArrowDown, Check } from "lucide-react";
 import Paywall from "./Paywall";
 import LeadForm, { BookView } from "./LeadForm";
 import "./book.css";
 
-export default function Book({
-  free,
-  mode = "closed",
-}: {
-  free: boolean;
-  mode?: "simulation" | "sandbox" | "live" | "closed" | "drain";
-}) {
-  const open = mode === "simulation" || mode === "live" || mode === "sandbox";
+export default function Book({ free }: { free: boolean }) {
+  const open = !free;
   const points = [
     [
       "Eine Preisspanne herleiten",
@@ -87,24 +80,10 @@ export default function Book({
           <div className="bookPrice">
             <strong>{free ? "0 €" : "38 €"}</strong>
             <span>48 Seiten · PDF</span>
-            <small>
-              {free
-                ? "Kostenlos"
-                : mode === "simulation"
-                  ? "Testpreis"
-                  : open
-                    ? "inkl. MwSt."
-                    : "Geplanter Preis"}
-            </small>
+            <small>{free ? "Kostenlos" : "Stripe-Testpreis"}</small>
           </div>
           <BookView variant={free ? "free" : "paid"} />
-          {free ? (
-            <LeadForm />
-          ) : mode === "simulation" ? (
-            <Offer us={false} free={false} />
-          ) : (
-            <Paywall mode={mode} />
-          )}
+          {free ? <LeadForm /> : <Paywall />}
         </section>
       </div>
       <section className="bookInside">

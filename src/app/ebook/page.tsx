@@ -7,5 +7,5 @@ export const metadata = {
   alternates: { canonical: "/ebook" },
 };
 export default function Page() {
-  return <Book free={false} mode="simulation" />;
+  return <Book free={false} />;
 }
