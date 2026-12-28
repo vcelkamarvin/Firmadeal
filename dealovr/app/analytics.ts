@@ -1,4 +1,5 @@
 export const funnels = {
+  Guide: ["guide_visit", "guide_sample", "guide_email", "guide_checkout", "guide_simulation", "guide_purchase"],
   Seller: [
     "seller_page_viewed",
     "valuation_started",
@@ -24,13 +25,14 @@ export function track(event: string) {
   if (typeof window === "undefined") return;
   try {
     const history = JSON.parse(localStorage.getItem(logKey) || "[]");
+    if(event==="guide_visit")sessionStorage.setItem("guide-arm",location.pathname.endsWith("/free")?"free":"paid")
     history.push({
       market: "US",
       event,
       page: location.pathname.split("/")[1] || "home",
       time: new Date().toISOString(),
-      variant: "baseline",
-      stage:
+      variant: sessionStorage.getItem("guide-arm") || "baseline",
+      stage: funnels.Guide.includes(event) ? "Guide" :
         /^(seller_registered|pricing_|photo_|listing_draft_|valuation_|checkout_)/.test(
           event,
         ) || funnels.Seller.includes(event)

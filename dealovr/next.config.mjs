@@ -1,1 +1,1 @@
-export default { devIndicators: false, outputFileTracingRoot: process.cwd() };
+export default { devIndicators: false, outputFileTracingIncludes:{"/api/guide/*":["./private/edition/Selling-Your-Business.pdf"],"/api/ebook/*":["./private/edition/Selling-Your-Business.pdf"]}, outputFileTracingRoot: process.cwd() };

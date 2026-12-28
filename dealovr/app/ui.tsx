@@ -63,6 +63,7 @@ const footer: Record<string, string[][]> = {
   "Buy a business": [...buy, ["Buying guides", "/resources"]],
   "Sell a business": [
     ["Sell your business", "/sell"],
+    ["Seller’s field guide", "/seller-guide/start"],
     ["Free valuation", "/valuation"],
     ["Create a listing", "/create-listing"],
     ["Pricing", "/pricing"],

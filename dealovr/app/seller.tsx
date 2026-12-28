@@ -351,10 +351,10 @@ function Estimate({
           )}
         </>
       ) : (
-        <small>
-          Owner earnings (SDE) include one owner’s pay and benefits, plus profit
-          before tax, interest, depreciation and amortization.
-        </small>
+        <details>
+          <summary>What are owner earnings?</summary>
+          <p>Include one working owner’s pay and benefits plus earnings before interest, taxes, depreciation and amortization.</p>
+        </details>
       )}
       {v.industry && !rate && (
         <>
@@ -495,7 +495,7 @@ function Estimate({
           >
             Refine my valuation
           </button>
-          <details open={!mini}>
+          <details>
             <summary>How is this calculated?</summary>
             <p>
               {rate
@@ -1098,11 +1098,11 @@ function Wizard() {
       </div>
       {step === 2 ? (
         <p className="draftHint">
-          We filled this in from your estimate. Edit any field or continue.
+          Check your prefilled details.
         </p>
       ) : (
         step === 1 && (
-          <p>Start with sample figures. You can edit the price later.</p>
+          <p>Use sample figures.</p>
         )
       )}
       {step === 1 && (
@@ -1414,8 +1414,7 @@ function SellerStart({
               <span>business worth?</span>
             </h1>
             <p>
-              See your estimated price and typical time on the market. Sell with
-              0% commission.
+              Estimate your price and time to sell.
             </p>
             {rate && (
               <div className="sectorExample">

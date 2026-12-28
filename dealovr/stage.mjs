@@ -25,4 +25,6 @@ for (const file of [
   "sync.mjs",
 ])
   cpSync(file, join(target, file), { recursive: true });
+const guide="private/edition/Selling-Your-Business.pdf";
+if(existsSync(guide)) cpSync(guide,join(target,guide));
 console.log(target);
