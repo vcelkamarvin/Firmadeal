@@ -162,3 +162,17 @@
 @media (min-width:365px) {
   .fd-wizard-page .fd-seller-form .fd-seller-actions .fd-button[type=submit] {flex-basis:auto;}
 }
+
+/* Keep the draft and its preview separate until review. */
+.fd-wizard-page .fd-seller-shell.fd-wizard-compact{max-width:680px;}
+.fd-wizard-page .fd-wizard-compact .fd-seller-layout{grid-template-columns:minmax(0,1fr);}
+.fd-wizard-compact .fd-seller-preview-toggle{display:inline-flex!important;}
+.fd-wizard-compact .fd-seller-layout:not(.fd-seller-show-preview)>.fd-seller-preview-column,
+.fd-wizard-compact .fd-seller-show-preview>.fd-seller-form{display:none;}
+.fd-wizard-compact .fd-seller-preview-column{position:static;}
+.fd-wizard-page .fd-wizard-more{padding-block:14px;border-top:1px solid #ddd;}
+.fd-wizard-page .fd-wizard-more summary{cursor:pointer;font-size:14px;font-weight:600;}
+.fd-wizard-page .fd-wizard-more[open]>summary{margin-bottom:16px;}
+.fd-wizard-page .fd-wizard-compact .fd-seller-journey{margin-bottom:22px;}
+.fd-wizard-page .fd-wizard-compact .fd-seller-form textarea{min-height:84px;}
+@media(max-width:540px){.fd-wizard-compact .fd-seller-head{align-items:start;gap:6px;}.fd-wizard-compact .fd-seller-head p{font-size:12px;}}

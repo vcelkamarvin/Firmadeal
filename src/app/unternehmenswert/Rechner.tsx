@@ -10,9 +10,9 @@ const number = new Intl.NumberFormat("de-DE");
 const euro = (value: number) => number.format(Math.round(value)) + " €";
 const field = "block w-full bg-white rounded-xl border border-[#999999] px-3 h-12 text-base focus-visible:outline-offset-2 focus-visible:outline-[#1c1c1c]";
 
-type Props = { initialBranche?: string; initialRegion?: string; hideHero?: boolean; compact?: boolean; home?: boolean };
+type Props = { initialBranche?: string; initialRegion?: string; hideHero?: boolean; compact?: boolean; home?: boolean; standalone?: boolean };
 
-export default function Rechner({ initialBranche, initialRegion, hideHero, compact, home }: Props) {
+export default function Rechner({ initialBranche, initialRegion, hideHero, compact, home, standalone }: Props) {
   const id = useId();
   const [slug, setSlug] = useState(BRANCHEN.find(b => b.calc === initialBranche)?.slug ?? "");
   const [input, setInput] = useState("");
@@ -27,8 +27,8 @@ export default function Rechner({ initialBranche, initialRegion, hideHero, compa
   const base = amount * (region?.f ?? 1);
   const ready = sector && valid;
   const panel = compact ? "min-w-0" : "min-w-0 rounded-2xl bg-white p-5 sm:p-8 shadow-sm";
-  if (home) return <section className="fd-home-estimate" aria-labelledby={id+"-title"} data-clarity-mask="true">
-    <h2 id={id+"-title"}>Was ist Ihr Betrieb wert?</h2>
+  if (home || standalone) return <section className={standalone?"fd-quick-card":"fd-home-estimate"} aria-labelledby={id+"-title"} data-clarity-mask="true">
+    <h2 id={id+"-title"} className={standalone?"sr-only":undefined}>{standalone?"Unternehmenswert berechnen":"Was ist Ihr Betrieb wert?"}</h2>
     <form onSubmit={event=>{event.preventDefault();setEstimateShown(true);}}>
       <div className="fd-estimate-fields"><div><label htmlFor={id+"-sector"}>Branche</label>
       <select id={id+"-sector"} value={slug} required onChange={event=>{setConsent(false);setEstimateShown(false);setSlug(event.target.value);}}>
@@ -37,28 +37,29 @@ export default function Rechner({ initialBranche, initialRegion, hideHero, compa
       </select></div>
       <div><label htmlFor={id+"-earnings"}>EBITDA pro Jahr (€)</label>
       <input id={id+"-earnings"} inputMode="numeric" autoComplete="off" placeholder="z. B. 120.000" required
-        value={input} onChange={event=>{setEstimateShown(false);setInput(event.target.value.trim());}} aria-invalid={estimateShown&&!valid}
+        value={input} onChange={event=>{setEstimateShown(false);setConsent(false);setInput(event.target.value.trim());}} aria-invalid={estimateShown&&!valid}
         aria-describedby={id+"-hint"+(estimateShown&&!valid ? " "+id+"-error" : "")}/>
       </div></div>
       <details className="fd-estimate-help" id={id+"-hint"}>
         <summary>Was ist das EBITDA?</summary>
         <p>Das ist der Gewinn vor Zinsen, Steuern und Abschreibungen. Lassen Sie außergewöhnliche Einnahmen oder Kosten weg.</p>
       </details>
-      <button type="submit" className="fd-button">Kostenlos berechnen <ArrowRight size={17} aria-hidden="true"/></button>
+      {!(estimateShown && ready) && <button type="submit" className="fd-button">Wert berechnen <ArrowRight size={17} aria-hidden="true"/></button>}
 
     </form>
     <div className="fd-estimate-feedback" role="status" aria-atomic="true">
       {estimateShown && (ready ? <div className="fd-estimate-value">
-        <p>Modellschätzung für Ihren Betrieb</p>
+        <p>Geschätzter Firmenwert</p>
         <strong>{euro(base*sector.m[0])} – {euro(base*sector.m[1])}</strong>
-        <p>{number.format(sector.m[0])}–{number.format(sector.m[1])} × EBITDA. Schulden, Barmittel und Immobilien sind separat zu berücksichtigen.</p>
+        <details className="fd-estimate-help"><summary>So entsteht die Spanne</summary><p>{euro(amount)} × {number.format(sector.m[0])} bis {number.format(sector.m[1])}. Modellannahmen ohne geprüfte Verkaufsdaten. Schulden, Barmittel und Immobilien sind nicht enthalten.</p></details>
       </div> : <p id={id+"-error"} className="fd-estimate-error">Bitte geben Sie einen positiven Betrag in ganzen Euro ein.</p>)}
     </div>
     {estimateShown && ready && <div className="fd-estimate-next">
       {category && <label className="fd-check">
-        <input type="checkbox" checked={consent} onChange={event=>setConsent(event.target.checked)}/> Branche „{category}“ in den Entwurf übernehmen
+        <input type="checkbox" checked={consent} onChange={event=>setConsent(event.target.checked)}/> Nur Branche „{category}“ übernehmen
       </label>}
       <Link className="fd-button" href="/sell" onNavigate={()=>prepareCategory(consent ? category : undefined)}>Inserat erstellen <ArrowRight size={17} aria-hidden="true"/></Link>
+      {standalone && <small>Entwurf kostenlos · 87 € bei Einreichung · 0 % Provision</small>}
       <Link className="fd-text-link" href="/unternehmenswert/szenario">Genauer berechnen</Link>
     </div>}
   </section>;

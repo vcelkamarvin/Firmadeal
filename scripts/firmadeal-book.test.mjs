@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { bookMail, parseLead, digest } from "../src/lib/book-funnel.ts";
+import { bookMail, parseLead } from "../src/lib/book-funnel.ts";
 import { readFileSync } from "node:fs";
 import { PGlite } from "@electric-sql/pglite";
 const input = {
@@ -9,28 +9,30 @@ const input = {
   seller: true,
   action: "request",
 };
-test("validates variant, address, opt-in and honeypot", () => {
+test("only accepts free guide requests with a valid address", () => {
   assert.equal(parseLead(input).email, "a@example.com");
   for (const patch of [
     { action: "delete" },
     { email: "a@b.c\nx@y.com" },
     { variant: "DE" },
-    { seller: "yes" },
+    { variant: "paid" },
     { website: "spam" },
   ])
     assert.equal(parseLead({ ...input, ...patch }), null);
 });
-test("only the free brief is attached and the reservation cannot charge", () => {
+test("branded HTML and text include the same free PDF as the attachment", () => {
   const pdf = readFileSync("public/ebook-de/Firma-verkaufen.pdf");
   assert.equal(pdf.toString("ascii", 0, 4), "%PDF");
-  assert.equal(bookMail(null, pdf).attachments[0].content, pdf);
-  assert.throws(() => bookMail(null));
-  const token = "f".repeat(64),
-    message = bookMail(token);
-  assert.equal(message.attachments, undefined);
-  assert.ok(message.text.includes("freigabe#" + token));
-  assert.ok(!message.text.includes("stripe"));
-  assert.notEqual(digest(token), token);
+  const message = bookMail(pdf);
+  assert.equal(message.attachments[0].content, pdf);
+  assert.throws(() => bookMail());
+  for (const body of [message.text, message.html]) {
+    assert.ok(
+      body.includes("https://www.firmadeal.de/ebook-de/Firma-verkaufen.pdf"),
+    );
+    assert.doesNotMatch(body, /freigabe|vormerkung|stripe/i);
+  }
+  assert.match(message.html, /FIRMADEAL/);
 });
 test("private leads, atomic view counter, throttling and cleanup", async () => {
   const pg = new PGlite();

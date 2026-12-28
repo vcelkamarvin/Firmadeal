@@ -11,9 +11,9 @@ export const metadata: Metadata = {
 };
 
 const steps = [
-  { icon: ClipboardList, title: "Inserat vorbereiten", copy: "Beschreiben Sie Ihren Betrieb, ergänzen Sie Fotos und legen Sie Ihren Wunschpreis fest. Den Entwurf können Sie später fortsetzen." },
-  { icon: EyeOff, title: "Sichtbarkeit wählen", copy: "Stellen Sie Ihren Betrieb ausgewählten Interessenten vor oder reichen Sie ein öffentliches Inserat zur Prüfung ein." },
-  { icon: MessagesSquare, title: "Mit Käufern sprechen", copy: "Anfragen zum öffentlichen Inserat kommen per E-Mail. Sie entscheiden, wem Sie antworten." },
+  { icon: ClipboardList, title: "Inserat vorbereiten", copy: "Betrieb beschreiben, Fotos und Preis ergänzen." },
+  { icon: EyeOff, title: "Sichtbarkeit wählen", copy: "Privat vorstellen oder nach Prüfung veröffentlichen." },
+  { icon: MessagesSquare, title: "Mit Käufern sprechen", copy: "Anfragen per E-Mail erhalten und selbst auswählen." },
 ];
 
 export default function Page() {
@@ -22,7 +22,7 @@ export default function Page() {
       <div className="fd-wrap fd-sale-split">
         <header className="fd-sale-heading">
           <h1>So verkaufen Sie Ihr Unternehmen</h1>
-          <p>Starten Sie kostenlos. Erst nach der Vorschau zahlen Sie einmalig 87 € für ein Jahr.</p>
+          <p>Entwurf kostenlos. Bei Einreichung einmalig 87 € für ein Jahr.</p>
           <div className="fd-actions">
             <Link href="/sell" className="fd-button">Inserat erstellen <ArrowRight size={17} aria-hidden="true"/></Link>
             <Link href="/unternehmenswert" className="fd-button fd-button-outline">Wert berechnen</Link>
@@ -30,7 +30,7 @@ export default function Page() {
           <Link className="fd-text-link" href="/kaufgesuche">Kaufgesuche ansehen <ArrowRight size={16} aria-hidden="true"/></Link>
         </header>
         <div className="fd-sale-offer">
-          <SellerPackage/>
+          <SellerPackage compact/>
           <Link className="fd-text-link" href="/pricing">Preise und Leistungen <ArrowRight size={16} aria-hidden="true"/></Link>
         </div>
       </div>

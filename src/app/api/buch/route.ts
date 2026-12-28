@@ -1,5 +1,5 @@
 import { readFile } from "node:fs/promises";
-import { randomBytes, createHmac } from "node:crypto";
+import { createHmac } from "node:crypto";
 import { createClient } from "@supabase/supabase-js";
 import { Resend } from "resend";
 import { bookMail, parseLead, digest } from "@/lib/book-funnel";
@@ -69,18 +69,12 @@ export async function POST(req: Request) {
       email_key: hash(lead.email),
     });
     if (err || !allowed) return response(err ? 503 : 429);
-    const token = v === "paid" ? randomBytes(32).toString("hex") : null;
     const message = bookMail(
-      token,
-      token
-        ? undefined
-        : await readFile(
-            process.cwd() + "/public/ebook-de/Firma-verkaufen.pdf",
-          ),
+      await readFile(process.cwd() + "/public/ebook-de/Firma-verkaufen.pdf"),
     );
     const { data: row, error } = await db
       .from("fd_book_leads")
-      .insert({ ...lead, token_hash: token ? digest(token) : null })
+      .insert(lead)
       .select("id")
       .single();
     if (error || !row) return response(503);

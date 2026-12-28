@@ -1,38 +1,36 @@
 "use client";
 import { useEffect, useRef, useState } from "react";
 import { ArrowRight } from "lucide-react";
-export default function LeadForm({ free }: { free: boolean }) {
-  const variant = free ? "free" : "paid";
-  const [state, set] = useState("idle");
+export function BookView({ variant }: { variant: "free" | "paid" }) {
   const seen = useRef(false);
   useEffect(() => {
-    if (!seen.current) {
-      seen.current = true;
-      fetch("/api/buch", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ variant, action: "view" }),
-      }).catch(() => {});
-    }
+    if (seen.current) return;
+    seen.current = true;
+    fetch("/api/buch", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ action: "view", variant }),
+    }).catch(() => {});
   }, [variant]);
+  return null;
+}
+export default function LeadForm() {
+  const [state, set] = useState("idle");
   if (state === "sent")
     return (
       <div className="bookDone" role="status">
-        <h3>Prüfen Sie Ihr Postfach.</h3>
-        <p>
-          {free
-            ? "Ihr PDF ist auf dem Weg zu Ihnen."
-            : "Bitte bestätigen Sie Ihre Vormerkung über den Link in der E-Mail."}
-        </p>
-        <a href="/unternehmenswert">Jetzt den Firmenwert einschätzen →</a>
+        <h3>Ihr PDF ist unterwegs.</h3>
+        <p>Prüfen Sie Ihr Postfach.</p>
+        <a href="/unternehmenswert">Firmenwert berechnen →</a>
       </div>
     );
   return (
     <form
+      data-clarity-mask="true"
       onSubmit={async (e) => {
         e.preventDefault();
         if (state === "sending") return;
-        const data = new FormData(e.currentTarget);
+        const values = new FormData(e.currentTarget);
         set("sending");
         try {
           const r = await fetch("/api/buch", {
@@ -40,10 +38,9 @@ export default function LeadForm({ free }: { free: boolean }) {
             headers: { "Content-Type": "application/json" },
             body: JSON.stringify({
               action: "request",
-              variant,
-              email: data.get("email"),
-              website: data.get("website"),
-              seller: data.has("seller"),
+              variant: "free",
+              email: values.get("email"),
+              website: values.get("website"),
             }),
           });
           set(r.ok ? "sent" : r.status === 429 ? "limit" : "error");
@@ -63,6 +60,7 @@ export default function LeadForm({ free }: { free: boolean }) {
         maxLength={254}
         required
         placeholder="Ihre E-Mail-Adresse"
+        style={{ marginBottom: 12 }}
       />
       <input
         hidden
@@ -71,53 +69,21 @@ export default function LeadForm({ free }: { free: boolean }) {
         name="website"
         aria-hidden="true"
       />
-      <label className="bookSeller">
-        <input name="seller" type="checkbox" /> Ich plane einen Verkauf in den
-        nächsten 12 Monaten.
-      </label>
-      <button className="bookBtn" type="submit" disabled={state === "sending"}>
-        {state === "sending"
-          ? "Wird gesendet …"
-          : free
-            ? "PDF kostenlos erhalten"
-            : "Unverbindlich vormerken"}{" "}
+      <button className="bookBtn" disabled={state === "sending"}>
+        {state === "sending" ? "Wird gesendet …" : "PDF kostenlos erhalten"}
         <ArrowRight size={19} />
       </button>
       {["error", "limit"].includes(state) && (
         <p role="alert">
           {state === "limit"
-            ? "Zu viele Anfragen. Bitte versuchen Sie es später erneut."
-            : "Versand nicht möglich. Prüfen Sie Ihre E-Mail-Adresse oder versuchen Sie es später erneut."}
+            ? "Bitte versuchen Sie es später erneut."
+            : "Versand nicht möglich. Bitte prüfen Sie Ihre Adresse und versuchen Sie es erneut."}
         </p>
       )}
       <p className="bookInfo">
-        {free
-          ? "PDF per E-Mail. Kein Abo."
-          : "Einmalige Nachricht zum Verkaufsstart. Kein Kauf."}{" "}
-        <a
-          href="#daten"
-          onClick={(e) => {
-            e.preventDefault();
-            const node = document.querySelector<HTMLDetailsElement>("#daten");
-            if (node) node.open = !node.open;
-          }}
-        >
-          Datennutzung
-        </a>
+        Nur für den PDF-Versand · Kein Abo ·{" "}
+        <a href="/datenschutz">Datenschutz</a>
       </p>
-      <details id="daten">
-        <summary>Wie werden meine Angaben verwendet?</summary>
-        <p>
-          Firmadeal nutzt Ihre E-Mail-Adresse für{" "}
-          {free
-            ? "den Versand des PDFs"
-            : "die Bestätigung und die einmalige Startnachricht"}
-          . Die Angabe zum Verkauf ist freiwillig und hilft uns, die Nachfrage
-          auszuwerten. Versand über Resend, Speicherung über Supabase. Keine
-          Newsletter-Anmeldung. Widerruf und Löschung über info@firmadeal.de.{" "}
-          <a href="/datenschutz">Datenschutz</a>
-        </p>
-      </details>
     </form>
   );
 }

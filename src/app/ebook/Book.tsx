@@ -1,9 +1,17 @@
 import Image from "next/image";
 import { ArrowDown, Check } from "lucide-react";
-import LeadForm from "./LeadForm";
+import Paywall from "./Paywall";
+import LeadForm, { BookView } from "./LeadForm";
 import "./book.css";
 
-export default function Book({ free }: { free: boolean }) {
+export default function Book({
+  free,
+  mode = "closed",
+}: {
+  free: boolean;
+  mode?: "sandbox" | "live" | "closed" | "drain";
+}) {
+  const open = mode === "live" || mode === "sandbox";
   const points = free
     ? [
         [
@@ -43,8 +51,12 @@ export default function Book({ free }: { free: boolean }) {
         <a className="bookLogo" href="/">
           Firmadeal
         </a>
-        <a className="bookBtn" href="#anfordern">
-          {free ? "PDF für 0 €" : "Vormerken"} <ArrowDown size={16} />
+        <a
+          className="bookBtn"
+          href={free || open ? "#anfordern" : "#leseprobe"}
+        >
+          {free ? "PDF für 0 €" : open ? "Zur Zahlung" : "Leseprobe"}{" "}
+          <ArrowDown size={16} />
         </a>
       </header>
       <div className="bookHero">
@@ -104,9 +116,12 @@ export default function Book({ free }: { free: boolean }) {
           <div className="bookPrice">
             <strong>{free ? "0 €" : "38 €"}</strong>
             <span>{free ? "3 Seiten · PDF" : "48 Seiten · PDF"}</span>
-            <small>{free ? "Kostenlos" : "Geplanter Preis"}</small>
+            <small>
+              {free ? "Kostenlos" : open ? "inkl. MwSt." : "Geplanter Preis"}
+            </small>
           </div>
-          <LeadForm free={free} />
+          <BookView variant={free ? "free" : "paid"} />
+          {free ? <LeadForm /> : <Paywall mode={mode} />}
         </section>
       </div>
       <section className="bookInside">
@@ -126,7 +141,7 @@ export default function Book({ free }: { free: boolean }) {
           </div>
         ))}
         {!free && (
-          <div className="bookSamples">
+          <div id="leseprobe" className="bookSamples">
             {[14, 39].map((n) => (
               <a
                 target="_blank"
@@ -146,18 +161,26 @@ export default function Book({ free }: { free: boolean }) {
             ))}
           </div>
         )}
-        <a className="bookBtn" href="#anfordern">
+        <a
+          className="bookBtn"
+          href={free || open ? "#anfordern" : "/ebook/kostenlos"}
+        >
           {free
             ? "Kurzratgeber kostenlos anfordern"
-            : "Zum Verkaufsstart informieren lassen"}{" "}
-          ↑
+            : open
+              ? "Zur Zahlung · 38 € ↑"
+              : "Zum kostenlosen Kurzratgeber →"}
         </a>
         <details>
-          <summary>Was bekomme ich per E-Mail?</summary>
+          <summary>
+            {free
+              ? "Was bekomme ich per E-Mail?"
+              : "Wie erhalte ich das E-Book?"}
+          </summary>
           <p>
             {free
               ? "Sie erhalten den Kurzratgeber als PDF-Anhang. Die vollständige Ausgabe mit 48 Seiten ist ein separates Angebot."
-              : "Sie erhalten einen Bestätigungslink. Nach der Bestätigung informieren wir Sie einmalig zum Verkaufsstart. Sie bestellen nichts und zahlen heute nichts."}
+              : "Nach der Zahlung können Sie die PDF-Datei direkt hier im selben Browser herunterladen. Der Download ist einmalig für 24 Stunden verfügbar."}
           </p>
         </details>
         <details>
