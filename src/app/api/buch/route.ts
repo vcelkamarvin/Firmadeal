@@ -1,4 +1,5 @@
 import { readFile } from "node:fs/promises";
+import { openEdition } from "@/lib/de48";
 import { createHmac } from "node:crypto";
 import { createClient } from "@supabase/supabase-js";
 import { Resend } from "resend";
@@ -70,7 +71,10 @@ export async function POST(req: Request) {
     });
     if (err || !allowed) return response(err ? 503 : 429);
     const message = bookMail(
-      await readFile(process.cwd() + "/public/ebook-de/Firma-verkaufen.pdf"),
+      openEdition(
+        await readFile(process.cwd() + "/src/lib/de48.bin"),
+        process.env.FD_GUIDE_DE48_V1,
+      ),
     );
     const { data: row, error } = await db
       .from("fd_book_leads")

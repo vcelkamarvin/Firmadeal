@@ -12,39 +12,24 @@ export default function Book({
   mode?: "sandbox" | "live" | "closed" | "drain";
 }) {
   const open = mode === "live" || mode === "sandbox";
-  const points = free
-    ? [
-        [
-          "Was bleibt im Betrieb?",
-          "Grenzen Sie den Verkauf ein und formulieren Sie ein anonymes Kurzprofil für Interessenten.",
-        ],
-        [
-          "Was verdient die Firma ohne Sie?",
-          "Rechnen Sie am Beispiel durch, wie sich eine neue Geschäftsführung auf den Gewinn auswirkt.",
-        ],
-        [
-          "Wer kann übernehmen?",
-          "Stellen Sie drei konkrete Fragen zu Finanzierung, Team und Zahlungsplan.",
-        ],
-      ]
-    : [
-        [
-          "Eine Preisspanne herleiten",
-          "Rechnen Sie Sondereffekte aus dem Gewinn heraus. Prüfen Sie, wie stark sich andere Annahmen auf Ihren Preis auswirken.",
-        ],
-        [
-          "Die richtigen Käufer erkennen",
-          "Mit 25 Fragen prüfen Sie, wer den Kauf finanzieren und den Betrieb weiterführen kann.",
-        ],
-        [
-          "Zwei Angebote vergleichen",
-          "Trennen Sie den sicheren Betrag bei Übergabe von Raten und erfolgsabhängigen Zahlungen.",
-        ],
-        [
-          "Die Übergabe vorbereiten",
-          "Nutzen Sie vier Fallbeispiele und einen 90-Tage-Plan für die nächsten Schritte.",
-        ],
-      ];
+  const points = [
+    [
+      "Eine Preisspanne herleiten",
+      "Rechnen Sie Sondereffekte aus dem Gewinn heraus. Prüfen Sie, wie stark sich andere Annahmen auf Ihren Preis auswirken.",
+    ],
+    [
+      "Die richtigen Käufer erkennen",
+      "Mit 25 Fragen prüfen Sie, wer den Kauf finanzieren und den Betrieb weiterführen kann.",
+    ],
+    [
+      "Zwei Angebote vergleichen",
+      "Trennen Sie den sicheren Betrag bei Übergabe von Raten und erfolgsabhängigen Zahlungen.",
+    ],
+    [
+      "Die Übergabe vorbereiten",
+      "Nutzen Sie vier Fallbeispiele und einen 90-Tage-Plan für die nächsten Schritte.",
+    ],
+  ];
   return (
     <div className="bookDE">
       <header>
@@ -62,7 +47,7 @@ export default function Book({
       <div className="bookHero">
         <div className="bookIntro">
           <p className="bookTag">
-            {free ? "Kostenloser Kurzratgeber" : "Das E-Book für Inhaber"} ·
+            {free ? "Kostenloses E-Book" : "Das E-Book für Inhaber"} ·
             Deutschland
           </p>
           <h1>
@@ -71,9 +56,8 @@ export default function Book({
             <em>gut</em> verkaufen.
           </h1>
           <p className="bookSub">
-            {free
-              ? "Was bleibt nach Ihrem Ausstieg übrig? Mit diesen drei Arbeitsblättern bereiten Sie das erste Käufergespräch vor."
-              : "Welcher Käufer bietet mehr? So prüfen Sie den Kaufpreis, die Finanzierung und den Übergabeplan."}
+            Welcher Käufer bietet mehr? So prüfen Sie den Kaufpreis, die
+            Finanzierung und den Übergabeplan.
           </p>
         </div>
         <div className="bookStage">
@@ -88,34 +72,20 @@ export default function Book({
             />
             <div className="bookInk">
               <span>FIRMADEAL RESEARCH</span>
-              <strong className={free ? "" : "bookLong"}>
-                {free ? (
-                  <>
-                    Firma
-                    <br />
-                    verkaufen
-                  </>
-                ) : (
-                  <>
-                    Unternehmensverkauf
-                    <br />
-                    <i>&amp;</i> Nachfolge
-                  </>
-                )}
+              <strong className="bookLong">
+                Unternehmensverkauf
+                <br />
+                <i>&amp;</i> Nachfolge
               </strong>
-              <small>
-                {free
-                  ? "Drei Arbeitsblätter für Inhaber"
-                  : "Kompaktausgabe 2027"}
-              </small>
+              <small>Kompaktausgabe 2027</small>
             </div>
-            <b>{free ? "KURZRATGEBER" : "DEUTSCHLAND"}</b>
+            <b>DEUTSCHLAND</b>
           </div>
         </div>
         <section id="anfordern" aria-label="Angebot">
           <div className="bookPrice">
             <strong>{free ? "0 €" : "38 €"}</strong>
-            <span>{free ? "3 Seiten · PDF" : "48 Seiten · PDF"}</span>
+            <span>48 Seiten · PDF</span>
             <small>
               {free ? "Kostenlos" : open ? "inkl. MwSt." : "Geplanter Preis"}
             </small>
@@ -126,11 +96,7 @@ export default function Book({
       </div>
       <section className="bookInside">
         <p className="bookTag">Blick ins Buch</p>
-        <h2>
-          {free
-            ? "Drei Fragen vor dem Verkauf"
-            : "Vom ersten Preis bis zur Übergabe"}
-        </h2>
+        <h2>Vom ersten Preis bis zur Übergabe</h2>
         {points.map(([title, text]) => (
           <div className="bookPoint" key={title}>
             <Check aria-hidden size={22} />
@@ -140,7 +106,7 @@ export default function Book({
             </div>
           </div>
         ))}
-        {!free && (
+        {
           <div id="leseprobe" className="bookSamples">
             {[14, 39].map((n) => (
               <a
@@ -160,16 +126,16 @@ export default function Book({
               </a>
             ))}
           </div>
-        )}
+        }
         <a
           className="bookBtn"
           href={free || open ? "#anfordern" : "/ebook/kostenlos"}
         >
           {free
-            ? "Kurzratgeber kostenlos anfordern"
+            ? "E-Book kostenlos anfordern"
             : open
               ? "Zur Zahlung · 38 € ↑"
-              : "Zum kostenlosen Kurzratgeber →"}
+              : "Zum kostenlosen E-Book →"}
         </a>
         <details>
           <summary>
@@ -179,7 +145,7 @@ export default function Book({
           </summary>
           <p>
             {free
-              ? "Sie erhalten den Kurzratgeber als PDF-Anhang. Die vollständige Ausgabe mit 48 Seiten ist ein separates Angebot."
+              ? "Sie erhalten die vollständige Ausgabe „Unternehmensverkauf & Nachfolge“ als PDF-Anhang. Alle 48 Seiten sind kostenlos."
               : "Nach der Zahlung können Sie die PDF-Datei direkt hier im selben Browser herunterladen. Der Download ist einmalig für 24 Stunden verfügbar."}
           </p>
         </details>

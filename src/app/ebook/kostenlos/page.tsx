@@ -1,8 +1,8 @@
 import Book from "../Book";
 export const metadata = {
-  title: "Firma verkaufen | Kostenloser Kurzratgeber",
+  title: "Firma verkaufen | Kostenloses E-Book",
   description:
-    "Drei Arbeitsblätter für den Firmenverkauf als kostenloses PDF per E-Mail.",
+    "48 Seiten zu Bewertung, Käufersuche und Übergabe als kostenloses PDF per E-Mail.",
   alternates: { canonical: "/ebook/kostenlos" },
 };
 export default function Page() {

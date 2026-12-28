@@ -20,17 +20,19 @@ test("only accepts free guide requests with a valid address", () => {
   ])
     assert.equal(parseLead({ ...input, ...patch }), null);
 });
-test("branded HTML and text include the same free PDF as the attachment", () => {
+test("branded 48-page attachment and valuation CTA", () => {
   const pdf = readFileSync("public/ebook-de/Firma-verkaufen.pdf");
   assert.equal(pdf.toString("ascii", 0, 4), "%PDF");
   const message = bookMail(pdf);
   assert.equal(message.attachments[0].content, pdf);
   assert.throws(() => bookMail());
   for (const body of [message.text, message.html]) {
-    assert.ok(
-      body.includes("https://www.firmadeal.de/ebook-de/Firma-verkaufen.pdf"),
+    assert.ok(body.includes("https://www.firmadeal.de/unternehmenswert"));
+    assert.match(body, /48 Seiten/i);
+    assert.doesNotMatch(
+      body,
+      /freigabe|vormerkung|stripe|kurzratgeber|drei Arbeits/i,
     );
-    assert.doesNotMatch(body, /freigabe|vormerkung|stripe/i);
   }
   assert.match(message.html, /FIRMADEAL/);
 });
