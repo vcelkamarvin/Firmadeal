@@ -119,3 +119,8 @@ export function searchHref(path: string, f: Partial<Filters> & {archivseite?:num
   for (const [k,v] of Object.entries(f)) if (v && !(k === "page" && v === 1)) query.set(k, String(v));
   return query.size ? `${path}?${query}` : path;
 }
+
+// Match the 90-day publication window in firmadeal_public_successors.
+export function successorCutoff() {
+  return new Date(Date.now() - 90 * 86400000).toISOString();
+}

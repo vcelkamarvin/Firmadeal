@@ -80,6 +80,14 @@ function RegisterForm() {
     });
   };
 
+  if (success && next.startsWith("/kaeufer")) return (
+    <div className="fd-wrap fd-page fd-form" role="status">
+      <h1 className="fd-small-title">Bitte bestätigen Sie Ihre E-Mail-Adresse</h1>
+      <p>Öffnen Sie den Link in Ihrer E-Mail in diesem Browser. Sie können Ihr Kaufgesuch auch in einem neuen Tab fortsetzen.</p>
+      <Link href={next} className="fd-text-link">Bereits bestätigt? Zum Kaufgesuch</Link>
+    </div>
+  );
+
   return (
     <div className="bg-[var(--bg)] min-h-screen flex items-center justify-center px-4 py-12">
       <div className="w-full max-w-[440px]">

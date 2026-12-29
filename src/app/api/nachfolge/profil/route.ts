@@ -30,13 +30,16 @@ export async function POST(request: Request) {
       || !professions.includes(profession) || (min !== null && max !== null && min > max)) {
     return NextResponse.json({error:"invalid"}, {status:400});
   }
-  const visible = data?.visibility === "public" && data?.consent === true;
+  const submitForReview = data.visibility === "public";
+  if ((submitForReview && data.consent !== true) || (!submitForReview && data.visibility !== "private")) {
+    return NextResponse.json({error:"consent"}, {status:400});
+  }
   const time = new Date().toISOString();
   const {data: profile,error} = await db.from("firmadeal_successors").upsert({
-    user_id:user.id,role,sector,region,profession,visibility:visible ? "public" : "private",
+    user_id:user.id,role,sector,region,profession,visibility:submitForReview ? "pending" : "private",
     years:optionalInt(data.years,80,0),months:optionalInt(data.months,120),
     budget_min:min,budget_max:max,currency:region === "Schweiz" ? "CHF" : "EUR",
-    private_note:boundedText(data.private_note,2000),confirmed_at:time,published_at:visible ? time : null,
+    private_note:boundedText(data.private_note,2000),confirmed_at:time,published_at:null,
   },{onConflict:"user_id"}).select("id,visibility").single();
   return NextResponse.json(error ? {error:"storage"} : {profile}, {status:error ? 503 : 200});
 }

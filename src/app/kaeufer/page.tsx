@@ -18,7 +18,7 @@ export default async function Page({searchParams}: {searchParams:Promise<{region
       <KaeuferForm initialRegion={region && regions.includes(region) ? region : ""} initialSector={sector&&sectors.includes(sector) ? sector : ""}/>
       <aside className="fd-card">
         <h2 className="fd-small-title">Wer sieht Ihre Angaben?</h2>
-        <p>Sie entscheiden im letzten Schritt, ob Ihr Gesuch öffentlich wird. Kontaktdaten und Notizen bleiben privat.</p>
+        <p>Nur freigegebene Gesuche sind öffentlich. Kontaktdaten und Notizen bleiben privat.</p>
       </aside>
     </div>
   </div>;

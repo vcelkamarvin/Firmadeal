@@ -8,7 +8,7 @@ import { AccountAction } from "@/components/firmadeal/Contact";
 import { BusinessCard } from "@/components/firmadeal/Market";
 import { BusinessPhoto } from "@/components/firmadeal/BusinessPhoto";
 import { confirmedUser,privateDatabase } from "@/lib/firmadeal-db";
-import { filters,getBusiness,listSuccessors,searchHref,successorTitle,type Business,type Filters } from "@/lib/firmadeal-catalog";
+import { filters,getBusiness,listSuccessors,searchHref,successorCutoff,successorTitle,type Business,type Filters } from "@/lib/firmadeal-catalog";
 import { dateLabel } from "@/lib/firmadeal-blog";
 import { listingPhotos } from "@/lib/firmadeal-photos";
 import { canEditPaidListing } from "@/lib/firmadeal-seller";
@@ -136,9 +136,13 @@ export default async function Page({searchParams}: {searchParams:Promise<Query>}
 
         {section==="suchprofil"&&<section className="fd-card fd-form"><h2 className="fd-small-title">Mein Suchprofil</h2>
           {profile?.error ? <p>Das Suchprofil konnte nicht geladen werden.</p> : profile?.data ? <>
-            <p>{profile.data.visibility==="public"&&Date.now()-new Date(profile.data.confirmed_at).getTime()<90*86400000?"Öffentlich sichtbar":"Privat oder abgelaufen"}</p>
-            <div className="fd-actions"><Link className="fd-button" href="/kaeufer">Bearbeiten und Aktivität bestätigen</Link>
-              {profile.data.visibility==="public"&&<AccountAction endpoint="/api/nachfolge/profil" method="DELETE" label="Gesuch privat stellen" completion="Ihr Gesuch ist nicht mehr öffentlich."/>}
+            <p>{profile.data.visibility==="rejected" ? "Abgelehnt. Sie können Ihr Gesuch bearbeiten und erneut einreichen."
+              : profile.data.visibility==="private" ? "Privat gespeichert"
+              : Date.parse(profile.data.confirmed_at)<=Date.parse(successorCutoff()) ? "Abgelaufen"
+              : profile.data.visibility==="pending" ? "In Prüfung. Ihr Gesuch ist noch nicht öffentlich."
+              : "Öffentlich sichtbar"}</p>
+            <div className="fd-actions"><Link className="fd-button" href="/kaeufer">Gesuch bearbeiten</Link>
+              {["public","pending"].includes(profile.data.visibility)&&<AccountAction endpoint="/api/nachfolge/profil" method="DELETE" label={profile.data.visibility==="pending" ? "Gesuch zurückziehen" : "Gesuch privat stellen"} completion="Privat gespeichert."/>}
             </div>
           </> : <div><Link className="fd-button" href="/kaeufer">Suchprofil anlegen</Link></div>}
         </section>}

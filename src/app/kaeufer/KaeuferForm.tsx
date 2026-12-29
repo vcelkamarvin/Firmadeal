@@ -6,7 +6,8 @@ import { ArrowRight } from "lucide-react";
 import { professions, regions, roles, sectors } from "@/lib/firmadeal-taxonomy";
 import { money } from "@/lib/firmadeal-format";
 
-const storageKey = "firmadeal-successor-draft-v1";
+import { buyerDraft, buyerLoginReturn, clearBuyerDraft, restoreBuyerDraft, saveBuyerDraft } from "@/lib/firmadeal-buyer-draft";
+
 const initial = {role:"",sector:"",region:"",profession:"",years:"",months:"",budget_min:"",budget_max:"",private_note:"",visibility:"private"};
 
 export default function KaeuferForm({initialRegion,initialSector}: {initialRegion:string;initialSector:string}) {
@@ -21,33 +22,27 @@ export default function KaeuferForm({initialRegion,initialSector}: {initialRegio
   const change = (key:keyof typeof initial, value:string) => setValues((old) => ({...old,[key]:value}));
 
   useEffect(() => {
-    let saved = false;
-    try {
-      const draft = JSON.parse(sessionStorage.getItem(storageKey) ?? "null");
-      if (draft?.values) {
-        setValues({...initial,...draft.values,
-          sector:initialSector || draft.values.sector || "",region:initialRegion || draft.values.region || "",
-          visibility:"private",private_note:""});
-        setCurrent([1,2,3].includes(draft.step) ? draft.step : 1);
-        saved = true;
-      }
-    } catch {}
+    const draft = restoreBuyerDraft(new URLSearchParams(location.search).get("entwurf"));
+    if (draft) {
+      setValues({...initial,...draft.values,
+        sector:initialSector || draft.values.sector,region:initialRegion || draft.values.region});
+      setCurrent(draft.step);
+    }
     fetch("/api/nachfolge/profil").then(async (response) => {
       if (!response.ok) return;
       setAuth(true);
       const {profile} = await response.json();
-      if (profile && !saved) setValues(Object.fromEntries(Object.keys(initial).map((key) => [key, String(profile[key] ?? initial[key as keyof typeof initial])])) as typeof initial);
+      if (profile && !draft) {
+        const saved = Object.fromEntries(Object.keys(initial).map((key) => [key, String(profile[key] ?? initial[key as keyof typeof initial])])) as typeof initial;
+        saved.visibility = ["public","pending"].includes(profile.visibility) ? "public" : "private";
+        setValues(saved);
+      }
     }).catch(() => {}).finally(() => setLoaded(true));
   }, [initialRegion,initialSector]);
 
   useEffect(() => {
     if (!loaded || success) return;
-    try {
-      sessionStorage.setItem(storageKey,JSON.stringify({values:{
-        role:values.role,sector:values.sector,region:values.region,profession:values.profession,
-        years:values.years,months:values.months,budget_min:values.budget_min,budget_max:values.budget_max,
-      },step:current}));
-    } catch {}
+    saveBuyerDraft(buyerDraft(values,current));
   }, [values,current,loaded,success]);
 
   async function submit(event: FormEvent) {
@@ -55,7 +50,7 @@ export default function KaeuferForm({initialRegion,initialSector}: {initialRegio
     setError("");
     if (current < 3) { setCurrent(current + 1); event.currentTarget.scrollIntoView({block:"start"}); return; }
     if (!auth) {
-      window.location.assign(`/login?redirect=${encodeURIComponent(location.pathname+location.search)}`);
+      window.location.assign(`/login?redirect=${encodeURIComponent(buyerLoginReturn(buyerDraft(values,current)))}`);
       return;
     }
     setPending(true);
@@ -67,7 +62,8 @@ export default function KaeuferForm({initialRegion,initialSector}: {initialRegio
       if (!response.ok) throw new Error();
       const result = await response.json();
       setSuccess(result.profile);
-      try {sessionStorage.removeItem(storageKey);} catch {}
+      setConsent(false);
+      clearBuyerDraft();
     } catch {
       setError("Wir konnten Ihr Gesuch nicht speichern. Ihre Angaben sind noch da. Bitte versuchen Sie es erneut.");
     } finally {setPending(false);}
@@ -77,9 +73,9 @@ export default function KaeuferForm({initialRegion,initialSector}: {initialRegio
   const role = values.role as keyof typeof roles;
   return <section className="fd-card">
     {success ? <div className="fd-form" role="status"><h2 className="fd-small-title">Kaufgesuch gespeichert</h2>
-      <p>{success.visibility === "public" ? "Ihre anonymisierte Suchkarte ist öffentlich." : "Ihr Kaufgesuch ist privat gespeichert."}</p>
+      <p>{success.visibility === "pending" ? "Wir prüfen Ihr Gesuch. Erst nach der Freigabe erscheint es öffentlich." : "Ihr Kaufgesuch ist privat gespeichert."}</p>
       <div className="fd-actions"><Link className="fd-button" href="/listings">Betriebe ansehen</Link>
-        {success.visibility === "public" && <Link className="fd-button fd-button-outline" href={`/kaufgesuche/${success.id}`}>Gesuch ansehen</Link>}
+        <Link className="fd-button fd-button-outline" href="/konto?bereich=suchprofil">Status ansehen</Link>
         <button className="fd-button fd-button-outline" onClick={() => {setSuccess(null);setCurrent(3);}}>Bearbeiten</button></div></div>
       : <form className="fd-form" data-clarity-mask="true" onSubmit={submit}>
       <ol className="fd-steps" aria-label="Schritte">{["Suche","Erfahrung","Vorschau"].map((item,i) => <li key={item} className={current === i+1 ? "fd-step-active" : ""} aria-current={current === i+1 ? "step" : undefined}>{i+1}. {item}</li>)}</ol>
@@ -104,20 +100,20 @@ export default function KaeuferForm({initialRegion,initialSector}: {initialRegio
       {current === 3 && <fieldset><legend>{auth ? "Wer darf Ihr Gesuch sehen?" : "Ihr Kaufgesuch"}</legend>
         {auth && <>
         <label className="fd-check"><input type="radio" name="visibility" checked={values.visibility === "private"} onChange={() => {change("visibility","private");setConsent(false);}}/>Privat speichern</label>
-        <label className="fd-check"><input type="radio" name="visibility" checked={values.visibility === "public"} onChange={() => change("visibility","public")}/>Anonymisierte Suchkarte veröffentlichen</label></>}
+        <label className="fd-check"><input type="radio" name="visibility" checked={values.visibility === "public"} onChange={() => change("visibility","public")}/>Zur Veröffentlichung einreichen</label></>}
         <div className="fd-status">
           <strong>{roles[role]} · {values.sector}</strong>
           <p>{values.profession} · {values.region}{values.years ? ` · ${values.years} Jahre Erfahrung` : ""}</p>
           <p>{values.budget_min ? `Ab ${money(Number(values.budget_min),currency)}` : ""}{values.budget_max ? ` bis ${money(Number(values.budget_max),currency)}` : ""}{!values.budget_min && !values.budget_max ? "Budget noch offen" : ""}</p>
           <p>{values.months ? `Zeithorizont bis ${values.months} Monate` : "Zeithorizont noch offen"}</p>
         </div>
-        {auth && values.visibility === "public" && <label className="fd-check"><input type="checkbox" checked={consent} required onChange={(e) => setConsent(e.target.checked)}/>Ich möchte die Angaben der Vorschau veröffentlichen. Die Karte läuft nach 90 Tagen aus und kann jederzeit ausgeblendet werden.</label>}
+        {auth && values.visibility === "public" && <label className="fd-check"><input type="checkbox" checked={consent} required onChange={(e) => setConsent(e.target.checked)}/>Ich möchte diese Angaben nach Freigabe veröffentlichen. Änderungen werden erneut geprüft. Das Gesuch läuft 90 Tage nach Einreichung ab.</label>}
         {auth && <label>Private Notiz<textarea value={values.private_note} maxLength={2000} onChange={(e) => change("private_note",e.target.value)}/></label>}
         {!auth && <p>Nach der Anmeldung können Sie Ihr Gesuch privat speichern oder anonym veröffentlichen.</p>}
       </fieldset>}
       {error && <p role="alert" className="fd-error">{error}</p>}
       <div className="fd-actions">{current > 1 && <button className="fd-button fd-button-outline" type="button" onClick={() => setCurrent(current-1)}>Zurück</button>}
-        <button className="fd-button" disabled={pending || !loaded}>{pending ? "Wird gespeichert…" : current === 1 ? "Weiter zur Erfahrung" : current === 2 ? "Vorschau ansehen" : auth ? "Kaufgesuch speichern" : "Anmelden und fortsetzen"} <ArrowRight size={17}/></button></div>
+        <button className="fd-button" disabled={pending || !loaded}>{pending ? "Wird gespeichert…" : current === 1 ? "Weiter zur Erfahrung" : current === 2 ? "Vorschau ansehen" : auth ? (values.visibility === "public" ? "Kostenlos zur Prüfung senden" : "Kaufgesuch speichern") : "Anmelden und fortsetzen"} <ArrowRight size={17}/></button></div>
     </form>}
   </section>;
 }
