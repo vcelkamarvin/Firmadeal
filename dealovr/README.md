@@ -6,7 +6,7 @@ Sellers can start with an industry and annual owner earnings or enter their own 
 
 ## Public seller listings
 
-After Stripe confirms payment, review the details and photos, confirm permission and choose Publish listing. The dedicated listing address opens the business and the private conversation panel. Seller listings appear above clearly labeled samples on the home page and in marketplace search. Photos are converted to WebP. No sample photos are shared automatically. Higher tiers receive placement priority. This preview keeps search engine indexing disabled.
+After Stripe confirms payment, review the details and photos, confirm permission and choose Publish listing. The dedicated listing address opens the business and the private conversation panel. Seller listings appear above clearly labeled samples on the home page and in marketplace search. Photos are converted to WebP. No sample photos are shared automatically. Higher tiers receive placement priority. The dedicated production project allows selected public pages to be indexed. Sample and individual seller listings remain excluded. See the [US search strategy](SEO-STRATEGY.md).
 
 Manage the live listing from Dashboard → Listings. Pausing or marking it sold removes it from the public results, detail page and photo endpoint. Manage renewal separately under Plan. The Plan page also issues a one-time recovery code for restoring billing, seller messages and publication controls on another device. Drafts remain browser-local. The first release handles one listing per subscription. Save the code before losing access to this browser.
 
@@ -57,7 +57,7 @@ vercel project inspect --non-interactive
 vercel deploy --prod --scope talent24 --yes --non-interactive
 ```
 
-The stable Vercel alias is the production slot of the isolated demo project. Do not deploy from the repository root. No DNS records were changed. Dealover.com has an existing [registry record](https://rdap.verisign.com/com/v1/domain/dealover.com). Verify ownership and brand clearance before moving the canonical host. Keep preview robots directives and response headers in place. The sitemap is empty in demo mode.
+The stable Vercel alias is the production slot of the isolated demo project. Do not deploy from the repository root. No DNS records were changed. Dealover.com has an existing [registry record](https://rdap.verisign.com/com/v1/domain/dealover.com). Verify ownership and brand clearance before moving the canonical host. Only the dedicated production project serves a populated sitemap and indexable public pages. Other deployments retain noindex and an empty sitemap. Keep the public allowlist in core/seo.ts in sync with tests/seo.cjs.
 
 ## Customer journeys and limits
 
