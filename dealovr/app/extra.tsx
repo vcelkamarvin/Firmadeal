@@ -145,19 +145,19 @@ const info: Record<string, [string, string, string, string]> = {
   ],
   terms: [
     "Terms of use",
-    "Offers are indicative. Messages on sample listings stay on your device. Paid plans renew until canceled from the Plan page. Publish only listings you have permission to sell. Pausing an ad or marking it sold leaves renewal active until you cancel. Estimates are illustrative. Have qualified advisers review financial, legal and tax matters before a transaction.",
+    "Offers are indicative. Inquiries on sample listings go to the Dealovr team to help you find similar businesses. Paid plans renew until canceled from the Plan page. Publish only listings you have permission to sell. Pausing an ad or marking it sold leaves renewal active until you cancel. Estimates are illustrative. Have qualified advisers review financial, legal and tax matters before a transaction.",
     "/privacy",
     "Privacy",
   ],
   privacy: [
     "Your information",
-    "Drafts and messages on sample listings stay in your browser. Starting Stripe checkout saves the listing title, summary and price in private storage with your billing reference. Stripe processes payment details. Plan access uses a separate browser cookie that lasts up to a year. Creating a preview link stores the title, price, summary and conversations in private US storage. Anyone with the link sees the preview. Each buyer sees only their own thread with the owner. We count separate browsers per preview. Any email address and offer you add are shared with the owner. Access uses a 30-day browser cookie. Links expire after 7 days and stored data expires automatically. Owners can delete previews and messages sooner. Paid sellers choose when to publish. Published listing details and uploaded photos are public until hidden. Messages, offers and reply emails are visible to the seller and the individual buyer. We use Resend to send conversation alerts to the seller’s Stripe checkout email or optional preview address and to the buyer’s reply email. Message text and offer amounts stay in Dealovr. Listing conversations expire after 90 days of inactivity. Search filters appear in URLs. Hosting may log requests. Maps load from OpenStreetMap.",
+    "Drafts stay in your browser. We send inquiries about similar businesses, including your email and optional budget, to the Dealovr team through Resend. A copy stays on this device. Starting Stripe checkout saves the listing title, summary and price in private storage with your billing reference. Stripe processes payment details. Plan access uses a separate browser cookie that lasts up to a year. Creating a preview link stores the title, price, summary and conversations in private US storage. Anyone with the link sees the preview. Each buyer sees only their own thread with the owner. We count separate browsers per preview. Any email address and offer you add are shared with the owner. Access uses a 30-day browser cookie. Links expire after 7 days and stored data expires automatically. Owners can delete previews and messages sooner. Paid sellers choose when to publish. Published listing details and uploaded photos are public until hidden. Messages, offers and reply emails are visible to the seller and the individual buyer. We use Resend to send conversation alerts to the seller’s Stripe checkout email or optional preview address and to the buyer’s reply email. Emails include the listing name, a short message preview and any new offer amount. Listing conversations expire after 90 days of inactivity. Search filters appear in URLs. Hosting may log requests. Maps load from OpenStreetMap.",
     "/dashboard/settings",
     "Open settings",
   ],
   contact: [
     "Contact an owner",
-    "Message an owner from their published listing or private preview link. Messages on sample listings stay on your device. Return to Messages in the same browser to check for replies.",
+    "Message an owner from their published listing or private preview link. Inquiries on sample listings go to the Dealovr team to help you find similar businesses. Return to Messages in the same browser to check for replies.",
     "/businesses",
     "Choose a business",
   ],

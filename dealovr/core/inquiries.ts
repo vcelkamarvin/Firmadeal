@@ -230,6 +230,10 @@ export async function handleInquiries(
           notification = {
             kind: owner ? "reply" : offer ? "offer" : "message",
             to,
+            title: room.title,
+            text,
+            price: room.price,
+            ...(offer ? { offer } : {}),
             listing: isPublic ? id : undefined,
             conversation:
               !owner && isPublic

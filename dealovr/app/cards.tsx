@@ -126,10 +126,10 @@ export function Card({ b, recent = false }: { b: Biz; recent?: boolean }) {
           <a
             className="line link"
             href={detailUrl(b) + "?contact=1"}
-            aria-label={"Message seller about " + b.title}
+            aria-label={"Ask Dealovr about businesses like " + b.title}
           >
             <MessageCircle size={17} />
-            Message seller
+            Ask Dealovr
           </a>
           <Compare b={b} label />
         </div>

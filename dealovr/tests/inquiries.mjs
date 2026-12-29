@@ -181,7 +181,16 @@ test("Published listing resolves seller from billing, separates emails and rejec
   });
   const seller = await visit("a");
   assert.deepEqual(notifications, [
-    { kind: "offer", to: "seller@example.com", listing: id, conversation: 1 },
+    {
+      kind: "offer",
+      to: "seller@example.com",
+      listing: id,
+      conversation: 1,
+      title: "Test listing",
+      price: 100000,
+      text: "Offer",
+      offer: 90000,
+    },
   ]);
   assert.equal(conflicts, 0);
   assert.equal(Object.values(seller.threads)[0].length, 1);

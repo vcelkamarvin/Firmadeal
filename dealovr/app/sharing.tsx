@@ -10,6 +10,7 @@ import {
 } from "lucide-react";
 import { usd } from "../core/data";
 import { type Form } from "./state";
+import { questions } from "./questions";
 import { track } from "./analytics";
 
 type Room = {
@@ -258,7 +259,9 @@ export function SharedPreview({ listingId }: { listingId?: string } = {}) {
     [drafts, write] = useState<Form>({}),
     [closed, close] = useState(false);
   const [email, setEmail] = useState(""),
-    [offer, setOffer] = useState("");
+    [offer, setOffer] = useState(""),
+    [terms, setTerms] = useState(""),
+    [sent, markSent] = useState("");
   const [refreshed, stamp] = useState("");
   const [retry, retryLoad] = useState(0);
   useEffect(() => {
@@ -347,6 +350,13 @@ export function SharedPreview({ listingId }: { listingId?: string } = {}) {
   const threads = Object.keys(room?.threads || {});
   const thread = active || threads[0],
     text = drafts[thread] || "";
+  const hasOffer = !!offer && !room?.owner;
+  const message = [
+    text.trim() || (hasOffer ? "I’d like to make a non-binding offer." : ""),
+    hasOffer && terms.trim() ? "Terms · " + terms.trim() : "",
+  ]
+    .filter(Boolean)
+    .join("\n");
   const transcript = useRef<HTMLDivElement>(null);
   const messageCount = room?.threads[thread]?.length;
   useEffect(() => {
@@ -368,7 +378,7 @@ export function SharedPreview({ listingId }: { listingId?: string } = {}) {
         market: !!listingId,
         ...(action === "send"
           ? {
-              text,
+              text: message,
               thread,
               ...(!room.owner
                 ? {
@@ -390,7 +400,15 @@ export function SharedPreview({ listingId }: { listingId?: string } = {}) {
         remember({ ...r, market: !!listingId });
         if (action === "send") {
           write((prev) => ({ ...prev, [thread]: "" }));
+          markSent(
+            room.owner
+              ? "Reply sent"
+              : hasOffer
+                ? "Offer sent"
+                : "Message sent",
+          );
           setOffer("");
+          setTerms("");
           track("shared_message_sent");
         } else stamp(new Date().toLocaleTimeString("en-US"));
       }
@@ -469,6 +487,11 @@ export function SharedPreview({ listingId }: { listingId?: string } = {}) {
               <RefreshCw size={15} /> Refresh
             </button>
           </div>
+          {listingId && !room.owner && (
+            <p className="listingContext">
+              {room.title} · {usd(room.price)}
+            </p>
+          )}
           {refreshed && <small role="status">Last checked {refreshed}</small>}
           {room.owner && !threads.length ? (
             <p>No questions yet. Share this page with a buyer.</p>
@@ -481,7 +504,10 @@ export function SharedPreview({ listingId }: { listingId?: string } = {}) {
                       key={t}
                       className={thread === t ? "primary" : "secondary"}
                       disabled={busy}
-                      onClick={() => pick(t)}
+                      onClick={() => {
+                        pick(t);
+                        markSent("");
+                      }}
                     >
                       Buyer {i + 1} ({room.threads[t].length})
                       {thread !== t &&
@@ -512,6 +538,8 @@ export function SharedPreview({ listingId }: { listingId?: string } = {}) {
                 ))}
               </div>
               <form
+                className="inquiryComposer"
+                onChange={() => markSent("")}
                 onSubmit={(e) => {
                   e.preventDefault();
                   change("send");
@@ -532,19 +560,6 @@ export function SharedPreview({ listingId }: { listingId?: string } = {}) {
                         onChange={(e) => setEmail(e.target.value)}
                       />
                     </label>
-                    <label>
-                      Offer in USD (optional)
-                      <input
-                        disabled={busy}
-                        type="number"
-                        min={1}
-                        max={99999999999}
-                        inputMode="numeric"
-                        placeholder="Non-binding"
-                        value={offer}
-                        onChange={(e) => setOffer(e.target.value)}
-                      />
-                    </label>
                   </div>
                 )}
                 <label>
@@ -552,14 +567,99 @@ export function SharedPreview({ listingId }: { listingId?: string } = {}) {
                   <textarea
                     disabled={busy}
                     maxLength={1200}
-                    required
-                    placeholder="Write a message…"
+                    required={!hasOffer}
+                    placeholder={
+                      hasOffer
+                        ? "Add a note to your offer (optional)"
+                        : "Write a message…"
+                    }
                     value={text}
                     onChange={(e) =>
                       write({ ...drafts, [thread]: e.target.value })
                     }
                   />
                 </label>
+                {!room.owner && (
+                  <>
+                    <div
+                      className="askQuick"
+                      role="group"
+                      aria-label="Add a question"
+                    >
+                      {[
+                        "Financials",
+                        "Financing",
+                        "Owner’s role",
+                        "Handover",
+                        "What’s included?",
+                      ].map((item, i) => {
+                        const q = questions[i],
+                          selected = text.includes(q);
+                        const next = selected
+                          ? text.replace(q, "").trim()
+                          : [text.trim(), q].filter(Boolean).join("\n");
+                        return (
+                          <button
+                            type="button"
+                            disabled={busy || next.length > 1200}
+                            key={item}
+                            aria-pressed={selected}
+                            onClick={() => {
+                              markSent("");
+                              write({ ...drafts, [thread]: next });
+                            }}
+                          >
+                            {item}
+                          </button>
+                        );
+                      })}
+                    </div>
+                    <label>
+                      Offer in USD <span className="optional">(optional)</span>
+                      <input
+                        disabled={busy}
+                        type="number"
+                        min={1}
+                        max={99999999999}
+                        inputMode="numeric"
+                        placeholder={"Asking " + usd(room.price)}
+                        value={offer}
+                        onPaste={(e) => {
+                          const amount = e.clipboardData
+                            .getData("text")
+                            .trim()
+                            .replace(/^\$/, "")
+                            .replace(/,/g, "");
+                          if (/^\d{1,11}$/.test(amount)) {
+                            e.preventDefault();
+                            setOffer(amount);
+                            markSent("");
+                          }
+                        }}
+                        onChange={(e) => setOffer(e.target.value)}
+                      />
+                    </label>
+                    {hasOffer && (
+                      <label>
+                        Offer details{" "}
+                        <span className="optional">(optional)</span>
+                        <textarea
+                          disabled={busy}
+                          maxLength={500}
+                          placeholder="Financing, timing or conditions"
+                          value={terms}
+                          onChange={(e) => setTerms(e.target.value)}
+                        />
+                      </label>
+                    )}
+                  </>
+                )}
+                {message.length > 1200 && (
+                  <p role="alert">
+                    Shorten the message and terms by {message.length - 1200}{" "}
+                    characters.
+                  </p>
+                )}
                 <small>
                   {room.owner
                     ? room.emailEnabled
@@ -569,9 +669,18 @@ export function SharedPreview({ listingId }: { listingId?: string } = {}) {
                       ? "The seller sees your email and any non-binding offer. We’ll use your email for reply alerts."
                       : "The seller sees any email and offer you include. Offers are non-binding."}
                 </small>
-                <button className="primary" disabled={busy || !text.trim()}>
-                  Send message <Send size={16} />
+                <button
+                  className="primary"
+                  disabled={busy || !message || message.length > 1200}
+                >
+                  <Send size={16} />{" "}
+                  {busy ? "Sending…" : hasOffer ? "Send offer" : "Send message"}
                 </button>
+                {sent && (
+                  <strong className="sentConfirmation" role="status">
+                    {sent}
+                  </strong>
+                )}
               </form>
             </>
           )}

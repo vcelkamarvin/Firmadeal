@@ -34,6 +34,9 @@ const base = process.env.BASE || "http://localhost:3187";
     };
     for (const width of [1440, 390]) {
       const p = await page(width);
+      await p.route("**/api/interest", (route) =>
+        route.fulfill({ json: { sent: true } }),
+      );
       await go(p, "/login");
       await snap(p, "start" + width);
       await p.getByRole("button", { name: /Buy a business/ }).click();
@@ -70,11 +73,10 @@ const base = process.env.BASE || "http://localhost:3187";
         await p.getByLabel("Email", { exact: true }).inputValue(),
         "sample@example.com",
       );
-      await click(p, "Save message");
+      await click(p, "Send to Dealovr");
       await p.locator(".threadLink").click();
-      await p.getByLabel("Reply as buyer").fill("Thanks in advance.");
-      await click(p, "Save reply");
-      await p.getByText("Thanks in advance.").waitFor();
+      await p.getByText("Sent to Dealovr", { exact: true }).waitFor();
+      await p.getByRole("link", { name: /Send another inquiry/ }).waitFor();
       await snap(p, "inbox" + width);
       console.log(
         width,

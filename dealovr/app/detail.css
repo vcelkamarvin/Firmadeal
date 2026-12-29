@@ -269,3 +269,32 @@
     min-height: 34px;
   }
 }
+.contactPanel input[hidden] {
+  display: none;
+}
+.contactPanel fieldset {
+  padding: 0;
+  margin: 0;
+  border: 0;
+  min-width: 0;
+}
+.contactPanel .teamKicker {
+  display: block;
+  color: #0a6148;
+  font-weight: 700;
+  margin-bottom: 5px;
+  font-size: 13px;
+}
+.contactPanel .sampleInfo {
+  padding: 11px 13px;
+  background: #edf6f0;
+  color: #255045;
+  border-radius: 10px;
+  font-size: 14px;
+  line-height: 1.45;
+  margin: 12px 0 16px;
+}
+.contactPanel [role="alert"] {
+  color: #972d21;
+  font-size: 14px;
+}

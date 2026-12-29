@@ -973,3 +973,45 @@ body:has(.finished) footer {
     gap: 7px;
   }
 }
+.sharedRoom .listingContext {
+  font-size: 14px;
+  color: var(--dim);
+  margin: 2px 0 14px;
+  overflow-wrap: anywhere;
+}
+.sharedRoom .inquiryComposer {
+  display: grid;
+  gap: 12px;
+  min-width: 0;
+}
+.sharedRoom .inquiryComposer label,
+.sharedRoom .inquiryComposer .askQuick,
+.sharedRoom .inquiryComposer .primary {
+  margin: 0;
+}
+.sharedRoom .inquiryComposer .fields {
+  display: block;
+  margin: 0;
+}
+.inquiryComposer .optional {
+  font-weight: 400;
+  color: var(--dim);
+  font-size: 13px;
+}
+.sharedRoom .inquiryComposer textarea {
+  min-height: 84px;
+  resize: vertical;
+}
+.sharedRoom .inquiryComposer .askQuick {
+  gap: 5px;
+}
+.sharedRoom .inquiryComposer .askQuick button {
+  font-size: 12px;
+  min-height: 32px;
+  padding: 5px 10px;
+}
+.sharedRoom .inquiryComposer .sentConfirmation {
+  font-size: 14px;
+  color: var(--green);
+  text-align: center;
+}

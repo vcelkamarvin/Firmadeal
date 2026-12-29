@@ -269,7 +269,7 @@ export function Calc({
           </details>
           {onAsk ? (
             <button className="primary" onClick={() => onAsk(questions[1])}>
-              Ask the seller about financing
+              Ask Dealovr about financing
             </button>
           ) : (
             <a
@@ -398,11 +398,11 @@ export function History({ b }: { b: Biz }) {
   );
 }
 const questions = [
-  "Can you share the last three years of financial statements?",
-  "Is seller financing available? What down payment, interest rate and repayment term would you expect?",
-  "Which parts of the business do you run personally?",
-  "Would you be available for a transition period?",
-  "What’s included in the asking price?",
+  "I’m interested in similar businesses with three years of financial records.",
+  "Are similar businesses available with seller financing?",
+  "I’m looking for a business with a manager in place. Are there similar listings?",
+  "Would you help me find a similar business with transition support?",
+  "What equipment and assets typically come with similar businesses?",
 ];
 function CityMap({ city }: { city: string }) {
   const [active, enable] = useState(false);
@@ -533,12 +533,15 @@ export function Detail({ b }: { b: Biz }) {
     [gallery, open] = useState(false),
     [inquiry, setInquiry] = useState<Inquiry>(blankInquiry),
     [sent, markSent] = useState(false),
+    [sending, setSending] = useState(false),
+    [sendError, failSend] = useState(""),
     [formVisible, setFormVisible] = useState(false),
     { data, set, update, ready, notify, saveBeforeNavigation } = useUser();
   const modal = useRef<HTMLDialogElement>(null);
   const contact = useRef<HTMLElement>(null);
   const composer = useRef<HTMLTextAreaElement>(null);
   const started = useRef(false);
+  const requestId = useRef("");
   const draftKey = "dealovr-question-" + b.id;
   const stage = data.stages[b.id];
   const request = inquiry.docs && !data.docs[b.id];
@@ -551,10 +554,8 @@ export function Detail({ b }: { b: Biz }) {
   }, []);
   const showForm = useCallback(() => {
     beginContact();
-    requestAnimationFrame(() => {
-      contact.current?.scrollIntoView({ block: "start" });
-      composer.current?.focus({ preventScroll: true });
-    });
+    contact.current?.scrollIntoView({ block: "start" });
+    composer.current?.focus({ preventScroll: true });
   }, [beginContact]);
   useEffect(() => {
     try {
@@ -576,6 +577,8 @@ export function Detail({ b }: { b: Biz }) {
   function edit(changes: Partial<Inquiry>) {
     beginContact();
     markSent(false);
+    failSend("");
+    requestId.current = "";
     const next = { ...inquiry, ...changes };
     setInquiry(next);
     try {
@@ -593,11 +596,46 @@ export function Detail({ b }: { b: Biz }) {
     }
     showForm();
   }
-  function submitInquiry(event: React.FormEvent<HTMLFormElement>) {
+  async function submitInquiry(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    if (!ready || !inquiry.message.trim()) return;
+    if (!ready || sending || !inquiry.message.trim()) return;
+    const site = new FormData(event.currentTarget).get("website");
+    setSending(true);
+    failSend("");
+    try {
+      requestId.current ||= crypto.randomUUID();
+      const response = await fetch("/api/interest", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          id: b.id,
+          email: inquiry.email.trim(),
+          message: inquiry.message.trim(),
+          amount: inquiry.amount ? Number(inquiry.amount) : undefined,
+          terms: inquiry.amount ? inquiry.terms : "",
+          docs: !!request,
+          consent: true,
+          website: site,
+          requestId: requestId.current,
+        }),
+      });
+      const result = await response.json();
+      if (!response.ok || !result.sent) {
+        failSend(
+          result.error || "Couldn’t send your inquiry. Please try again.",
+        );
+        return;
+      }
+    } catch {
+      failSend("Couldn’t confirm delivery. Try again with the same message.");
+      return;
+    } finally {
+      setSending(false);
+    }
+    requestId.current = "";
+
     const offer = inquiry.amount
-      ? ["Non-binding offer · " + usd(+inquiry.amount), inquiry.terms.trim()]
+      ? ["Indicative budget · " + usd(+inquiry.amount), inquiry.terms.trim()]
       : [];
     const text = [
       inquiry.message.trim(),
@@ -606,26 +644,20 @@ export function Detail({ b }: { b: Biz }) {
     ]
       .filter(Boolean)
       .join("\n");
-    if (
-      !saveBeforeNavigation({
-        messages: [
-          ...data.messages,
-          {
-            id: b.id,
-            text:
-              (request ? "Request financial information" : "Buyer") +
-              " · " +
-              text,
-          },
-        ],
-        stages: {
-          ...data.stages,
-          [b.id]: !stage || stage === "Interested" ? "Contacted" : stage,
+    saveBeforeNavigation({
+      messages: [
+        ...data.messages,
+        {
+          id: b.id,
+          text: "Sent to Dealovr" + " · " + text,
         },
-        docs: request ? { ...data.docs, [b.id]: "Requested" } : data.docs,
-      })
-    )
-      return;
+      ],
+      stages: {
+        ...data.stages,
+        [b.id]: !stage || stage === "Interested" ? "Contacted" : stage,
+      },
+      docs: request ? { ...data.docs, [b.id]: "Requested" } : data.docs,
+    });
     try {
       sessionStorage.removeItem(draftKey);
       sessionStorage.removeItem(draftKey + "-v2");
@@ -867,10 +899,15 @@ export function Detail({ b }: { b: Biz }) {
           aria-labelledby="message-title"
         >
           <div className="sellerContactTitle">
-            <h2 id="message-title">Message the seller</h2>
+            <small className="teamKicker">Dealovr team</small>
+            <h2 id="message-title">Find a similar business</h2>
             <div>
               {b.title} · {usd(b.price)}
             </div>
+            <p className="sampleInfo">
+              This is a sample listing. Send us your criteria and budget for a
+              similar business.
+            </p>
           </div>
           {(sent || data.messages.some((m) => m.id === b.id)) && (
             <a
@@ -878,123 +915,135 @@ export function Detail({ b }: { b: Biz }) {
               href={"/dashboard/messages#demo-" + b.id}
               role="status"
             >
-              <CircleCheck size={16} /> {sent ? "Saved locally · " : ""}Open
-              conversation <ArrowUpRight size={16} />
+              <CircleCheck size={16} /> {sent ? "Sent to Dealovr · " : ""}View
+              inquiry <ArrowUpRight size={16} />
             </a>
           )}
           <form onSubmit={submitInquiry}>
-            <label>
-              Email
-              <input
-                name="email"
-                autoComplete="off"
-                type="email"
-                required
-                maxLength={254}
-                value={inquiry.email}
-                onChange={(e) => edit({ email: e.target.value })}
-                placeholder="buyer@example.com"
-              />
-            </label>
-            <label>
-              Message
-              <textarea
-                name="message"
-                ref={composer}
-                required
-                maxLength={1500}
-                value={inquiry.message}
-                onChange={(e) => edit({ message: e.target.value })}
-                placeholder="What would you like to know?"
-              />
-            </label>
-            <div className="askQuick" role="group" aria-label="Add a question">
-              {[
-                "Financials",
-                "Financing",
-                "Owner’s role",
-                "Handover",
-                "What’s included?",
-              ].map((label, i) => (
-                <button
-                  type="button"
-                  key={label}
-                  aria-pressed={inquiry.message.includes(questions[i])}
-                  onClick={() => {
-                    const q = questions[i];
-                    if (inquiry.message.includes(q))
-                      edit({ message: inquiry.message.replace(q, "").trim() });
-                    else {
-                      const message = [inquiry.message, q]
-                        .filter(Boolean)
-                        .join("\n");
-                      if (message.length <= 1500) edit({ message });
-                      else notify("Shorten your message to add a question.");
-                    }
-                  }}
-                >
-                  {label}
-                </button>
-              ))}
-            </div>
-            <label>
-              Offer amount ($) <span className="optional">Optional</span>
-              <input
-                name="offer"
-                type="number"
-                min={1}
-                max={99999999999}
-                inputMode="numeric"
-                placeholder={"Asking " + usd(b.price)}
-                value={inquiry.amount}
-                onChange={(e) => edit({ amount: e.target.value })}
-              />
-            </label>
-            {inquiry.amount && (
+            <fieldset disabled={sending}>
+              <input hidden name="website" tabIndex={-1} autoComplete="off" />
               <label>
-                Offer details <span className="optional">Optional</span>
-                <textarea
-                  name="terms"
-                  maxLength={500}
-                  placeholder="Financing, timing or conditions"
-                  value={inquiry.terms}
-                  onChange={(e) => edit({ terms: e.target.value })}
-                />
-              </label>
-            )}
-            {!data.docs[b.id] ? (
-              <label className="check">
+                Email
                 <input
-                  type="checkbox"
-                  checked={!!request}
-                  onChange={(e) =>
-                    edit({
-                      docs: e.target.checked,
-                      ...(e.target.checked && !inquiry.message
-                        ? { message: questions[0] }
-                        : {}),
-                    })
-                  }
+                  name="email"
+                  autoComplete="off"
+                  type="email"
+                  required
+                  maxLength={254}
+                  value={inquiry.email}
+                  onChange={(e) => edit({ email: e.target.value })}
+                  placeholder="buyer@example.com"
                 />
-                Request financial records
               </label>
-            ) : (
-              <a className="line link recordsLink" href="/dashboard/documents">
-                <Lock size={14} />
-                Open document request →
-              </a>
-            )}
-            <button
-              type="submit"
-              className="primary"
-              disabled={!ready || !inquiry.message.trim()}
-            >
-              <Send size={17} />{" "}
-              {inquiry.amount ? "Save offer" : "Save message"}
-            </button>
+              <label>
+                Message
+                <textarea
+                  name="message"
+                  ref={composer}
+                  required
+                  maxLength={1500}
+                  value={inquiry.message}
+                  onChange={(e) => edit({ message: e.target.value })}
+                  placeholder="What kind of business are you looking for?"
+                />
+              </label>
+              <div
+                className="askQuick"
+                role="group"
+                aria-label="Add a question"
+              >
+                {[
+                  "Financials",
+                  "Financing",
+                  "Owner’s role",
+                  "Handover",
+                  "What’s included?",
+                ].map((label, i) => (
+                  <button
+                    type="button"
+                    key={label}
+                    aria-pressed={inquiry.message.includes(questions[i])}
+                    onClick={() => {
+                      const q = questions[i];
+                      if (inquiry.message.includes(q))
+                        edit({
+                          message: inquiry.message.replace(q, "").trim(),
+                        });
+                      else {
+                        const message = [inquiry.message, q]
+                          .filter(Boolean)
+                          .join("\n");
+                        if (message.length <= 1500) edit({ message });
+                        else notify("Shorten your message to add a question.");
+                      }
+                    }}
+                  >
+                    {label}
+                  </button>
+                ))}
+              </div>
+              <label>
+                Your budget ($) <span className="optional">Optional</span>
+                <input
+                  name="offer"
+                  type="number"
+                  min={1}
+                  max={99999999999}
+                  inputMode="numeric"
+                  placeholder={"For example, " + usd(b.price)}
+                  value={inquiry.amount}
+                  onChange={(e) => edit({ amount: e.target.value })}
+                />
+              </label>
+              {inquiry.amount && (
+                <label>
+                  Budget details <span className="optional">Optional</span>
+                  <textarea
+                    name="terms"
+                    maxLength={500}
+                    placeholder="Financing, timing or conditions"
+                    value={inquiry.terms}
+                    onChange={(e) => edit({ terms: e.target.value })}
+                  />
+                </label>
+              )}
+              {!data.docs[b.id] ? (
+                <label className="check">
+                  <input
+                    type="checkbox"
+                    checked={!!request}
+                    onChange={(e) =>
+                      edit({
+                        docs: e.target.checked,
+                        ...(e.target.checked && !inquiry.message
+                          ? { message: questions[0] }
+                          : {}),
+                      })
+                    }
+                  />
+                  I’d like to see financial records
+                </label>
+              ) : (
+                <a
+                  className="line link recordsLink"
+                  href="/dashboard/documents"
+                >
+                  <Lock size={14} />
+                  Open document request →
+                </a>
+              )}
+              <button
+                type="submit"
+                className="primary"
+                disabled={sending || !ready || !inquiry.message.trim()}
+              >
+                <Send size={17} /> {sending ? "Sending…" : "Send to Dealovr"}
+              </button>
+            </fieldset>
+            {sendError && <p role="alert">{sendError}</p>}
             <small>
-              Sample listing. Messages stay on this device and don’t reach a
-              seller.
+              We’ll share your inquiry and email with the Dealovr team so they
+              can reply by email.
             </small>
           </form>
         </aside>
@@ -1003,7 +1052,7 @@ export function Detail({ b }: { b: Biz }) {
         <div className="stickyContact">
           <strong>{usd(b.price)}</strong>
           <button className="primary" onClick={showForm}>
-            <MessageCircle size={18} /> Message seller
+            <MessageCircle size={18} /> Ask Dealovr
           </button>
         </div>
       )}

@@ -72,7 +72,7 @@ const base = process.env.BASE || "http://localhost:3191";
     await buyer
       .locator("main textarea")
       .fill("What training would be included?");
-    await click(buyer, "Send message");
+    await click(buyer, "Send offer");
     await wait(buyer, buyer.locator(".transcript .mine").last());
     await buyer
       .locator(".transcript")

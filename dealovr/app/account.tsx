@@ -134,7 +134,7 @@ export function ComparePage() {
                     </a>
                     <Add id={b.id} />
                     <a className="link" href={detailUrl(b) + "?contact=1"}>
-                      Contact seller →
+                      Ask Dealovr →
                     </a>
                   </th>
                 ))}
@@ -617,7 +617,7 @@ export function Account({
           <PublicationControls inbox />
           <SharedLinks />
           <div className="between">
-            <h2>Local messages</h2>
+            <h2>Your inquiries</h2>
             <a
               className="link"
               href={isSeller ? "/dashboard/messages" : "/dashboard/inquiries"}
@@ -627,10 +627,15 @@ export function Account({
           </div>
           {d.messages.length ? (
             <>
-              <small>These messages stay in this browser.</small>
+              <small>
+                Copies stay on this device. The Dealovr team replies by email.
+              </small>
               {[...new Set(d.messages.map((m) => m.id))].reverse().map((id) => {
                 const b = byId(id),
                   reply = replies[id] || "";
+                const sentToTeam = d.messages.some(
+                  (m) => m.id === id && m.text.startsWith("Sent to Dealovr · "),
+                );
                 return (
                   <section className="demoThread" id={"demo-" + id} key={id}>
                     <a className="messageListing" href={detailUrl(b)}>
@@ -652,47 +657,59 @@ export function Account({
                               key={i}
                               className={seller === isSeller ? "mine" : ""}
                             >
-                              <small>{seller ? "Seller" : "Buyer"}</small>
+                              <small>
+                                {m.text.startsWith("Sent to Dealovr · ")
+                                  ? "Sent to Dealovr"
+                                  : seller
+                                    ? "Seller"
+                                    : "Buyer"}
+                              </small>
                               {m.text.replace(/^[^·]+ · /, "")}
                             </div>
                           );
                         })}
                     </div>
-                    <form
-                      onSubmit={(e) => {
-                        e.preventDefault();
-                        if (!reply.trim()) return;
-                        update({
-                          messages: [
-                            ...d.messages,
-                            {
-                              id,
-                              text:
-                                (isSeller ? "Seller" : "Buyer") +
-                                " · " +
-                                reply.trim(),
-                            },
-                          ],
-                        });
-                        set({ ...replies, [id]: "" });
-                      }}
-                    >
-                      <label>
-                        Reply as {isSeller ? "seller" : "buyer"}
-                        <textarea
-                          required
-                          maxLength={1500}
-                          value={reply}
-                          onChange={(e) =>
-                            set({ ...replies, [id]: e.target.value })
-                          }
-                        />
-                      </label>
-                      <button className="primary" disabled={!reply.trim()}>
-                        <Send size={15} />
-                        Save reply
-                      </button>
-                    </form>
+                    {sentToTeam ? (
+                      <a className="link" href={detailUrl(b) + "?contact=1"}>
+                        Send another inquiry →
+                      </a>
+                    ) : (
+                      <form
+                        onSubmit={(e) => {
+                          e.preventDefault();
+                          if (!reply.trim()) return;
+                          update({
+                            messages: [
+                              ...d.messages,
+                              {
+                                id,
+                                text:
+                                  (isSeller ? "Seller" : "Buyer") +
+                                  " · " +
+                                  reply.trim(),
+                              },
+                            ],
+                          });
+                          set({ ...replies, [id]: "" });
+                        }}
+                      >
+                        <label>
+                          Reply as {isSeller ? "seller" : "buyer"}
+                          <textarea
+                            required
+                            maxLength={1500}
+                            value={reply}
+                            onChange={(e) =>
+                              set({ ...replies, [id]: e.target.value })
+                            }
+                          />
+                        </label>
+                        <button className="primary" disabled={!reply.trim()}>
+                          <Send size={15} />
+                          Save reply
+                        </button>
+                      </form>
+                    )}
                   </section>
                 );
               })}

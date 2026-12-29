@@ -4,6 +4,11 @@ const assert = require("node:assert");
   const browser = await chromium.launch();
   for (let width of [375, 1280, 768, 390]) {
     const p = await browser.newPage({ viewport: { width, height: 930 } });
+    const requests = [];
+    await p.route("**/api/interest", (route) => {
+      requests.push(route.request().postDataJSON());
+      return route.fulfill({ json: { sent: true } });
+    });
     p.on("pageerror", (e) => console.log(e.message.slice(0, 200)));
     p.setDefaultTimeout(15000);
     await p.goto(
@@ -43,30 +48,36 @@ const assert = require("node:assert");
       "scenario",
       await p.locator("#calculator strong").textContent(),
     );
-    await p.getByText("Ask the seller about financing").click();
+    await p.getByText("Ask Dealovr about financing").click();
     assert.equal(await p.locator("dialog").count(), 0);
     const email = p.getByLabel("Email", { exact: true });
     await email.fill("buyer@example.com");
+    assert.equal(await email.inputValue(), "buyer@example.com");
+    assert.equal(await p.locator('input[name="website"]').isVisible(), false);
     assert.match(
       await p.locator("#contact-seller textarea").first().inputValue(),
       /seller financing/,
     );
-    await p.getByLabel("Offer amount").fill("225000");
-    await p.getByLabel("Offer details").fill("Subject to financing");
+    await p.getByLabel("Your budget").fill("225000");
+    await p.getByLabel("Budget details").fill("Subject to financing");
 
     await snap("message");
-    await p.getByText("Save offer").click();
+    await p.getByText("Send to Dealovr").click();
     await p.locator(".threadLink").waitFor();
-    assert.equal(await p.getByLabel("Offer amount").inputValue(), "");
+    assert.equal(await p.getByLabel("Your budget").inputValue(), "");
     await p
       .locator("section")
       .getByText("Request financial information")
       .click();
-    await p.getByText("Save message").click();
+    await p.getByText("Send to Dealovr").click();
     await p.getByText("View document request").waitFor();
     const state = await p.evaluate(() =>
       JSON.parse(localStorage.getItem("dealovr-us-v1")),
     );
+    assert.equal(requests.length, 2);
+    assert.equal(requests[0].amount, 225000);
+    assert.equal(requests[0].terms, "Subject to financing");
+    assert.equal(requests[1].amount, undefined);
     assert.equal(state.docs[10479], "Requested");
     assert.equal(state.messages.length, 2);
     assert.match(state.messages[0].text, /225,000/);
