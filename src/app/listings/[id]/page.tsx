@@ -199,7 +199,7 @@ export default async function Page({params,searchParams}: {
             {item.operating_summary && <div className="fd-listing-context-card"><h3>So arbeitet der Betrieb laut Anbieter</h3>
               <p className="fd-listing-original">{item.operating_summary}</p></div>}
             {model.length>0 && <div className="fd-listing-context-card">
-              <h3>KI-gestützte Einordnung zum früheren Inserat</h3>
+              <h3>Einnahmequellen und Betrieb</h3>
               {model.map(line=><p key={line}>{line}</p>)}
             </div>}
             <ListingSectorContext category={item.category} summary={ownerAnalysis?.summary} checks={ownerAnalysis?.transferPoints}/>
@@ -220,7 +220,7 @@ export default async function Page({params,searchParams}: {
             </li>)}</ol>
           </section>}
           {analysis?.kind==="reviewed"&&<details className="fd-listing-disclosure fd-listing-analysis">
-            <summary>KI-gestützte Einordnung und Quellen</summary>
+            <summary>Grundlagen und Quellen</summary>
             <p>Stand {new Intl.DateTimeFormat("de-DE",{dateStyle:"medium",timeZone:"UTC"}).format(new Date(analysis.asOf))}. Angaben des Anbieters stehen in der Originalbeschreibung.</p>
             {analysis.warnings.map(warning=><p key={warning}>{warning}</p>)}
             {!!analysis.sources.length&&<ul>{analysis.sources.map(source=><li key={source.url}>{source.url.startsWith("/")?

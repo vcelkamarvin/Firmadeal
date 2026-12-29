@@ -211,13 +211,13 @@ function Wizard({signedIn,paidEdit=false,buyers,exampleTitle,review}: {
           <label className="fd-check"><input type="checkbox" checked={data.price_confidential} onChange={event => updateData({price_confidential:event.target.checked})}/>Preis nur auf Anfrage</label></>}
           {data.asking_price && !data.price_confidential && <label>Kaufpreis erläutern (optional)
             <textarea rows={3} maxLength={600} value={data.asking_price_note} onChange={event=>updateData({asking_price_note:event.target.value})}
-              placeholder="Zum Beispiel: Maschinen und Warenbestand sind enthalten."/>
+              placeholder="Welche Ausstattung ist im Preis enthalten?"/>
           </label>}
           <details className="fd-seller-prompts"><summary>{paidEdit ? "Geschäftsmodell" : "Umsatz, Team und Geschäftsmodell"} (optional)</summary>
           {!paidEdit && <div className="fd-field-row"><Range label={`Jahresumsatz (${currency}), optional`} value={data.revenue_range} options={revenue} change={value => updateData({revenue_range:value})}/>
             <Range label="Teamgröße, optional" value={data.employees_range} options={employees} change={value => updateData({employees_range:value})}/></div>}
             <label>Wie verdient Ihr Betrieb Geld?<textarea rows={4} maxLength={1000} value={data.operating_summary} onChange={event=>updateData({operating_summary:event.target.value})}
-              placeholder="Zum Beispiel: Wartungsverträge mit Stammkunden und einzelne Reparaturaufträge."/></label>
+              placeholder="Welche Leistungen und Verträge bringen regelmäßig Umsatz?"/></label>
           </details>
           <details className="fd-seller-private"><summary>Kontaktdaten hinterlegen (optional)</summary><div className="fd-form">
             <p className="fd-seller-subtle">Nur Sie und Firmadeal sehen diese Kontaktdaten.</p>

@@ -156,7 +156,7 @@
   margin-top: clamp(28px,4vw,45px);
 }
 .fd-home-seller-cta > p { margin-block: 11px 17px; max-width: 55ch; }
-.fd-seller-home .fd-home-reach { margin-top: 20px; }
+.fd-home-seller-package > .fd-expectations { grid-column:1 / -1; background:#edf5f0; border:1px solid #dce8df; }
 .fd-home-reading-card { display: grid; align-content: start; gap: 9px; }
 .fd-home-reading-card > span { font-size: 13px; font-weight: 650; color: var(--fd-muted); }
 .fd-home-reading-card p { margin: 0; font-size: 14px; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }

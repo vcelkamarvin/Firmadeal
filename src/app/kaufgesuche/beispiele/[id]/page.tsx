@@ -1,17 +1,20 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { notFound } from "next/navigation";
+import { localSellerReview } from "@/lib/firmadeal-local-review";
+import { notFound,redirect } from "next/navigation";
 import { ExampleProposal } from "@/components/firmadeal/ExampleProposal";
 import { buyerExamples } from "@/data/firmadeal/buyer-examples";
 import { budget, roles, successorBudgetLabel } from "@/lib/firmadeal-catalog";
 
-export const metadata: Metadata = {title:"Beispielprofil ansehen",robots:{index:false,follow:true}};
+export const metadata: Metadata = {title:"Kaufgesuche",robots:{index:false,follow:true}};
 
 export function generateStaticParams() {
+  if (!localSellerReview()) return [];
   return buyerExamples.map(item=>({ id:item.id }));
 }
 
 export default async function Page({params}: {params: Promise<{id:string}>}) {
+  if (!localSellerReview()) redirect("/kaufgesuche");
   const {id} = await params;
   const item = buyerExamples.find(example=>example.id===id);
   if (!item) notFound();

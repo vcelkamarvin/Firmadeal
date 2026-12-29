@@ -10,7 +10,7 @@ const fields = [
   {name:"price",label:"Kaufpreis (€)",step:"1",max:1_000_000_000,min:0},
   {name:"expenses",label:"Nebenkosten & Investitionen (€)",step:"1",max:1_000_000_000,min:0},
   {name:"equity",label:"Eigenkapital (€)",step:"1",max:1_000_000_000,min:0},
-  {name:"rate",label:"Beispielzins (% p. a.)",step:".1",max:100,min:0},
+  {name:"rate",label:"Zinssatz (% p. a.)",step:".1",max:100,min:0},
   {name:"term",label:"Laufzeit (Jahre)",step:"1",max:40,min:1},
 ] as const;
 type Field = typeof fields[number]["name"];
@@ -42,7 +42,7 @@ export default function AcquisitionCalculator({initialPrice}: {initialPrice?:num
       <Link href="/berater#finanzierungsbedarf" className="fd-text-link">Ausführliche Finanzierung berechnen <ArrowRight size={15}/></Link>
     </div>
     <div className="fd-acquisition-output">
-      <p className="fd-acquisition-label">{edited?"Ihre Kalkulation":"Beispielrechnung"}</p>
+      <p className="fd-acquisition-label">{edited?"Ihre Kalkulation":"Finanzierung im Überblick"}</p>
       <div role="status" aria-atomic="true">
         {valid && monthly!==null ? <>
           <dl><div><dt>Offener Finanzierungsbedarf</dt><dd>{money(gap)}</dd></div>
@@ -51,7 +51,7 @@ export default function AcquisitionCalculator({initialPrice}: {initialPrice?:num
           <div className="fd-acquisition-key"><span>Eigenkapital · {fmt.format(share)} %</span><span>Kreditbedarf · {fmt.format(total?100-share:0)} %</span></div>
         </> : <p>Beträge prüfen und einen Zinssatz sowie eine Laufzeit angeben.</p>}
       </div>
-      <p>Rechenbeispiel. Die Bank prüft Betrag, Zinssatz und Laufzeit.</p>
+      <p>Die Bank prüft Betrag, Zinssatz und Laufzeit.</p>
       <a className="fd-button" href="mailto:info@firmadeal.de?subject=Finanzierungsanfrage%20%C3%BCber%20Firmadeal">Finanzierung anfragen <ArrowRight size={16}/></a>
     </div>
   </div>;
