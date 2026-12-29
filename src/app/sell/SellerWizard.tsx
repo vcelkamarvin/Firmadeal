@@ -179,7 +179,7 @@ function Wizard({signedIn,paidEdit=false,buyers,exampleTitle,review}: {
     {!ready ? <p role="status">Entwurf wird geladen …</p> : <>
       <div className={`fd-seller-layout${preview ? " fd-seller-show-preview" : ""}${step===3 ? " fd-seller-review" : ""}`}>
       <form className="fd-card fd-form fd-seller-form" data-clarity-mask="true" onSubmit={submit}>
-        {step===1 && exampleTitle && <p className="fd-seller-source"><strong>Vorausgefüllt aus einem Beispiel-Kaufgesuch</strong> {exampleTitle}</p>}
+        {step===1 && exampleTitle && <p className="fd-seller-source"><strong>Branche und Region aus dem Suchprofil</strong> {exampleTitle}</p>}
         {restoreError && <p role="status" className="fd-seller-subtle">{restoreError}</p>}
         {step===1 && <>
           {!paidEdit && <><div className="fd-field-row"><label>Branche<select required value={data.category} onChange={event => updateData({category:event.target.value})}><option value="">Bitte wählen</option>

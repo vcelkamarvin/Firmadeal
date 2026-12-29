@@ -4,7 +4,6 @@ import { redirect } from "next/navigation";
 import { Search, ArrowRight, BriefcaseBusiness, Factory, Hammer, HeartPulse, Laptop, Store, Truck, Utensils } from "lucide-react";
 import { BusinessCard, SearchFields, SuccessorCard } from "@/components/firmadeal/Market";
 import { BuyerExampleCard } from "@/components/firmadeal/BuyerExamples";
-import { localSellerReview } from "@/lib/firmadeal-local-review";
 import { featuredBuyerExamples, buyerExamples } from "@/data/firmadeal/buyer-examples";
 import MarketMap from "@/components/firmadeal/MarketMap";
 import { ListingShelf } from "@/components/firmadeal/ListingShelf";
@@ -67,8 +66,6 @@ export default async function HomePage({ searchParams }: {searchParams: Promise<
   const historical = archives.rows.filter(item=>!liveIds.has(item.id)).slice(0, pageSize - companies.rows.length);
   const listings = [...companies.rows, ...historical];
   const listingCount = companies.count + archives.count;
-  const samples = localSellerReview() ? featuredBuyerExamples.slice(0, Math.max(0,3-successors.rows.length)) : [];
-  const showProfiles = successors.rows.length + samples.length > 0;
   const initialPrice = optionalInt(first(query.kaufpreis), 1_000_000_000) ?? undefined;
   const posts = blog.data?.slice(0, 3) ?? [];
   const guides = [
@@ -118,14 +115,17 @@ export default async function HomePage({ searchParams }: {searchParams: Promise<
 
     <section className="fd-wrap fd-start-section fd-home-seekers" id="aktuelle-kaufgesuche" aria-labelledby="market-seekers">
       <header className="fd-start-section-head" id="kaufgesuche">
-        <h2 id="market-seekers">{showProfiles ? "Wer sucht einen Betrieb?" : "Welchen Betrieb suchen Sie?"}</h2>
-        <Link className="fd-text-link" href="/kaufgesuche">{samples.length > 0 && !successors.rows.length ? `Alle ${buyerExamples.length} Beispielprofile` : "Alle Kaufgesuche"} <ArrowRight size={17} aria-hidden="true"/></Link>
+        <h2 id="market-seekers">Kaufgesuche</h2>
+        <Link className="fd-text-link" href="/kaufgesuche">{successors.rows.length ? "Alle Kaufgesuche" : `Alle ${buyerExamples.length} Suchprofile`} <ArrowRight size={17} aria-hidden="true"/></Link>
       </header>
-      {showProfiles ? <div className="fd-start-cards">
+      {successors.rows.length > 0 && <div className="fd-start-cards">
         {successors.rows.map(item=><SuccessorCard key={item.id} item={item}/>)}
-        {samples.map(item=><BuyerExampleCard key={item.id} item={item}/>)}
-      </div> : <p>Geben Sie Branche, Region und Budget an, damit Inhaber Ihnen ihren Betrieb vorstellen können.</p>}
-      <Link className={showProfiles ? "fd-text-link fd-home-create-search" : "fd-button fd-home-create-search"} href="/kaeufer">Eigenes Kaufgesuch kostenlos erstellen <ArrowRight size={16}/></Link>
+      </div>}
+      <p className="fd-profile-intro">Diese fiktiven Suchprofile zeigen, welche Betriebe Käufer suchen könnten.</p>
+      <div className="fd-start-cards">
+        {featuredBuyerExamples.map(item=><BuyerExampleCard key={item.id} item={item}/>)}
+      </div>
+      <Link className="fd-text-link fd-home-create-search" href="/kaeufer">Eigenes Kaufgesuch kostenlos erstellen <ArrowRight size={16}/></Link>
     </section>
 
     <div className="fd-home-selling-band">

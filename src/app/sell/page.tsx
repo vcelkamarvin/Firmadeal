@@ -18,11 +18,10 @@ export default async function Page({searchParams}: {searchParams:Promise<{entwur
       listSuccessors(filters({}), 48),
     ]);
     const buyers = rows.map(item=>({id:item.id,title:successorTitle(item),sector:item.sector,region:item.region,budget:budget(item)}));
-    // Keep the original local storage key for returning drafts without seeding new public drafts.
-    const prefill = example ? {exampleId:example.id,sector:review ? example.sector : "",region:review ? example.region : ""}
+    const prefill = example ? {exampleId:example.id,sector:example.sector,region:example.region}
       : successor ? {successor:successor.id,sector:successor.sector,region:successor.region} : undefined;
     return <SellerWizard key={example?.id ?? successor?.id ?? "seller"} signedIn={Boolean(user)} buyers={buyers}
-      prefill={prefill} exampleTitle={review ? example?.title : undefined} review={review}/>;
+      prefill={prefill} exampleTitle={example?.title} review={review}/>;
   }
   if (typeof entwurf !== "string" || !uuid.test(entwurf)) notFound();
   const step = schritt === "2" || schritt === "3" ? `&schritt=${schritt}` : "";

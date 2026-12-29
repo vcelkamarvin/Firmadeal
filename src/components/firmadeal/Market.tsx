@@ -7,7 +7,6 @@ import { listingPhotos } from "@/lib/firmadeal-photos";
 import { ListingCatalogueMarker } from "./ListingDetailActions";
 import { BusinessPhoto } from "./BusinessPhoto";
 import { SaveSearch, CompareBusinesses } from "./MarketActions";
-import { localSellerReview } from "@/lib/firmadeal-local-review";
 import { filterBuyerExamples } from "@/data/firmadeal/buyer-examples";
 import { optionalInt } from "@/lib/firmadeal-input";
 import { BuyerExampleCard } from "./BuyerExamples";
@@ -92,7 +91,7 @@ export async function Market({mode, query}: {mode: "successors" | "businesses"; 
     isSuccessor ? listSuccessors(f) : listBusinesses(f),
     isSuccessor ? null : listBusinesses({...f,page:archivePage},pageSize,true),
   ]);
-  const examples = isSuccessor && localSellerReview() ? filterBuyerExamples(f) : [];
+  const examples = isSuccessor ? filterBuyerExamples(f) : [];
   const filtered = Boolean(f.q || f.role || f.sector || f.region || f.max);
   const sharedFilters = {sector:f.sector,region:f.region};
   const pageCount = Math.ceil(results.count / pageSize);
@@ -163,8 +162,8 @@ export async function Market({mode, query}: {mode: "successors" | "businesses"; 
       </section>}
       {isSuccessor && examples.length > 0 && <section className="fd-market-secondary" id="beispiele" aria-labelledby="market-examples">
         <header className="fd-result-head">
-          <div><h2 id="market-examples">Beispielprofile ({examples.length})</h2>
-            <p>Fiktive Profile zum Ausprobieren.</p></div>
+          <div><h2 id="market-examples">Suchprofile ({examples.length})</h2>
+            <p>Die folgenden Profile sind fiktiv. Sie können Branche und Region für Ihr Inserat übernehmen.</p></div>
           {!hasCurrent && action}
         </header>
         <div className="fd-results fd-browse-buyers">{examples.map(item=><BuyerExampleCard key={item.id} item={item}/>)}</div>

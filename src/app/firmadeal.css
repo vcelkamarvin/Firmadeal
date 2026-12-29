@@ -603,7 +603,6 @@
   .fd-page:is(.fd-seller-home,.fd-sale-shell,.fd-browse-shell) .fd-wrap {padding-inline:0!important;}
 }
 
-.fd-example-tag {display:inline-flex;justify-self:start;margin-top:3px;padding:3px 8px;border-radius:4px;background:#edf3ef;color:var(--fd-forest);font-size:12px;font-weight:650;}
 
 .fd-buyer-flow .fd-page-head {padding-block:30px 22px;}
 .fd-buyer-flow .fd-page-head h1 {font-size:clamp(28px,4vw,40px);}
