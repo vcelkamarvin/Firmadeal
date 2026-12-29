@@ -115,13 +115,13 @@ export default async function HomePage({ searchParams }: {searchParams: Promise<
 
     <section className="fd-wrap fd-start-section fd-home-seekers" id="aktuelle-kaufgesuche" aria-labelledby="market-seekers">
       <header className="fd-start-section-head" id="kaufgesuche">
-        <h2 id="market-seekers">Kaufgesuche</h2>
-        <Link className="fd-text-link" href="/kaufgesuche">{successors.rows.length ? "Alle Kaufgesuche" : `Alle ${buyerExamples.length} Suchprofile`} <ArrowRight size={17} aria-hidden="true"/></Link>
+        <h2 id="market-seekers">{successors.rows.length ? "Kaufgesuche" : "Musterprofile für Kaufgesuche"}</h2>
+        <Link className="fd-text-link" href="/kaufgesuche">{successors.rows.length ? "Alle Kaufgesuche" : `Alle ${buyerExamples.length} Profile`} <ArrowRight size={17} aria-hidden="true"/></Link>
       </header>
       {successors.rows.length > 0 && <div className="fd-start-cards">
         {successors.rows.map(item=><SuccessorCard key={item.id} item={item}/>)}
       </div>}
-      <p className="fd-profile-intro">Diese fiktiven Suchprofile zeigen, welche Betriebe Käufer suchen könnten.</p>
+      {successors.rows.length > 0 && <h2 className="fd-profile-heading">Musterprofile</h2>}
       <div className="fd-start-cards">
         {featuredBuyerExamples.map(item=><BuyerExampleCard key={item.id} item={item}/>)}
       </div>

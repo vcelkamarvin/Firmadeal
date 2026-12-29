@@ -162,8 +162,7 @@ export async function Market({mode, query}: {mode: "successors" | "businesses"; 
       </section>}
       {isSuccessor && examples.length > 0 && <section className="fd-market-secondary" id="beispiele" aria-labelledby="market-examples">
         <header className="fd-result-head">
-          <div><h2 id="market-examples">Suchprofile ({examples.length})</h2>
-            <p>Die folgenden Profile sind fiktiv. Sie können Branche und Region für Ihr Inserat übernehmen.</p></div>
+          <h2 id="market-examples">Musterprofile ({examples.length})</h2>
           {!hasCurrent && action}
         </header>
         <div className="fd-results fd-browse-buyers">{examples.map(item=><BuyerExampleCard key={item.id} item={item}/>)}</div>
