@@ -14,7 +14,7 @@ test("Only approved public US production pages can opt in to indexing", () => {
     const index = (path) => pageMeta(path, "Title", "Description").robots.index;
     assert.equal(index("/"), false);
     process.env.VERCEL_ENV = "production";
-    assert.equal(publicPaths.length, 32);
+    assert.equal(publicPaths.length, 243);
     assert.equal(new Set(publicPaths).size, publicPaths.length);
     for (const path of publicPaths) {
       assert.equal(index(path), true);
@@ -81,4 +81,38 @@ test("Route economics include losses and keep estimates distinct from asking pri
   assert.equal(poolRoute(-1, 160, 95, 10), null);
   assert.equal(poolRoute(1, Infinity, 95, 10), null);
   assert.equal(rates["Pool maintenance"], undefined);
+});
+
+import {
+  byState,
+  cityPath,
+  cities,
+  totals,
+  sectorsByNaics,
+  localPages,
+} from "../core/local-markets.ts";
+import { inventory, cityUrl } from "../core/data.ts";
+test("US guides cover all states, existing city links and published Census observations", () => {
+  assert.equal(byState.length, 50);
+  assert.equal(cities.length, 160);
+  assert.equal(localPages.size, 1 + byState.length + cities.length);
+  for (const b of inventory) assert(localPages.has(cityUrl(b)));
+  for (const state of byState) {
+    assert(state.cities.length >= 3);
+    assert(localPages.has(state.path));
+    for (const c of state.cities) {
+      assert(localPages.has(cityPath(c)));
+      assert(c.zips.length > 0 && c.zips.length <= 5);
+      assert(c.zips.every((z) => /^\d{5}$/.test(z.zip)));
+      assert(c.comparable > 0 && c.comparable <= c.est);
+    }
+    for (const row of [totals[state.code], ...state.cities]) {
+      assert(row.est > 0 && row.jobs > 0 && row.previous > 0);
+      assert(Object.keys(row.mix).length >= 5);
+      for (const [code, n] of Object.entries(row.mix)) {
+        assert(sectors.includes(sectorsByNaics[code][1]));
+        assert(n > 0 && n <= row.est);
+      }
+    }
+  }
 });

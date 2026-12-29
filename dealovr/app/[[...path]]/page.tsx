@@ -12,18 +12,25 @@ import { bySlug, industryPath } from "../../core/industries";
 import { notFound, redirect, permanentRedirect } from "next/navigation";
 import { headers } from "next/headers";
 import { boundedText } from "../../shared/firmadeal-input";
-import App from "../ui";
+import App, { LocalCatalog } from "../ui";
+import { localPages } from "../../core/local-markets";
+import LocalMarket from "../local-market";
 import Internal from "../internal";
 type Props = {
   params: Promise<{ path?: string[] }>;
   searchParams: Promise<Record<string, string | string[]>>;
 };
-export async function generateMetadata({ params }: Props) {
+export async function generateMetadata({ params, searchParams }: Props) {
   const path = (await params).path || [];
   const [route, name] = path;
   const key = "/" + path.join("/");
   const meta = publicPages.get(key);
-  if (meta) return pageMeta(key, ...meta);
+  if (meta) {
+    const metadata = pageMeta(key, ...meta);
+    if (localPages.has(key) && Object.keys(await searchParams).length)
+      return { ...metadata, robots: { index: false, follow: true } };
+    return metadata;
+  }
   const b =
     route === "businesses" ? inventory.find((x) => x.slug === name) : undefined;
   const title = (
@@ -118,7 +125,7 @@ export default async function Page({ params, searchParams }: Props) {
     (route === "businesses" && name && !b) ||
     (route === "states" &&
       !Object.values(states).some((s) => slug(s) === name)) ||
-    (route === "cities" && !inventory.some((b) => slug(b.place) === name)) ||
+    (route === "cities" && !localPages.has("/cities/" + name)) ||
     (route === "categories" &&
       name &&
       !groups.some((g) => slug(g) + "-businesses" === name)) ||
@@ -130,6 +137,22 @@ export default async function Page({ params, searchParams }: Props) {
       .filter(([k]) => /^[a-z]{1,14}$/.test(k))
       .map(([k, v]) => [k, boundedText(v, 240)]),
   );
+  const key = "/" + path.join("/");
+  if (localPages.has(key)) {
+    const hasCatalog =
+      route === "states" ||
+      (route === "cities" && inventory.some((item) => cityUrl(item) === key));
+    return (
+      <App path={path} query={query}>
+        <LocalMarket urlPath={key} hasCatalog={hasCatalog} />
+        {hasCatalog && (
+          <div id="listings">
+            <LocalCatalog path={path} query={query} />
+          </div>
+        )}
+      </App>
+    );
+  }
   return (
     <>
       {!route && (

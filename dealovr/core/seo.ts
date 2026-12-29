@@ -1,3 +1,4 @@
+import { localPages } from "./local-markets.ts";
 import { industryPath, sectors } from "./industries.ts";
 
 export const origin = "https://dealovr.vercel.app";
@@ -52,6 +53,7 @@ export const publicPages = new Map<string, [string, string]>([
     ],
   ],
 ]);
+for (const [path,meta] of localPages) publicPages.set(path,meta);
 export const publicPaths = [
   ...publicPages.keys(),
   ...sectors.map(industryPath),

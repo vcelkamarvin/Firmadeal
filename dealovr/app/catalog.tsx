@@ -310,7 +310,8 @@ const sorts: Record<string, (b: Biz) => number> = {
   "Highest growth": (b) => -b.growthRate,
   "Price reduced": (b) => -Number(b.tags.includes("Price reduced")),
 };
-export function Catalog({ path, query }: { path: string[]; query: Form }) {
+export function Catalog({ path, query, embedded }: { path: string[]; query: Form; embedded?: boolean }) {
+  const HeadingTag = embedded ? "h2" : "h1";
   const [route, name, place] = path,
     { data, update, notify } = useUser();
   const category =
@@ -397,7 +398,7 @@ export function Catalog({ path, query }: { path: string[]; query: Form }) {
   );
   return (
     <main className="wrap page">
-      <h1>
+      <HeadingTag>
         {q.featured
           ? "Featured businesses"
           : route === "new"
@@ -405,7 +406,7 @@ export function Catalog({ path, query }: { path: string[]; query: Form }) {
             : (q.cat ? q.cat + " businesses" : "Businesses") +
               " for sale" +
               (q.where ? " in " + q.where : "")}
-      </h1>
+      </HeadingTag>
       <div className="catalog">
         <aside className={open ? "filters open" : "filters"}>
           <div className="between">

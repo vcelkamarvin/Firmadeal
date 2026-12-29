@@ -11,9 +11,11 @@ import { track } from "../analytics";
 export function IndustryCalculator({
   industry,
   example,
+  state,
 }: {
   industry: string;
   example: number;
+  state?: string;
 }) {
   const { data, ready, saveBeforeNavigation } = useUser();
   const [value, setValue] = useState("");
@@ -39,7 +41,11 @@ export function IndustryCalculator({
           return;
         if (
           !saveBeforeNavigation({
-            draft: draftFrom({ industry, sde: String(sde) }),
+            draft: draftFrom({
+              industry,
+              sde: String(sde),
+              ...(state ? { state } : {}),
+            }),
             photos: [],
           })
         )

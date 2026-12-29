@@ -39,7 +39,13 @@ Rozšíření pokrývá digitální firmy, místní služby a výrobu. U každé
 2. V nástroji pro kontrolu adres ověřit homepage, rozcestník, Cleaning, HVAC a jednu ukázkovou nabídku. Porovnat adresu vybranou Googlem s canonical, stav načtení a viditelný text. Zapsat datum a příčinu každého vyloučení. [Pokyny Google pro Search Console](https://developers.google.com/search/docs/monitor-debug/search-console-start)
 3. Udržovat jediný hlavní web. K přesunu na vlastní doménu přistoupit až po potvrzení vlastnictví. Ve stejném vydání přepnout absolutní adresy, e-maily, canonical, sitemapu a odkazy u plateb. Staré veřejné adresy přesměrovat po jedné na odpovídající nové stránky. Prověřit návaznost relací před přesunem.
 
-**Rozsah indexace** zahrnuje homepage, prodej, ocenění, ceník, financování, popis procesu, oborový přehled, 24 průvodců s oceněním a kalkulačku servisní trasy. Účty, náhledy, filtry, ukázky a jednotlivé inzeráty zůstávají mimo index. Google potřebuje stránku načíst, aby přečetl [pokyn noindex](https://developers.google.com/search/docs/crawling-indexing/block-indexing). Přístup k soukromým údajům musí nadále řídit aplikace.
+**Rozsah indexace** zahrnuje homepage, prodej, ocenění, ceník, financování, popis procesu, oborový přehled, 24 průvodců s oceněním, kalkulačku servisní trasy a [místní trhy](https://dealovr.vercel.app/locations). Rozcestník odkazuje na všech 50 států a 160 městských oblastí. Celá sitemap obsahuje 243 kanonických adres. Účty, náhledy, filtry, ukázky a jednotlivé inzeráty zůstávají mimo index. Google potřebuje stránku načíst, aby přečetl [pokyn noindex](https://developers.google.com/search/docs/crawling-indexing/block-indexing). Přístup k soukromým údajům musí nadále řídit aplikace.
+
+### Místní statistiky
+
+Stránky vycházejí z [County a ZIP Code Business Patterns](https://www.census.gov/programs-surveys/cbp/data/datasets.html) za roky 2022 a 2023. U měst sdružujeme poštovní směrovací čísla podle názvu města a státu. Pro meziroční srovnání používáme průnik ZIP kódů obou let. Počty provozoven se zaměstnanci se liší od počtu společností i aktivních inzerátů. Kalkulačka nadále pracuje s celostátními oborovými násobky.
+
+Pro obnovení dat spusťte v adresáři dealovr `python3 scripts/local-markets.py` s Pythonem 3.10 nebo novějším. Po změně ročníku ověřte metodiku, pokrytí všech odkazů z katalogu, popisky let, počty v testech a datum skutečné aktualizace v sitemapě. Na spuštěném produkčním buildu ověřte `node tests/locations.cjs` a `node tests/seo.cjs` s Playwrightem a proměnnou `BASE`.
 
 ## Dny 8 až 30 · měření a první úpravy
 

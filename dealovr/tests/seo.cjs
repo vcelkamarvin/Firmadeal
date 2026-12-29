@@ -123,7 +123,7 @@ const origin = "https://dealovr.vercel.app";
     const links = [
       ...(await get("/sitemap.xml")).matchAll(/<loc>(.*?)<\/loc>/g),
     ].map((m) => m[1]);
-    assert.equal(links.length, 32);
+    assert.equal(links.length, 243);
     const titles = new Set(),
       descriptions = new Set();
     for (const url of links) {
@@ -192,7 +192,7 @@ const origin = "https://dealovr.vercel.app";
       404,
     );
     console.log(
-      "All 32 sitemap URLs, HTML without JS, titles, canonical, descriptions, structured data and 7 exclusions passed",
+      "All 243 sitemap URLs, HTML without JS, titles, canonical, descriptions, structured data and 7 exclusions passed",
     );
   } finally {
     await browser.close();

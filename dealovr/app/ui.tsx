@@ -62,7 +62,7 @@ const menus = [
   ],
   [
     "Locations",
-    ["All locations", "/locations"],
+    ["State & city market guides", "/locations"],
     ...popular,
     ...cities.slice(0, 12),
   ],
@@ -78,7 +78,7 @@ const footer: Record<string, string[][]> = {
   Discover: [...curated.slice(3, 5), ...ranges.slice(0, 3)],
   Browse: [
     ["Industries", "/categories"],
-    ["Locations", "/locations"],
+    ["State & city markets", "/locations"],
     ["Messages", "/dashboard/messages"],
   ],
   Services: [
@@ -386,6 +386,9 @@ function Content({ path, query }: { path: string[]; query: Form }) {
       </main>
     );
   return <Extra route={route} name={name} />;
+}
+export function LocalCatalog({path, query}:{path:string[]; query:Form}) {
+  return <Catalog path={path} query={query} embedded/>;
 }
 export default function App(props: {
   path: string[];
