@@ -40,6 +40,22 @@ const assert = require("node:assert/strict");
         await p.getByLabel("Asking price ($)").inputValue(),
         "410000",
       );
+      const panel = p.getByRole("complementary", {
+        name: "Reach, offers and sale timing",
+      });
+      const reach = panel.getByRole("slider", {
+        name: "Example monthly reach",
+      });
+      const industry = panel.getByLabel("Industry benchmark");
+      const checkPanel = async () => {
+        assert.ok(await panel.isVisible());
+        assert.equal(await panel.locator("xpath=ancestor::details").count(), 0);
+        assert.match(await panel.innerText(), /Example only/i);
+        assert.equal(await reach.inputValue(), "30000");
+        assert.equal(await industry.inputValue(), "Cleaning");
+        assert.match(await panel.innerText(), /153 days/);
+      };
+      await checkPanel();
       await snap("directBasics");
       await p.getByRole("textbox", { name: "Short summary" }).fill("   ");
       await click("Preview listing");
@@ -54,6 +70,7 @@ const assert = require("node:assert/strict");
         await p.locator(".publicDraft").innerText(),
         /earnings|0 in sales/,
       );
+      await checkPanel();
       await snap("preview");
       await p.goBack();
       await p.getByRole("textbox", { name: "Short summary" }).waitFor();
@@ -66,6 +83,7 @@ const assert = require("node:assert/strict");
       await p.getByRole("link", { name: "Resume my draft" }).click();
       await p.waitForURL(/create-listing/);
       await click("Back");
+      await checkPanel();
       await click("Estimate my price instead");
       await p.getByLabel("Annual owner earnings ($)").fill("180000");
       await click("Get my free valuation");
@@ -79,9 +97,35 @@ const assert = require("node:assert/strict");
       assert.match(await p.locator(".publicDraft").innerText(), /180,000/);
       await snap("priced");
       await click("Choose a plan");
+      await checkPanel();
+      assert.equal(
+        await panel.locator(".reachNumbers strong").last().innerText(),
+        "3",
+      );
+      await industry.selectOption("Plumbing");
+      assert.match(await panel.innerText(), /209 days/);
+      assert.match(await panel.innerText(), /61 sales/);
       await snap("plan");
+      await reach.press("Home");
+      assert.equal(
+        await panel.locator(".reachNumbers strong").last().innerText(),
+        "0",
+      );
+      await reach.press("ArrowRight");
+      assert.equal(
+        await panel.locator(".reachNumbers strong").last().innerText(),
+        "1",
+      );
+      assert.match(await panel.innerText(), /Buyer offer\b/i);
       await p.goBack();
       await p.locator(".publicDraft").waitFor();
+      assert.equal(await reach.inputValue(), "10000");
+      assert.equal(await industry.inputValue(), "Plumbing");
+      assert.match(await p.locator(".publicDraft").innerText(), /Cleaning/i);
+      await p.goto(base + "/pricing", { waitUntil: "networkidle" });
+      await checkPanel();
+      await industry.selectOption("Restaurants");
+      await snap("pricingBenchmark");
       assert.deepEqual(errors, []);
       await p.close();
       console.log("Passed", w);

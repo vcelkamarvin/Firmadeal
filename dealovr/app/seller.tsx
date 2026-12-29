@@ -32,6 +32,7 @@ import {
   plans,
   Pricing,
   CheckoutStep,
+  Expectations,
   PublicationPanel,
   ContinueToPlan,
   useBilling,
@@ -1330,13 +1331,14 @@ function Wizard() {
           </details>
         </>
       )}
+      <Expectations industry={v.industry} />
       {step === 4 && (
         <>
+          <CheckoutStep complete={() => next(5, { status: "In review" })} />
           <details>
             <summary>Review your listing</summary>
             <PublicDraft v={v} />
           </details>
-          <CheckoutStep complete={() => next(5, { status: "In review" })} />
         </>
       )}
     </main>

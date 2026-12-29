@@ -391,114 +391,108 @@ export function Subscription() {
   );
 }
 
-function Expectations({
-  industry = "",
-  live = false,
-}: {
-  industry?: string;
-  live?: boolean;
-}) {
-  const [chosen, pick] = useState<string>();
-  const activity = usePreviewActivity();
-  const sector = chosen ?? (Object.hasOwn(rates, industry) ? industry : "");
+// A planning example, independent of traffic, pricing tiers and private preview stats.
+const viewersPerOffer = 10_000;
+
+export function Expectations({ industry = "" }: { industry?: string }) {
+  const [reach, setReach] = useState(30_000);
+  const [chosen, pick] = useState<{ industry: string; sector: string }>();
+  const sector =
+    chosen?.industry === industry
+      ? chosen.sector
+      : Object.hasOwn(rates, industry)
+        ? industry
+        : "";
   const rate = rates[sector];
+  const offers = reach / viewersPerOffer;
+  const people = reach.toLocaleString("en-US");
   return (
-    <div className="expectations">
-      <div className="between">
-        <h2>What to expect</h2>
+    <aside className="expectations" aria-label="Reach, offers and sale timing">
+      <div className="reachExample">
+        <div className="reachTitle">
+          <h2>Monthly reach &amp; offers</h2>
+          <span>Example only</span>
+        </div>
+        <div className="reachNumbers">
+          <div>
+            <strong>{people}</strong>
+            <span>
+              <Users aria-hidden="true" /> People reached
+            </span>
+          </div>
+          <ArrowRight aria-hidden="true" className="reachArrow" />
+          <div aria-live="polite" aria-atomic="true">
+            <strong>{offers}</strong>
+            <span>
+              <Handshake aria-hidden="true" /> Buyer{" "}
+              {offers === 1 ? "offer" : "offers"}
+            </span>
+          </div>
+        </div>
+        <input
+          type="range"
+          min={0}
+          max={60_000}
+          step={viewersPerOffer}
+          value={reach}
+          aria-label="Example monthly reach"
+          aria-valuetext={people + " people per month"}
+          onChange={(e) => setReach(Number(e.target.value))}
+          style={{ backgroundSize: (reach / 60_000) * 100 + "% 5px, 100% 5px" }}
+        />
+        <small>
+          Assumes 1 offer per {viewersPerOffer.toLocaleString("en-US")} viewers.
+          Actual results vary.
+        </small>
+      </div>
+      <div className="saleTiming">
+        <span>
+          <CalendarDays aria-hidden="true" />{" "}
+          {rate ? "Time on market" : "Time to close"}
+        </span>
+        <strong>{rate?.days || 170} days</strong>
         <select
           aria-label="Industry benchmark"
           value={sector}
-          onChange={(e) => pick(e.target.value)}
+          onChange={(e) => pick({ industry, sector: e.target.value })}
         >
           <option value="">All US industries</option>
           {Object.keys(rates).map((x) => (
             <option key={x}>{x}</option>
           ))}
         </select>
+        <a
+          href={
+            rate
+              ? provenance.source
+              : "https://www.bizbuysell.com/blog/2025-year-in-review/"
+          }
+          target="_blank"
+          rel="noreferrer"
+          title="BizBuySell US sales data"
+        >
+          {rate
+            ? "2025 median · " + rate.sales.toLocaleString("en-US") + " sales"
+            : "2025 US median"}{" "}
+          <ExternalLink size={12} aria-hidden="true" />
+        </a>
       </div>
-      <div className="benchmarks">
-        <div>
-          <span>
-            <Users /> Listing reach
-          </span>
-          <strong>
-            {activity
-              ? activity.views +
-                " unique " +
-                (activity.views === 1 ? "browser" : "browsers")
-              : live
-                ? "US marketplace"
-                : "By invitation"}
-          </strong>
-          <p>
-            {activity
-              ? "Unique browsers on your " +
-                (activity.market ? "public listing." : "latest preview.") +
-                " Repeat visits count once."
-              : live
-                ? "Appears in marketplace search after you publish. Track actual views in your inbox."
-                : "0 automatic public views during preview. Share your link to reach buyers and track visits."}
-          </p>
-          <a href="/dashboard/messages">
-            {activity ? "See buyer messages" : "Open inbox"} →
-          </a>
-        </div>
-        <div>
-          <span>
-            <Handshake />{" "}
-            {activity?.firstOffer ? "First offer" : "Buyer search"}
-          </span>
-          <strong>{activity?.firstOffer || "1–4 months"}</strong>
-          <p>
-            {activity?.firstOffer
-              ? "Time to your first indicative offer."
-              : "Sunbelt Wisconsin allows this long to find and screen buyers. First offers can come earlier or later."}
-          </p>
-          {activity?.firstOffer ? (
-            <a href="/dashboard/messages">Review offer →</a>
-          ) : (
-            <a
-              href="https://www.sunbeltwi.com/blog/how-long-to-sell-business-wisconsin"
-              target="_blank"
-              rel="noreferrer"
-            >
-              Sunbelt Wisconsin ↗
-            </a>
-          )}
-        </div>
-        <div>
-          <span>
-            <CalendarDays /> {rate ? "Time on market" : "Time to close"}
-          </span>
-          <strong>{rate?.days || 170} days</strong>
-          <p>
-            {rate
-              ? "Median time on market for " +
-                rate.sales.toLocaleString("en-US") +
-                " reported US sales in " +
-                sector.toLowerCase() +
-                " in 2025."
-              : "Median time to close for reported US business sales in 2025."}
-          </p>
-          <a
-            href={
-              rate
-                ? provenance.source
-                : "https://www.bizbuysell.com/blog/2025-year-in-review/"
-            }
-            target="_blank"
-            rel="noreferrer"
-          >
-            BizBuySell ↗
-          </a>
-        </div>
-      </div>
-      <small>
-        Market benchmarks apply across plans. No plan guarantees views, offers
-        or a sale.
-      </small>
-    </div>
+    </aside>
+  );
+}
+
+function ListingActivity() {
+  const activity = usePreviewActivity();
+  if (!activity?.views && !activity?.firstOffer) return null;
+  return (
+    <a className="previewStats" href="/dashboard/messages">
+      {activity.market ? "Your listing" : "Your latest preview"} ·{" "}
+      {activity.views.toLocaleString("en-US")} unique{" "}
+      {activity.views === 1 ? "browser" : "browsers"}
+      {activity.firstOffer &&
+        " · First offer in " + activity.firstOffer.toLowerCase()}
+      <ArrowRight size={16} aria-hidden="true" />
+    </a>
   );
 }
 export function Pricing({ industry }: { industry?: string }) {
@@ -567,7 +561,8 @@ export function Pricing({ industry }: { industry?: string }) {
           : "Preview only · No live billing or public placement."}{" "}
         Annual savings compared with 12 monthly payments.
       </small>
-      <Expectations industry={industry || data.draft.industry} live={live} />
+      <Expectations industry={industry || data.draft.industry} />
+      <ListingActivity />
     </section>
   );
 }
@@ -704,10 +699,7 @@ export function CheckoutStep({ complete }: { complete: () => void }) {
           )}
         </div>
       )}
-      <details>
-        <summary>Reach, offers & sale timing</summary>
-        <Expectations industry={draft.industry} live={s?.mode === "live"} />
-      </details>
+      <ListingActivity />
     </section>
   );
 }

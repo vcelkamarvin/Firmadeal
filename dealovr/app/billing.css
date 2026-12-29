@@ -19,8 +19,7 @@
   padding: 0 0 24px;
   border: 0;
 }
-.tiers,
-.benchmarks {
+.tiers {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 18px;
@@ -90,75 +89,6 @@
   text-align: center;
   margin: 14px auto 28px;
 }
-.expectations {
-  background: #f3f7f4;
-  padding: 24px 26px;
-  border-radius: 20px;
-}
-.expectations h2 {
-  font-size: 26px;
-  letter-spacing: -0.035em;
-}
-.expectations select {
-  margin: 0;
-  width: 230px;
-  max-width: 100%;
-  font-size: 14px;
-  padding: 10px 12px;
-}
-.benchmarks {
-  margin: 22px 0;
-  gap: 0;
-}
-.benchmarks > div {
-  padding: 0 24px;
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
-}
-.benchmarks > div + div {
-  border-left: 1px solid #d5dfd9;
-}
-.benchmarks > div:first-child {
-  padding-left: 0;
-}
-.benchmarks > div:last-child {
-  padding-right: 0;
-}
-.benchmarks span {
-  display: flex;
-  align-items: center;
-  gap: 7px;
-  font-size: 14px;
-  color: #3e6154;
-  font-weight: 600;
-}
-.benchmarks svg {
-  width: 18px;
-}
-.benchmarks strong {
-  font-size: 26px;
-  letter-spacing: -0.04em;
-}
-.benchmarks p {
-  font-size: 14px;
-  line-height: 1.4;
-  margin: 0 0 4px;
-}
-.benchmarks a {
-  color: var(--green);
-  font-weight: 620;
-  font-size: 13px;
-  margin-top: auto;
-  text-decoration: underline;
-  text-underline-offset: 3px;
-}
-.selectPlan details {
-  margin-top: 16px;
-}
-.selectPlan .expectations {
-  margin-top: 12px;
-}
 .selectPlan #pay small {
   display: block;
   margin: 0 0 10px;
@@ -187,14 +117,6 @@
 .replyEmail {
   font-size: 14px;
 }
-@media (min-width: 901px) {
-  .listingFlow .expectations .benchmarks strong {
-    font-size: 20px;
-  }
-  .listingFlow .expectations .benchmarks > div {
-    padding-inline: 10px;
-  }
-}
 @media (max-width: 940px) {
   .tiers {
     gap: 10px;
@@ -214,16 +136,9 @@
   .tier button {
     font-size: 14px;
   }
-  .benchmarks > div {
-    padding-inline: 14px;
-  }
-  .benchmarks strong {
-    font-size: 22px;
-  }
 }
 @media (max-width: 720px) {
-  .tiers,
-  .benchmarks {
+  .tiers {
     grid-template-columns: minmax(0, 1fr);
   }
   .tier {
@@ -279,24 +194,219 @@
     font-size: 12px;
     line-height: 1.55;
   }
+}
+
+.expectations {
+  display: grid;
+  grid-template-columns: minmax(0, 1.65fr) minmax(0, 1fr);
+  border-radius: 18px;
+  background: #f0f7f2;
+  color: #123f34;
+  margin: 20px 0;
+  padding: 21px 0;
+  line-height: 1.3;
+}
+.listingFlow[data-step="4"] .expectations {
+  margin: 2px 0 15px;
+}
+.reachExample,
+.saleTiming {
+  padding: 0 clamp(20px, 3vw, 36px);
+  min-width: 0;
+}
+.reachTitle,
+.reachNumbers,
+.reachNumbers span,
+.saleTiming span,
+.saleTiming a {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.reachTitle,
+.reachNumbers {
+  justify-content: space-between;
+}
+.reachTitle h2 {
+  margin: 0;
+  font-size: 19px;
+  line-height: 1.15;
+  letter-spacing: -0.035em;
+}
+.reachTitle span {
+  font-size: 12px;
+  font-weight: 650;
+  padding: 4px 9px;
+  border-radius: 20px;
+  color: #365b4b;
+  background: #deede2;
+  white-space: nowrap;
+}
+.reachNumbers {
+  margin-top: 11px;
+}
+.reachNumbers > div:last-child {
+  min-width: 33%;
+}
+.reachNumbers span,
+.saleTiming span {
+  font-size: 14px;
+  font-weight: 600;
+  color: #416458;
+}
+.reachNumbers span svg,
+.saleTiming span svg {
+  height: 17px;
+  width: 17px;
+}
+.reachArrow {
+  color: #689982;
+  width: 24px;
+}
+.expectations strong {
+  font-size: 32px;
+  line-height: 1.12;
+  letter-spacing: -0.05em;
+  display: block;
+  font-weight: 750;
+}
+.reachExample input[type="range"] {
+  display: block;
+  appearance: none;
+  border: 0;
+  padding: 0;
+  margin: 0;
+  height: 32px;
+  width: 100%;
+  cursor: pointer;
+  background:
+    linear-gradient(#197656, #197656) no-repeat left center,
+    linear-gradient(#cfdfd5, #cfdfd5) no-repeat left center;
+}
+.reachExample input::-webkit-slider-thumb {
+  appearance: none;
+  width: 18px;
+  height: 18px;
+  background: var(--green);
+  border-radius: 50%;
+  border: 2px solid white;
+  box-shadow: 0 1px 5px #164c3a55;
+}
+.reachExample input::-moz-range-thumb {
+  background: var(--green);
+  border: 2px solid white;
+  border-radius: 50%;
+  width: 15px;
+  height: 15px;
+}
+.reachExample small,
+.saleTiming a {
+  font-size: 13px;
+  color: #496759;
+}
+.reachExample small {
+  display: block;
+}
+.saleTiming {
+  border-left: 1px solid #ccded2;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 6px;
+}
+.saleTiming select {
+  max-width: 100%;
+  width: 100%;
+  margin: 0;
+  font-weight: 550;
+  padding: 7px 10px;
+  border: 1px solid #ccded2;
+  background-color: white;
+  font-size: 14px;
+}
+.saleTiming a {
+  width: fit-content;
+  font-weight: 550;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.saleTiming a:hover {
+  color: var(--green);
+}
+@media (max-width: 760px) {
   .expectations {
-    padding: 18px;
+    grid-template-columns: minmax(0, 1fr);
+    padding: 14px 16px;
+    border-radius: 15px;
+    gap: 12px;
   }
-  .expectations select {
-    width: 100%;
-    font-size: 16px;
+  .reachExample,
+  .saleTiming {
+    padding: 0;
   }
-  .benchmarks > div,
-  .benchmarks > div:first-child,
-  .benchmarks > div:last-child {
-    padding: 12px 0;
-    gap: 4px;
+  .reachTitle h2 {
+    font-size: 17px;
   }
-  .benchmarks > div + div {
+  .reachTitle span {
+    font-size: 11px;
+    padding: 4px 8px;
+  }
+  .reachNumbers {
+    margin-top: 8px;
+  }
+  .reachNumbers span,
+  .saleTiming span {
+    font-size: 13px;
+  }
+  .reachNumbers > div:last-child {
+    min-width: 36%;
+  }
+  .reachExample small,
+  .saleTiming a {
+    font-size: 12px;
+  }
+  .expectations strong {
+    font-size: 28px;
+  }
+  .saleTiming {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.22fr);
+    gap: 4px 8px;
     border-left: 0;
-    border-top: 1px solid var(--border);
+    border-top: 1px solid #ccded2;
+    padding-top: 12px;
+    align-items: center;
   }
-  .benchmarks {
-    margin: 6px 0 12px;
+  .saleTiming strong {
+    grid-area: 2/1;
+    font-size: 23px;
+  }
+  .saleTiming select {
+    font-size: 16px;
+    padding: 5px 6px;
+  }
+  .saleTiming a {
+    justify-self: end;
+    text-align: right;
+    gap: 3px;
+  }
+}
+@media (max-width: 380px) {
+  .expectations {
+    padding: 12px;
+  }
+  .reachTitle h2 {
+    font-size: 15px;
+  }
+  .reachNumbers span,
+  .saleTiming span {
+    font-size: 12px;
+  }
+  .saleTiming span svg,
+  .saleTiming a svg {
+    display: none;
+  }
+  .saleTiming {
+    grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.2fr);
   }
 }
