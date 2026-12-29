@@ -63,12 +63,11 @@ const menus = [
   ],
 ] as [string, ...string[][]][];
 const footer: Record<string, string[][]> = {
-  "Buy a business": [...buy, ["Buying guides", "/resources"]],
+  "Buy a business": buy,
   "Sell a business": [
     ["Sell your business", "/sell"],
     ["Free valuation", "/valuation"],
     ["Create a listing", "/create-listing"],
-    ["Seller’s guide", "/resources"],
     ["Pricing", "/pricing"],
   ],
   Discover: [...curated.slice(3, 5), ...ranges.slice(0, 3)],
@@ -82,7 +81,7 @@ const footer: Record<string, string[][]> = {
     ["Financing", "/financing"],
   ],
   Resources: [
-    ["Buying guides", "/resources"],
+    ["Resources", "/resources"],
     ["How it works", "/how-it-works"],
   ],
   Company: [
@@ -150,7 +149,6 @@ function Header() {
               )}
             </div>
           ))}
-          <a href="/resources">E-books</a>
           <a href="/how-it-works">How it works</a>
           <a href="/pricing">Pricing</a>
           <a className="mobile" href="/dashboard">
@@ -247,9 +245,6 @@ function Content({ path, query }: { path: string[]; query: Form }) {
     return (
       <>
         <OwnerValuation />
-        <div className="wrap">
-          <GuideShelf />
-        </div>
         <Hero />
         <div className="wrap">
           <Steps

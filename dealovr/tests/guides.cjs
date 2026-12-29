@@ -20,10 +20,14 @@ const buyer = ["buyer-guide/free", "buyer-guide/start"];
           : route.abort(),
       );
       const visit = async (path) => {
-        await p.goto(base + path, { waitUntil: "domcontentloaded" });
-        await p.locator(".bookOptions").first().waitFor();
+        const response = await p.goto(base + path, {
+          waitUntil: "domcontentloaded",
+        });
+        assert.equal(response.status(), 200, path);
+        await p.locator("header").waitFor();
       };
       const check = async (paths) => {
+        await p.locator(".bookOptions").first().waitFor();
         assert.deepEqual(
           await p
             .locator(".bookOptions a")
@@ -38,14 +42,36 @@ const buyer = ["buyer-guide/free", "buyer-guide/start"];
         );
       };
       await visit("/");
-      await check([...seller, ...buyer]);
+      await p.locator("#owner-calculator").waitFor();
+      await p.locator("#browse").waitFor();
+      assert.equal(await p.locator(".guideShelf, .bookOptions").count(), 0);
+      assert.equal(
+        await p.locator('a[href^="https://www.firmadeal.de/us/"]').count(),
+        0,
+      );
+      assert.equal(await p.locator("header a[href='/resources']").count(), 0);
+      assert.equal(await p.locator("footer a[href='/resources']").count(), 1);
+      assert.equal(
+        await p.locator("footer a[href='/resources']").innerText(),
+        "Resources",
+      );
+      assert.ok(
+        await p.evaluate(() => document.documentElement.scrollWidth <= innerWidth),
+        "home overflow " + width,
+      );
       if (process.env.SHOTS)
         await p.screenshot({
           path: process.env.SHOTS + "/home-" + width + ".png",
         });
       if (width <= 1180)
         await p.getByRole("button", { name: "Menu", exact: true }).click();
-      await p.getByRole("link", { name: "E-books", exact: true }).click();
+      assert.equal(
+        await p.getByRole("link", { name: "E-books", exact: true }).count(),
+        0,
+      );
+      if (width <= 1180)
+        await p.getByRole("button", { name: "Menu", exact: true }).click();
+      await p.locator("footer a[href='/resources']").click();
       await p.waitForURL(/resources/);
       await p.locator(".bookDetails li").first().waitFor();
       await check([...seller, ...buyer]);
@@ -73,6 +99,12 @@ const buyer = ["buyer-guide/free", "buyer-guide/start"];
       await click("Get my free valuation");
       await click("Create my free listing draft");
       await p.waitForURL(/create-listing/);
+      await p.getByRole("textbox", { name: "Short summary" }).waitFor();
+      await click("Save & exit");
+      await p.waitForURL(base + "/");
+      await p.getByRole("link", { name: "Resume my draft" }).click();
+      await p.waitForURL(/create-listing/);
+      await p.getByRole("textbox", { name: "Short summary" }).waitFor();
       const draft = await p.evaluate(
         () => JSON.parse(localStorage.getItem("dealovr-us-v1")).draft,
       );
@@ -97,7 +129,10 @@ const buyer = ["buyer-guide/free", "buyer-guide/start"];
       await p.getByText("Mock stopped before Stripe").waitFor();
       assert.equal(checkout.pilot?.utm_content, optIn ? "us03a" : undefined);
       assert.deepEqual(failures, []);
-      console.log(width, "all links, layout and consent passed");
+      console.log(
+        width,
+        "home without book promotion, direct links, layout, draft recovery and mocked checkout passed",
+      );
       await p.close();
     }
   } finally {
