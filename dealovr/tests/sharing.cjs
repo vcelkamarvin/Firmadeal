@@ -58,11 +58,11 @@ const base = process.env.BASE || "http://localhost:3191";
     await owner.locator(".sharedLinks a").first().click();
     await wait(owner, owner.getByText("Buyer messages"));
     await buyer.goto(url);
-    await wait(buyer, buyer.locator("main textarea"));
+    await wait(buyer, buyer.getByLabel("Your question"));
     await buyer.getByLabel("Reply email").fill(buyerEmail);
     if (simulateDelivery) {
       await buyer
-        .locator("main textarea")
+        .getByLabel("Your question")
         .fill("Could we talk about a transition?");
       await click(buyer, "Send message");
       await wait(buyer, buyer.locator(".transcript .mine"));
@@ -70,8 +70,9 @@ const base = process.env.BASE || "http://localhost:3191";
     }
     await buyer.getByLabel("Offer in USD").fill("395000");
     await buyer
-      .locator("main textarea")
+      .getByLabel("Your question")
       .fill("What training would be included?");
+    await buyer.getByLabel("Offer details").fill("Close in 60 days.");
     await click(buyer, "Send offer");
     await wait(buyer, buyer.locator(".transcript .mine").last());
     await buyer
@@ -82,6 +83,7 @@ const base = process.env.BASE || "http://localhost:3191";
     await wait(owner, owner.getByText("What training would be included?"));
     await owner.getByText(buyerEmail).first().waitFor();
     await owner.getByText(/Indicative offer · \$395,000/).waitFor();
+    await owner.getByText(/Terms · Close in 60 days/).waitFor();
     assert.match(
       await owner.locator(".previewStats").innerText(),
       /First offer in under 1 hour/i,
