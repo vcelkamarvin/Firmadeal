@@ -75,12 +75,12 @@ test("callback preserves the seller draft and leaves other login flows alone", a
   assert.equal((await callback(draft)).href, "https://firmadeal.test" + draft);
 });
 
-test("home exposes the four direct German guide paths, without prefetching a test assignment", () => {
-  const section = source("src/app/page.tsx").split('id="e-books"')[1].split("</section>")[0];
-  for (const [free, paid] of [["/ebook/kostenlos", "/ebook"], ["/kaufguide/kostenlos", "/kaufguide"]]) {
-    assert.ok(section.includes(`free: "${free}", paid: "${paid}"`));
+test("the marketplace homepage does not promote guides, campaign routes remain available", () => {
+  for (const file of ["src/app/page.tsx","src/components/firmadeal/Header.tsx","src/components/Footer.tsx"]) {
+    assert.doesNotMatch(source(file), /fd-home-books|#e-books|["]\/(?:ebook|kaufguide|us\/(?:buyer|seller)-guide)\b/i);
   }
-  assert.match(section, /prefetch=\{false\} href=\{book.free\}/);
-  assert.match(section, /prefetch=\{false\} href=\{book.paid\}/);
-  assert.ok(section.includes("Testkauf"));
+  for (const route of ["ebook", "ebook/kostenlos", "kaufguide", "kaufguide/kostenlos",
+                       "us/seller-guide", "us/seller-guide/free", "us/buyer-guide/start", "us/buyer-guide/free"]) {
+    assert.ok(source("src/app/" + route + "/page.tsx").includes("bookMeta"));
+  }
 });

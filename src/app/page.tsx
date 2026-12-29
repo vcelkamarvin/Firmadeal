@@ -90,27 +90,6 @@ export default async function HomePage({ searchParams }: {searchParams: Promise<
       </div>
     </section>
 
-    <section className="fd-home-books" id="e-books" aria-label="E-Books zur Unternehmensnachfolge">
-      <div className="fd-wrap fd-home-books-inner">
-        {[
-          { audience: "Verkauf", title: "Die eigene Firma gut verkaufen", free: "/ebook/kostenlos", paid: "/ebook" },
-          { audience: "Kauf", title: "Ein profitables Unternehmen kaufen", free: "/kaufguide/kostenlos", paid: "/kaufguide" },
-        ].map(book => (
-          <article key={book.audience} className="fd-home-book">
-            <div className="fd-home-book-spine" aria-hidden="true">F</div>
-            <div>
-              <span className="fd-home-book-meta">E-Book · 48 Seiten</span>
-              <h2>{book.title}</h2>
-              <div className="fd-home-book-actions">
-                <Link prefetch={false} href={book.free} aria-label={`Kostenloses PDF zum Thema ${book.audience}`}>Kostenloses PDF</Link>
-                <Link prefetch={false} href={book.paid} aria-label={`Testkauf des E-Books zum Thema ${book.audience}`}>Testkauf <ArrowRight size={14} aria-hidden="true"/></Link>
-              </div>
-            </div>
-          </article>
-        ))}
-      </div>
-    </section>
-
     <section className="fd-wrap fd-start-section fd-home-marketplace" id="angebote" aria-labelledby="market-offers">
       <header className="fd-start-section-head">
         <h2 id="market-offers">Firmen kaufen</h2>

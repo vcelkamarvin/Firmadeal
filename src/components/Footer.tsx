@@ -6,7 +6,6 @@ const groups = [
     title: "Kaufen",
     links: [
       ["/listings", "Unternehmen kaufen"],
-      ["/kaufguide/kostenlos", "E-Book für Käufer"],
       ["/listings#market-current", "Aktuelle Angebote"],
       ["/listings#fruehere-inserate", "Frühere Inserate"],
       ["/kaeufer", "Suchprofil erstellen"],
@@ -16,7 +15,6 @@ const groups = [
     title: "Verkaufen",
     links: [
       ["/sell", "Unternehmen anbieten"],
-      ["/ebook/kostenlos", "E-Book für Verkäufer"],
       ["/unternehmen-verkaufen", "Ablauf der Übergabe"],
       ["/unternehmenswert", "Unternehmenswert berechnen"],
       ["/pricing", "Preise"],
