@@ -2,13 +2,13 @@
 
 [Public demo](https://dealovr.vercel.app) · [Seller experience](https://dealovr.vercel.app/sell) · [Brand and art](ART.md)
 
-The home page starts with an industry and annual owner earnings. The estimate opens a prefilled private draft. Returning sellers can resume from the home page. Editing the valuation refreshes suggested text and pricing while preserving manual changes. Optional details and sample photos can be skipped. The final step records a local demo submission, with no public listing or payment.
+Sellers can start with an industry and annual owner earnings or enter their own asking price. The estimate opens a prefilled private draft. Returning sellers can resume from the home page. Editing the valuation refreshes suggested text and pricing while preserving manual changes. Optional details and sample photos can be skipped. By default the last step saves a local demo submission. See [Stripe setup](BILLING.md) for private review submissions and billing.
 
 ## Private previews and messaging
 
 Sellers can share a snapshot from step 3 without picking a plan. The preview has a separate, explicit action. Only the title, summary and asking price go online. Edits to the local draft do not change a shared snapshot. Share the link directly with a buyer. Open Messages in the original browser to read or reply, refresh a conversation, or delete a preview and its threads.
 
-The US production project uses a dedicated private Vercel Blob store for this feature. The server requires BLOB_READ_WRITE_TOKEN. An unlisted link grants access to the snapshot for seven days. The browser holds a session cookie and a local list of links. The API separates buyer conversations by cookie. Clearing cookies loses access to existing threads and seller controls. The server checks expiration on read and sets a storage TTL on writes. Use only sample data. This preview does not verify identities, moderate listings, send mail or recover accounts. Before wider release, add persistent abuse prevention, account recovery and support for reporting content. The in-memory burst limit is per instance.
+The US production project uses a dedicated private Vercel Blob store for this feature. The server requires BLOB_READ_WRITE_TOKEN. An unlisted link grants access to the snapshot for seven days. The browser holds a session cookie and a local list of links. The API separates buyer conversations by cookie. Clearing cookies loses access to existing threads and seller controls. The server checks expiration on read and sets a storage TTL on writes. Use only sample data. A buyer may include a reply email and an indicative USD offer. The seller sees unique browser counts and the time to the first offer for their latest private preview. Public sample listings save inquiries only in the current browser. This preview does not verify identities, moderate listings, send mail or recover accounts. Before wider release, add persistent abuse prevention, account recovery and support for reporting content. The in-memory burst limit is per instance.
 
 ## Local development
 
@@ -28,6 +28,8 @@ node tests/browser.cjs
 node tests/buyer.cjs
 node tests/seller.cjs
 node tests/conversions.cjs
+node tests/onboarding.cjs
+node tests/checkout.cjs
 ```
 
 The BASE variable selects a preview origin. The default is http://localhost:3187. WIDTHS sets a comma-separated list for browser.cjs. SHOTS can point to an existing screenshot directory. Check search, card carousels, seller valuation through submission, saved comparisons, messages and the sample NDA. Reset demo state from dashboard settings.

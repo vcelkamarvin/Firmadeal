@@ -1,3 +1,4 @@
+import { Subscription } from "./billing";
 import { ShareDraft, SharedLinks } from "./sharing";
 import { ArrowRight, Store, Search, Send } from "lucide-react";
 import { useState } from "react";
@@ -500,25 +501,29 @@ export function Account({
                   Status: v.status || "Draft",
                   Price: usd(+v.price),
                   Plan: plans,
-                  Visibility: "Private demo",
+                  Visibility: v.paidPlan ? "Private" : "Private demo",
                 }}
               />
               <div className="actions">
                 <a className="primary" href="/create-listing?edit=1">
                   Edit listing
                 </a>
-                {["Paused", "Sold", "In review"].map((s) => (
-                  <button
-                    key={s}
-                    onClick={() => update({ draft: { ...v, status: s } })}
-                  >
-                    {s === "Sold"
-                      ? "Mark sold"
-                      : s === "Paused"
-                        ? "Pause"
-                        : "Submit for review"}
-                  </button>
-                ))}
+                <a className="secondary" href="/dashboard/subscription">
+                  Manage plan
+                </a>
+                {!v.paidPlan &&
+                  ["Paused", "Sold", "In review"].map((s) => (
+                    <button
+                      key={s}
+                      onClick={() => update({ draft: { ...v, status: s } })}
+                    >
+                      {s === "Sold"
+                        ? "Mark sold"
+                        : s === "Paused"
+                          ? "Pause"
+                          : "Submit for review"}
+                    </button>
+                  ))}
               </div>
               {v.step === "5" && <ShareDraft draft={v} />}
               <details>
@@ -562,26 +567,7 @@ export function Account({
           </p>
         </div>
       )}
-      {tab === "subscription" && (
-        <div className="box">
-          <h2>{plans}</h2>
-          <p>Simulation only. You won’t be charged.</p>
-          <div className="actions">
-            <a href="/pricing" className="primary">
-              Review plans
-            </a>
-            {v.plan && (
-              <button
-                onClick={() =>
-                  update({ draft: { ...v, plan: "", status: "Paused" } })
-                }
-              >
-                Cancel demo plan
-              </button>
-            )}
-          </div>
-        </div>
-      )}
+      {tab === "subscription" && <Subscription />}
       {tab === "searches" &&
         (d.searches.length
           ? d.searches.map((url) => (

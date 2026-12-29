@@ -18,8 +18,19 @@ type Room = {
   summary: string;
   price: number;
   owner: boolean;
+  views?: number;
+  firstOfferHours?: number;
   expires: number;
-  threads: Record<string, { seller: boolean; time: number; text: string }[]>;
+  threads: Record<
+    string,
+    {
+      seller: boolean;
+      time: number;
+      text: string;
+      email?: string;
+      offer?: number;
+    }[]
+  >;
 };
 async function call(
   action: string,
@@ -54,6 +65,36 @@ function readRooms(): Pick<Room, "id" | "title" | "owner" | "expires">[] {
   } catch {
     return [];
   }
+}
+function elapsed(hours?: number) {
+  if (hours == null) return undefined;
+  if (hours === 0) return "Under 1 hour";
+  return hours < 24
+    ? hours + " hr"
+    : Math.floor(hours / 24) + (hours < 48 ? " day" : " days");
+}
+export function usePreviewActivity() {
+  const [count, set] = useState<{ views: number; firstOffer?: string }>();
+  useEffect(() => {
+    let current = true;
+    const room = readRooms()
+      .filter((r) => r.owner)
+      .sort((a, b) => b.expires - a.expires)[0];
+    if (room)
+      call("view", { id: room.id })
+        .then((r) => {
+          if (current && r.owner)
+            set({
+              views: r.views || 0,
+              firstOffer: elapsed(r.firstOfferHours),
+            });
+        })
+        .catch(() => {});
+    return () => {
+      current = false;
+    };
+  }, []);
+  return count;
 }
 function address(id: string) {
   return location.origin + "/preview#" + id;
@@ -177,6 +218,8 @@ export function SharedPreview() {
     [active, pick] = useState(""),
     [drafts, write] = useState<Form>({}),
     [closed, close] = useState(false);
+  const [email, setEmail] = useState(""),
+    [offer, setOffer] = useState("");
   const [refreshed, stamp] = useState("");
   useEffect(() => {
     let current = true;
@@ -218,7 +261,18 @@ export function SharedPreview() {
     try {
       const r = await call(action, {
         id: room.id,
-        ...(action === "send" ? { text, thread } : {}),
+        ...(action === "send"
+          ? {
+              text,
+              thread,
+              ...(!room.owner
+                ? {
+                    email: email.trim(),
+                    offer: offer ? Number(offer) : undefined,
+                  }
+                : {}),
+            }
+          : {}),
       });
       if (action === "revoke") {
         close(true);
@@ -231,6 +285,7 @@ export function SharedPreview() {
         remember(r);
         if (action === "send") {
           write({ ...drafts, [thread]: "" });
+          setOffer("");
           track("shared_message_sent");
         } else stamp(new Date().toLocaleTimeString("en-US"));
       }
@@ -263,7 +318,17 @@ export function SharedPreview() {
               Link expires {new Date(room.expires).toLocaleDateString("en-US")}.
               Anyone with the link can see this preview.
             </small>
-            {room.owner && <CopyLink id={room.id} />}
+            {room.owner && (
+              <>
+                <CopyLink id={room.id} />
+                <div className="previewStats">
+                  {room.views || 0} unique browsers · {threads.length}{" "}
+                  conversations
+                  {room.firstOfferHours != null &&
+                    " · First offer in " + elapsed(room.firstOfferHours)}
+                </div>
+              </>
+            )}
           </section>
           <div className="between">
             <h2>{room.owner ? "Buyer messages" : "Message the seller"}</h2>
@@ -303,6 +368,12 @@ export function SharedPreview() {
                       {m.seller ? "Seller" : "Buyer"} ·{" "}
                       {new Date(m.time).toLocaleString("en-US")}
                     </small>
+                    {m.email && <b className="replyEmail">{m.email}</b>}
+                    {m.offer && (
+                      <b className="replyEmail">
+                        Indicative offer · {usd(m.offer)}
+                      </b>
+                    )}
                     {m.text}
                   </div>
                 ))}
@@ -313,6 +384,33 @@ export function SharedPreview() {
                   change("send");
                 }}
               >
+                {!room.owner && (
+                  <div className="fields">
+                    <label>
+                      Reply email (optional)
+                      <input
+                        type="email"
+                        placeholder="you@example.com"
+                        autoComplete="email"
+                        maxLength={254}
+                        value={email}
+                        onChange={(e) => setEmail(e.target.value)}
+                      />
+                    </label>
+                    <label>
+                      Offer in USD (optional)
+                      <input
+                        type="number"
+                        min={1}
+                        max={99999999999}
+                        inputMode="numeric"
+                        placeholder="Non-binding"
+                        value={offer}
+                        onChange={(e) => setOffer(e.target.value)}
+                      />
+                    </label>
+                  </div>
+                )}
                 <label>
                   {room.owner ? "Reply to buyer" : "Your question"}
                   <textarea
@@ -326,8 +424,9 @@ export function SharedPreview() {
                   />
                 </label>
                 <small>
-                  Sent online. Keep sensitive details out. Check replies in this
-                  browser using Refresh.
+                  {room.owner
+                    ? "Check replies here in this browser."
+                    : "The seller sees any email and offer you include. Offers are non-binding."}
                 </small>
                 <button className="primary" disabled={busy || !text.trim()}>
                   Send message <Send size={16} />

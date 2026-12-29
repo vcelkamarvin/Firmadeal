@@ -46,6 +46,8 @@ const base = process.env.BASE || "http://localhost:3191";
     await wait(owner, owner.getByText("Buyer messages"));
     await buyer.goto(url);
     await wait(buyer, buyer.locator("main textarea"));
+    await buyer.getByLabel("Reply email").fill("buyer@example.com");
+    await buyer.getByLabel("Offer in USD").fill("395000");
     await buyer
       .locator("main textarea")
       .fill("What training would be included?");
@@ -53,6 +55,12 @@ const base = process.env.BASE || "http://localhost:3191";
     await wait(buyer, buyer.locator(".transcript .mine"));
     await click(owner, "Refresh");
     await wait(owner, owner.getByText("What training would be included?"));
+    await owner.getByText("buyer@example.com").waitFor();
+    await owner.getByText(/Indicative offer · \$395,000/).waitFor();
+    assert.match(
+      await owner.locator(".previewStats").innerText(),
+      /First offer in Under 1 hour/,
+    );
     await owner.locator("main textarea").fill("Two weeks of on-site training.");
     await click(owner, "Send message");
     await wait(owner, owner.locator(".transcript .mine"));

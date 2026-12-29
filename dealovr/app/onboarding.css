@@ -1,0 +1,211 @@
+/* Private listing steps. Keep the primary action close to the fields. */
+.estimate .directPrice {
+  justify-content: center;
+  padding: 10px 0 2px;
+  margin: 2px auto 0;
+  font-size: 13px;
+}
+.estimate .basisHelp {
+  font-size: 13px;
+  margin: 4px 0 12px;
+}
+.estimate .directNote {
+  display: block;
+  text-align: center;
+}
+.estimate .quote + .primary {
+  margin-top: 0;
+}
+.estimate > details:first-of-type + .quote {
+  margin-top: 6px;
+}
+.estimate .ownerNote + details {
+  margin-top: 10px;
+}
+.listingFlow .stepTitle:focus {
+  outline: 0;
+}
+.listingFlow .wizardMeta {
+  padding: 0 0 10px;
+  font-size: 14px;
+}
+.listingFlow .wizardMeta .pauseListing {
+  margin-left: auto;
+}
+.listingFlow .wizardMeta button {
+  min-height: 36px;
+}
+.listingFlow .listingBasics > label:first-child {
+  margin-top: 0;
+}
+.listingFlow .listingBasics > label > textarea {
+  min-height: 68px;
+  resize: vertical;
+  display: block;
+}
+.listingFlow .listingBasics > .fields {
+  align-items: end;
+}
+.listingBasics .resetPrice {
+  margin-top: 5px;
+  font-size: 13px;
+}
+.listingFlow form.listingBasics > details:not([open]) {
+  padding: 0;
+}
+.listingFlow form.listingBasics > details:not([open]) summary {
+  padding: 13px 0;
+}
+.listingBasics .continuityOptions {
+  gap: 8px;
+}
+.continuityOptions label.check {
+  font-size: 14px;
+  margin: 0;
+  padding: 10px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+}
+.continuityOptions label.check:has(:checked) {
+  background: var(--soft);
+  border-color: var(--green);
+}
+.listingFlow .listingBasics details p {
+  font-size: 14px;
+  line-height: 1.5;
+  margin: 10px 0 14px;
+}
+.listingFlow .listingFooter {
+  position: sticky;
+  bottom: 0;
+  z-index: 2;
+  background: linear-gradient(to bottom, transparent 0, #fff 12px);
+  padding: 6px 0 max(12px, env(safe-area-inset-bottom));
+}
+.listingFlow .listingFooter .primary {
+  margin-top: 6px;
+}
+.listingFlow .publicDraft {
+  background: white;
+  border-color: #dbe5dc;
+  border-radius: 16px;
+  box-shadow: 0 3px 14px #153d2a09;
+  margin: 4px 0 14px;
+  padding: 20px;
+  line-height: 1.45;
+}
+.listingFlow .publicDraft .previewTop {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 8px;
+}
+.listingFlow .publicDraft .previewTop > div {
+  min-width: 0;
+}
+.listingFlow .publicDraft .previewTop h2 {
+  margin-top: 4px;
+  font-size: clamp(21px, 4vw, 27px);
+}
+.listingFlow .publicDraft .previewTop .do-art {
+  width: 23%;
+  max-width: 100px;
+  flex-shrink: 0;
+}
+.listingFlow .publicDraft p {
+  margin: 8px 0;
+  font-size: 15px;
+  line-height: 1.5;
+  white-space: pre-line;
+}
+.listingFlow .publicDraft dl {
+  margin-top: 14px;
+  border-top: 1px solid var(--border);
+}
+.listingFlow .publicDraft dl:empty {
+  display: none;
+}
+.listingFlow .publicDraft dl > div {
+  gap: 15px;
+  padding: 12px 0;
+}
+.listingFlow .publicDraft dd {
+  white-space: pre-line;
+  font-weight: 550;
+}
+.listingFlow .uploadOptions {
+  padding: 12px 0;
+}
+.listingFlow .uploadOptions summary {
+  color: var(--green);
+}
+.listingFlow .privacyCheck {
+  display: block;
+  color: var(--dim);
+  margin-bottom: 6px;
+}
+.listingFlow .shareOption {
+  margin: 0;
+  padding: 8px 0;
+  text-align: center;
+  border: none;
+}
+.listingFlow .shareOption .shareDraft {
+  text-align: left;
+}
+.listingFlow .shareOption summary {
+  font-size: 14px;
+}
+@media (max-width: 680px) {
+  body .wrap.listingFlow {
+    padding-top: 18px;
+  }
+  .listingFlow .stepTitle {
+    font-size: 27px;
+    margin-bottom: 3px;
+  }
+  .listingFlow .wizardMeta {
+    font-size: 13px;
+    gap: 12px;
+  }
+  .listingFlow .wizardMeta small {
+    font-size: 12px;
+  }
+  .listingFlow .listingBasics > label {
+    margin: 10px 0;
+    font-size: 13px;
+  }
+  .listingFlow .listingBasics > label > input,
+  .listingFlow .listingBasics > label > textarea,
+  .listingFlow .listingBasics .fields input,
+  .listingFlow .listingBasics .fields select {
+    padding: 10px;
+  }
+  .listingFlow .listingBasics .fields label {
+    font-size: 13px;
+  }
+  .listingFlow .listingBasics > details {
+    font-size: 14px;
+  }
+  .listingFlow .listingBasics > details:not([open]) summary {
+    padding: 12px 0;
+  }
+  .listingFlow .publicDraft {
+    padding: 16px;
+  }
+  .listingFlow .publicDraft dl > div {
+    display: block;
+  }
+  .listingFlow .publicDraft dt {
+    font-size: 12px;
+  }
+  .listingFlow .publicDraft dd {
+    max-width: none;
+    text-align: left;
+    margin: 2px 0 0;
+  }
+  .listingFlow .privacyCheck {
+    line-height: 1.4;
+    font-size: 12px;
+  }
+}

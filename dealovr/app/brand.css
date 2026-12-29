@@ -1,0 +1,251 @@
+body {
+  --green: #0b503f;
+  --soft: #f4f8f6;
+  --dim: #51635d;
+  --border: #dfe7e2;
+}
+header img.logo {
+  width: 148px;
+}
+footer .logo {
+  margin: 0 0 12px;
+  width: 122px;
+}
+body .branded.ownerHome {
+  background:
+    radial-gradient(ellipse at 83% 128%, #23735b, transparent 58%),
+    linear-gradient(110deg, #082f28, #0e4b3b);
+  padding: 36px 0;
+  position: relative;
+  overflow: hidden;
+  border: 0;
+}
+.brandLines {
+  position: absolute;
+  height: 135%;
+  right: 19%;
+  bottom: -32%;
+  stroke: #92dfb626;
+  stroke-width: 1.6;
+  pointer-events: none;
+}
+body .branded .sellerSplit {
+  position: relative;
+  max-width: 1180px;
+  gap: 6%;
+}
+.branded .ownerIntro {
+  border: 1px solid #ffffff36;
+  background: #06292177;
+  margin-bottom: 26px;
+}
+.branded .ownerIntro a {
+  color: white;
+  padding: 8px 17px;
+}
+.branded .ownerIntro a:first-child {
+  color: #093e31;
+  background: #d6f7a4;
+}
+.branded .ownerIntro a + a:hover {
+  background: #ffffff17;
+}
+.branded .ownerIntro svg {
+  color: #d6f7a4;
+}
+body .branded.ownerHome .sellerCopy h1 {
+  color: #fff;
+  font-size: clamp(46px, 5vw, 73px);
+  letter-spacing: -0.06em;
+  line-height: 1.03;
+}
+body .branded.ownerHome h1 span,
+.pricingTitle em {
+  font-family: "Source Serif 4 Variable", Georgia, serif;
+  color: #d6f7a4;
+  font-weight: 470;
+  font-style: italic;
+  letter-spacing: -0.06em;
+}
+body .branded.ownerHome .sellerCopy p {
+  font-size: 18px;
+  color: #e5eee9;
+  line-height: 1.48;
+  margin: 18px 0 24px;
+}
+.branded .sellerCopy p b {
+  color: #fff;
+  font-weight: 650;
+}
+body .branded .sellerCopy > a.marketFact {
+  display: flex;
+  width: fit-content;
+  color: white;
+  gap: 0;
+  align-items: center;
+  margin: 0;
+}
+.marketFact > div {
+  padding-inline: 19px;
+  border-left: 1px solid #ffffff35;
+  display: grid;
+  gap: 2px;
+}
+.marketFact > div:first-child {
+  padding-left: 0;
+  border-left: 0;
+  max-width: 180px;
+}
+.marketFact > div:last-child {
+  padding-right: 0;
+}
+.marketFact small {
+  color: #c3dcd3;
+  font-size: 12px;
+}
+.marketFact b {
+  font-size: 17px;
+  font-weight: 650;
+  letter-spacing: -0.025em;
+}
+.marketFact:hover b {
+  color: #d6f7a4;
+}
+body .branded.ownerHome .sellerSplit > .box {
+  background: #fff;
+  box-shadow: 0 16px 42px #041e1947;
+  padding: 26px 30px 21px;
+  border: 0;
+  border-radius: 22px;
+}
+body .branded .box .formTop h2 {
+  font-size: 26px;
+}
+.branded .box .resumeDraft {
+  margin: 0 0 12px;
+}
+.branded #owner-calculator {
+  scroll-margin: 100px;
+}
+.branded .estimate .directPrice {
+  font-size: 14px;
+}
+.branded .box .formTop button {
+  min-height: 32px;
+}
+.branded .formTop button:hover,
+.branded .estimate .directPrice:hover {
+  text-decoration: underline;
+}
+body .branded .estimate > .primary {
+  background: #0b503f;
+}
+body .branded .estimate > .primary:hover {
+  background: #063c2f;
+}
+body .branded .estimate > .primary svg {
+  transition: transform 0.2s;
+}
+body .branded .estimate > .primary:hover svg {
+  transform: translateX(4px);
+}
+.showcase .marketTop h2 {
+  font-size: clamp(23px, 2.4vw, 36px);
+}
+@media (max-width: 1100px) {
+  .marketFact > div {
+    padding-inline: 12px;
+  }
+  .marketFact small {
+    font-size: 11px;
+  }
+}
+@media (max-width: 900px) {
+  .brandLines {
+    right: -15%;
+    bottom: 16%;
+    height: 100%;
+  }
+  body .branded.ownerHome {
+    padding: 24px 0;
+  }
+  body .branded .sellerSplit {
+    max-width: 610px;
+    gap: 15px;
+  }
+  .branded .ownerIntro {
+    margin-bottom: 3px;
+  }
+  body .branded .sellerCopy > a.marketFact {
+    order: 3;
+    justify-self: center;
+  }
+  body .branded.ownerHome .sellerCopy p {
+    margin: 0 0 6px;
+    font-size: 16px;
+  }
+}
+@media (max-width: 680px) {
+  header img.logo {
+    width: 115px;
+  }
+  body .branded.ownerHome {
+    padding: 20px 0;
+  }
+  body .branded.ownerHome .sellerCopy h1 {
+    font-size: clamp(36px, 11vw, 52px);
+    line-height: 1.02;
+  }
+  body .branded.ownerHome .sellerCopy p {
+    font-size: 15px;
+    margin-bottom: 0;
+  }
+  body .branded.ownerHome .sellerSplit > .box {
+    padding: 16px 18px;
+    border-radius: 16px;
+  }
+  body .branded .box .formTop h2 {
+    font-size: 21px;
+  }
+  .branded .ownerIntro a {
+    padding: 6px 12px;
+  }
+  .branded .ownerIntro {
+    margin: 0;
+  }
+  .brandLines {
+    bottom: 28%;
+    right: -42%;
+    height: 83%;
+  }
+  .marketFact small {
+    font-size: 10px;
+  }
+  .marketFact b {
+    font-size: 14px;
+  }
+  .marketFact > div {
+    padding-inline: 10px;
+  }
+  .branded .formTop button {
+    font-size: 12px;
+  }
+  body .branded .box .formTop {
+    margin-bottom: 8px;
+  }
+  body .branded .sellerCopy > a.marketFact {
+    justify-self: stretch;
+    justify-content: space-between;
+  }
+}
+@media (max-width: 370px) {
+  header img.logo {
+    width: 91px;
+  }
+  body .branded .box .formTop h2 {
+    font-size: 18px;
+  }
+  .marketFact > div {
+    padding-inline: 6px;
+  }
+}

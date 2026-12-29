@@ -50,16 +50,26 @@ const base = process.env.BASE || "http://localhost:3187";
       await p.locator("#browse").evaluate((x) => x.scrollIntoView());
       await snap(p, "cards" + width);
       await p.locator(".cardActions a").first().click();
-      const msg = p.locator("dialog textarea");
+      const msg = p.locator("#contact-seller textarea[name=message]");
+      await p.locator("#contact-seller textarea[name=message]:focus").waitFor();
+      assert.equal(await p.locator("dialog").count(), 0);
       await msg.fill("Can I visit on Friday?");
       await click(p, "Handover");
-      await p.keyboard.press("Escape");
+      await p.getByLabel("Email", { exact: true }).fill("sample@example.com");
+      await snap(p, "inquiry" + width);
       await p.reload({ waitUntil: "networkidle" });
-      await p
-        .locator(width < 940 ? ".stickyContact .primary" : ".panel .primary")
-        .click();
+      if (width < 940) {
+        await p.evaluate(() => window.scrollTo(0, 0));
+        await p.locator(".stickyContact .primary").click();
+        await p
+          .locator("#contact-seller textarea[name=message]:focus")
+          .waitFor();
+      }
       assert.match(await msg.inputValue(), /Friday.*\sWould you/);
-      await p.getByLabel("Display name").fill("Test");
+      assert.equal(
+        await p.getByLabel("Email", { exact: true }).inputValue(),
+        "sample@example.com",
+      );
       await click(p, "Send demo message");
       await p.locator(".threadLink").click();
       await p.getByLabel("Reply as buyer").fill("Thanks in advance.");

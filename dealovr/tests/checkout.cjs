@@ -1,0 +1,89 @@
+const { chromium } = require("playwright");
+const assert = require("node:assert/strict");
+const base = process.env.BASE || "http://localhost:3187";
+(async () => {
+  const browser = await chromium.launch();
+  try {
+    const page = await browser.newPage({
+      viewport: { width: 390, height: 844 },
+    });
+    page.setDefaultTimeout(7500);
+    let status = "none",
+      payload;
+    await page.route("**/api/billing/**", (route) => {
+      const action = new URL(route.request().url()).pathname.split("/").pop();
+      if (action === "checkout") {
+        payload = route.request().postDataJSON();
+        return route.fulfill({
+          json: { url: "https://checkout.stripe.com/example" },
+        });
+      }
+      return route.fulfill({
+        json: {
+          mode: "test",
+          status,
+          active: status === "active",
+          portal: status === "active",
+          plan: status === "none" ? undefined : "Annual",
+        },
+      });
+    });
+    await page.route("https://checkout.stripe.com/**", (route) =>
+      route.fulfill({ contentType: "text/html", body: "<p>Mock checkout</p>" }),
+    );
+    const click = (name) =>
+      page.getByRole("button", { name, exact: true }).click();
+    await page.goto(base, { waitUntil: "networkidle" });
+    await click("Try an example");
+    await click("Get my free valuation");
+    await click("Create my private draft");
+    await click("Preview listing");
+    await click("Choose a plan");
+    await click("Choose Annual");
+    await click("Continue to Stripe");
+    await page.waitForURL("https://checkout.stripe.com/example");
+    assert.equal(payload.plan, "Annual");
+    assert.equal(payload.listing.price, 414000);
+    assert.deepEqual(Object.keys(payload.listing).sort(), [
+      "price",
+      "summary",
+      "title",
+    ]);
+    status = "open";
+    await page.goto(base + "/create-listing?checkout=cancel");
+    await page.getByText(/Checkout canceled/).waitFor();
+    await page.getByRole("button", { name: "Continue to Stripe" }).waitFor();
+    status = "processing";
+    await page.goto(base + "/create-listing?checkout=success");
+    await page.getByText(/Waiting for payment confirmation/).waitFor();
+    assert.equal(
+      await page.getByText(/Listing submitted for review/).count(),
+      0,
+    );
+    status = "active";
+    await page.getByText("Listing submitted for review").waitFor();
+    await page.getByRole("link", { name: /Check subscription/ }).click();
+    await page.getByRole("button", { name: "Manage subscription" }).waitFor();
+    status = "canceled";
+    await page.goto(base + "/pricing", { waitUntil: "networkidle" });
+    await page
+      .getByRole("button", { name: "Continue listing" })
+      .first()
+      .click();
+    await page.getByRole("button", { name: "Continue to Stripe" }).waitFor();
+    assert.equal(
+      await page
+        .getByRole("button", { name: "Choose Monthly" })
+        .getAttribute("aria-pressed"),
+      "true",
+    );
+    console.log(
+      "Checkout payload, cancellation, delayed confirmation, portal and resubscription passed",
+    );
+  } finally {
+    await browser.close();
+  }
+})().catch((err) => {
+  console.error(err);
+  process.exit(1);
+});

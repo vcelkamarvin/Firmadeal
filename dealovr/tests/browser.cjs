@@ -72,8 +72,8 @@ const base = process.env.BASE || "http://localhost:3187";
       await go("/businesses?where=33131&radius=50");
       await p.locator(".card").first().waitFor();
       await go("/businesses/specialty-coffee-shop-miami-fl?contact=1");
-      await p.locator("dialog[open] textarea").waitFor();
-      await p.keyboard.press("Escape");
+      await p.locator("#contact-seller textarea[name=message]:focus").waitFor();
+      assert.equal(await p.locator("dialog[open]").count(), 0);
       await go("/sell");
       await p.locator("#estimate select").first().selectOption("Cleaning");
       await p

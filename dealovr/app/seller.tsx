@@ -26,30 +26,9 @@ import { useUser, Form } from "./state";
 import { Steps, IndustryArt } from "./steps";
 import { track } from "./analytics";
 import "./seller.css";
+import "./onboarding.css";
 
-const plans = [
-  {
-    name: "Monthly",
-    price: 79,
-    months: 1,
-    detail:
-      "Confidential listing, photo gallery, direct inquiries and listing views.",
-  },
-  {
-    name: "Annual",
-    price: 399,
-    months: 12,
-    detail:
-      "Monthly features plus priority placement, buyer matching, saved inquiries, reporting and a document room.",
-  },
-  {
-    name: "Premium Annual",
-    price: 799,
-    months: 12,
-    detail:
-      "Annual features plus featured placement, buyer discovery, a detailed profile, valuation report and priority support.",
-  },
-];
+import { plans, Pricing, CheckoutStep } from "./billing";
 function Industry({
   value,
   onChange,
@@ -153,12 +132,11 @@ function Legacy({
   const selected = (v.continuity || "").split("|").filter(Boolean);
   return (
     <div>
-      <h3>Find someone to carry your business forward.</h3>
       <p>
-        What should stay in place after the sale? Keep these preferences private
-        as you evaluate buyers.
+        What should stay in place after the sale? Only you can see these
+        preferences.
       </p>
-      <div className="fields">
+      <div className="fields continuityOptions">
         {preferences.map((x) => (
           <label className="check" key={x}>
             <input
@@ -196,12 +174,14 @@ function Legacy({
           />
         </label>
       </div>
-      <small>
-        No live buyers in this preview. Compare buyer preferences in your
-        dashboard before you share sensitive details.
-      </small>
     </div>
   );
+}
+function readDollars(e: React.ClipboardEvent<HTMLInputElement>) {
+  const value = e.clipboardData.getData("text").trim();
+  if (!/^\$?(?:\d+|\d{1,3}(?:,\d{3})+)(?:\.00)?$/.test(value)) return;
+  e.preventDefault();
+  return value.replace(/[$,]/g, "").split(".")[0];
 }
 function Estimate({
   v,
@@ -217,6 +197,8 @@ function Estimate({
   mini?: boolean;
 }) {
   const [help, setHelp] = useState(false);
+  const manual = v.priceMode === "manual";
+  const firstListing = listing && !v.title;
   const [started, start] = useState(false),
     [invalid, setInvalid] = useState(false),
     [result, show] = useState(false);
@@ -226,7 +208,7 @@ function Estimate({
   const estimate = Math.round((sde * Math.round(multiple * 100)) / 100);
   const valid =
     !!v.industry && sde > 0 && multiple > 0 && multiple <= 100 && estimate > 0;
-  const more = useRef<HTMLDetailsElement>(null);
+
   const quote = useRef<HTMLDivElement>(null);
   const basis = v.basis || "SDE";
   function input(k: string, l: string, required = false, min = 0) {
@@ -235,22 +217,19 @@ function Estimate({
         {l}
         <input
           type="number"
-          inputMode={k === "sde" ? "numeric" : undefined}
-          onPaste={
-            k === "sde"
-              ? (e) => {
-                  const value = e.clipboardData.getData("text").trim();
-                  if (/^\$?(?:\d+|\d{1,3}(?:,\d{3})+)(?:\.00)?$/.test(value)) {
-                    e.preventDefault();
-                    if (!started) {
-                      start(true);
-                      track("valuation_started");
-                    }
-                    change(k, value.replace(/[$,]/g, "").split(".")[0]);
-                  }
-                }
-              : undefined
-          }
+          inputMode={k === "multiple" ? "decimal" : "numeric"}
+          onPaste={(e) => {
+            if (k === "multiple") return;
+            const parsed = readDollars(e);
+            if (parsed === undefined) return;
+            if (!started) {
+              start(true);
+              track(
+                manual ? "listing_draft_price_started" : "valuation_started",
+              );
+            }
+            change(k, parsed);
+          }}
           step={k === "multiple" ? ".01" : "1"}
           min={min}
           max={
@@ -262,7 +241,9 @@ function Estimate({
           }
           required={required}
           value={v[k] || ""}
-          placeholder={k === "sde" ? "e.g. 180,000" : "0"}
+          placeholder={
+            k === "sde" ? "e.g. 180,000" : k === "price" ? "e.g. 415,000" : "0"
+          }
           onChange={(e) => change(k, e.target.value)}
         />
       </label>
@@ -275,13 +256,23 @@ function Estimate({
       onChange={() => {
         if (!started) {
           start(true);
-          track("valuation_started");
+          track(manual ? "listing_draft_price_started" : "valuation_started");
         }
       }}
       onSubmit={(e) => {
         e.preventDefault();
+        if (manual) {
+          track("listing_draft_price_entered");
+          proceed();
+          return;
+        }
         if (!valid) {
           setInvalid(true);
+          return;
+        }
+        if (firstListing) {
+          track("valuation_completed");
+          proceed();
           return;
         }
         if (!result) {
@@ -297,47 +288,61 @@ function Estimate({
         value={v.industry || ""}
         onChange={(x) => change("industry", x)}
       />
-      {(!mini || help) && (
-        <label>
-          How do you track earnings?
-          <select
-            value={basis}
-            onChange={(e) => change("basis", e.target.value)}
-          >
-            <option value="SDE">I know my annual owner earnings</option>
-            <option value="EBITDA">I know my EBITDA</option>
-            <option value="Help">Help me calculate my earnings</option>
-          </select>
-        </label>
-      )}
-      {basis === "SDE" ? (
-        input("sde", "Annual owner earnings ($)", true, 1)
+      {manual ? (
+        <>
+          {input("price", "Asking price ($)", true, 1)}
+          <button type="submit" className="primary">
+            Create my private draft <ArrowRight size={17} />
+          </button>
+          <small className="ownerNote directNote">
+            Free draft · You can change your price later.
+          </small>
+        </>
       ) : (
         <>
-          <p>
-            Include expenses already deducted from your starting figure. Count
-            each expense once, for one working owner.
-          </p>
-          <div className="fields">
-            {basis === "EBITDA" &&
-              input("ebitda", "Annual EBITDA", true, -999999999)}
-            {Object.entries(fields)
-              .filter(
-                ([k]) =>
-                  basis === "Help" ||
-                  ["salary", "benefits", "extras", "personal"].includes(k),
-              )
-              .map(([k, l]) =>
-                input(k, l, k === "income", k === "income" ? -999999999 : 0),
-              )}
-          </div>
-          <b>Estimated owner earnings · {usd(sde)}</b>
-        </>
-      )}
-      {mini ? (
-        <>
-          {" "}
-          {!help && (
+          {(help || basis !== "SDE") && (
+            <label>
+              How do you track earnings?
+              <select
+                value={basis}
+                onChange={(e) => change("basis", e.target.value)}
+              >
+                <option value="SDE">I know my annual owner earnings</option>
+                <option value="EBITDA">I know my EBITDA</option>
+                <option value="Help">Help me calculate my earnings</option>
+              </select>
+            </label>
+          )}
+          {basis === "SDE" ? (
+            input("sde", "Annual owner earnings ($)", true, 1)
+          ) : (
+            <>
+              <p>
+                Include expenses already deducted from your starting figure.
+                Count each expense once, for one working owner.
+              </p>
+              <div className="fields">
+                {basis === "EBITDA" &&
+                  input("ebitda", "Annual EBITDA", true, -999999999)}
+                {Object.entries(fields)
+                  .filter(
+                    ([k]) =>
+                      basis === "Help" ||
+                      ["salary", "benefits", "extras", "personal"].includes(k),
+                  )
+                  .map(([k, l]) =>
+                    input(
+                      k,
+                      l,
+                      k === "income",
+                      k === "income" ? -999999999 : 0,
+                    ),
+                  )}
+              </div>
+              <b>Estimated owner earnings · {usd(sde)}</b>
+            </>
+          )}
+          {basis === "SDE" && !help && (
             <button
               type="button"
               className="basisHelp link"
@@ -349,170 +354,179 @@ function Estimate({
               Help me calculate this
             </button>
           )}
-        </>
-      ) : (
-        <small>
-          Owner earnings (SDE) include one owner’s pay and benefits, plus profit
-          before tax, interest, depreciation and amortization.
-        </small>
-      )}
-      {v.industry && !rate && (
-        <>
-          <p>
-            No verified 2025 benchmark for this category. Enter your own
-            multiple to model a scenario.
-          </p>
-          {input("multiple", "Illustrative earnings multiple", true, 0.01)}
-        </>
-      )}
-      {(!mini || result) && (
-        <details ref={more}>
-          <summary>Optional details</summary>
-          <div className="fields">
-            <Location value={v.state} onChange={(x) => change("state", x)} />
-            {input("revenue", "Annual revenue ($)")}
-            {input("years", "Years in business")}
-            {input("employees", "Employees")}
-            {input("recurring", "Recurring revenue (%)")}
-            {input("share", "Largest customer (%)")}
-          </div>
-          <small>
-            These details carry over to your draft. They don’t change the
-            national multiple.
-          </small>
-        </details>
-      )}
-      {valid && (!mini || result) && (
-        <div
-          ref={quote}
-          id={mini ? "owner-result" : undefined}
-          className="quote"
-          aria-live="polite"
-        >
-          <div>
-            {rate ? "Estimated business value" : "Illustrative value"}
-            {v.state ? " · " + states[v.state] : ""}
-          </div>
-          <strong>{usd(estimate)}</strong>
-          <div className="valuationBar">
-            {Array.from(
-              { length: Math.min(Math.ceil(multiple), 8) },
-              (_, i) => (
-                <i key={i} style={{ flex: Math.min(1, multiple - i) }} />
-              ),
-            )}
-          </div>
-          <div className="between">
-            <span>Annual owner earnings</span>
-            <b>{usd(sde)}</b>
-          </div>
-          <div className="between">
-            <span>{rate ? "Average cash flow multiple" : "Your multiple"}</span>
-            <b>{pct(multiple)}</b>
-          </div>
-          {rate && (
-            <div className="between">
-              <span>Median time on market</span>
-              <b>
-                {months(rate.days)} · {rate.days} days
-              </b>
-            </div>
-          )}
-          {rate && (
-            <small>
-              <a
-                className="link"
-                href={rate.source}
-                target="_blank"
-                rel="noreferrer"
-              >
-                BizBuySell ↗
-              </a>{" "}
-              · {rate.sales} reported U.S. sales in 2025 · {v.industry}
-            </small>
-          )}
-          {result && !mini && (
+          {v.industry && !rate && (
             <>
-              <dl>
-                <div>
-                  <dt>Example commission (10%)</dt>
-                  <dd>{usd(estimate * 0.1)}</dd>
-                </div>
-                <div>
-                  <dt>Annual listing</dt>
-                  <dd>$399</dd>
-                </div>
-                <div>
-                  <dt>Difference in fees</dt>
-                  <dd>{usd(estimate * 0.1 - 399)}</dd>
-                </div>
-              </dl>
-              <small>
-                Listing and brokerage services differ.{" "}
-                <a className="link" href={mini ? "/pricing#fees" : "#fees"}>
-                  Adjust fees
-                </a>
-                .
-              </small>
+              <p>
+                No benchmark available. Use a multiple or enter your asking
+                price below.
+              </p>
+              {input("multiple", "Illustrative earnings multiple", true, 0.01)}
             </>
           )}
-        </div>
-      )}
-      {(result || invalid) && !valid && (
-        <p role="alert">
-          Enter a positive earnings amount and a valid multiple.
-        </p>
-      )}
-      <button type="submit" className="primary">
-        {result && valid
-          ? listing
-            ? "Prepare my draft"
-            : mini
+          {(!mini || result) && (
+            <details>
+              <summary>Optional details</summary>
+              <div className="fields">
+                <Location
+                  value={v.state}
+                  onChange={(x) => change("state", x)}
+                />
+                {input("revenue", "Annual revenue ($)")}
+                {input("years", "Years in business")}
+                {input("employees", "Employees")}
+                {input("recurring", "Recurring revenue (%)")}
+                {input("share", "Largest customer (%)")}
+              </div>
+              <small>
+                These details carry over to your draft. They don’t change the
+                national multiple.
+              </small>
+            </details>
+          )}
+          {valid && (!mini || result) && (
+            <div
+              ref={quote}
+              id={mini ? "owner-result" : undefined}
+              className="quote"
+              aria-live="polite"
+            >
+              <div>
+                {rate ? "Estimated business value" : "Illustrative value"}
+                {v.state ? " · " + states[v.state] : ""}
+              </div>
+              <strong>{usd(estimate)}</strong>
+              <div className="valuationBar" aria-hidden="true">
+                {Array.from(
+                  { length: Math.min(Math.ceil(multiple), 8) },
+                  (_, i) => (
+                    <i key={i} style={{ flex: Math.min(1, multiple - i) }} />
+                  ),
+                )}
+              </div>
+              <div className="between">
+                <span>Annual owner earnings</span>
+                <b>{usd(sde)}</b>
+              </div>
+              <div className="between">
+                <span>
+                  {rate ? "Average cash flow multiple" : "Your multiple"}
+                </span>
+                <b>{pct(multiple)}</b>
+              </div>
+              {rate && (
+                <div className="between">
+                  <span>Median time on market</span>
+                  <b>
+                    {months(rate.days)} · {rate.days} days
+                  </b>
+                </div>
+              )}
+              {rate && (
+                <small>
+                  <a
+                    className="link"
+                    href={rate.source}
+                    target="_blank"
+                    rel="noreferrer"
+                  >
+                    BizBuySell ↗
+                  </a>{" "}
+                  · {rate.sales} reported U.S. sales in 2025 · {v.industry}
+                </small>
+              )}
+              {result && !mini && !listing && (
+                <>
+                  <dl>
+                    <div>
+                      <dt>Example commission (10%)</dt>
+                      <dd>{usd(estimate * 0.1)}</dd>
+                    </div>
+                    <div>
+                      <dt>Annual listing</dt>
+                      <dd>$399</dd>
+                    </div>
+                    <div>
+                      <dt>Difference in fees</dt>
+                      <dd>{usd(estimate * 0.1 - 399)}</dd>
+                    </div>
+                  </dl>
+                  <small>
+                    Listing and brokerage services differ.{" "}
+                    <a className="link" href={mini ? "/pricing#fees" : "#fees"}>
+                      Adjust fees
+                    </a>
+                    .
+                  </small>
+                </>
+              )}
+            </div>
+          )}
+          {(result || invalid) && !valid && (
+            <p role="alert">
+              Enter a positive earnings amount and a valid multiple.
+            </p>
+          )}
+          <button type="submit" className="primary">
+            {firstListing
               ? "Create my private draft"
-              : "Create my free listing draft"
-          : "Get my free valuation"}
-        <ArrowRight size={17} />
-      </button>
-      {mini && (
-        <small className="ownerNote">
-          {result && valid
-            ? "Free private draft · Listing plans from $79/month"
-            : "Demo · No sign-up or credit card"}
-        </small>
-      )}
-      {result && valid && (
-        <>
-          <button
-            type="button"
-            className="refine link"
-            onClick={() => {
-              track("valuation_refined");
-              if (more.current) {
-                more.current.open = true;
-                more.current.scrollIntoView({ block: "center" });
-              }
-            }}
-          >
-            Refine my valuation
+              : result && valid
+                ? listing
+                  ? "Prepare my draft"
+                  : mini
+                    ? "Create my private draft"
+                    : "Create my free listing draft"
+                : "Get my free valuation"}
+            <ArrowRight size={17} />
           </button>
-          <details open={!mini}>
-            <summary>How is this calculated?</summary>
-            <p>
-              {rate
-                ? "Annual owner earnings multiplied by the average cash flow multiple for reported sales. One average gives a single estimate. The median time on market describes past listings, not your closing date."
-                : "This is your own assumption applied to annual owner earnings."}{" "}
-              This estimate excludes debt, excess cash and separate property.
-            </p>
-          </details>
-          <details>
-            <summary>What could change the price?</summary>
-            <p>
-              Repeat customers and a capable team may support a higher price.
-              Reliance on one customer or on you can reduce it. Prepare three
-              years of records and document how the team works.
-            </p>
-          </details>
+          {mini && (
+            <small className="ownerNote">
+              {result && valid
+                ? "Free private draft · Listing plans from $79/month"
+                : "Demo · No sign-up or credit card"}
+            </small>
+          )}
+          {result && valid && (
+            <>
+              <details>
+                <summary>How is this calculated?</summary>
+                <p>
+                  {rate
+                    ? "Annual owner earnings multiplied by the average cash flow multiple for reported sales. One average gives a single estimate. The median time on market describes past listings, not your closing date."
+                    : "This is your own assumption applied to annual owner earnings."}{" "}
+                  This estimate excludes debt, excess cash and separate
+                  property.
+                </p>
+              </details>
+              <details>
+                <summary>What could change the price?</summary>
+                <p>
+                  Repeat customers and a capable team may support a higher
+                  price. Reliance on one customer or on you can reduce it.
+                  Prepare three years of records and document how the team
+                  works.
+                </p>
+              </details>
+            </>
+          )}
         </>
+      )}
+      {(manual || !result || !valid) && (
+        <button
+          type="button"
+          className="directPrice link"
+          onClick={() => {
+            show(false);
+            setInvalid(false);
+            start(false);
+            change("priceMode", manual ? "estimate" : "manual");
+            track(
+              manual ? "valuation_selected" : "listing_draft_price_selected",
+            );
+          }}
+        >
+          {manual ? "Estimate my price instead" : "I know my asking price"}
+          <ArrowRight size={15} />
+        </button>
       )}
     </form>
   );
@@ -740,141 +754,22 @@ function Timeline({
 }
 const faq = [
   [
-    "Do I pay before creating a listing?",
-    "No. The estimate and draft are free. The checkout here is a simulation.",
-  ],
-  [
-    "Do I pay a success commission?",
-    "No. Dealovr’s listing price is independent of the sale price.",
+    "What can I do for free?",
+    "Estimate the price, create a draft and share a seven-day preview link with buyers.",
   ],
   [
     "Can I cancel?",
-    "The demo never bills you. The proposed plans renew each month or year until canceled before renewal.",
+    "Manage renewal from the Plan tab in your dashboard. A canceled subscription runs through the end of the paid period.",
   ],
   [
-    "What happens when I sell?",
-    "Mark the listing as sold in your dashboard. This demo has no active billing.",
+    "How do buyers contact me?",
+    "Anyone with your private preview link can message you. Open Messages in the same browser to see their questions and offers.",
   ],
   [
-    "Can I keep my business confidential?",
-    "Use a general title and representative photos. Keep identifying details out of the public copy and inspect the preview.",
-  ],
-  [
-    "Can I change my asking price?",
-    "Yes. Edit the price in your listing draft and review the updated preview.",
-  ],
-  [
-    "Can I speak directly with buyers?",
-    "The preview lets you test local conversations. Messages do not reach real buyers.",
+    "Does the sale price affect my fee?",
+    "No. Dealovr charges a flat listing fee and 0% sales commission.",
   ],
 ];
-function Pricing({
-  choose,
-  selected,
-}: {
-  choose?: (x: string) => void;
-  selected?: string;
-}) {
-  if (choose)
-    return (
-      <section className="selectPlan">
-        <p>Choose a demo plan. There’s no charge or success commission.</p>
-        {plans.map((p) => (
-          <button
-            type="button"
-            className="planOption"
-            key={p.name}
-            aria-label={"Choose " + p.name}
-            aria-pressed={p.name === selected}
-            onClick={() => choose(p.name)}
-          >
-            <span className="choiceMark">
-              {selected === p.name && <Check size={14} />}
-            </span>
-            <span>
-              <span className="between">
-                <b>{p.name}</b>
-                <b>
-                  {usd(p.price)} / {p.months === 1 ? "month" : "year"}
-                </b>
-              </span>
-              <small>{p.detail}</small>
-            </span>
-          </button>
-        ))}
-        <small>
-          Plans would renew each billing period until canceled. The demo has no
-          active billing.
-        </small>
-      </section>
-    );
-  return (
-    <section id="plans">
-      <h2>One listing. No success commission.</h2>
-      <p>
-        Buying, valuing and drafting are free. Choose a plan only when you’re
-        ready to list.
-      </p>
-      <div className="plans">
-        {plans.map((p) => (
-          <div className="box" key={p.name}>
-            <h3>{p.name}</h3>
-            <div>
-              <strong>{usd(p.price)}</strong> /{" "}
-              {p.months === 1 ? "month" : "year"}
-            </div>
-            <small>
-              {p.months === 1
-                ? "Billed monthly"
-                : "$" +
-                  (p.price / 12).toFixed(2) +
-                  " per month, billed annually"}
-            </small>
-            <p>{p.detail}</p>
-          </div>
-        ))}
-      </div>
-      <p>
-        Proposed plans renew for the same term unless canceled before renewal.
-        Your listing runs through the paid term. Preview features are simulated.
-        No live billing, buyer network or publication.
-      </p>
-      <a href="/create-listing" className="primary">
-        Create my free listing draft <ArrowRight size={17} />
-      </a>
-      <details>
-        <summary>Compare plans</summary>
-        <div className="scroll">
-          <table>
-            <thead>
-              <tr>
-                <th>Per listing</th>
-                {plans.map((p) => (
-                  <th key={p.name}>{p.name}</th>
-                ))}
-              </tr>
-            </thead>
-            <tbody>
-              {[
-                ["Listing term", "1 month", "1 year", "1 year"],
-                ["Visibility", "Standard", "Priority", "Featured"],
-                ["Matching & documents", "—", "Included", "Included"],
-                ["Priority support", "—", "—", "Included"],
-                ["Success fee", "$0", "$0", "$0"],
-              ].map((row) => (
-                <tr key={row[0]}>
-                  {row.map((x, i) => (
-                    <td key={i}>{x}</td>
-                  ))}
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
-      </details>
-    </section>
-  );
-}
 function Faq() {
   return (
     <section>
@@ -899,6 +794,7 @@ function defaultTitle(v: Form) {
   );
 }
 function draftFrom(v: Form): Form {
+  const manual = v.priceMode === "manual";
   const sde = amount(v);
   const estimate = Math.round(
     (sde *
@@ -913,21 +809,27 @@ function draftFrom(v: Form): Form {
     .filter(Boolean)
     .join(" · ");
   const suggestedFinancials =
-    "Estimated annual owner earnings of " +
-    usd(sde) +
-    (Number(v.revenue) ? " on " + usd(+v.revenue) + " in annual sales" : "") +
-    ".";
+    manual && !(sde > 0)
+      ? ""
+      : "Estimated annual owner earnings of " +
+        usd(sde) +
+        (Number(v.revenue)
+          ? " on " + usd(+v.revenue) + " in annual sales"
+          : "") +
+        ".";
   // Regenerate untouched suggestions only when the owner revisits valuation.
   function keepEdit(current: string, previous: string, suggestion: string) {
     return current && current !== previous ? current : suggestion;
   }
   return {
     ...v,
-    sde: String(sde),
+    sde: sde > 0 ? String(sde) : "",
     status: "Draft",
     step: "2",
-    price: keepEdit(v.price, v.suggestedPrice, String(estimate)),
-    suggestedPrice: String(estimate),
+    price: manual
+      ? v.price
+      : keepEdit(v.price, v.suggestedPrice, String(estimate)),
+    suggestedPrice: manual ? "" : String(estimate),
     title: v.title || defaultTitle(v),
     summary: keepEdit(v.summary, v.suggestedSummary, suggestedSummary),
     suggestedSummary,
@@ -950,7 +852,6 @@ function PublicDraft({ v }: { v: Form }) {
   );
   return (
     <div className="box publicDraft">
-      <small>Buyer preview · Demo</small>
       {data.photos.length ? (
         <div className="sellerPhotos">
           {data.photos.map((x, i) => (
@@ -963,15 +864,22 @@ function PublicDraft({ v }: { v: Form }) {
           <small>Representative photo</small>
         </>
       ) : null}
-      <h2>{v.title}</h2>
-      <p>
-        {v.industry} ·{" "}
-        {v.hide === "yes"
-          ? "United States"
-          : states[v.state] || "United States"}
-      </p>
+      <div className="previewTop">
+        <div>
+          <small>
+            {v.industry} ·{" "}
+            {v.hide === "yes"
+              ? "United States"
+              : states[v.state] || "United States"}
+          </small>
+          <h2>{v.title}</h2>
+        </div>
+        {!data.photos.length && !(representative && v.example === "yes") && (
+          <IndustryArt industry={v.industry} />
+        )}
+      </div>
       <strong>{usd(+v.price)}</strong>
-      <p>{v.summary}</p>
+      {v.summary !== v.industry + " business for sale" && <p>{v.summary}</p>}
       {v.description && <p>{v.description}</p>}
       <dl>
         {Object.entries({
@@ -993,28 +901,84 @@ function PublicDraft({ v }: { v: Form }) {
   );
 }
 function Wizard() {
-  const { data, ready, update, notify } = useUser(),
+  const { data, ready, update, notify, saveBeforeNavigation, set } = useUser(),
     v = data.draft;
-  const [editing, edit] = useState(false);
+  const heading = useRef<HTMLHeadingElement>(null);
+  const completedThrough = useRef(0);
+  const step = Number(v.step) || 1;
+  const patch = (changes: Form) =>
+    set((old) => ({ ...old, draft: { ...old.draft, ...changes } }));
   useEffect(() => {
-    if (location.search.includes("edit=1")) edit(true);
-  }, []);
-  const step = editing && v.step ? 2 : Number(v.step) || 1;
-  const patch = (changes: Form) => update({ draft: { ...v, ...changes } });
+    if (!ready) return;
+    const locationUrl = new URL(location.href);
+    const editing = locationUrl.searchParams.get("edit") === "1";
+    if (editing) {
+      locationUrl.searchParams.delete("edit");
+      set((old) =>
+        old.draft.title
+          ? { ...old, draft: { ...old.draft, step: "2", status: "Draft" } }
+          : old,
+      );
+    }
+    const current = editing && v.title ? 2 : step;
+    if (editing || !completedThrough.current) {
+      completedThrough.current = current;
+      history.replaceState(
+        { ...history.state, listingStep: current, listingBase: current },
+        "",
+        locationUrl,
+      );
+    }
+    const onHistory = (event: PopStateEvent) => {
+      const previous = event.state?.listingStep;
+      if (!Number.isInteger(previous) || previous < 1 || previous > 4) return;
+      set((old) => {
+        const current = Number(old.draft.step) || 1;
+        // Editing an earlier form invalidates its saved forward steps.
+        if (current === 5 || previous > completedThrough.current) return old;
+        return { ...old, draft: { ...old.draft, step: String(previous) } };
+      });
+    };
+    window.addEventListener("popstate", onHistory);
+    return () => window.removeEventListener("popstate", onHistory);
+  }, [ready, set, step, v.title]);
+  useEffect(() => {
+    if (!ready) return;
+    heading.current?.focus({ preventScroll: true });
+    window.scrollTo(0, 0);
+  }, [ready, step]);
   const change = (k: string, x: string) => {
+    if (step <= 2) completedThrough.current = step;
     const changes: Form = { [k]: x };
     if (
       ["state", "industry", "hide"].includes(k) &&
       v.title === defaultTitle(v)
     )
       changes.title = defaultTitle({ ...v, ...changes });
+    if (!v.step) changes.step = "1";
     patch(changes);
   };
   function next(n: number, changes: Form = {}) {
-    if (editing) window.history.replaceState(null, "", "/create-listing");
-    edit(false);
+    const base = history.state?.listingBase ?? step;
+    if (n < step && n >= base && history.state?.listingStep === step) {
+      history.go(n - step);
+      return;
+    }
+    completedThrough.current = Math.max(n, completedThrough.current);
+    if (n === step + 1 && n < 5) {
+      history.pushState(
+        { listingStep: n, listingBase: base },
+        "",
+        location.href,
+      );
+    } else {
+      history.replaceState(
+        { ...history.state, listingStep: n, listingBase: n },
+        "",
+        location.href,
+      );
+    }
     patch({ ...changes, step: String(n) });
-    window.scrollTo(0, 0);
   }
   async function upload(files: FileList | null) {
     if (!files) return;
@@ -1049,19 +1013,36 @@ function Wizard() {
     return (
       <main className="wrap page narrow finished">
         <ShieldCheck size={44} className="green" />
-        <h1>Your demo listing is ready</h1>
-        <p>Saved on this device. No charge or public listing.</p>
+        <h1>
+          {v.paidPlan
+            ? "Listing submitted for review"
+            : "Your demo listing is ready"}
+        </h1>
+        {v.paidPlan ? (
+          <p>
+            Your submission is private.{" "}
+            <a href="/dashboard/subscription" className="link">
+              Check subscription →
+            </a>
+          </p>
+        ) : (
+          <p>Saved on this device. No charge or public listing.</p>
+        )}
         <ShareDraft draft={v} />
         <a className="primary" href="/dashboard/listings">
           Manage my listing
         </a>
       </main>
     );
-  const plan = plans.find((p) => p.name === v.plan);
+
   return (
-    <main className="wrap page narrow listingFlow">
-      <div className="wizardRail">
-        {["Valuation", "Listing", "Preview", "Plan"].map((x, i) => (
+    <main className="wrap page narrow listingFlow" data-step={step}>
+      <div
+        className="wizardRail"
+        role="group"
+        aria-label={"Step " + step + " of 4"}
+      >
+        {["Price", "Listing", "Preview", "Plan"].map((x, i) => (
           <button
             type="button"
             disabled={i + 1 >= step}
@@ -1074,12 +1055,12 @@ function Wizard() {
           </button>
         ))}
       </div>
-      <h1>
+      <h1 className="stepTitle" tabIndex={-1} ref={heading}>
         {
           [
-            "Value your business",
-            "Check your listing",
-            "What buyers will see",
+            "Set your asking price",
+            "Review your listing",
+            "Preview your listing",
             "Choose a plan",
           ][step - 1]
         }
@@ -1092,41 +1073,45 @@ function Wizard() {
           </button>
         )}
         <small>
-          <LockKeyhole size={14} />
-          Private · Saved on this device
+          <LockKeyhole size={14} /> Private draft
         </small>
-      </div>
-      {step === 2 ? (
-        <p className="draftHint">
-          We filled this in from your estimate. Edit any field or continue.
-        </p>
-      ) : (
-        step === 1 && (
-          <p>Start with sample figures. You can edit the price later.</p>
-        )
-      )}
-      {step === 1 && (
-        <>
-          <Estimate
-            v={v}
-            change={change}
-            listing
-            proceed={() => {
-              track("listing_draft_started");
-              next(2, draftFrom(v));
+        {step > 1 && (
+          <button
+            className="link pauseListing"
+            onClick={() => {
+              if (saveBeforeNavigation({ draft: v }))
+                window.location.assign("/");
             }}
-          />
-          <Savings
-            price={
-              amount(v) * (rates[v.industry]?.multiple || +v.multiple) || 500000
-            }
-          />
-        </>
+          >
+            Save & exit
+          </button>
+        )}
+      </div>
+      {step === 1 && (
+        <Estimate
+          v={v}
+          change={change}
+          listing
+          proceed={() => {
+            track("listing_draft_started");
+            next(2, draftFrom(v));
+          }}
+        />
       )}
       {step === 2 && (
         <form
+          className="listingBasics"
           onSubmit={(e) => {
             e.preventDefault();
+            if (!v.summary?.trim()) {
+              const summary =
+                e.currentTarget.querySelector<HTMLTextAreaElement>(
+                  'textarea[name="summary"]',
+                );
+              summary?.setCustomValidity("Add a short summary.");
+              summary?.reportValidity();
+              return;
+            }
             track("listing_draft_completed");
             track("listing_previewed");
             next(3);
@@ -1138,6 +1123,7 @@ function Wizard() {
               required
               maxLength={100}
               pattern=".*\S.*"
+              placeholder="Leave out identifying details"
               value={v.title || ""}
               onChange={(e) => change("title", e.target.value)}
             />
@@ -1149,17 +1135,34 @@ function Wizard() {
                 required
                 type="number"
                 min={1}
+                max={99999999999}
+                inputMode="numeric"
+                onPaste={(e) => {
+                  const parsed = readDollars(e);
+                  if (parsed !== undefined) change("price", parsed);
+                }}
                 value={v.price || ""}
                 onChange={(e) => change("price", e.target.value)}
               />
             </label>
             <Location value={v.state} onChange={(x) => change("state", x)} />
           </div>
+          {v.suggestedPrice && v.price !== v.suggestedPrice && (
+            <button
+              className="resetPrice link"
+              type="button"
+              onClick={() => change("price", v.suggestedPrice)}
+            >
+              Use estimate of {usd(+v.suggestedPrice)}
+            </button>
+          )}
           <label>
             Short summary
-            <input
+            <textarea
               required
-              pattern=".*\S.*"
+              rows={2}
+              name="summary"
+              onInput={(e) => e.currentTarget.setCustomValidity("")}
               maxLength={1000}
               value={v.summary || ""}
               onChange={(e) => change("summary", e.target.value)}
@@ -1200,13 +1203,16 @@ function Wizard() {
             <summary>What matters to you in a buyer?</summary>
             <Legacy v={v} change={change} />
           </details>
-          <button className="primary nextStep">
-            Preview listing <ArrowRight size={17} />
-          </button>
+          <div className="listingFooter">
+            <button className="primary nextStep">
+              Preview listing <ArrowRight size={17} />
+            </button>
+          </div>
         </form>
       )}
       {step === 3 && (
         <>
+          <PublicDraft v={v} />
           <details className="uploadOptions">
             <summary>
               <ImagePlus size={17} /> Add photos (optional)
@@ -1282,28 +1288,30 @@ function Wizard() {
                 </label>
               )}
           </details>
-          <label className="check">
-            <input
-              type="checkbox"
-              checked={v.hide === "yes"}
-              onChange={(e) => change("hide", e.target.checked ? "yes" : "")}
-            />
-            Hide state in location and default title
-          </label>
-          <small>
-            Check your text and photos for identifying details. Use samples
-            only.
+          {v.state && (
+            <label className="check">
+              <input
+                type="checkbox"
+                checked={v.hide === "yes"}
+                onChange={(e) => change("hide", e.target.checked ? "yes" : "")}
+              />
+              Hide state in the location and default title
+            </label>
+          )}
+          <small className="privacyCheck">
+            Use sample details only. Remove names and contact info.
           </small>
-          <PublicDraft v={v} />
-          <button
-            className="primary nextStep"
-            onClick={() => {
-              track("pricing_viewed");
-              next(4);
-            }}
-          >
-            Choose a plan <ArrowRight size={17} />
-          </button>
+          <div className="listingFooter">
+            <button
+              className="primary nextStep"
+              onClick={() => {
+                track("pricing_viewed");
+                next(4);
+              }}
+            >
+              Choose a plan <ArrowRight size={17} />
+            </button>
+          </div>
           <details className="shareOption">
             <summary>Share a preview for free</summary>
             <ShareDraft draft={v} />
@@ -1316,40 +1324,7 @@ function Wizard() {
             <summary>Review your listing</summary>
             <PublicDraft v={v} />
           </details>
-          <Pricing
-            selected={v.plan}
-            choose={(x) => {
-              change("plan", x);
-              if (!v.plan) track("checkout_started");
-              setTimeout(
-                () =>
-                  document
-                    .getElementById("pay")
-                    ?.scrollIntoView({ block: "nearest" }),
-                50,
-              );
-            }}
-          />
-          {plan && (
-            <div id="pay" className="box soft">
-              <h2>Ready to submit?</h2>
-              <p>
-                {plan.name} · {usd(plan.price)} per{" "}
-                {plan.months === 1 ? "month" : "year"}. No charge, renewal or
-                public listing.
-              </p>
-              <button
-                className="primary"
-                onClick={() => {
-                  track("checkout_completed");
-                  track("demo_listing_submitted");
-                  next(5, { status: "In review" });
-                }}
-              >
-                Submit demo listing <ArrowRight size={17} />
-              </button>
-            </div>
-          )}
+          <CheckoutStep complete={() => next(5, { status: "In review" })} />
         </>
       )}
     </main>
@@ -1393,14 +1368,27 @@ function SellerStart({
     const rate = rates[industry];
     return (
       <section
-        className="sellerStart ownerHome"
+        className="sellerStart ownerHome branded"
         id="estimate"
         aria-labelledby="owner-title"
       >
+        <svg
+          className="brandLines"
+          aria-hidden="true"
+          viewBox="0 0 720 620"
+          fill="none"
+        >
+          {Array.from({ length: 22 }, (_, i) => (
+            <path
+              key={i}
+              d="M-50 600 320 230Q430 120 540 230T540 450L200 790"
+              transform={"translate(" + -i * 7 + " " + i * 5 + ")"}
+            />
+          ))}
+        </svg>
         <div className="wrap sellerSplit">
           <div className="sellerCopy">
             <div className="ownerIntro">
-              {" "}
               <a href="#owner-calculator" aria-current="true">
                 Sell a business
               </a>
@@ -1414,38 +1402,33 @@ function SellerStart({
               <span>business worth?</span>
             </h1>
             <p>
-              See your estimated price and typical time on the market. Sell with
-              0% commission.
+              Get a free estimate. Start a private listing.
+              <br />
+              Pay <b>0% commission</b> when you sell.
             </p>
             {rate && (
-              <div className="sectorExample">
-                <IndustryArt industry={industry} />
+              <a
+                className="marketFact"
+                href={rate.source}
+                target="_blank"
+                rel="noreferrer"
+              >
                 <div>
-                  <b>
+                  <small>
                     {example ? "Example · " : ""}
                     {industry}
-                  </b>
-                  <div className="sectorFigures">
-                    <div>
-                      <strong>{pct(rate.multiple)}</strong>
-                      <small>Avg. multiple</small>
-                    </div>
-                    <div>
-                      <strong>~{months(rate.days)}</strong>
-                      <small>Time on market</small>
-                    </div>
-                  </div>
-                  <a
-                    className="link"
-                    href={rate.source}
-                    target="_blank"
-                    rel="noreferrer"
-                  >
-                    BizBuySell ↗
-                  </a>{" "}
-                  · {rate.sales} U.S. sales in 2025
+                  </small>
+                  <b>{rate.sales.toLocaleString("en-US")} sales ↗</b>
                 </div>
-              </div>
+                <div>
+                  <small>Avg. multiple</small>
+                  <b>{pct(rate.multiple)}</b>
+                </div>
+                <div>
+                  <small>Median time on market</small>
+                  <b>{months(rate.days)}</b>
+                </div>
+              </a>
             )}
           </div>
           <div className="box">
@@ -1465,7 +1448,11 @@ function SellerStart({
               </a>
             )}
             <div className="between formTop">
-              <h2>Free valuation</h2>
+              <h2>
+                {v.priceMode === "manual"
+                  ? "Start your listing"
+                  : "Free valuation"}
+              </h2>
               <button
                 type="button"
                 className="line link"
@@ -1541,7 +1528,7 @@ function SellerStart({
           <Legacy v={v} change={change} />
         </details>
         <Savings price={price} />
-        <Pricing />
+        <Pricing industry={v.industry} />
         <LenderDirectory />
         <Faq />
         <a href="#estimate" className="primary">
@@ -1598,10 +1585,16 @@ export function Seller({ route, name }: { route: string; name: string }) {
   if (route === "create-listing") return <Wizard />;
   if (route === "pricing")
     return (
-      <main className="wrap page">
-        <h1>Listing plans</h1>
+      <main className="wrap page pricingShell">
+        <h1 className="pricingTitle">
+          One listing. <em>Zero commission.</em>
+        </h1>
+        <p>Start for free. Choose a plan when your listing is ready.</p>
         <Pricing />
-        <Savings />
+        <details>
+          <summary>Compare costs with a broker</summary>
+          <Savings />
+        </details>
         <Faq />
       </main>
     );

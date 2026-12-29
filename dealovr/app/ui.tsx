@@ -129,7 +129,7 @@ function Header() {
           <img className="logo" src="/wordmark.svg" alt="Dealovr" />
         </a>
         <nav className={mobile ? "open" : ""}>
-          <a href="/businesses">Businesses for sale</a>
+          <a href="/businesses">Browse businesses</a>
           {menus.map(([title, ...items], i) => (
             <div key={title}>
               <button
@@ -256,8 +256,13 @@ function Content({ path, query }: { path: string[]; query: Form }) {
             }
           />
           <div className="draftLink">
-            <a className="primary" href="#estimate">
-              Get my free valuation ↑
+            <a
+              className="primary"
+              href={data.draft.step ? "/create-listing" : "#owner-calculator"}
+            >
+              {data.draft.step
+                ? "Continue my listing"
+                : "Get my free valuation ↑"}
             </a>
             <a className="link" href="/pricing">
               See listing fees
@@ -388,7 +393,11 @@ export default function App(props: { path: string[]; query: Form }) {
               </div>
             ))}
           </div>
-          <hr />© 2026 Dealovr by Firmadeal · US preview · Demo inventory
+          <hr />
+          <a href="/">
+            <img className="logo" src="/wordmark.svg" alt="Dealovr" />
+          </a>
+          © 2026 Dealovr by Firmadeal · US preview · Demo inventory
         </div>
       </footer>
       {session.note && (

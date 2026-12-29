@@ -44,10 +44,20 @@ const assert = require("node:assert");
       await p.locator("#calculator strong").textContent(),
     );
     await p.getByText("Ask the seller about financing").click();
-    await p.getByLabel("Display name").fill("Sample buyer");
+    assert.equal(await p.locator("dialog").count(), 0);
+    const email = p.getByLabel("Email", { exact: true });
+    await email.fill("buyer@example.com");
+    assert.match(
+      await p.locator("#contact-seller textarea").first().inputValue(),
+      /seller financing/,
+    );
+    await p.getByLabel("Offer amount").fill("225000");
+    await p.getByLabel("Offer details").fill("Subject to financing");
+
     await snap("message");
-    await p.getByText("Send demo message").click();
-    await p.waitForSelector("dialog", { state: "detached" });
+    await p.getByText("Send demo offer").click();
+    await p.locator(".threadLink").waitFor();
+    assert.equal(await p.getByLabel("Offer amount").inputValue(), "");
     await p
       .locator("section")
       .getByText("Request financial information")
@@ -59,6 +69,10 @@ const assert = require("node:assert");
     );
     assert.equal(state.docs[10479], "Requested");
     assert.equal(state.messages.length, 2);
+    assert.match(state.messages[0].text, /225,000/);
+    assert.match(state.messages[0].text, /Subject to financing/);
+    assert.match(state.messages[0].text, /buyer@example.com/);
+    assert.doesNotMatch(state.messages[1].text, /225,000/);
     assert.equal(state.stages[10479], "Contacted");
     console.log("ok");
     await p.close();

@@ -2,8 +2,18 @@ import { track } from "./analytics";
 import { rates } from "../core/market";
 import { geo } from "../core/geo";
 import "./detail.css";
-import { useEffect, useState, useRef } from "react";
-import { Share, MessageCircle, Images, X, Lock, MapPin } from "lucide-react";
+import { useCallback, useEffect, useState, useRef } from "react";
+import {
+  Share,
+  MessageCircle,
+  Images,
+  X,
+  Lock,
+  MapPin,
+  Send,
+  ArrowUpRight,
+  CircleCheck,
+} from "lucide-react";
 import { Biz, usd, categoryUrl, inventory, states } from "../core/data";
 import { acquire, benchmarks } from "../core/math";
 import { Grid, Save, Compare, useGallery, Heading } from "./cards";
@@ -509,50 +519,128 @@ function PriceContext({ b }: { b: Biz }) {
     </section>
   );
 }
+const blankInquiry = {
+  email: "",
+  message: "",
+  amount: "",
+  terms: "",
+  docs: false,
+};
+type Inquiry = typeof blankInquiry;
+
 export function Detail({ b }: { b: Biz }) {
   const { i, go, buttons, swipe } = useGallery(b),
     [gallery, open] = useState(false),
-    [contact, ask] = useState(""),
-    [question, write] = useState(""),
+    [inquiry, setInquiry] = useState<Inquiry>(blankInquiry),
     [sent, markSent] = useState(false),
+    [formVisible, setFormVisible] = useState(false),
     { data, set, update, ready, notify, saveBeforeNavigation } = useUser();
   const modal = useRef<HTMLDialogElement>(null);
+  const contact = useRef<HTMLElement>(null);
+  const composer = useRef<HTMLTextAreaElement>(null);
+  const started = useRef(false);
   const draftKey = "dealovr-question-" + b.id;
-  function editMessage(text: string) {
-    write(text);
+  const stage = data.stages[b.id];
+  const request = inquiry.docs && !data.docs[b.id];
+
+  const beginContact = useCallback(() => {
+    if (!started.current) {
+      started.current = true;
+      track("seller_contact_started");
+    }
+  }, []);
+  const showForm = useCallback(() => {
+    beginContact();
+    requestAnimationFrame(() => {
+      contact.current?.scrollIntoView({ block: "start" });
+      composer.current?.focus({ preventScroll: true });
+    });
+  }, [beginContact]);
+  useEffect(() => {
     try {
-      sessionStorage.setItem(draftKey, text);
+      // Preserve unfinished questions saved by the previous contact form.
+      const legacy = sessionStorage.getItem(draftKey) || "";
+      const saved = sessionStorage.getItem(draftKey + "-v2");
+      setInquiry(
+        saved ? JSON.parse(saved) : { ...blankInquiry, message: legacy },
+      );
+    } catch {}
+    if (new URLSearchParams(location.search).has("contact")) showForm();
+    const observer = new IntersectionObserver(
+      ([entry]) => setFormVisible(entry.isIntersecting),
+      { rootMargin: "0px 0px -80px 0px" },
+    );
+    if (contact.current) observer.observe(contact.current);
+    return () => observer.disconnect();
+  }, [draftKey, showForm]);
+  function edit(changes: Partial<Inquiry>) {
+    beginContact();
+    markSent(false);
+    const next = { ...inquiry, ...changes };
+    setInquiry(next);
+    try {
+      sessionStorage.setItem(draftKey + "-v2", JSON.stringify(next));
     } catch {}
   }
-  function restore() {
-    try {
-      return sessionStorage.getItem(draftKey) || "";
-    } catch {
-      return "";
-    }
-  }
-  const request = contact === "Request financial information";
-  useEffect(() => {
-    if (new URLSearchParams(location.search).has("contact")) {
-      track("seller_contact_started");
-      ask("Message seller");
-      try {
-        write(sessionStorage.getItem(draftKey) || "");
-      } catch {}
-    }
-  }, [draftKey]);
   function inquire(q = "", docs = false) {
-    track("seller_contact_started");
-    ask(docs ? "Request financial information" : "Message seller");
-    const previous = restore();
-    write(
-      docs
-        ? q
-        : [previous, q && !previous.includes(q) ? q : ""]
-            .filter(Boolean)
-            .join("\n")
-            .slice(0, 1500),
-    );
+    if (q) {
+      const message = inquiry.message.includes(q)
+        ? inquiry.message
+        : [inquiry.message, q].filter(Boolean).join("\n");
+      if (message.length > 1500)
+        notify("Shorten your message to add a question.");
+      else edit({ message, docs: docs || inquiry.docs });
+    }
+    showForm();
+  }
+  function submitInquiry(event: React.FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    if (!ready || !inquiry.message.trim()) return;
+    const offer = inquiry.amount
+      ? ["Non-binding offer · " + usd(+inquiry.amount), inquiry.terms.trim()]
+      : [];
+    const text = [
+      inquiry.message.trim(),
+      ...offer,
+      "Email · " + inquiry.email.trim(),
+    ]
+      .filter(Boolean)
+      .join("\n");
+    if (
+      !saveBeforeNavigation({
+        messages: [
+          ...data.messages,
+          {
+            id: b.id,
+            text:
+              (request ? "Request financial information" : "Buyer") +
+              " · " +
+              text,
+          },
+        ],
+        stages: {
+          ...data.stages,
+          [b.id]: !stage || stage === "Interested" ? "Contacted" : stage,
+        },
+        docs: request ? { ...data.docs, [b.id]: "Requested" } : data.docs,
+      })
+    )
+      return;
+    try {
+      sessionStorage.removeItem(draftKey);
+      sessionStorage.removeItem(draftKey + "-v2");
+    } catch {}
+    setInquiry({ ...blankInquiry, email: inquiry.email });
+    markSent(true);
+    track("seller_contact_completed");
+    if (inquiry.amount) track("demo_offer_saved");
+    if (request) {
+      track("document_requested");
+      track("nda_requested");
+    }
+    started.current = false;
+    if (new URLSearchParams(location.search).has("contact"))
+      history.replaceState(null, "", location.pathname);
   }
   useEffect(() => {
     if (ready)
@@ -563,7 +651,7 @@ export function Detail({ b }: { b: Biz }) {
       }));
   }, [ready, set, b.id]);
   useEffect(() => {
-    if (!contact && !gallery) return;
+    if (!gallery) return;
     const dialog = modal.current;
     dialog?.showModal();
     const previous = document.body.style.overflow;
@@ -572,19 +660,8 @@ export function Detail({ b }: { b: Biz }) {
       dialog?.close();
       document.body.style.overflow = previous;
     };
-  }, [contact, gallery]);
-  const cta = (
-    <button className="primary" onClick={() => inquire()}>
-      <MessageCircle size={18} /> Message seller
-    </button>
-  );
-  const stage = data.stages[b.id];
-  const close = () => {
-    if (new URLSearchParams(location.search).has("contact"))
-      history.replaceState(null, "", location.pathname);
-    ask("");
-    open(false);
-  };
+  }, [gallery]);
+  const close = () => open(false);
   const summary = {
     "Annual revenue": usd(b.revenue),
     "Owner earnings (SDE)": usd(b.sde),
@@ -649,20 +726,16 @@ export function Detail({ b }: { b: Biz }) {
         <a href="#handoff">Handover</a>
         <a href="#records">Documents</a>
       </div>
-      {(sent || data.messages.some((x) => x.id === b.id)) && (
-        <a
-          role="status"
-          href={"/dashboard/messages#demo-" + b.id}
-          className="threadLink link line"
-        >
-          <MessageCircle size={17} />
-          {sent ? "Demo inquiry saved · " : ""}Open conversation →
-        </a>
-      )}
       <div className="detailBody">
         <div>
-          <div className="mobileFigures">
-            <strong>{usd(b.price)}</strong> asking price
+          <div className="dealFigures">
+            <div className="between">
+              <div>
+                <small>Asking price</small>
+                <strong>{usd(b.price)}</strong>
+              </div>
+              {b.finance && <span>Seller financing available</span>}
+            </div>
             <Rows rows={summary} />
             <a href="#calculator" className="link">
               Calculate financing →
@@ -787,182 +860,171 @@ export function Detail({ b }: { b: Biz }) {
             )}
           </section>
         </div>
-        <aside className="panel box">
-          <div className="muted">Asking price</div>
-          <div className="between panelTop">
-            <strong>{usd(b.price)}</strong>
-            {cta}
+        <aside
+          className="panel box contactPanel"
+          id="contact-seller"
+          ref={contact}
+          aria-labelledby="message-title"
+        >
+          <div className="sellerContactTitle">
+            <h2 id="message-title">Message the seller</h2>
+            <div>
+              {b.title} · {usd(b.price)}
+            </div>
           </div>
-          <Rows rows={summary} />
-          {b.finance && <b className="green">Seller financing available</b>}
-          <button
-            className="secondary"
-            onClick={() => inquire(questions[0], true)}
-          >
-            Request financial information
-          </button>
-          <a className="link" href="#calculator">
-            Calculate financing →
-          </a>
-          <div className="askQuick">
-            <b>Ask the seller</b>
-            {[
-              ["What’s included?", 4],
-              ["Owner’s role", 2],
-              ["Training", 3],
-            ].map(([label, index]) => (
-              <button key={label} onClick={() => inquire(questions[+index])}>
-                {label} ↗
-              </button>
-            ))}
-          </div>
+          {(sent || data.messages.some((m) => m.id === b.id)) && (
+            <a
+              className="threadLink link line"
+              href={"/dashboard/messages#demo-" + b.id}
+              role="status"
+            >
+              <CircleCheck size={16} /> {sent ? "Demo saved · " : ""}Open
+              conversation <ArrowUpRight size={16} />
+            </a>
+          )}
+          <form onSubmit={submitInquiry}>
+            <label>
+              Email
+              <input
+                name="email"
+                autoComplete="off"
+                type="email"
+                required
+                maxLength={254}
+                value={inquiry.email}
+                onChange={(e) => edit({ email: e.target.value })}
+                placeholder="buyer@example.com"
+              />
+            </label>
+            <label>
+              Message
+              <textarea
+                name="message"
+                ref={composer}
+                required
+                maxLength={1500}
+                value={inquiry.message}
+                onChange={(e) => edit({ message: e.target.value })}
+                placeholder="What would you like to know?"
+              />
+            </label>
+            <div className="askQuick" role="group" aria-label="Add a question">
+              {[
+                "Financials",
+                "Financing",
+                "Owner’s role",
+                "Handover",
+                "What’s included?",
+              ].map((label, i) => (
+                <button
+                  type="button"
+                  key={label}
+                  aria-pressed={inquiry.message.includes(questions[i])}
+                  onClick={() => {
+                    const q = questions[i];
+                    if (inquiry.message.includes(q))
+                      edit({ message: inquiry.message.replace(q, "").trim() });
+                    else {
+                      const message = [inquiry.message, q]
+                        .filter(Boolean)
+                        .join("\n");
+                      if (message.length <= 1500) edit({ message });
+                      else notify("Shorten your message to add a question.");
+                    }
+                  }}
+                >
+                  {label}
+                </button>
+              ))}
+            </div>
+            <label>
+              Offer amount ($) <span className="optional">Optional</span>
+              <input
+                name="offer"
+                type="number"
+                min={1}
+                max={99999999999}
+                inputMode="numeric"
+                placeholder={"Asking " + usd(b.price)}
+                value={inquiry.amount}
+                onChange={(e) => edit({ amount: e.target.value })}
+              />
+            </label>
+            {inquiry.amount && (
+              <label>
+                Offer details <span className="optional">Optional</span>
+                <textarea
+                  name="terms"
+                  maxLength={500}
+                  placeholder="Financing, timing or conditions"
+                  value={inquiry.terms}
+                  onChange={(e) => edit({ terms: e.target.value })}
+                />
+              </label>
+            )}
+            {!data.docs[b.id] ? (
+              <label className="check">
+                <input
+                  type="checkbox"
+                  checked={!!request}
+                  onChange={(e) =>
+                    edit({
+                      docs: e.target.checked,
+                      ...(e.target.checked && !inquiry.message
+                        ? { message: questions[0] }
+                        : {}),
+                    })
+                  }
+                />
+                Request financial records
+              </label>
+            ) : (
+              <a className="line link recordsLink" href="/dashboard/documents">
+                <Lock size={14} />
+                Open document request →
+              </a>
+            )}
+            <button
+              type="submit"
+              className="primary"
+              disabled={!ready || !inquiry.message.trim()}
+            >
+              <Send size={17} />{" "}
+              {inquiry.amount ? "Send demo offer" : "Send demo message"}
+            </button>
+            <small>Demo only · Saved on this device. Use sample details.</small>
+          </form>
         </aside>
       </div>
-      <div className="stickyContact">
-        <strong>{usd(b.price)}</strong>
-        {cta}
-      </div>
+      {!formVisible && (
+        <div className="stickyContact">
+          <strong>{usd(b.price)}</strong>
+          <button className="primary" onClick={showForm}>
+            <MessageCircle size={18} /> Message seller
+          </button>
+        </div>
+      )}
       <Heading title={"More in " + b.cat} href={categoryUrl(b.cat)} />
       <Grid
         items={inventory.filter((x) => x.cat === b.cat && x !== b).slice(0, 4)}
       />
-      {(contact || gallery) && (
+      {gallery && (
         <dialog
           className="dealDialog"
           ref={modal}
-          aria-label={gallery ? "Gallery" : contact}
+          aria-label="Gallery"
           onCancel={close}
         >
-          {gallery ? (
-            <div className="overlay viewer" {...swipe}>
-              <button className="close" onClick={close} aria-label="Close">
-                <X />
-              </button>
-              <img src={b.photos[i]} alt={b.title} />
-              {buttons}
-              <p>
-                {b.sub} · Representative image {i + 1} of {b.photos.length}
-              </p>
-            </div>
-          ) : (
-            <div className="overlay">
-              <form
-                className="box"
-                onSubmit={(e) => {
-                  e.preventDefault();
-                  const f = new FormData(e.currentTarget);
-                  const name = String(f.get("name")).trim();
-                  if (!name || !question.trim()) return;
-                  if (
-                    !saveBeforeNavigation({
-                      messages: [
-                        ...data.messages,
-                        { id: b.id, text: contact + " · " + question.trim() },
-                      ],
-                      stages: {
-                        ...data.stages,
-                        [b.id]:
-                          !stage || stage === "Interested"
-                            ? "Contacted"
-                            : stage,
-                      },
-                      profile: { ...data.profile, name },
-                      docs:
-                        request && !data.docs[b.id]
-                          ? { ...data.docs, [b.id]: "Requested" }
-                          : data.docs,
-                    })
-                  )
-                    return;
-                  if (!request)
-                    try {
-                      sessionStorage.removeItem(draftKey);
-                    } catch {}
-                  markSent(true);
-                  track("seller_contact_completed");
-                  if (request) {
-                    track("document_requested");
-                    track("nda_requested");
-                  }
-                  close();
-                  document
-                    .querySelector(".dealTitle")
-                    ?.scrollIntoView({ block: "start" });
-                }}
-              >
-                <div className="between">
-                  <h3>{contact}</h3>
-                  <button type="button" aria-label="Close" onClick={close}>
-                    <X />
-                  </button>
-                </div>
-                <div className="messageListing">
-                  <img alt="" src={b.photos[0]} />
-                  <div>
-                    <b>{b.title}</b>
-                    <small>
-                      {b.place} · {usd(b.price)}
-                    </small>
-                  </div>
-                </div>
-                <small>Demo · Only saved on this device</small>
-                <label>
-                  Display name
-                  <input
-                    name="name"
-                    defaultValue={data.profile.name}
-                    required
-                    pattern=".*\S.*"
-                    maxLength={70}
-                  />
-                </label>
-                {!request && (
-                  <div className="askQuick">
-                    {[
-                      "Financials",
-                      "Financing",
-                      "Owner’s role",
-                      "Handover",
-                      "What’s included?",
-                    ].map((label, i) => (
-                      <button
-                        type="button"
-                        key={label}
-                        aria-pressed={question.includes(questions[i])}
-                        onClick={() => {
-                          const q = questions[i];
-                          const next = question.includes(q)
-                            ? question.replace(q, "").trim()
-                            : [question.trim(), q].filter(Boolean).join("\n");
-                          if (next.length <= 1500) editMessage(next);
-                        }}
-                      >
-                        {label}
-                      </button>
-                    ))}
-                  </div>
-                )}
-                <label>
-                  Message
-                  <textarea
-                    name="message"
-                    required
-                    maxLength={1500}
-                    value={question}
-                    onChange={(e) =>
-                      request
-                        ? write(e.target.value)
-                        : editMessage(e.target.value)
-                    }
-                    placeholder="What would you like to know?"
-                  />
-                </label>
-                <button disabled={!question.trim()} className="primary">
-                  <MessageCircle size={16} /> Send demo message
-                </button>
-              </form>
-            </div>
-          )}
+          <div className="overlay viewer" {...swipe}>
+            <button className="close" onClick={close} aria-label="Close">
+              <X />
+            </button>
+            <img src={b.photos[i]} alt={b.title} />
+            {buttons}
+            <p>
+              {b.sub} · Representative image {i + 1} of {b.photos.length}
+            </p>
+          </div>
         </dialog>
       )}
     </main>
