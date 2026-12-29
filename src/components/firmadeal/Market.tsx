@@ -7,6 +7,7 @@ import { listingPhotos } from "@/lib/firmadeal-photos";
 import { ListingCatalogueMarker } from "./ListingDetailActions";
 import { BusinessPhoto } from "./BusinessPhoto";
 import { SaveSearch, CompareBusinesses } from "./MarketActions";
+import { localSellerReview } from "@/lib/firmadeal-local-review";
 import { filterBuyerExamples } from "@/data/firmadeal/buyer-examples";
 import { optionalInt } from "@/lib/firmadeal-input";
 import { BuyerExampleCard } from "./BuyerExamples";
@@ -91,7 +92,8 @@ export async function Market({mode, query}: {mode: "successors" | "businesses"; 
     isSuccessor ? listSuccessors(f) : listBusinesses(f),
     isSuccessor ? null : listBusinesses({...f,page:archivePage},pageSize,true),
   ]);
-  const examples = isSuccessor ? filterBuyerExamples(f) : [];
+  const examples = isSuccessor && localSellerReview() ? filterBuyerExamples(f) : [];
+  const filtered = Boolean(f.q || f.role || f.sector || f.region || f.max);
   const sharedFilters = {sector:f.sector,region:f.region};
   const pageCount = Math.ceil(results.count / pageSize);
   const archivePageCount = archive ? Math.ceil(archive.count / pageSize) : 0;
@@ -126,9 +128,18 @@ export async function Market({mode, query}: {mode: "successors" | "businesses"; 
         </div>
       {results.error && <p className="fd-market-notice" role="status">Die Suche ist vorübergehend nicht verfügbar.</p>}
       {!results.error && !hasCurrent && !hasMore && !archive?.error && !archive?.count && !results.count && <div className="fd-market-notice">
-        <p>Keine Treffer für diese Auswahl.</p>
-        <Link className="fd-text-link" href={path}>Alle {isSuccessor ? "Kaufgesuche" : "Inserate"} ansehen →</Link>
-        {action}
+        {isSuccessor && !filtered ? <div className="fd-form">
+          <h2 className="fd-small-title">Aktuell sind keine Kaufgesuche veröffentlicht.</h2>
+          <p>Sie suchen einen Betrieb? Erstellen Sie kostenlos ein Kaufgesuch mit Branche, Region und Budget.</p>
+          <div className="fd-actions">
+            <Link className="fd-button" href="/kaeufer">Kaufgesuch erstellen <ArrowRight size={16}/></Link>
+            <Link className="fd-text-link" href="/sell">Betrieb anbieten <ArrowRight size={16}/></Link>
+          </div>
+        </div> : <>
+          <p>Keine Treffer für diese Auswahl.</p>
+          <Link className="fd-text-link" href={path}>Alle {isSuccessor ? "Kaufgesuche" : "Inserate"} ansehen →</Link>
+          {action}
+        </>}
       </div>}
       {(hasCurrent || pageCount>1) && <section aria-labelledby="market-current">
         <div className="fd-result-head"><h2 id="market-current">{isSuccessor ? "Aktuelle Kaufgesuche" : "Aktuelle Angebote"} ({results.count})</h2>{action}</div>
