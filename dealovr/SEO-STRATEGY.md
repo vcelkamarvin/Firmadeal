@@ -8,7 +8,7 @@ Na začátek doporučuji rozvíjet úklidové firmy, HVAC, prádelny a kavárny.
 
 | Záměr návštěvníka | Příklad dotazu v USA | Cílová stránka | Další krok |
 |---|---|---|---|
-| Porovnat trh | business valuation multiples by industry | [Přehled 16 oborů](https://dealovr.vercel.app/industries) | Vybrat konkrétní obor |
+| Porovnat trh | business valuation multiples by industry | [Přehled 24 oborových násobků](https://dealovr.vercel.app/industries) | Vybrat konkrétní obor |
 | Ocenit smlouvy | how much is my cleaning business worth | [Cleaning](https://dealovr.vercel.app/industries/cleaning) | Spočítat dopad ztráty smlouvy a zadat vlastní výdělek |
 | Ocenit servisní firmu | HVAC business valuation multiple | [HVAC](https://dealovr.vercel.app/industries/hvac) | Zkontrolovat předplacené návštěvy a vytvořit návrh |
 | Prověřit výnos strojů | how to value a laundromat | [Laundromats](https://dealovr.vercel.app/industries/laundromats) | Porovnat počty cyklů s tržbami |
@@ -17,13 +17,29 @@ Na začátek doporučuji rozvíjet úklidové firmy, HVAC, prádelny a kavárny.
 | Začít prodávat | sell my business without commission | [Sell](https://dealovr.vercel.app/sell) | Vyplnit soukromý návrh |
 | Porovnat poplatky | business listing fees | [Pricing](https://dealovr.vercel.app/pricing) | Vybrat plán po kontrole inzerátu |
 
+## Druhá skupina oborů
+
+Rozšíření pokrývá digitální firmy, místní služby a výrobu. U každé stránky sledujeme níže uvedenou otázku jako hypotézu. Pozice ani objem hledání nejsou změřené.
+
+| Stránka | Hledaný výraz | Jak návštěvník vyhodnotí nabídku |
+|---|---|---|
+| [E-commerce](https://dealovr.vercel.app/industries/e-commerce) | ecommerce business valuation | Odečte reklamu a vratky od výnosu první objednávky |
+| [Software](https://dealovr.vercel.app/industries/software) | software company valuation | Oddělí retenci tržeb od nových předplatných |
+| [Kovovýroba](https://dealovr.vercel.app/industries/metal-manufacturing) | metal fabrication shop valuation | Ověří marži po započtení delší přípravy strojů |
+| [Správa nemovitostí](https://dealovr.vercel.app/industries/property-management) | property management business valuation | Oddělí provizi od inkasovaného nájemného |
+| [Hubení škůdců](https://dealovr.vercel.app/industries/pest-control) | pest control business valuation | Vyčíslí náklady na bezplatné opakované výjezdy |
+| [Péče o zvířata](https://dealovr.vercel.app/industries/pet-grooming) | dog grooming business valuation | Spočítá mzdové náklady na náhradu majitele |
+| [Péče o děti](https://dealovr.vercel.app/industries/child-care) | day care center valuation | Zkontroluje obsazenost a náklady při přijetí dalších dětí |
+| [Fitness centra](https://dealovr.vercel.app/industries/gyms-and-fitness-centers) | gym valuation calculator | Porovná hodnotu nových a odcházejících členství |
+| [Údržba bazénů](https://dealovr.vercel.app/industries/pool-maintenance) | pool route calculator | Spočítá tržby, příspěvek po přímých nákladech a čas jízdy |
+
 ## Prvních 7 dní · dostupnost stránek
 
-1. Vlastník webu ověří v [Google Search Console](https://search.google.com/search-console/) vlastnictví přesné URL s prefixem `https://dealovr.vercel.app/`. Po ověření odeslat [sitemapu](https://dealovr.vercel.app/sitemap.xml). V auditu nebylo k dispozici připojení Search Console.
+1. Vlastnictví [Dealovru v Google Search Console](https://search.google.com/search-console?resource_id=https%3A%2F%2Fdealovr.vercel.app%2F) bylo ověřeno značkou HTML. Zachovat ji při dalších nasazeních. Po odeslání [sitemapy](https://dealovr.vercel.app/sitemap.xml) sledovat zvlášť poslední úspěšné načtení, počet objevených adres a počet zaindexovaných stránek. V [přehledu robots.txt](https://search.google.com/search-console/settings/robots-txt?resource_id=https%3A%2F%2Fdealovr.vercel.app%2F) ověřit, že aktuální verze obsahuje `Allow: /`.
 2. V nástroji pro kontrolu adres ověřit homepage, rozcestník, Cleaning, HVAC a jednu ukázkovou nabídku. Porovnat adresu vybranou Googlem s canonical, stav načtení a viditelný text. Zapsat datum a příčinu každého vyloučení. [Pokyny Google pro Search Console](https://developers.google.com/search/docs/monitor-debug/search-console-start)
 3. Udržovat jediný hlavní web. K přesunu na vlastní doménu přistoupit až po potvrzení vlastnictví. Ve stejném vydání přepnout absolutní adresy, e-maily, canonical, sitemapu a odkazy u plateb. Staré veřejné adresy přesměrovat po jedné na odpovídající nové stránky. Prověřit návaznost relací před přesunem.
 
-**Rozsah indexace** zahrnuje homepage, prodej, ocenění, ceník, financování, popis procesu, oborový přehled a 16 průvodců. Účty, náhledy, filtry, ukázky a jednotlivé inzeráty zůstávají mimo index. Google potřebuje stránku načíst, aby přečetl [pokyn noindex](https://developers.google.com/search/docs/crawling-indexing/block-indexing). Přístup k soukromým údajům musí nadále řídit aplikace.
+**Rozsah indexace** zahrnuje homepage, prodej, ocenění, ceník, financování, popis procesu, oborový přehled, 24 průvodců s oceněním a kalkulačku servisní trasy. Účty, náhledy, filtry, ukázky a jednotlivé inzeráty zůstávají mimo index. Google potřebuje stránku načíst, aby přečetl [pokyn noindex](https://developers.google.com/search/docs/crawling-indexing/block-indexing). Přístup k soukromým údajům musí nadále řídit aplikace.
 
 ## Dny 8 až 30 · měření a první úpravy
 
@@ -36,7 +52,7 @@ Na začátek doporučuji rozvíjet úklidové firmy, HVAC, prádelny a kavárny.
 
 Nejprve rozšířit dvě stránky s relevantními dotazy. U úklidu připravit tabulku ziskovosti zákazníků, u HVAC přehled předplacených servisů, u prádelen kalkulaci nákladů na cyklus a u kaváren výsledek po směnách. Vybrat podle dat. Na jedné stránce měnit vždy jednu hlavní věc a zapsat datum.
 
-Dalším kandidátem je údržba bazénů. Lze nabídnout výpočet hustoty trasy, měsíčních smluv a nákladů na servis. Oborový násobek doplnit až s doloženým zdrojem. Přímý převod násobku úklidových firem by byl zavádějící.
+Kalkulačka údržby bazénů umožňuje zadat vlastní cenu. Oborový násobek doplnit až s doloženým zdrojem. Přímý převod násobku úklidových firem by byl zavádějící.
 
 ## Dny 61 až 90 · důvěryhodnost a skutečná nabídka
 
