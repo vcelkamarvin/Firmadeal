@@ -1,3 +1,4 @@
+import { market } from "../core/publishing.ts";
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { createServer } from "node:http";
@@ -161,12 +162,21 @@ test("Dealovr checkout, renewal, access control, refunds and cancellation", asyn
     if (path === "checkout") payload = { listing, ...payload };
     const res = await fetch(origin + "/api/billing/" + path, {
       method: payload ? "POST" : "GET",
-      headers: { origin, cookie, "content-type": "application/json", ...extra },
+      headers: {
+        origin,
+        cookie,
+        "content-type": "application/json",
+        "x-forwarded-for": live ? "192.0.2.1" : "192.0.2.2",
+        ...extra,
+      },
       body: payload ? JSON.stringify(payload) : undefined,
     });
     const data = await res.json();
     assert.equal(res.status, expected, JSON.stringify(data));
-    if (path.startsWith("status") && res.headers.get("set-cookie")) {
+    if (
+      (path.startsWith("status") || path === "recover") &&
+      res.headers.get("set-cookie")
+    ) {
       assert.match(res.headers.get("set-cookie"), /HttpOnly/i);
       cookie = res.headers.get("set-cookie").split(";")[0];
     }
@@ -319,6 +329,7 @@ test("Dealovr checkout, renewal, access control, refunds and cancellation", asyn
     livemode: true,
     status: "active",
     id: "sub_live_fixture",
+    current_period_end: Math.floor(Date.now() / 1000) + 3600,
     items: {
       data: [
         {
@@ -341,9 +352,85 @@ test("Dealovr checkout, renewal, access control, refunds and cancellation", asyn
     customer: liveSub.customer,
     subscription: liveSub,
   });
+  const directory = new Map();
+  config.directory = {
+    async owners(mode, id) {
+      assert.equal(mode, "live");
+      return [...directory]
+        .filter(([key]) => !id || id === key)
+        .map(([id, owner]) => ({ id, owner }));
+    },
+    async link(mode, id, owner) {
+      directory.set(id, owner);
+    },
+    async save() {
+      assert.fail("Unexpected photo write");
+    },
+  };
+  const submission = {
+    confirm: true,
+    listing: {
+      ...listing,
+      industry: "Cleaning",
+      state: "",
+      model: "Service",
+      owner: "private",
+      email: "private",
+      secret: "private",
+    },
+  };
   assert.equal((await call("status")).status, "processing");
+  await call("publish", submission, 403);
   await event("checkout.session.completed", { ...liveSession, id: "cs_other" });
   assert.equal((await call("status")).active, false);
   await event("checkout.session.completed", liveSession);
   assert.equal((await call("status")).active, true);
+
+  assert.deepEqual(await market(config), []);
+  await call("publish", { listing: submission.listing }, 400);
+  const post = await call("publish", submission);
+  assert.match(post.id, /^[a-f0-9]{64}$/);
+  const [result] = await market(config, post.id);
+  assert.equal(result.card.title, listing.title);
+  assert.equal(result.card.details.model, "Service");
+  assert.doesNotMatch(
+    JSON.stringify(result.card),
+    /private|cus_synthetic|cs_4|sub_live_fixture/,
+  );
+  const visitor = new NextRequest(origin + "/api/inquiries", {
+    headers: { cookie },
+  });
+  assert.equal((await market(config, post.id, visitor))[0].owner, true);
+  assert.equal(result.owner, false);
+  const sellerCookie = cookie;
+  const replaced = await call("backup", {});
+  const backup = await call("backup", {});
+  assert.equal((await call("status")).backup, undefined);
+  cookie = "";
+  await call("status");
+  await call("pause", {}, 403);
+  await call("recover", replaced, 403);
+  await call("recover", backup);
+  assert.equal(cookie, sellerCookie);
+  cookie = "";
+  await call("status");
+  await call("recover", backup, 403);
+  cookie = sellerCookie;
+  await call("pause", {});
+  assert.deepEqual(await market(config, post.id), []);
+  assert.equal((await call("publish", submission)).id, post.id);
+  liveSub.status = "past_due";
+  await event("customer.subscription.updated", liveSub);
+  assert.deepEqual(await market(config), []);
+  liveSub.status = "active";
+  await event("customer.subscription.updated", liveSub);
+  assert.equal((await market(config)).length, 1);
+  liveSub.current_period_end = 1;
+  await event("customer.subscription.updated", liveSub);
+  assert.deepEqual(await market(config), []);
+  liveSub.current_period_end = Math.floor(Date.now() / 1000) + 3600;
+  await event("customer.subscription.updated", liveSub);
+  await call("sold", {});
+  assert.equal((await call("status")).publication.visibility, "sold");
+  assert.deepEqual(await market(config), []);
 });

@@ -28,7 +28,7 @@ import { track } from "./analytics";
 import "./seller.css";
 import "./onboarding.css";
 
-import { plans, Pricing, CheckoutStep } from "./billing";
+import { plans, Pricing, CheckoutStep, PublicationControls } from "./billing";
 function Industry({
   value,
   onChange,
@@ -482,7 +482,7 @@ function Estimate({
             <small className="ownerNote">
               {result && valid
                 ? "Free private draft · Listing plans from $79/month"
-                : "Demo · No sign-up or credit card"}
+                : "No sign-up or credit card"}
             </small>
           )}
           {result && valid && (
@@ -1014,13 +1014,10 @@ function Wizard() {
       <main className="wrap page narrow finished">
         <ShieldCheck size={44} className="green" />
         <h1>
-          {v.paidPlan
-            ? "Listing submitted for review"
-            : "Your demo listing is ready"}
+          {v.paidPlan ? "Manage your listing" : "Your demo listing is ready"}
         </h1>
         {v.paidPlan ? (
           <p>
-            Your submission is private.{" "}
             <a href="/dashboard/subscription" className="link">
               Check subscription →
             </a>
@@ -1028,6 +1025,7 @@ function Wizard() {
         ) : (
           <p>Saved on this device. No charge or public listing.</p>
         )}
+        {v.paidPlan && <PublicationControls />}
         <ShareDraft draft={v} />
         <a className="primary" href="/dashboard/listings">
           Manage my listing
@@ -1218,7 +1216,7 @@ function Wizard() {
               <ImagePlus size={17} /> Add photos (optional)
             </summary>
             <label>
-              Choose sample photos
+              Choose photos you own
               <input
                 type="file"
                 multiple
@@ -1299,7 +1297,7 @@ function Wizard() {
             </label>
           )}
           <small className="privacyCheck">
-            Use sample details only. Remove names and contact info.
+            Remove private names and contact info before sharing.
           </small>
           <div className="listingFooter">
             <button

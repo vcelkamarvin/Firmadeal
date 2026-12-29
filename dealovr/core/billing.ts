@@ -1,3 +1,12 @@
+import { CompactEncrypt, compactDecrypt } from "jose";
+import {
+  eligible,
+  visible,
+  prepare,
+  InvalidPublication,
+  type Publication,
+  type Directory,
+} from "./publishing.ts";
 import { createHash, randomBytes } from "node:crypto";
 import { NextRequest, NextResponse } from "next/server.js";
 import Stripe from "stripe";
@@ -11,7 +20,11 @@ const prices = {
 
 type Plan = keyof typeof prices;
 type Mode = "test" | "live";
-type State = {
+export type State = {
+  backup?: string;
+  publication?: Publication;
+  periodEnd?: number;
+  plan?: Plan;
   listing?: { title: string; summary: string; price: number };
   session: string;
   status: string;
@@ -24,7 +37,8 @@ type Store = {
   read(key: string): Promise<RecordVersion | null>;
   write(key: string, value: State, etag?: string): Promise<string>;
 };
-type Config = {
+export type Config = {
+  directory?: Directory;
   stripe: Stripe;
   mode: Mode;
   webhook?: string;
@@ -64,6 +78,7 @@ export function configuration(): Config | null {
   )
     return null;
   const mode = key.includes("_live_") ? "live" : "test";
+  if (mode === "test" && process.env.VERCEL_ENV === "production") return null;
   if (
     mode === "live" &&
     (process.env.DEALOVR_STRIPE_LIVE !== "true" ||
@@ -260,37 +275,55 @@ async function reconcile(
     else if (["past_due", "unpaid", "paused"].includes(subscription.status))
       status = subscription.status;
   }
+  const periodEnd =
+    subscription?.current_period_end ??
+    (subscription?.items.data[0] as { current_period_end?: number } | undefined)
+      ?.current_period_end;
+  const state: State = {
+    ...record.data,
+    session: session.id,
+    plan,
+    periodEnd,
+    subscription: subscription?.id,
+    status,
+    hold,
+    paidConfirmed,
+  };
   let etag = record.etag;
   if (
     record.data.status !== status ||
+    record.data.periodEnd !== periodEnd ||
+    record.data.plan !== plan ||
     record.data.subscription !== subscription?.id ||
     !!record.data.hold !== hold ||
     !!record.data.paidConfirmed !== paidConfirmed
   ) {
-    etag = await config.store.write(
-      keyOf(mode, owner),
-      {
-        session: session.id,
-        listing: record.data.listing,
-        subscription: subscription?.id,
-        status,
-        hold,
-        paidConfirmed,
-      },
-      record.etag,
-    );
+    etag = await config.store.write(keyOf(mode, owner), state, record.etag);
   }
   return {
     session,
     customer,
     etag,
+    state,
     publicStatus: {
       mode,
       status,
       plan,
       active: status === "active",
       portal: !!(customer && subscription),
-      periodEnd: subscription?.current_period_end,
+      periodEnd,
+      canPublish: eligible(state, mode),
+      publication: state.publication
+        ? {
+            id: state.publication.content.id,
+            title: state.publication.content.title,
+            visibility: visible(state, mode)
+              ? "published"
+              : state.publication.visibility === "sold"
+                ? "sold"
+                : "paused",
+          }
+        : undefined,
       cancelAtPeriodEnd: subscription?.cancel_at_period_end,
     },
   };
@@ -343,7 +376,16 @@ export async function handleBilling(
     const statusRequest = action === "status" && req.method === "GET";
     if (
       !statusRequest &&
-      (req.method !== "POST" || !["portal", "checkout"].includes(action))
+      (req.method !== "POST" ||
+        ![
+          "portal",
+          "checkout",
+          "publish",
+          "pause",
+          "sold",
+          "backup",
+          "recover",
+        ].includes(action))
     )
       return fail("Unknown billing action.", 404);
     if (!config)
@@ -366,22 +408,114 @@ export async function handleBilling(
         req.headers.get("content-type")?.split(";")[0] !== "application/json"
       )
         return fail("Open billing on Dealovr.", 403);
-      if (Number(req.headers.get("content-length")) > 8192)
+      if (
+        Number(req.headers.get("content-length")) >
+        (action === "publish" ? 3200000 : 8192)
+      )
         return fail("Invalid request.", 413);
       if (limited(req)) return fail("Please try again in a minute.", 429);
     }
     const record = valid(existing) ? await config.store.read(path) : null;
+    // A one-time backup can restore the browser binding without a local draft.
+    // The random decryption key belongs only to the seller. Never send it in a URL.
+    const options = {
+      secure,
+      httpOnly: true,
+      sameSite: "lax" as const,
+      path: "/",
+      maxAge: 365 * 86400,
+    };
+    if (action === "recover") {
+      if (record)
+        return fail(
+          "This browser already has a plan. Use another browser.",
+          409,
+        );
+      const code = (await req.json().catch(() => null))?.code;
+      const invalid = () =>
+        fail("Check your recovery code. Each code works once.", 403);
+      if (
+        typeof code !== "string" ||
+        !/^([a-f0-9]{64})[.]([a-f0-9]{64})$/.test(code)
+      )
+        return invalid();
+      const [target, key] = code.split(".");
+      const accountPath = keyOf(mode, target);
+      const account = await config.store.read(accountPath);
+      if (!account?.data.backup) return invalid();
+      const result = await compactDecrypt(
+        account.data.backup,
+        Buffer.from(key, "hex"),
+        {
+          keyManagementAlgorithms: ["dir"],
+          contentEncryptionAlgorithms: ["A256GCM"],
+        },
+      ).catch(() => null);
+      if (!result) return invalid();
+      const restored = Buffer.from(result.plaintext).toString("utf8");
+      if (!valid(restored) || hash(restored) !== target) return invalid();
+      await config.store.write(
+        accountPath,
+        { ...account.data, backup: undefined },
+        account.etag,
+      );
+      const response = json({ restored: true });
+      response.cookies.set(cookie, restored, options);
+      return response;
+    }
     const current = record ? await reconcile(config, owner, record) : null;
+    if (action === "backup") {
+      if (!current?.publicStatus.portal)
+        return fail("No subscription in this browser.", 403);
+      const key = randomBytes(32);
+      const backup = await new CompactEncrypt(Buffer.from(secret))
+        .setProtectedHeader({ alg: "dir", enc: "A256GCM" })
+        .encrypt(key);
+      await config.store.write(
+        path,
+        { ...current.state, backup },
+        current.etag,
+      );
+      return json({ code: owner + "." + key.toString("hex") });
+    }
     if (statusRequest) {
       const response = json(current?.publicStatus || { mode, ...none });
-      response.cookies.set(cookie, secret, {
-        secure,
-        httpOnly: true,
-        sameSite: "lax",
-        path: "/",
-        maxAge: 365 * 86400,
-      });
+      response.cookies.set(cookie, secret, options);
       return response;
+    }
+    if (["publish", "pause", "sold"].includes(action)) {
+      if (!current)
+        return fail(
+          "Open your active subscription in the original browser.",
+          403,
+        );
+      const old = current.state.publication;
+      let publication: Publication;
+      if (action === "publish") {
+        if (!eligible(current.state, mode))
+          return fail(
+            "Wait for a paid, active subscription before publishing.",
+            403,
+          );
+        const body = await req.json().catch(() => null);
+        if (body?.confirm !== true) return fail("Confirm public visibility.");
+        publication = await prepare(config, owner, old, body.listing);
+      } else {
+        if (!old) return fail("Listing unavailable.", 404);
+        publication = {
+          ...old,
+          visibility: action === "sold" ? "sold" : "paused",
+        };
+      }
+      await config.store.write(
+        path,
+        { ...current.state, publication },
+        current.etag,
+      );
+      return json({
+        id: publication.content.id,
+        visibility: publication.visibility,
+      });
     }
     if (action === "portal") {
       if (!current?.publicStatus.portal || !current.customer)
@@ -487,6 +621,7 @@ export async function handleBilling(
     );
     return json({ url: checkout.url });
   } catch (e) {
+    if (e instanceof InvalidPublication) return fail(e.message);
     if (
       e instanceof BlobPreconditionFailedError ||
       e instanceof Stripe.errors.StripeIdempotencyError

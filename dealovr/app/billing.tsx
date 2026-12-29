@@ -37,8 +37,8 @@ export const plans = [
     detail: "Priority placement",
     benefits: [
       "Everything in Monthly",
-      "Buyer matching",
-      "Document room and reporting",
+      "Priority in seller results",
+      "Buyer conversations",
     ],
   },
   {
@@ -48,12 +48,14 @@ export const plans = [
     detail: "Featured placement",
     benefits: [
       "Everything in Annual",
-      "Detailed valuation report",
-      "Priority support",
+      "Featured listing badge",
+      "Top placement in seller results",
     ],
   },
 ];
 type Status = {
+  canPublish?: boolean;
+  publication?: { id: string; title: string; visibility: string };
   mode: "disabled" | "test" | "live";
   status: string;
   plan?: string;
@@ -220,6 +222,78 @@ function Manage({ billing: b }: { billing: Billing }) {
     </div>
   );
 }
+function AccessCode({ restore }: { restore: boolean }) {
+  const [code, setCode] = useState(""),
+    [busy, wait] = useState(false),
+    [error, fail] = useState("");
+  async function run() {
+    if (busy) return;
+    wait(true);
+    fail("");
+    try {
+      const res = await fetch(
+        "/api/billing/" + (restore ? "recover" : "backup"),
+        {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(restore ? { code: code.trim() } : {}),
+        },
+      );
+      const data = await res.json();
+      if (!res.ok) {
+        fail(data.error || "Please try again.");
+        return;
+      }
+      if (restore) location.assign("/dashboard/listings");
+      else setCode(data.code);
+    } catch {
+      fail("Connection failed. Please try again.");
+    } finally {
+      wait(false);
+    }
+  }
+  return (
+    <details className="box">
+      <summary>
+        {restore
+          ? "Already paying? Restore your plan"
+          : "Save a one-time recovery code"}
+      </summary>
+      <p>
+        {restore
+          ? "Enter your saved code to access your subscription, listing and seller inbox. Your local draft stays on your previous device."
+          : "Store this code in your password manager. Anyone with it can access your listing, messages and billing. Creating another code invalidates the previous one."}
+      </p>
+      {(restore || code) && (
+        <label>
+          Recovery code
+          <input
+            type={restore ? "password" : "text"}
+            autoComplete="off"
+            spellCheck={false}
+            readOnly={!restore}
+            value={code}
+            onFocus={(e) => e.target.select()}
+            onChange={(e) => setCode(e.target.value)}
+          />
+        </label>
+      )}
+      {error && <p role="alert">{error}</p>}
+      <button
+        type="button"
+        className="secondary"
+        disabled={busy || (restore && !code.trim())}
+        onClick={run}
+      >
+        {restore
+          ? "Restore access"
+          : code
+            ? "Replace code"
+            : "Create recovery code"}
+      </button>
+    </details>
+  );
+}
 export function Subscription() {
   const billing = useBilling(),
     { data, update } = useUser();
@@ -227,6 +301,9 @@ export function Subscription() {
   return (
     <>
       <Warning billing={billing} />
+      {s && s.mode !== "disabled" && (s.portal || s.status === "none") && (
+        <AccessCode restore={!s.portal} />
+      )}
       {s && s.status !== "none" ? (
         <Manage billing={billing} />
       ) : s ? (
@@ -265,7 +342,13 @@ export function Subscription() {
   );
 }
 
-function Expectations({ industry = "" }: { industry?: string }) {
+function Expectations({
+  industry = "",
+  live = false,
+}: {
+  industry?: string;
+  live?: boolean;
+}) {
   const [chosen, pick] = useState<string>();
   const activity = usePreviewActivity();
   const sector = chosen ?? (Object.hasOwn(rates, industry) ? industry : "");
@@ -295,12 +378,18 @@ function Expectations({ industry = "" }: { industry?: string }) {
               ? activity.views +
                 " unique " +
                 (activity.views === 1 ? "browser" : "browsers")
-              : "By invitation"}
+              : live
+                ? "US marketplace"
+                : "By invitation"}
           </strong>
           <p>
             {activity
-              ? "Last count for your latest preview. Repeat visits from the same browser count once."
-              : "0 automatic public views during preview. Share your link to reach buyers and track visits."}
+              ? "Unique browsers on your " +
+                (activity.market ? "public listing." : "latest preview.") +
+                " Repeat visits count once."
+              : live
+                ? "Appears in marketplace search after you publish. Track actual views in your inbox."
+                : "0 automatic public views during preview. Share your link to reach buyers and track visits."}
           </p>
           <a href="/dashboard/messages">
             {activity ? "See buyer messages" : "Open inbox"} →
@@ -314,7 +403,7 @@ function Expectations({ industry = "" }: { industry?: string }) {
           <strong>{activity?.firstOffer || "1–4 months"}</strong>
           <p>
             {activity?.firstOffer
-              ? "Time to the first indicative offer on your latest shared preview."
+              ? "Time to your first indicative offer."
               : "Sunbelt Wisconsin allows this long to find and screen buyers. First offers can come earlier or later."}
           </p>
           {activity?.firstOffer ? (
@@ -429,7 +518,7 @@ export function Pricing({ industry }: { industry?: string }) {
           : "Preview only · No live billing or public placement."}{" "}
         Annual savings compared with 12 monthly payments.
       </small>
-      <Expectations industry={industry || data.draft.industry} />
+      <Expectations industry={industry || data.draft.industry} live={live} />
     </section>
   );
 }
@@ -452,7 +541,7 @@ export function CheckoutStep({ complete }: { complete: () => void }) {
     update({
       draft: {
         ...draft,
-        status: "In review",
+        status: "Private",
         step: "5",
         paidPlan: s.plan || "",
         plan: s.plan || "",
@@ -465,6 +554,7 @@ export function CheckoutStep({ complete }: { complete: () => void }) {
       <>
         <Warning billing={billing} />
         <Manage billing={billing} />
+        {s.active && <PublicationControls />}
         {s.active && (
           <div className="verified">
             <CircleCheck size={22} />
@@ -515,7 +605,7 @@ export function CheckoutStep({ complete }: { complete: () => void }) {
                 ? "Monthly billing"
                 : p.name === "Annual"
                   ? "Save $549 vs. 12 monthly payments"
-                  : "Includes priority support"}
+                  : "Includes featured badge"}
             </small>
           </span>
         </button>
@@ -546,8 +636,8 @@ export function CheckoutStep({ complete }: { complete: () => void }) {
                   : ""}
                 {usd(plan.price)} per {plan.months === 1 ? "month" : "year"}{" "}
                 plus applicable tax. Renews automatically until canceled.
-                Checkout saves your title, summary and asking price privately
-                for review. Publication is manual.
+                Checkout saves your title, summary and price privately. You
+                decide when to publish.
               </small>
               <button
                 className="primary"
@@ -569,8 +659,167 @@ export function CheckoutStep({ complete }: { complete: () => void }) {
       )}
       <details>
         <summary>Reach, offers & sale timing</summary>
-        <Expectations industry={draft.industry} />
+        <Expectations industry={draft.industry} live={s?.mode === "live"} />
       </details>
+    </section>
+  );
+}
+
+export function PublicationControls({ inbox = false }: { inbox?: boolean }) {
+  const billing = useBilling(),
+    s = billing.info,
+    published = s?.publication?.visibility === "published";
+  const { data, update } = useUser();
+  const [busy, wait] = useState(false),
+    [error, fail] = useState(""),
+    [consent, agree] = useState(false);
+  const v = data.draft;
+  async function change(action: "publish" | "pause" | "sold") {
+    if (busy) return;
+    wait(true);
+    fail("");
+    const listing = {
+      title: v.title,
+      industry: v.industry,
+      price: Number(v.price),
+      state: v.hide === "yes" ? "" : v.state,
+      summary: v.summary,
+      description: v.description,
+      model: v.model,
+      financials: v.financials,
+      highlights: v.highlights,
+      growth: v.growth,
+      training: v.training,
+      photos: data.photos,
+    };
+    try {
+      const res = await fetch("/api/billing/" + action, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(
+          action === "publish" ? { listing, confirm: consent } : {},
+        ),
+      });
+      const result = await res.json();
+      if (!res.ok) {
+        fail(result.error || "Please check your listing.");
+        return;
+      }
+      agree(false);
+      if (v.title)
+        update({
+          draft: {
+            ...v,
+            paidPlan: s?.plan || "",
+            status: result.visibility,
+            step: "5",
+          },
+        });
+      billing.refresh();
+      if (action === "publish") location.assign("/listing/" + result.id);
+    } catch {
+      fail("Could not save your changes. Please try again.");
+    } finally {
+      wait(false);
+    }
+  }
+  if (billing.error) return <Warning billing={billing} />;
+  if (!s || s.mode === "disabled" || (!s.publication && !s.active)) return null;
+  const link = "/listing/" + s.publication?.id;
+  if (inbox)
+    return published ? (
+      <section className="box">
+        <h2>Seller inbox</h2>
+        <a href={link} className="link">
+          {s.publication?.title} · View messages →
+        </a>
+      </section>
+    ) : null;
+  return (
+    <section className="box publishBox">
+      <small>{s.mode === "test" ? "Test marketplace" : "Seller listing"}</small>
+      <h2>
+        {published
+          ? "Published"
+          : s.publication?.visibility === "sold"
+            ? "Sold"
+            : s.publication
+              ? "Offline"
+              : "Ready to publish"}
+      </h2>
+      {s.publication && <p>{s.publication.title}</p>}
+      {published && (
+        <div className="actions">
+          <a href={link} className="primary">
+            View listing & messages →
+          </a>
+          <button type="button" disabled={busy} onClick={() => change("pause")}>
+            Pause listing
+          </button>
+          <button type="button" disabled={busy} onClick={() => change("sold")}>
+            Mark sold
+          </button>
+        </div>
+      )}
+      {s.canPublish && v.title && (
+        <details open={!published}>
+          <summary>
+            {published ? "Update public listing" : "Review before publishing"}
+          </summary>
+          <h3>
+            {v.title} · {usd(+v.price)}
+          </h3>
+          <p>{v.summary}</p>
+          <small>
+            {v.industry} ·{" "}
+            {v.hide === "yes" ? "State hidden" : v.state || "United States"} ·{" "}
+            {data.photos.length} uploaded photos
+          </small>
+          {[
+            v.description,
+            v.model,
+            v.financials,
+            v.highlights,
+            v.growth,
+            v.training,
+          ]
+            .filter(Boolean)
+            .map((text, i) => (
+              <p key={i}>{text}</p>
+            ))}
+          <label>
+            <input
+              type="checkbox"
+              checked={consent}
+              onChange={(e) => agree(e.target.checked)}
+            />
+            I have permission to publish these details and photos for anyone to
+            see.
+          </label>
+          <button
+            type="button"
+            className="primary"
+            disabled={!consent || busy}
+            onClick={() => change("publish")}
+          >
+            {busy
+              ? "Saving…"
+              : published
+                ? "Publish changes"
+                : "Publish listing"}
+          </button>
+        </details>
+      )}
+      {error && <p role="alert">{error}</p>}
+      <p>
+        <small>
+          Keep a recovery code for another device. Pausing or marking sold keeps
+          billing active.{" "}
+          <a href="/dashboard/subscription" className="link">
+            Manage renewal
+          </a>
+        </small>
+      </p>
     </section>
   );
 }

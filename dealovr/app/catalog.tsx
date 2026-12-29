@@ -1,3 +1,4 @@
+import { PublicListings } from "./marketplace";
 import { useState, useRef } from "react";
 import { track } from "./analytics";
 import { MapView, near } from "./map";
@@ -270,6 +271,7 @@ export function Hero() {
             <ChevronRight />
           </button>
         </div>
+        <PublicListings home q={{ cat }} />
         <Grid items={matches.slice(0, count)} />
         {matches.length > count && (
           <div className="showMore">
@@ -569,6 +571,7 @@ export function Catalog({ path, query }: { path: string[]; query: Form }) {
                 </button>
               ))}
           </div>
+          {page === 1 && <PublicListings q={q} />}
           {q.view === "map" ? (
             <MapView items={items} />
           ) : (

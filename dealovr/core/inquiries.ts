@@ -1,3 +1,4 @@
+import type { Card } from "./publishing.ts";
 import { NextRequest, NextResponse } from "next/server.js";
 import { randomBytes, createHash } from "node:crypto";
 import { get, put, del, BlobPreconditionFailedError } from "@vercel/blob";
@@ -49,6 +50,9 @@ const privateStore = { get, put, del };
 export async function handleInquiries(
   req: NextRequest,
   storage = privateStore,
+  resolveListing?: (
+    id: string,
+  ) => Promise<{ card: Card; owner: boolean } | undefined>,
 ) {
   const { get, put, del } = storage;
   const origin = req.headers.get("origin");
@@ -72,10 +76,16 @@ export async function handleInquiries(
   const id = create ? token() : body.id;
   if (!valid(id)) return fail("Invalid preview link.");
   const viewer = createHash("sha256").update(id).update(secret).digest("hex");
-  const path = "previews/" + id + ".json";
+  const isPublic = body.market === true;
+  if (isPublic && (create || body.action === "revoke"))
+    return fail("Use your seller dashboard.", 403);
+  const path = (isPublic ? "conversations/" : "previews/") + id + ".json";
   const gone = () =>
     fail("This preview expired or the owner stopped sharing it.", 404);
   try {
+    const listing = isPublic ? await resolveListing?.(id) : undefined;
+    if (isPublic && !listing)
+      return fail("This business is no longer listed.", 404);
     let room: Room;
     let etag: string | undefined;
     if (create) {
@@ -103,12 +113,33 @@ export async function handleInquiries(
       };
     } else {
       const result = await get(path, { access: "private", useCache: false });
-      if (!result || result.statusCode !== 200) return gone();
-      room = await new Response(result.stream).json();
-      if (room.expires <= Date.now()) return gone();
-      etag = result.blob.etag;
+      if ((!result || result.statusCode !== 200) && listing) {
+        const { title, price, summary } = listing.card;
+        room = {
+          title,
+          price,
+          summary,
+          owner: "",
+          threads: {},
+          expires: Date.now() + 90 * day,
+        };
+      } else {
+        if (!result || result.statusCode !== 200) return gone();
+        room = await new Response(result.stream).json();
+        if (room.expires <= Date.now()) return gone();
+        etag = result.blob.etag;
+      }
+      if (listing) {
+        const { title, price, summary } = listing.card;
+        Object.assign(room, {
+          title,
+          price,
+          summary,
+          expires: Date.now() + 90 * day,
+        });
+      }
     }
-    const owner = viewer === room.owner;
+    const owner = listing ? listing.owner : viewer === room.owner;
     if (body.action === "revoke") {
       if (!owner) return fail("Only the owner can stop sharing.", 403);
       await del(path, { ifMatch: etag });
@@ -133,6 +164,7 @@ export async function handleInquiries(
       )
         return fail("This preview has reached its conversation limit.");
       const email = !owner && body.email ? clean(body.email, 254) : "";
+      if (!owner && listing && !email) return fail("Enter a reply email.");
       if (!owner && body.email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email))
         return fail("Check the email address.");
       const offer = !owner ? body.offer : undefined;
@@ -141,7 +173,11 @@ export async function handleInquiries(
           return fail("Check the offer amount.");
         room.firstOfferHours ??= Math.max(
           0,
-          Math.floor((Date.now() - (room.expires - 7 * day)) / 3600000),
+          Math.floor(
+            (Date.now() -
+              (listing?.card.publishedAt ?? room.expires - 7 * day)) /
+              3600000,
+          ),
         );
       }
       log.push({

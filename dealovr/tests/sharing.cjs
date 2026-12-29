@@ -59,7 +59,7 @@ const base = process.env.BASE || "http://localhost:3191";
     await owner.getByText(/Indicative offer · \$395,000/).waitFor();
     assert.match(
       await owner.locator(".previewStats").innerText(),
-      /First offer in Under 1 hour/,
+      /First offer in under 1 hour/i,
     );
     await owner.locator("main textarea").fill("Two weeks of on-site training.");
     await click(owner, "Send message");

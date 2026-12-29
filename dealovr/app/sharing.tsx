@@ -13,6 +13,7 @@ import { type Form } from "./state";
 import { track } from "./analytics";
 
 type Room = {
+  market?: boolean;
   id: string;
   title: string;
   summary: string;
@@ -51,13 +52,17 @@ function remember(r: Room) {
     id: r.id,
     title: r.title,
     owner: r.owner,
+    market: r.market,
     expires: r.expires,
   });
   try {
     localStorage.setItem("dealovr-links", JSON.stringify(rooms.slice(0, 60)));
   } catch {}
 }
-function readRooms(): Pick<Room, "id" | "title" | "owner" | "expires">[] {
+function readRooms(): Pick<
+  Room,
+  "id" | "title" | "owner" | "expires" | "market"
+>[] {
   try {
     return JSON.parse(localStorage.getItem("dealovr-links") || "[]").filter(
       (r: Room) => r.expires > Date.now() && /^[a-f0-9]{64}$/.test(r.id),
@@ -74,17 +79,22 @@ function elapsed(hours?: number) {
     : Math.floor(hours / 24) + (hours < 48 ? " day" : " days");
 }
 export function usePreviewActivity() {
-  const [count, set] = useState<{ views: number; firstOffer?: string }>();
+  const [count, set] = useState<{
+    views: number;
+    firstOffer?: string;
+    market?: boolean;
+  }>();
   useEffect(() => {
     let current = true;
     const room = readRooms()
       .filter((r) => r.owner)
       .sort((a, b) => b.expires - a.expires)[0];
     if (room)
-      call("view", { id: room.id })
+      call("view", { id: room.id, market: room.market })
         .then((r) => {
           if (current && r.owner)
             set({
+              market: room.market,
               views: r.views || 0,
               firstOffer: elapsed(r.firstOfferHours),
             });
@@ -195,14 +205,20 @@ export function SharedLinks() {
   if (!rooms.length) return null;
   return (
     <section className="sharedLinks">
-      <h2>Shared previews</h2>
+      <h2>Conversations</h2>
       {rooms.map((r) => (
-        <a key={r.id} className="between" href={address(r.id)}>
+        <a
+          key={r.id}
+          className="between"
+          href={r.market ? "/listing/" + r.id : address(r.id)}
+        >
           <div>
             <b>{r.title}</b>
             <small>
-              {r.owner ? "Your listing" : "Buyer conversation"} · Expires{" "}
-              {new Date(r.expires).toLocaleDateString("en-US")}
+              {r.owner ? "Your listing" : "Buyer conversation"} ·{" "}
+              {r.market
+                ? "Seller listing"
+                : "Expires " + new Date(r.expires).toLocaleDateString("en-US")}
             </small>
           </div>
           <ArrowRight size={18} />
@@ -211,7 +227,8 @@ export function SharedLinks() {
     </section>
   );
 }
-export function SharedPreview() {
+export function SharedPreview({ listingId }: { listingId?: string } = {}) {
+  const Wrapper = listingId ? "aside" : "main";
   const [room, set] = useState<Room>(),
     [error, fail] = useState(""),
     [busy, wait] = useState(false),
@@ -224,11 +241,12 @@ export function SharedPreview() {
   useEffect(() => {
     let current = true;
     function load() {
-      const id = location.hash.slice(1);
-      call("view", { id })
+      const id = listingId || location.hash.slice(1);
+      call("view", { id, market: !!listingId })
         .then((r) => {
           if (current) {
-            if (r.owner || r.threads.mine.length) remember(r);
+            if (r.owner || r.threads.mine.length)
+              remember({ ...r, market: !!listingId });
             set(r);
           }
         })
@@ -245,7 +263,7 @@ export function SharedPreview() {
       current = false;
       window.removeEventListener("hashchange", reload);
     };
-  }, []);
+  }, [listingId]);
   const threads = Object.keys(room?.threads || {});
   const thread = active || threads[0],
     text = drafts[thread] || "";
@@ -261,6 +279,7 @@ export function SharedPreview() {
     try {
       const r = await call(action, {
         id: room.id,
+        market: !!listingId,
         ...(action === "send"
           ? {
               text,
@@ -282,7 +301,7 @@ export function SharedPreview() {
         );
       } else {
         set(r);
-        remember(r);
+        remember({ ...r, market: !!listingId });
         if (action === "send") {
           write({ ...drafts, [thread]: "" });
           setOffer("");
@@ -296,10 +315,16 @@ export function SharedPreview() {
     }
   }
   return (
-    <main className="wrap page narrow sharedRoom">
-      <a href="/dashboard/messages" className="link">
-        ← Messages
-      </a>
+    <Wrapper
+      className={
+        listingId ? "sharedRoom liveInbox" : "wrap page narrow sharedRoom"
+      }
+    >
+      {!listingId && (
+        <a href="/dashboard/messages" className="link">
+          ← Messages
+        </a>
+      )}
       {closed ? (
         <h1>Preview deleted</h1>
       ) : !room ? (
@@ -307,25 +332,32 @@ export function SharedPreview() {
       ) : (
         <>
           <section>
-            <b className="green line">
-              <LockKeyhole size={15} />
-              Shared preview · Unverified
-            </b>
-            <h1>{room.title}</h1>
-            <strong>{usd(room.price)}</strong>
-            <p>{room.summary}</p>
-            <small>
-              Link expires {new Date(room.expires).toLocaleDateString("en-US")}.
-              Anyone with the link can see this preview.
-            </small>
+            {!listingId && (
+              <>
+                <b className="green line">
+                  <LockKeyhole size={15} />
+                  Shared preview · Unverified
+                </b>
+                <h1>{room.title}</h1>
+                <strong>{usd(room.price)}</strong>
+                <p>{room.summary}</p>
+                <small>
+                  Link expires{" "}
+                  {new Date(room.expires).toLocaleDateString("en-US")}. Anyone
+                  with the link can see this preview.
+                </small>
+              </>
+            )}
             {room.owner && (
               <>
-                <CopyLink id={room.id} />
+                {!listingId && <CopyLink id={room.id} />}
                 <div className="previewStats">
-                  {room.views || 0} unique browsers · {threads.length}{" "}
-                  conversations
+                  {room.views || 0} unique{" "}
+                  {room.views === 1 ? "browser" : "browsers"} · {threads.length}{" "}
+                  {threads.length === 1 ? "conversation" : "conversations"}
                   {room.firstOfferHours != null &&
-                    " · First offer in " + elapsed(room.firstOfferHours)}
+                    " · First offer in " +
+                      elapsed(room.firstOfferHours)?.toLowerCase()}
                 </div>
               </>
             )}
@@ -342,7 +374,7 @@ export function SharedPreview() {
           </div>
           {refreshed && <small role="status">Last checked {refreshed}</small>}
           {room.owner && !threads.length ? (
-            <p>No questions yet. Send your preview link to a buyer to start.</p>
+            <p>No questions yet. Share this page with a buyer.</p>
           ) : (
             <>
               {room.owner && (
@@ -387,9 +419,10 @@ export function SharedPreview() {
                 {!room.owner && (
                   <div className="fields">
                     <label>
-                      Reply email (optional)
+                      Reply email {!listingId && "(optional)"}
                       <input
                         type="email"
+                        required={!!listingId}
                         placeholder="you@example.com"
                         autoComplete="email"
                         maxLength={254}
@@ -435,7 +468,7 @@ export function SharedPreview() {
             </>
           )}
           {error && <p role="alert">{error}</p>}
-          {room.owner && (
+          {room.owner && !listingId && (
             <button
               className="link stopLink"
               disabled={busy}
@@ -446,6 +479,6 @@ export function SharedPreview() {
           )}
         </>
       )}
-    </main>
+    </Wrapper>
   );
 }

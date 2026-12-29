@@ -153,13 +153,13 @@ const info: Record<string, [string, string, string, string]> = {
   ],
   terms: [
     "Preview terms",
-    "Use sample data only. Offers are indicative. Demo submissions are free. If live Stripe checkout is enabled, plans renew until canceled from the Plan page. Publication requires review. Estimates are illustrative. Have qualified advisers review financial, legal and tax matters before a transaction.",
+    "Offers are indicative. Use sample data on demo listings. Demo submissions are free. If live Stripe checkout is enabled, plans renew until canceled from the Plan page. Publish only listings you have permission to sell. Pausing an ad or marking it sold leaves renewal active until you cancel. Estimates are illustrative. Have qualified advisers review financial, legal and tax matters before a transaction.",
     "/privacy",
     "Privacy",
   ],
   privacy: [
     "Your information",
-    "Drafts and demo messages stay in your browser. Starting Stripe checkout saves the listing title, summary and price in private storage with your billing reference. Stripe processes payment details. Plan access uses a separate browser cookie that lasts up to a year. Creating a preview link stores the title, price, summary and conversations in private US storage. Anyone with the link sees the preview. Each buyer sees only their own thread with the owner. We count separate browsers per preview. Any email address and offer you add are shared with the owner. Access uses a 30-day browser cookie. Links expire after 7 days and stored data expires automatically. Owners can delete previews and messages sooner. Use sample information only. Search filters appear in URLs. Hosting may log requests. Maps load from OpenStreetMap.",
+    "Drafts and demo messages stay in your browser. Starting Stripe checkout saves the listing title, summary and price in private storage with your billing reference. Stripe processes payment details. Plan access uses a separate browser cookie that lasts up to a year. Creating a preview link stores the title, price, summary and conversations in private US storage. Anyone with the link sees the preview. Each buyer sees only their own thread with the owner. We count separate browsers per preview. Any email address and offer you add are shared with the owner. Access uses a 30-day browser cookie. Links expire after 7 days and stored data expires automatically. Owners can delete previews and messages sooner. Paid sellers choose when to publish. Published listing details and uploaded photos are public until hidden. Messages, offers and reply emails are visible to the seller and the individual buyer. Listing conversations expire after 90 days of inactivity. Search filters appear in URLs. Hosting may log requests. Maps load from OpenStreetMap.",
     "/dashboard/settings",
     "Open settings",
   ],

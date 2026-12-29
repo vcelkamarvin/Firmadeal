@@ -2,7 +2,13 @@
 
 [Public demo](https://dealovr.vercel.app) · [Seller experience](https://dealovr.vercel.app/sell) · [Brand and art](ART.md)
 
-Sellers can start with an industry and annual owner earnings or enter their own asking price. The estimate opens a prefilled private draft. Returning sellers can resume from the home page. Editing the valuation refreshes suggested text and pricing while preserving manual changes. Optional details and sample photos can be skipped. By default the last step saves a local demo submission. See [Stripe setup](BILLING.md) for private review submissions and billing.
+Sellers can start with an industry and annual owner earnings or enter their own asking price. The estimate opens a prefilled private draft. Returning sellers can resume from the home page. Editing the valuation refreshes suggested text and pricing while preserving manual changes. Optional details and sample photos can be skipped. By default the last step saves a local demo submission. See [Stripe setup](BILLING.md) for subscriptions and public listings.
+
+## Public seller listings
+
+After Stripe confirms payment, review the details and photos, confirm permission and choose Publish listing. The dedicated listing address opens the business and the private conversation panel. Seller listings appear above clearly labeled samples on the home page and in marketplace search. Photos are converted to WebP. No sample photos are shared automatically. Higher tiers receive placement priority. This preview keeps search engine indexing disabled.
+
+Manage the live listing from Dashboard → Listings. Pausing or marking it sold removes it from the public results, detail page and photo endpoint. Manage renewal separately under Plan. The Plan page also issues a one-time recovery code for restoring billing, seller messages and publication controls on another device. Drafts remain browser-local. The first release handles one listing per subscription. Save the code before losing access to this browser.
 
 ## Private previews and messaging
 

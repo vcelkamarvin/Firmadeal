@@ -11,6 +11,8 @@ import {
   ArrowRight,
 } from "lucide-react";
 import { Session, useSession, useUser, Form } from "./state";
+import { PublicPage } from "./marketplace";
+import type { Card } from "../core/publishing";
 import { Hero, Catalog } from "./catalog";
 import { Detail, Calc } from "./detail";
 import { IndustryArt, Steps } from "./steps";
@@ -356,7 +358,11 @@ function Content({ path, query }: { path: string[]; query: Form }) {
     );
   return <Extra route={route} name={name} />;
 }
-export default function App(props: { path: string[]; query: Form }) {
+export default function App(props: {
+  path: string[];
+  query: Form;
+  listing?: Card;
+}) {
   const session = useSession();
   const [route, name] = props.path;
   useEffect(() => {
@@ -378,7 +384,11 @@ export default function App(props: { path: string[]; query: Form }) {
   return (
     <Session.Provider value={session}>
       <Header />
-      <Content {...props} />
+      {props.listing ? (
+        <PublicPage card={props.listing} />
+      ) : (
+        <Content {...props} />
+      )}
       <footer>
         <div className="wrap">
           <div className="grid">
@@ -397,7 +407,8 @@ export default function App(props: { path: string[]; query: Form }) {
           <a href="/">
             <img className="logo" src="/wordmark.svg" alt="Dealovr" />
           </a>
-          © 2026 Dealovr by Firmadeal · US preview · Demo inventory
+          © 2026 Dealovr by Firmadeal · US marketplace · Sample listings are
+          labeled
         </div>
       </footer>
       {session.note && (

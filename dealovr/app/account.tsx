@@ -1,4 +1,4 @@
-import { Subscription } from "./billing";
+import { Subscription, PublicationControls } from "./billing";
 import { ShareDraft, SharedLinks } from "./sharing";
 import { ArrowRight, Store, Search, Send } from "lucide-react";
 import { useState } from "react";
@@ -428,7 +428,7 @@ export function Account({
     <main className="wrap page account">
       <div className="between">
         <h1>{tabs[tab] || "Dashboard"}</h1>
-        <small>US preview</small>
+        <small>US marketplace</small>
       </div>
       <div className="actions tabs">
         {Object.entries(tabs)
@@ -477,7 +477,7 @@ export function Account({
             onClick={() => {
               if (
                 confirm(
-                  "Delete local demo data? Shared links stay active until revoked or expired.",
+                  "Delete local drafts and photos? This keeps published listings, shared links and subscriptions active.",
                 )
               ) {
                 localStorage.removeItem("dealovr-us-v1");
@@ -493,15 +493,16 @@ export function Account({
       {tab === "saved" && <Grid items={d.saved.map(byId)} />}
       {tab === "listings" && (
         <div className="narrow">
+          <PublicationControls />
           {v.title ? (
             <div className="box">
               <h2>{v.title}</h2>
               <Rows
                 rows={{
-                  Status: v.status || "Draft",
+                  Status: v.paidPlan ? "Local draft" : v.status || "Draft",
                   Price: usd(+v.price),
                   Plan: plans,
-                  Visibility: v.paidPlan ? "Private" : "Private demo",
+                  ...(v.paidPlan ? {} : { Visibility: "Private demo" }),
                 }}
               />
               <div className="actions">
@@ -562,8 +563,8 @@ export function Account({
             </div>
           )}
           <p>
-            Preview listings never go public. No buyer activity is recorded for
-            private drafts.
+            Private drafts stay on this device. Publish from an active plan to
+            appear in search.
           </p>
         </div>
       )}
@@ -591,6 +592,7 @@ export function Account({
             ))}
       {(tab === "messages" || isSeller) && (
         <>
+          <PublicationControls inbox />
           <SharedLinks />
           <div className="between">
             <h2>Demo inbox</h2>

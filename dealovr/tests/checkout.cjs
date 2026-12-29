@@ -56,12 +56,9 @@ const base = process.env.BASE || "http://localhost:3187";
     status = "processing";
     await page.goto(base + "/create-listing?checkout=success");
     await page.getByText(/Waiting for payment confirmation/).waitFor();
-    assert.equal(
-      await page.getByText(/Listing submitted for review/).count(),
-      0,
-    );
+    assert.equal(await page.getByText(/Manage your listing/).count(), 0);
     status = "active";
-    await page.getByText("Listing submitted for review").waitFor();
+    await page.getByText("Manage your listing").waitFor();
     await page.getByRole("link", { name: /Check subscription/ }).click();
     await page.getByRole("button", { name: "Manage subscription" }).waitFor();
     status = "canceled";

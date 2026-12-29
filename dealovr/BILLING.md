@@ -8,7 +8,7 @@ Use only the dedicated talent24/dealovr deployment. The European application sha
 2. In Stripe test mode, supply DEALOVR_STRIPE_SECRET_KEY and use a test customer portal configuration with cancellation enabled and plan changes disabled. Test mode can use inline prices. Use a separate test webhook secret for signed event tests. Verify the complete flow with Stripe test data before enabling live checkout.
 3. Check the business address, Stripe Tax readiness and relevant tax registrations in the live account. Live Checkout collects the billing address and uses automatic tax. All three live prices use exclusive tax. Check product tax code txcd_10701000 (Website Advertising).
 4. Register the event destination below on the deployed US site. Store its signing secret as DEALOVR_STRIPE_WEBHOOK_SECRET and a restricted server key as DEALOVR_STRIPE_SECRET_KEY, both as sensitive production variables. Allow Checkout Sessions read/write, subscription, price, product, invoice and charge reads, plus portal configuration reads and portal session creation. Confirm access in test mode.
-5. Verify the manual review and fulfillment process, support for recovering customer access and the services offered by each plan. The preview has no automatic marketplace publication, identity recovery or email delivery. Until those services are ready, keep DEALOVR_STRIPE_LIVE unset.
+5. Verify publication, pausing, a buyer inquiry and recovery in a dedicated non-production deployment. Production rejects test credentials. Confirm the US storage configuration and ensure the webhook reaches the server without an authentication interstitial.
 6. To enable payments set DEALOVR_STRIPE_LIVE=true only on Vercel production and redeploy. Configure DEALOVR_BILLING_ORIGIN for a custom HTTPS origin without a trailing slash. Check status and the portal on the same origin. Disabling billing also disables access to the portal through this site. Manage existing subscriptions through Stripe during any interruption.
 
 ### Live catalog
@@ -32,8 +32,12 @@ Use https://dealovr.vercel.app/api/billing/webhook with the 2025-02-24.acacia AP
 
 The server checks signatures and the saved binding to the Stripe session, customer, plan and subscription. A paid event for the corresponding purchase is required in live mode. Risk and refund events place access on hold for manual review. Other products cannot grant access. Re-delivery is safe.
 
-### Review and limitations
+### Seller publishing
 
-Starting Checkout saves the title, summary and asking price in the private billing record under billing/{mode}/{owner}.json. Only review paid, active records after checking the current Stripe subscription. Local edits and photos stay on the original device. The owner value is a browser token hash. Clearing cookies or changing browsers loses self-service access. Check for an existing subscription before helping a returning seller repurchase. The dashboard draft status is local. Use server billing status for paid access.
+The server keeps the latest subscription state and listing in one private Blob record. Only active paid subscriptions with a current billing period may publish. Sellers must explicitly confirm public visibility. The server validates and reduces the public fields, converts photos to WebP and stores them privately. The directory at published/{mode}/ contains opaque pointers. The catalog, photos, direct link and inbox check the canonical record for access. Pausing or marking sold hides the listing. Cancellation at period end allows the listing to remain until expiry. Webhook reconciliation updates renewal dates and status. Replaced photos can remain in private storage and need periodic cleanup.
+
+A seller may create a one-time recovery code under Plan. The code unlocks an encrypted browser binding. The server conditionally consumes it before setting the new browser cookie. Replacing it invalidates the previous code. A second device gains access to billing, publication controls and messages. The original browser retains access. Drafts and original uploads are local. Losing both the browser and the recovery code requires merchant assistance.
+
+Buyer messages stay in the app. A reply email is required on a public listing and visible only to the participants. The seller's dashboard links to messages. No outbound mail is sent. Conversations expire after 90 days of inactivity. Preview links use separate records and a seven-day expiry.
 
 Run npm test for local server integration tests with an isolated Stripe API fixture and memory storage. Run node tests/checkout.cjs for the browser flow with simulated Checkout responses. Neither creates Stripe objects.

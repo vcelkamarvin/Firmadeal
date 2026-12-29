@@ -80,3 +80,84 @@ test("Preview counts distinct buyers, keeps email and offers private and support
   await send("seller", "revoke");
   await send("a", "view", {}, 404);
 });
+
+test("Published listing resolves seller from billing, separates emails and rejects contact while hidden", async () => {
+  const id = "c".repeat(64),
+    origin = "http://localhost:3187";
+  let body,
+    visible = true;
+  const store = {
+    async get(path) {
+      assert.equal(path, "conversations/" + id + ".json");
+      return body
+        ? {
+            statusCode: 200,
+            stream: new Response(body).body,
+            blob: { etag: "version" },
+          }
+        : null;
+    },
+    async put(path, text, opts) {
+      assert.equal(opts.access, "private");
+      assert.equal(opts.ttlDays, 90);
+      body = text;
+    },
+  };
+  async function visit(person, action = "view", payload = {}, status = 200) {
+    const cookies = "dealovr-inbox=" + person.repeat(64);
+    const req = new NextRequest(origin + "/api/inquiries", {
+      method: "POST",
+      headers: {
+        host: "localhost:3187",
+        origin,
+        cookie: cookies,
+        "content-type": "application/json",
+      },
+      body: JSON.stringify({ id, market: true, action, ...payload }),
+    });
+    const res = await handleInquiries(req, store, async (key) => {
+      assert.equal(key, id);
+      return visible
+        ? {
+            owner: person === "a",
+            card: {
+              id,
+              title: "Test listing",
+              summary: "Sample",
+              price: 100000,
+              publishedAt: Date.now() - 3 * 3600000,
+            },
+          }
+        : undefined;
+    });
+    assert.equal(res.status, status);
+    return res.json();
+  }
+  assert.equal((await visit("a")).owner, true);
+  await visit("b");
+  await visit("b", "send", { text: "Hello" }, 400);
+  await visit("b", "send", {
+    text: "Offer",
+    email: "sample@example.com",
+    offer: 90000,
+  });
+  const seller = await visit("a");
+  assert.equal(seller.firstOfferHours, 3);
+  assert.equal(seller.views, 1);
+  const thread = Object.keys(seller.threads)[0];
+  assert.equal(seller.threads[thread][0].email, "sample@example.com");
+  assert.deepEqual(
+    (await visit("d", "view", { owner: true, thread })).threads,
+    { mine: [] },
+  );
+  await visit("a", "send", { thread, text: "Thank you." });
+  assert.equal((await visit("b")).threads.mine[1].seller, true);
+  await visit("b", "revoke", {}, 403);
+  visible = false;
+  await visit(
+    "b",
+    "send",
+    { text: "Hidden", email: "sample@example.com" },
+    404,
+  );
+});
