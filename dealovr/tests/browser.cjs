@@ -17,6 +17,11 @@ const base = process.env.BASE || "http://localhost:3187";
         await p.waitForLoadState("load");
         await p.locator("header").waitFor();
         await p.waitForTimeout(170);
+        assert.doesNotMatch(
+          await p.locator("body").innerText(),
+          /Example only|Demo only|Demo listings|Local preview|Preview only/i,
+          url,
+        );
         assert.ok(
           await p.evaluate(
             () => document.documentElement.scrollWidth <= innerWidth,
@@ -25,6 +30,14 @@ const base = process.env.BASE || "http://localhost:3187";
         );
       }
       await go("/");
+      assert.equal(await p.locator(".demo, .services small").count(), 0);
+      assert.doesNotMatch(
+        await p
+          .locator(".card .picture")
+          .first()
+          .evaluate((el) => getComputedStyle(el, "::after").content),
+        /demo/i,
+      );
       if (width < 940) {
         await p.getByLabel("Menu", { exact: true }).click();
         await p.locator("nav.open").waitFor();

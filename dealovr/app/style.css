@@ -373,17 +373,6 @@ small {
 .rail + .heading {
   margin-top: 32px;
 }
-.demo {
-  display: inline-block;
-  font-size: 12px;
-  letter-spacing: 0;
-  font-weight: 500;
-  margin-left: 12px;
-  vertical-align: middle;
-  background: var(--soft);
-  padding: 5px 8px;
-  border-radius: 5px;
-}
 .grid {
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
@@ -1027,11 +1016,6 @@ summary {
   .heading .link {
     font-size: 13px;
   }
-  .demo {
-    font-size: 10px;
-    padding: 3px;
-    margin-left: 6px;
-  }
   .grid,
   .catalog .grid:not(.list) {
     grid-template-columns: minmax(0, 1fr);
@@ -1111,23 +1095,8 @@ summary {
   .viewer p {
     font-size: 13px;
   }
-  .demo {
-    display: none;
-  }
   .picture small {
     font-size: 11px;
-  }
-  .card .picture:after {
-    content: "Demo";
-    position: absolute;
-    left: 10px;
-    bottom: 10px;
-    background: #151515ba;
-    color: white;
-    padding: 2px 7px;
-    border-radius: 5px;
-    font-size: 11px;
-    pointer-events: none;
   }
 }
 .rail > div button {

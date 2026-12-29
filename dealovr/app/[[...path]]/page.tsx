@@ -39,7 +39,7 @@ export async function generateMetadata({ params }: Props) {
     description: b
       ? b.operation
       : !route
-        ? "Estimate your business value, check typical time on market and prepare a private listing draft. Explore the U.S. marketplace preview."
+        ? "Estimate your business value, check typical time on market and prepare a private listing draft. Explore the U.S. marketplace."
         : "Explore illustrative U.S. business listings, asking prices and owner earnings on Dealovr.",
     alternates: { canonical: "https://dealovr.vercel.app/" + path.join("/") },
     openGraph: {

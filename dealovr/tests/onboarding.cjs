@@ -44,13 +44,17 @@ const assert = require("node:assert/strict");
         name: "Reach, offers and sale timing",
       });
       const reach = panel.getByRole("slider", {
-        name: "Example monthly reach",
+        name: "Monthly reach target",
       });
       const industry = panel.getByLabel("Industry benchmark");
       const checkPanel = async () => {
         assert.ok(await panel.isVisible());
         assert.equal(await panel.locator("xpath=ancestor::details").count(), 0);
-        assert.match(await panel.innerText(), /Example only/i);
+        assert.doesNotMatch(await panel.innerText(), /Example only/i);
+        assert.match(
+          await panel.innerText(),
+          /assumes 1 offer per 10,000 viewers/i,
+        );
         assert.equal(await reach.inputValue(), "30000");
         assert.equal(await industry.inputValue(), "Cleaning");
         assert.match(await panel.innerText(), /153 days/);

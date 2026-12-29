@@ -672,7 +672,7 @@ export function Detail({ b }: { b: Biz }) {
     <main className="wrap page detail">
       <div className="crumb">
         <a href="/businesses">Businesses</a> /{" "}
-        <a href={categoryUrl(b.cat)}>{b.cat}</a> / {b.place} · Demo listing
+        <a href={categoryUrl(b.cat)}>{b.cat}</a> / {b.place}
       </div>
       <div className={"gallery n" + b.photos.length} {...swipe}>
         {b.photos.slice(0, 5).map((src, j) => (
@@ -694,7 +694,7 @@ export function Detail({ b }: { b: Biz }) {
           All {b.photos.length} photos
         </button>
       </div>
-      <small>Demo only · Representative photos</small>
+      <small>This sample listing uses representative photos.</small>
       <div className="between dealTitle">
         <h1>{b.title}</h1>
         <div className="actions">
@@ -826,7 +826,7 @@ export function Detail({ b }: { b: Biz }) {
           </section>
           <section id="records">
             <h2>Confidential documents</h2>
-            <p>Try the demo NDA and request a sample financial statement.</p>
+            <p>Review a sample NDA and request a sample financial statement.</p>
             {data.docs[b.id] ? (
               <a href="/dashboard/documents" className="link">
                 View document request →
@@ -878,7 +878,7 @@ export function Detail({ b }: { b: Biz }) {
               href={"/dashboard/messages#demo-" + b.id}
               role="status"
             >
-              <CircleCheck size={16} /> {sent ? "Demo saved · " : ""}Open
+              <CircleCheck size={16} /> {sent ? "Saved locally · " : ""}Open
               conversation <ArrowUpRight size={16} />
             </a>
           )}
@@ -990,9 +990,12 @@ export function Detail({ b }: { b: Biz }) {
               disabled={!ready || !inquiry.message.trim()}
             >
               <Send size={17} />{" "}
-              {inquiry.amount ? "Send demo offer" : "Send demo message"}
+              {inquiry.amount ? "Save offer" : "Save message"}
             </button>
-            <small>Demo only · Saved on this device. Use sample details.</small>
+            <small>
+              Sample listing. Messages stay on this device and don’t reach a
+              seller.
+            </small>
           </form>
         </aside>
       </div>

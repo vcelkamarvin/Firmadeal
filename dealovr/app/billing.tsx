@@ -358,12 +358,12 @@ export function Subscription() {
         <div className="box">
           <h2>
             {s.mode === "disabled" && data.draft.plan
-              ? data.draft.plan + " · Demo"
+              ? "Selected plan · " + data.draft.plan
               : "No active subscription"}
           </h2>
           <p>
             {s.mode === "disabled"
-              ? "Checkout is in preview. No payment is collected."
+              ? "Checkout is unavailable. You haven’t been charged."
               : "Subscriptions opened in this browser appear here."}
           </p>
           <div className="actions">
@@ -379,7 +379,7 @@ export function Subscription() {
                   })
                 }
               >
-                Cancel demo plan
+                Clear selection
               </button>
             )}
           </div>
@@ -409,15 +409,12 @@ export function Expectations({ industry = "" }: { industry?: string }) {
   return (
     <aside className="expectations" aria-label="Reach, offers and sale timing">
       <div className="reachExample">
-        <div className="reachTitle">
-          <h2>Monthly reach &amp; offers</h2>
-          <span>Example only</span>
-        </div>
+        <h2>Monthly reach &amp; offers</h2>
         <div className="reachNumbers">
           <div>
             <strong>{people}</strong>
             <span>
-              <Users aria-hidden="true" /> People reached
+              <Users aria-hidden="true" /> Target reach
             </span>
           </div>
           <ArrowRight aria-hidden="true" className="reachArrow" />
@@ -435,14 +432,14 @@ export function Expectations({ industry = "" }: { industry?: string }) {
           max={60_000}
           step={viewersPerOffer}
           value={reach}
-          aria-label="Example monthly reach"
+          aria-label="Monthly reach target"
           aria-valuetext={people + " people per month"}
           onChange={(e) => setReach(Number(e.target.value))}
           style={{ backgroundSize: (reach / 60_000) * 100 + "% 5px, 100% 5px" }}
         />
         <small>
-          Assumes 1 offer per {viewersPerOffer.toLocaleString("en-US")} viewers.
-          Actual results vary.
+          Model assumes 1 offer per {viewersPerOffer.toLocaleString("en-US")}{" "}
+          viewers. Results vary.
         </small>
       </div>
       <div className="saleTiming">
@@ -498,7 +495,6 @@ function ListingActivity() {
 export function Pricing({ industry }: { industry?: string }) {
   const { data, saveBeforeNavigation, ready } = useUser();
   const { info } = useBilling();
-  const live = info?.mode === "live";
   function start(plan: string) {
     if (!ready) return;
     track("pricing_plan_selected");
@@ -556,9 +552,11 @@ export function Pricing({ industry }: { industry?: string }) {
         ))}
       </div>
       <small className="planTerms">
-        {live
-          ? "Prices in USD plus applicable tax. Auto-renews until canceled."
-          : "Preview only · No live billing or public placement."}{" "}
+        {info?.mode === "disabled"
+          ? "Checkout and publishing are currently unavailable."
+          : info?.mode === "test"
+            ? "Stripe test mode. No real charges."
+            : "Prices in USD plus applicable tax. Auto-renews until canceled."}{" "}
         Annual savings compared with 12 monthly payments.
       </small>
       <Expectations industry={industry || data.draft.industry} />
@@ -659,7 +657,9 @@ export function CheckoutStep({ complete }: { complete: () => void }) {
         <div id="pay" className="box soft">
           {s?.mode === "disabled" ? (
             <>
-              <small>Demo only. No charge or public listing.</small>
+              <small>
+                Your draft stays on this device. No charge or public listing.
+              </small>
               <button
                 className="primary"
                 onClick={() => {
@@ -667,7 +667,7 @@ export function CheckoutStep({ complete }: { complete: () => void }) {
                   complete();
                 }}
               >
-                Submit demo listing <ArrowRight size={16} />
+                Save privately <ArrowRight size={16} />
               </button>
             </>
           ) : s ? (

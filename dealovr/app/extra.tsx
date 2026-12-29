@@ -19,44 +19,37 @@ const services = [
     "Valuation",
     "Estimate value from earnings. See historical sales data where available.",
     "/valuation",
-    "Available",
   ],
   [
     "Match",
     "Check your saved preferences against sample listings.",
     "/dashboard/settings",
-    "Local preview",
   ],
   [
     "Verify",
     "Identity, ownership and proof of funds require independent review.",
     "/services#verification",
-    "Planned",
   ],
   [
     "Vault",
     "Try a sample confidentiality agreement and access request.",
     "/dashboard/documents",
-    "Local preview",
   ],
   [
     "Finance",
     "Model purchase costs and debt payments. No lending or preapproval.",
     "/financing",
-    "Available",
   ],
   [
     "Closing",
     "Review the steps from an offer to handover. Escrow coordination is not available.",
     "/how-it-works",
-    "Guide",
   ],
-  ["Diligence", "Explore what to ask before buying.", "/resources", "Guide"],
+  ["Diligence", "Explore what to ask before buying.", "/resources"],
   [
     "Alerts",
     "Save a search to run again. Email alerts are off.",
     "/dashboard/searches",
-    "Local preview",
   ],
 ];
 const icons = [
@@ -106,14 +99,13 @@ const guides = [
 function Services({ short = false }) {
   return (
     <div className="grid services">
-      {services.slice(0, short ? 4 : 8).map(([name, desc, url, status], i) => {
+      {services.slice(0, short ? 4 : 8).map(([name, desc, url], i) => {
         const Icon = icons[i];
         return (
           <a key={name} href={url}>
             <Icon />
             <h3>Dealovr {name}</h3>
             <p>{desc}</p>
-            <small>{status}</small>
           </a>
         );
       })}
@@ -147,25 +139,25 @@ export function HomeEnd() {
 const info: Record<string, [string, string, string, string]> = {
   about: [
     "About Dealovr",
-    "Dealovr is a U.S. marketplace preview by Firmadeal. Explore how a business runs, compare asking prices and estimate what financing could cost. All listings are fictional.",
+    "Dealovr is a U.S. business marketplace by Firmadeal. Owners can list a business and talk directly with buyers. Sample listings are fictional and separate from seller listings.",
     "/how-it-works",
     "How it works",
   ],
   terms: [
-    "Preview terms",
-    "Offers are indicative. Use sample data on demo listings. Demo submissions are free. If live Stripe checkout is enabled, plans renew until canceled from the Plan page. Publish only listings you have permission to sell. Pausing an ad or marking it sold leaves renewal active until you cancel. Estimates are illustrative. Have qualified advisers review financial, legal and tax matters before a transaction.",
+    "Terms of use",
+    "Offers are indicative. Messages on sample listings stay on your device. Paid plans renew until canceled from the Plan page. Publish only listings you have permission to sell. Pausing an ad or marking it sold leaves renewal active until you cancel. Estimates are illustrative. Have qualified advisers review financial, legal and tax matters before a transaction.",
     "/privacy",
     "Privacy",
   ],
   privacy: [
     "Your information",
-    "Drafts and demo messages stay in your browser. Starting Stripe checkout saves the listing title, summary and price in private storage with your billing reference. Stripe processes payment details. Plan access uses a separate browser cookie that lasts up to a year. Creating a preview link stores the title, price, summary and conversations in private US storage. Anyone with the link sees the preview. Each buyer sees only their own thread with the owner. We count separate browsers per preview. Any email address and offer you add are shared with the owner. Access uses a 30-day browser cookie. Links expire after 7 days and stored data expires automatically. Owners can delete previews and messages sooner. Paid sellers choose when to publish. Published listing details and uploaded photos are public until hidden. Messages, offers and reply emails are visible to the seller and the individual buyer. Listing conversations expire after 90 days of inactivity. Search filters appear in URLs. Hosting may log requests. Maps load from OpenStreetMap.",
+    "Drafts and messages on sample listings stay in your browser. Starting Stripe checkout saves the listing title, summary and price in private storage with your billing reference. Stripe processes payment details. Plan access uses a separate browser cookie that lasts up to a year. Creating a preview link stores the title, price, summary and conversations in private US storage. Anyone with the link sees the preview. Each buyer sees only their own thread with the owner. We count separate browsers per preview. Any email address and offer you add are shared with the owner. Access uses a 30-day browser cookie. Links expire after 7 days and stored data expires automatically. Owners can delete previews and messages sooner. Paid sellers choose when to publish. Published listing details and uploaded photos are public until hidden. Messages, offers and reply emails are visible to the seller and the individual buyer. Listing conversations expire after 90 days of inactivity. Search filters appear in URLs. Hosting may log requests. Maps load from OpenStreetMap.",
     "/dashboard/settings",
     "Open settings",
   ],
   contact: [
     "Contact an owner",
-    "Use Message seller on a sample listing to try the local inbox. To reach a real person, open their shared preview link and send a message. Return to Messages in the same browser to check for replies.",
+    "Message an owner from their published listing or private preview link. Messages on sample listings stay on your device. Return to Messages in the same browser to check for replies.",
     "/businesses",
     "Choose a business",
   ],
@@ -186,11 +178,10 @@ export function Extra({ route, name }: { route: string; name: string }) {
         <section id="verification">
           <h2>What verification means</h2>
           <p>
-            No demo account or listing has been verified. A confirmed email
-            would show inbox access only. Identity and ownership require
-            separate checks against identity and business records. Document
-            receipt, financial review, proof of funds and a signed NDA each
-            require their own evidence.
+            Sample listings are fictional. A confirmed email would show inbox
+            access only. Identity and ownership require separate checks against
+            identity and business records. Document receipt, financial review,
+            proof of funds and a signed NDA each require their own evidence.
           </p>
           <p>
             Dealovr does not hold acquisition funds or provide escrow. No

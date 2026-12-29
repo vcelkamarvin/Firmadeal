@@ -41,10 +41,10 @@ const base = process.env.BASE || "http://localhost:3187";
     await click("Preview listing");
     await click("Choose a plan");
     await click("Choose Annual");
-    await click("Submit demo listing");
-    await page.getByText("Your demo listing is ready").waitFor();
+    await click("Save privately");
+    await page.getByText("Your private draft is ready").waitFor();
     await page.goto(base + "/dashboard/listings", { waitUntil: "networkidle" });
-    await page.getByText("Private demo", { exact: true }).waitFor();
+    await page.getByText("Only on this device", { exact: true }).waitFor();
     assert.equal(
       await page.getByRole("button", { name: "Choose a plan" }).count(),
       0,
@@ -61,7 +61,7 @@ const base = process.env.BASE || "http://localhost:3187";
         .getAttribute("aria-pressed"),
       "true",
     );
-    assert.equal(await page.getByText("Submit demo listing").count(), 0);
+    assert.equal(await page.getByText("Save privately").count(), 0);
 
     await page.getByText(/399 USD per year.*Firmadealde/).waitFor();
     await click("Continue to Stripe");

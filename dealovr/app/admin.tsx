@@ -148,9 +148,8 @@ function Journeys() {
         />
       </details>
       <small>
-        Only the most recent 1,000 browser events are retained. Completed
-        checkout represents the demo flow. Payment confirmation and revenue
-        require a billing connection.
+        This browser stores the last 1,000 events. Check Stripe for confirmed
+        payments and revenue.
       </small>
     </section>
   );
@@ -226,7 +225,7 @@ function Planner() {
     <section>
       <h2>Revenue scenarios</h2>
       <p>
-        Internal assumptions only. These figures are independent of demo
+        These projections use your inputs and exclude actual subscription
         activity.
       </p>
       <label>
@@ -365,7 +364,7 @@ function Review() {
         </p>
       )}
       <label>
-        Search {inventory.length} demonstration listings
+        Search {inventory.length} sample listings
         <input
           value={q}
           onChange={(e) => set(e.target.value)}
@@ -493,7 +492,7 @@ export function Admin({ name }: { name: string }) {
             </select>
           </label>
           <Table
-            head={[group === "state" ? "State" : "Industry", "Demo listings"]}
+            head={[group === "state" ? "State" : "Industry", "Sample listings"]}
             rows={Object.entries(counts)}
           />
         </section>
@@ -505,8 +504,8 @@ export function Admin({ name }: { name: string }) {
         <section>
           <h2>Document access</h2>
           <p>
-            All demo identities and financial claims are unverified. NDA actions
-            are simulated.
+            All sample identities and financial claims are unverified. NDA
+            actions are simulated.
           </p>
           {Object.keys(data.docs).length ? (
             <Table

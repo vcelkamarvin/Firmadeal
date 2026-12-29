@@ -165,14 +165,7 @@ export function Grid({
 export function Heading({ title, href }: { title: string; href?: string }) {
   return (
     <div className="between heading">
-      <h2>
-        {title}
-        {(title === "Featured businesses" ||
-          title === "New to Dealovr" ||
-          title.endsWith(" businesses")) && (
-          <small className="demo">Demo listings</small>
-        )}
-      </h2>
+      <h2>{title}</h2>
       {href && (
         <a href={href} className="line link">
           View all <ArrowRight size={17} />

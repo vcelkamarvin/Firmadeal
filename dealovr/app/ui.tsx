@@ -407,8 +407,7 @@ export default function App(props: {
           <a href="/">
             <img className="logo" src="/wordmark.svg" alt="Dealovr" />
           </a>
-          © 2026 Dealovr by Firmadeal · US marketplace · Sample listings are
-          labeled
+          © 2026 Dealovr by Firmadeal · US marketplace
         </div>
       </footer>
       {session.note && (

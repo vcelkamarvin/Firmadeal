@@ -74,8 +74,8 @@ const assert = require("node:assert/strict");
       await click("Choose a plan");
       await shot("owner-plans");
       await click("Choose Annual");
-      await click("Submit demo listing");
-      await p.getByText("Your demo listing is ready").waitFor();
+      await click("Save privately");
+      await p.getByText("Your private draft is ready").waitFor();
       const events = await p.evaluate(() =>
         JSON.parse(localStorage.getItem("dealovr-events-v1")),
       );
@@ -114,7 +114,7 @@ const assert = require("node:assert/strict");
       await click("Preview listing");
       await click("Choose a plan");
       await click("Choose Annual");
-      await click("Submit demo listing");
+      await click("Save privately");
       await go("/dashboard/listings");
       assert.match(await p.locator("main").innerText(), /In review/);
       await shot("sellerAccount");

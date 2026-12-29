@@ -771,7 +771,7 @@ const faq = [
   ],
   [
     "How do buyers contact me?",
-    "Anyone with your private preview link can message you. Open Messages in the same browser to see their questions and offers.",
+    "Buyers can message you from a published listing or a private preview link. Open Messages in the same browser to see their questions and offers.",
   ],
   [
     "Does the sale price affect my fee?",
@@ -915,7 +915,6 @@ function Wizard() {
   const completedThrough = useRef(0);
   const step = Number(v.step) || 1;
   const billing = useBilling(ready && step === 5);
-  const demo = billing.info?.mode === "disabled" && !v.paidPlan;
   const patch = (changes: Form) =>
     set((old) => ({ ...old, draft: { ...old.draft, ...changes } }));
   useEffect(() => {
@@ -1026,9 +1025,7 @@ function Wizard() {
         <h1>
           {billing.info?.active || v.paidPlan
             ? "Manage your listing"
-            : demo
-              ? "Your demo listing is ready"
-              : "Your private draft is ready"}
+            : "Your private draft is ready"}
         </h1>
         {billing.info?.active || v.paidPlan ? (
           <p>
@@ -1367,7 +1364,7 @@ function SellerStart({
     if (
       data.draft.step &&
       !confirm(
-        "Replace your saved demo listing and photos with this new draft? Cancel to keep your existing listing.",
+        "Replace your saved draft and photos with this new draft? Cancel to keep your existing listing.",
       )
     )
       return;
@@ -1377,7 +1374,6 @@ function SellerStart({
     window.location.assign("/create-listing");
   }
   if (mini) {
-    const example = !v.industry;
     const industry = v.industry || "Cleaning";
     const rate = rates[industry];
     return (
@@ -1428,10 +1424,7 @@ function SellerStart({
                 rel="noreferrer"
               >
                 <div>
-                  <small>
-                    {example ? "Example · " : ""}
-                    {industry}
-                  </small>
+                  <small>{industry}</small>
                   <b>{rate.sales.toLocaleString("en-US")} sales ↗</b>
                 </div>
                 <div>

@@ -55,14 +55,14 @@ const assert = require("node:assert");
     await p.getByLabel("Offer details").fill("Subject to financing");
 
     await snap("message");
-    await p.getByText("Send demo offer").click();
+    await p.getByText("Save offer").click();
     await p.locator(".threadLink").waitFor();
     assert.equal(await p.getByLabel("Offer amount").inputValue(), "");
     await p
       .locator("section")
       .getByText("Request financial information")
       .click();
-    await p.getByText("Send demo message").click();
+    await p.getByText("Save message").click();
     await p.getByText("View document request").waitFor();
     const state = await p.evaluate(() =>
       JSON.parse(localStorage.getItem("dealovr-us-v1")),

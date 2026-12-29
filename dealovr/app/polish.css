@@ -177,11 +177,7 @@ body .ownerHome .estimate .ownerNote {
   gap: 14px;
 }
 .marketTop small {
-  border-radius: 20px;
-  background: #eff4ef;
-  color: #466151;
-  font-weight: 550;
-  padding: 4px 10px;
+  color: var(--dim);
 }
 .marketTop .actions {
   gap: 18px;
@@ -791,8 +787,6 @@ body:has(.finished) footer {
     display: block;
   }
   .marketTop small {
-    padding: 0;
-    background: none;
     font-size: 12px;
   }
   .marketTop .actions {

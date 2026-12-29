@@ -207,7 +207,7 @@ export function Hero() {
           <div>
             <h2>Businesses for sale</h2>
             <small>
-              {matches.length} demo listings {cat !== "All" && "· " + cat}
+              {matches.length} sample listings {cat !== "All" && "· " + cat}
             </small>
           </div>
           <div className="actions">
@@ -523,7 +523,7 @@ export function Catalog({ path, query }: { path: string[]; query: Form }) {
               <SlidersHorizontal />
               Filters
             </button>
-            <b>{items.length} demo listings</b>
+            <b>{items.length} sample listings</b>
             <button
               onClick={() => {
                 if (!data.searches.includes(url))

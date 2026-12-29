@@ -70,10 +70,10 @@ const base = process.env.BASE || "http://localhost:3187";
         await p.getByLabel("Email", { exact: true }).inputValue(),
         "sample@example.com",
       );
-      await click(p, "Send demo message");
+      await click(p, "Save message");
       await p.locator(".threadLink").click();
       await p.getByLabel("Reply as buyer").fill("Thanks in advance.");
-      await click(p, "Send demo reply");
+      await click(p, "Save reply");
       await p.getByText("Thanks in advance.").waitFor();
       await snap(p, "inbox" + width);
       console.log(

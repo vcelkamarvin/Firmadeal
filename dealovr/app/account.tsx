@@ -95,7 +95,6 @@ export function ComparePage() {
       "Initial cash": usd(a.initial),
       "Monthly payment": usd(a.payment),
       "Annual cash after debt": usd(a.annual),
-      Financials: "Demo only",
       Training: b.training + " weeks",
     };
   });
@@ -122,7 +121,7 @@ export function ComparePage() {
           <table className="comparison">
             <thead>
               <tr>
-                <th>Demo listings</th>
+                <th>Sample listings</th>
                 {items.map((b) => (
                   <th key={b.id}>
                     <button onClick={() => toggle("compare", b.id)}>
@@ -287,7 +286,7 @@ function Welcome() {
                 </button>
               </p>
             )}
-            <small>Demo listings · Preferences stay in this browser</small>
+            <small>Preferences stay in this browser.</small>
           </form>
         </>
       )}
@@ -338,7 +337,7 @@ function Settings() {
       onSubmit={(e) => {
         e.preventDefault();
         update({ profile: p });
-        notify("Demo preferences saved");
+        notify("Preferences saved on this device");
       }}
     >
       <h2>Your preferences</h2>
@@ -494,7 +493,7 @@ export function Account({
               }
             }}
           >
-            Reset demo workspace
+            Reset local workspace
           </button>
         </div>
       )}
@@ -511,7 +510,7 @@ export function Account({
                   Price: usd(+v.price),
                   [billing.info?.active ? "Active plan" : "Selected plan"]:
                     plan || "No plan selected",
-                  ...(demo ? { Visibility: "Private demo" } : {}),
+                  ...(demo ? { Visibility: "Only on this device" } : {}),
                 }}
               />
               <div className="actions">
@@ -544,8 +543,7 @@ export function Account({
                 <details>
                   <summary>Check buyer fit</summary>
                   <p>
-                    No verified buyers in this demo. Compare your saved buyer
-                    profile with your listing below.
+                    Compare your saved buyer profile with your listing below.
                   </p>
                   <Rows
                     rows={{
@@ -612,7 +610,7 @@ export function Account({
           <PublicationControls inbox />
           <SharedLinks />
           <div className="between">
-            <h2>Demo inbox</h2>
+            <h2>Local messages</h2>
             <a
               className="link"
               href={isSeller ? "/dashboard/messages" : "/dashboard/inquiries"}
@@ -622,7 +620,7 @@ export function Account({
           </div>
           {d.messages.length ? (
             <>
-              <small>Local practice messages · This browser only</small>
+              <small>These messages stay in this browser.</small>
               {[...new Set(d.messages.map((m) => m.id))].reverse().map((id) => {
                 const b = byId(id),
                   reply = replies[id] || "";
@@ -685,7 +683,7 @@ export function Account({
                       </label>
                       <button className="primary" disabled={!reply.trim()}>
                         <Send size={15} />
-                        Send demo reply
+                        Save reply
                       </button>
                     </form>
                   </section>
@@ -693,9 +691,7 @@ export function Account({
               })}
             </>
           ) : (
-            empty(
-              "Choose Message seller on a demo listing to try a conversation.",
-            )
+            empty("Messages you save on sample listings appear here.")
           )}
         </>
       )}

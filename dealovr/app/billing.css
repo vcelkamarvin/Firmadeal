@@ -214,7 +214,6 @@
   padding: 0 clamp(20px, 3vw, 36px);
   min-width: 0;
 }
-.reachTitle,
 .reachNumbers,
 .reachNumbers span,
 .saleTiming span,
@@ -223,26 +222,14 @@
   align-items: center;
   gap: 6px;
 }
-.reachTitle,
-.reachNumbers {
-  justify-content: space-between;
-}
-.reachTitle h2 {
+.reachExample h2 {
   margin: 0;
   font-size: 19px;
   line-height: 1.15;
   letter-spacing: -0.035em;
 }
-.reachTitle span {
-  font-size: 12px;
-  font-weight: 650;
-  padding: 4px 9px;
-  border-radius: 20px;
-  color: #365b4b;
-  background: #deede2;
-  white-space: nowrap;
-}
 .reachNumbers {
+  justify-content: space-between;
   margin-top: 11px;
 }
 .reachNumbers > div:last-child {
@@ -344,12 +331,8 @@
   .saleTiming {
     padding: 0;
   }
-  .reachTitle h2 {
+  .reachExample h2 {
     font-size: 17px;
-  }
-  .reachTitle span {
-    font-size: 11px;
-    padding: 4px 8px;
   }
   .reachNumbers {
     margin-top: 8px;
@@ -395,7 +378,7 @@
   .expectations {
     padding: 12px;
   }
-  .reachTitle h2 {
+  .reachExample h2 {
     font-size: 15px;
   }
   .reachNumbers span,
