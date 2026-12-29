@@ -1,5 +1,7 @@
 "use client";
 
+import { beginInquiry } from "@/lib/firmadeal-pixel";
+
 import { useRef, useState, type FormEvent } from "react";
 import { useRouter } from "next/navigation";
 
@@ -18,6 +20,7 @@ export function Contact({successor,choices}: {successor:string;choices:{id:strin
     setError("");
     setPending(true);
     try {
+      const recordLead = beginInquiry();
       const result = await fetch("/api/nachfolge/kontakt", {method:"POST",headers:{"Content-Type":"application/json"},
         body:JSON.stringify({listing:picked,successor,body:message})});
       if (result.status===403) {
@@ -27,6 +30,7 @@ export function Contact({successor,choices}: {successor:string;choices:{id:strin
       if (!result.ok) throw new Error();
       const {id} = await result.json();
       if (typeof id !== "string" || !id) throw new Error();
+      recordLead(id);
       router.push(`/konto/nachrichten/${id}`);
     } catch {setError("Die Anfrage konnte nicht gesendet werden. Bitte versuchen Sie es erneut.");}
     finally {busy.current=false;setPending(false);}
