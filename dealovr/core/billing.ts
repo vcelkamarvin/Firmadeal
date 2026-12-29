@@ -1,3 +1,4 @@
+import { validPilot, type Pilot } from "./attribution.ts";
 import { CompactEncrypt, compactDecrypt } from "jose";
 import {
   eligible,
@@ -21,6 +22,7 @@ const prices = {
 type Plan = keyof typeof prices;
 type Mode = "test" | "live";
 export type State = {
+  pilot?: Pilot;
   backup?: string;
   publication?: Publication;
   periodEnd?: number;
@@ -611,6 +613,9 @@ export async function handleBilling(
       return fail(
         "Check your title, summary and asking price before checkout.",
       );
+    // Bound to the private draft only. Never copy campaign values into
+    // Stripe metadata, the public card, or subscription status responses.
+    const pilot = validPilot(payload?.pilot);
     const listing = {
       title: input.title.trim(),
       summary: input.summary.trim(),
@@ -621,7 +626,12 @@ export async function handleBilling(
         if (current.publicStatus.plan === plan && current.session.url) {
           await config.store.write(
             path,
-            { session: current.session.id, status: "open", listing },
+            {
+              session: current.session.id,
+              status: "open",
+              listing,
+              ...(pilot ? { pilot } : {}),
+            },
             current.etag,
           );
           return json({ url: current.session.url });
@@ -663,7 +673,12 @@ export async function handleBilling(
     // Never return a payable URL until its browser binding is durable.
     await config.store.write(
       path,
-      { session: checkout.id, status: "open", listing },
+      {
+        session: checkout.id,
+        status: "open",
+        listing,
+        ...(pilot ? { pilot } : {}),
+      },
       current?.etag,
     );
     return json({ url: checkout.url });

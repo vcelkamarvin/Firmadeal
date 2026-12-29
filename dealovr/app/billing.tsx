@@ -14,6 +14,7 @@ import {
 import { useUser } from "./state";
 import { rates, provenance } from "../core/market";
 import { usd } from "../core/data";
+import { draftPilot } from "./pilot";
 import { track } from "./analytics";
 import { usePreviewActivity } from "./sharing";
 import "./billing.css";
@@ -130,6 +131,7 @@ export function useBilling(enabled = true) {
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
           plan,
+          pilot: action === "checkout" ? draftPilot(draft) : undefined,
           listing:
             action === "checkout"
               ? {

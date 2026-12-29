@@ -1,4 +1,7 @@
 "use client";
+import { taggedPilot, type Pilot } from "../core/attribution";
+import { rememberedPilot, setPilot } from "./pilot";
+import { GuideShelf } from "./guides";
 import { ShareDraft } from "./sharing";
 import { useEffect, useRef, useState } from "react";
 import {
@@ -830,6 +833,9 @@ function draftFrom(v: Form): Form {
   }
   return {
     ...v,
+    pilot_first_seen: v.status
+      ? v.pilot_first_seen || ""
+      : rememberedPilot()?.pilot_first_seen || "",
     sde: sde > 0 ? String(sde) : "",
     status: "Draft",
     step: "2",
@@ -1352,6 +1358,36 @@ function SellerStart({
   valuation?: boolean;
 }) {
   const { data, saveBeforeNavigation, ready } = useUser();
+  const [pilot, offer] = useState<Pilot>();
+  const [allowed, allow] = useState(false);
+  useEffect(() => {
+    if (
+      navigator.doNotTrack === "1" ||
+      ("globalPrivacyControl" in navigator && navigator.globalPrivacyControl)
+    ) {
+      setPilot(undefined);
+      return;
+    }
+    const saved = rememberedPilot();
+    offer(saved || taggedPilot(location.search));
+    allow(!!saved);
+  }, []);
+  const permission = pilot && (
+    <label className="check pilotChoice">
+      <input
+        type="checkbox"
+        checked={allowed}
+        onChange={(event) => {
+          if (setPilot(event.target.checked ? pilot : undefined))
+            allow(event.target.checked);
+        }}
+      />
+      <span>
+        Optional: remember the video that brought me here for 7 days and save
+        its code with my private listing at checkout.
+      </span>
+    </label>
+  );
   const [v, set] = useState<Form>({
     industry:
       Object.keys(rates).find(
@@ -1365,7 +1401,7 @@ function SellerStart({
     if (
       data.draft.step &&
       !confirm(
-        "Replace your saved demo listing and photos with this new draft? Cancel to keep your existing listing.",
+        "Replace your draft and photos on this device? Cancel to keep your existing listing.",
       )
     )
       return;
@@ -1414,7 +1450,7 @@ function SellerStart({
               <span>business worth?</span>
             </h1>
             <p>
-              Get a free estimate. Start a private listing.
+              Estimate your price from annual owner earnings.
               <br />
               Pay <b>0% commission</b> when you sell.
             </p>
@@ -1481,6 +1517,7 @@ function SellerStart({
                 <WandSparkles size={15} /> Try an example
               </button>
             </div>
+            {permission}
             <Estimate v={v} change={change} proceed={proceed} mini />
           </div>
         </div>
@@ -1528,11 +1565,13 @@ function SellerStart({
           </div>
           <div className="box">
             <h2>Get your free valuation</h2>
+            {permission}
             <Estimate v={v} change={change} proceed={proceed} mini={mini} />
           </div>
         </div>
       </div>
       <div className="wrap">
+        <GuideShelf only="seller" />
         <Steps seller />
         <details>
           <summary>Plan your timeline and handover</summary>

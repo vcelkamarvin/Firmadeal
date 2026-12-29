@@ -218,11 +218,38 @@ test("Dealovr checkout, renewal, access control, refunds and cancellation", asyn
     origin: "https://example.org",
   });
   await call("checkout", { plan: "Annual", listing: null }, 400);
-  const monthly = await call("checkout", { plan: "Monthly", price: 1 });
-  assert.equal((await call("checkout", { plan: "Monthly" })).url, monthly.url);
+  const pilot = {
+    utm_source: "instagram",
+    utm_medium: "organic_story",
+    utm_campaign: "us_seller_pilot",
+    utm_content: "us03a",
+    pilot_first_seen: new Date().toISOString(),
+  };
+  const monthly = await call("checkout", {
+    plan: "Monthly",
+    price: 1,
+    pilot: { ...pilot, unknown: "discard" },
+  });
+  assert.deepEqual([...records.values()][0].data.pilot, pilot);
+  assert.equal((await call("status")).pilot, undefined);
+  assert.equal(
+    (await call("checkout", { plan: "Monthly", pilot })).url,
+    monthly.url,
+  );
+  assert.equal(records.size, 1);
+  assert.deepEqual([...records.values()][0].data.pilot, pilot);
+  assert.ok(!JSON.stringify(requests).includes("us03a"));
   assert.equal((await call("status")).status, "open");
-  await call("checkout", { plan: "Premium Annual" });
-  await call("checkout", { plan: "Annual" });
+  await call("checkout", {
+    plan: "Premium Annual",
+    pilot: { ...pilot, utm_content: "us03b" },
+  });
+  assert.equal([...records.values()][0].data.pilot.utm_content, "us03b");
+  await call("checkout", {
+    plan: "Annual",
+    pilot: { ...pilot, utm_content: "unknown" },
+  });
+  assert.equal([...records.values()][0].data.pilot, undefined);
   assert.equal(sessions.get("cs_0").status, "expired");
   assert.equal(sessions.get("cs_1").status, "expired");
   assert.equal(new Set(requests.map((r) => r.idempotencyKey)).size, 3);

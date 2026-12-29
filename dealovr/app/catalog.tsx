@@ -1,3 +1,4 @@
+import { GuideShelf } from "./guides";
 import { PublicListings } from "./marketplace";
 import { useState, useRef } from "react";
 import { track } from "./analytics";
@@ -406,6 +407,7 @@ export function Catalog({ path, query }: { path: string[]; query: Form }) {
               " for sale" +
               (q.where ? " in " + q.where : "")}
       </h1>
+      <GuideShelf only="buyer" />
       <div className="catalog">
         <aside className={open ? "filters open" : "filters"}>
           <div className="between">

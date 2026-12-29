@@ -1,0 +1,164 @@
+.guideShelf {
+  margin: 24px auto;
+  display: grid;
+  gap: 18px;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  color: #093e31;
+}
+.guideShelf.singleGuide {
+  grid-template-columns: 1fr;
+}
+.guideItem {
+  display: flex;
+  align-items: center;
+  gap: clamp(16px, 2vw, 28px);
+  padding: clamp(16px, 2vw, 25px);
+  background: #edf5ef;
+  border-radius: 16px;
+}
+.guideItem.buyer {
+  background: #f7f4e9;
+}
+.bookSpine {
+  width: clamp(70px, 6.3vw, 95px);
+  aspect-ratio: 0.705;
+  flex: none;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  padding: 9px 7px 10px 11px;
+  border-radius: 2px 6px 6px 2px;
+  background: linear-gradient(90deg, #082f28 4%, #286050 6%, #0b493b 10%);
+  color: #d6f7a4;
+  box-shadow:
+    2px 2px #fff,
+    3px 3px #a5b1aa,
+    6px 8px 13px #153d2a24;
+  transform: rotate(-4deg);
+  font-size: 10px;
+}
+.buyer .bookSpine {
+  background: linear-gradient(90deg, #132532 4%, #4c6471 6%, #193645 10%);
+  color: #f6d69d;
+}
+.bookSpine span {
+  font:
+    italic 520 clamp(16px, 1.45vw, 22px) / 1 "Source Serif 4 Variable",
+    Georgia,
+    serif;
+  letter-spacing: -0.025em;
+}
+.guideLabel {
+  font-size: 12px;
+  font-weight: 580;
+  color: #415e55;
+}
+.guideItem .bookDetails h2 {
+  font-size: clamp(21px, 1.8vw, 28px);
+  margin: 4px 0 8px;
+  line-height: 1.15;
+  color: inherit;
+}
+.bookDetails ul {
+  padding: 0;
+  list-style: none;
+  font-size: 15px;
+  margin: 15px 0;
+}
+.bookDetails li {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  margin: 4px 0;
+}
+.bookDetails li svg {
+  transform: translateY(3px);
+}
+.bookDetails small {
+  display: block;
+  max-width: 46ch;
+  margin-top: 9px;
+  color: #415e55;
+}
+.bookOptions,
+.bookOptions a {
+  display: flex;
+  align-items: center;
+}
+.bookOptions {
+  flex-wrap: wrap;
+  gap: 2px 16px;
+}
+.bookOptions a {
+  font-size: 14px;
+  font-weight: 650;
+  min-height: 42px;
+  gap: 4px;
+  color: #0b503f;
+}
+.bookOptions a:hover {
+  text-decoration: underline;
+}
+.bookOptions .bookFree {
+  border-radius: 9px;
+  padding: 8px 13px;
+  background: #0b503f;
+  color: white;
+}
+.bookFree:hover {
+  background: #07372c;
+}
+@media (min-width: 1181px) and (max-width: 1300px) {
+  header nav {
+    gap: 14px;
+  }
+}
+@media (max-width: 930px) {
+  .guideShelf {
+    grid-template-columns: 1fr;
+    gap: 12px;
+  }
+}
+@media (max-width: 440px) {
+  .guideItem {
+    gap: 13px;
+    padding: 14px 12px;
+  }
+  .bookOptions {
+    gap: 0 10px;
+  }
+  .bookOptions a {
+    font-size: 13px;
+  }
+  .bookOptions .bookFree {
+    padding-inline: 9px;
+  }
+  .bookSpine {
+    width: 61px;
+    font-size: 9px;
+  }
+  .bookSpine span {
+    font-size: 15px;
+  }
+  .guideItem .bookDetails h2 {
+    font-size: 19px;
+  }
+}
+@media (max-width: 365px) {
+  .bookSpine {
+    display: none;
+  }
+}
+.sellerSplit .pilotChoice {
+  margin: 8px 0;
+  gap: 9px;
+  font-size: 13px;
+  line-height: 1.4;
+  color: #415e55;
+  align-items: flex-start;
+  font-weight: 450;
+}
+.sellerSplit .pilotChoice input {
+  flex: none;
+  margin-top: 3px;
+}

@@ -1,4 +1,5 @@
 "use client";
+import { GuideShelf } from "./guides";
 import { track } from "./analytics";
 import { useState, useEffect } from "react";
 import {
@@ -67,6 +68,7 @@ const footer: Record<string, string[][]> = {
     ["Sell your business", "/sell"],
     ["Free valuation", "/valuation"],
     ["Create a listing", "/create-listing"],
+    ["Seller’s guide", "/resources"],
     ["Pricing", "/pricing"],
   ],
   Discover: [...curated.slice(3, 5), ...ranges.slice(0, 3)],
@@ -148,6 +150,7 @@ function Header() {
               )}
             </div>
           ))}
+          <a href="/resources">E-books</a>
           <a href="/how-it-works">How it works</a>
           <a href="/pricing">Pricing</a>
           <a className="mobile" href="/dashboard">
@@ -244,6 +247,9 @@ function Content({ path, query }: { path: string[]; query: Form }) {
     return (
       <>
         <OwnerValuation />
+        <div className="wrap">
+          <GuideShelf />
+        </div>
         <Hero />
         <div className="wrap">
           <Steps
@@ -353,6 +359,7 @@ function Content({ path, query }: { path: string[]; query: Form }) {
       <main className="wrap narrow">
         <h1>Finance a business purchase</h1>
         <Calc />
+        <GuideShelf only="buyer" />
         <LenderDirectory />
       </main>
     );
