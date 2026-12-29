@@ -1,3 +1,4 @@
+import { confirmedReceipt } from "@/lib/firmadeal-capi";
 import { NextResponse } from "next/server";
 import { confirmedUser, privateDatabase } from "@/lib/firmadeal-db";
 import { boundedText, uuid } from "@/lib/firmadeal-input";
@@ -17,5 +18,11 @@ export async function POST(request: Request) {
   const {data: id,error} = await db.rpc("firmadeal_contact",{
     p_actor:user.id,p_listing:listing,p_successor:successor,p_body:body,
   });
-  return NextResponse.json(error ? {error:"storage"} : id ? {id} : {error:"unavailable"}, {status:error ? 503 : id ? 200 : 403});
+  if (error || !id) return NextResponse.json({error:error ? "storage" : "unavailable"}, {status:error ? 503 : 403});
+  const receipt = successor ? await confirmedReceipt(request,"kaufgesuche",successor,id,async()=>{
+    const row = await db.from("firmadeal_threads").select("created_at,initiator_id").eq("id",id).abortSignal(AbortSignal.timeout(800)).maybeSingle();
+    if (!row.data) return;
+    return row.data.initiator_id === user.id ? row.data.created_at : "existing";
+  }) : undefined;
+  return NextResponse.json({id,receipt});
 }
