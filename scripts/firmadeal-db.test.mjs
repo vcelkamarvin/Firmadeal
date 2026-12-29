@@ -42,7 +42,7 @@ async function setup() {
     grant usage on schema auth to service_role;
 
   `);
-  for (const name of ["20261220215738_nachfolge_release","20261220221008_lock_down_marketplace","20261220223606_business_photos","20261220232119_original_listing_archive","20261221000331_seller_media","20261221000334_archive_review","20261221000338_public_analysis_sections","20261221000759_v2_operational_funnel","20261222151100_firmadeal_listing_inquiries","20261222151200_firmadeal_inquiry_counter"]) {
+  for (const name of ["20261220215738_nachfolge_release","20261220221008_lock_down_marketplace","20261220223606_business_photos","20261220232119_original_listing_archive","20261221000331_seller_media","20261221000334_archive_review","20261221000338_public_analysis_sections","20261221000759_v2_operational_funnel","20261222151100_firmadeal_listing_inquiries","20261222151200_firmadeal_inquiry_counter","20261229214500_buyer_review"]) {
     await db.exec(await readFile(new URL(`../supabase/migrations/${name}.sql`,import.meta.url),"utf8"));
   }
   return db;
@@ -64,7 +64,22 @@ test("durable submissions, explicit public visibility, one paid entitlement and 
     await query("update listings set analysis_sections=array['questions'] where id=$1",[listing]);
     assert.equal((await query("select * from firmadeal_public_analysis_sections")).length,0);
     assert.deepEqual(await query("select * from firmadeal_public_successors"),[]);
-    await query("update firmadeal_successors set visibility='public',published_at=now() where id=$1",[profile.id]);
+    // A legacy submission cannot skip moderation. Editing invalidates a decision already in flight.
+    const [first] = await query("update firmadeal_successors set visibility='public',confirmed_at=now(),published_at=now() where id=$1 returning *",[profile.id]);
+    assert.equal(first.visibility,"pending");
+    assert.equal(first.published_at,null);
+    assert.deepEqual(await query("select * from firmadeal_public_successors"),[]);
+    const [edited] = await query("update firmadeal_successors set months=12 where id=$1 returning review_revision",[profile.id]);
+    const approve = revision => query("update firmadeal_successors set visibility='public',published_at=now() where id=$1 and review_revision=$2 and visibility='pending' returning id",[profile.id,revision]);
+    assert.deepEqual(await approve(first.review_revision),[]);
+    assert.deepEqual(await approve(edited.review_revision),[profile]);
+    assert.deepEqual(await approve(edited.review_revision),[]);
+    const [changed] = await query("update firmadeal_successors set region='Berlin' where id=$1 returning review_revision",[profile.id]);
+    assert.deepEqual(await query("select * from firmadeal_public_successors"),[]);
+    await query("update firmadeal_successors set visibility='private' where id=$1",[profile.id]);
+    assert.deepEqual(await approve(changed.review_revision),[]);
+    const [submitted] = await query("update firmadeal_successors set region='Bayern',visibility='pending' where id=$1 returning review_revision",[profile.id]);
+    assert.deepEqual(await approve(submitted.review_revision),[profile]);
     assert.equal((await query("select * from firmadeal_public_successors")).length,1);
     assert.equal(Object.hasOwn((await query("select * from firmadeal_public_successors"))[0],"private_note"),false);
 
