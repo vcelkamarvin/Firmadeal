@@ -9,7 +9,7 @@ import { BusinessPhoto } from "./BusinessPhoto";
 import { SaveSearch, CompareBusinesses } from "./MarketActions";
 import { filterBuyerExamples } from "@/data/firmadeal/buyer-examples";
 import { optionalInt } from "@/lib/firmadeal-input";
-import { BuyerExampleCard } from "./BuyerExamples";
+import { BuyerProfileList } from "./BuyerExamples";
 import "./browse-shell.css";
 
 export function BusinessCard({ item, tile=false }: {item: Business;tile?:boolean}) {
@@ -162,10 +162,10 @@ export async function Market({mode, query}: {mode: "successors" | "businesses"; 
       </section>}
       {isSuccessor && examples.length > 0 && <section className="fd-market-secondary" id="beispiele" aria-labelledby="market-examples">
         <header className="fd-result-head">
-          <h2 id="market-examples">Musterprofile ({examples.length})</h2>
+          <h2 id="market-examples">Kaufgesuche ({examples.length})</h2>
           {!hasCurrent && action}
         </header>
-        <div className="fd-results fd-browse-buyers">{examples.map(item=><BuyerExampleCard key={item.id} item={item}/>)}</div>
+        <BuyerProfileList items={examples} className="fd-results fd-browse-buyers"/>
       </section>}
     </div>
   </div>;
