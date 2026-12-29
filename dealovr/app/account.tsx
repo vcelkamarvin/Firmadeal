@@ -1,4 +1,10 @@
-import { Subscription, PublicationControls } from "./billing";
+import {
+  Subscription,
+  PublicationControls,
+  PublicationPanel,
+  ContinueToPlan,
+  useBilling,
+} from "./billing";
 import { ShareDraft, SharedLinks } from "./sharing";
 import { ArrowRight, Store, Search, Send } from "lucide-react";
 import { useState } from "react";
@@ -407,7 +413,9 @@ export function Account({
     p = d.profile,
     v = d.draft,
     isSeller = tab === "inquiries",
-    plans = v.plan || "No plan selected";
+    billing = useBilling(tab === "listings" && ready && !login),
+    demo = billing.info?.mode === "disabled" && !v.paidPlan,
+    plan = billing.info?.active ? billing.info.plan : v.plan;
   const docs = Object.entries(d.docs),
     jobs = Object.entries(d.stages);
   const [replies, set] = useState<Form>({});
@@ -493,26 +501,31 @@ export function Account({
       {tab === "saved" && <Grid items={d.saved.map(byId)} />}
       {tab === "listings" && (
         <div className="narrow">
-          <PublicationControls />
+          <PublicationPanel billing={billing} />
           {v.title ? (
             <div className="box">
               <h2>{v.title}</h2>
               <Rows
                 rows={{
-                  Status: v.paidPlan ? "Local draft" : v.status || "Draft",
+                  Status: demo ? v.status || "Draft" : "Private draft",
                   Price: usd(+v.price),
-                  Plan: plans,
-                  ...(v.paidPlan ? {} : { Visibility: "Private demo" }),
+                  [billing.info?.active ? "Active plan" : "Selected plan"]:
+                    plan || "No plan selected",
+                  ...(demo ? { Visibility: "Private demo" } : {}),
                 }}
               />
               <div className="actions">
-                <a className="primary" href="/create-listing?edit=1">
+                <ContinueToPlan billing={billing} />
+                <a
+                  className={demo ? "primary" : "secondary"}
+                  href="/create-listing?edit=1"
+                >
                   Edit listing
                 </a>
                 <a className="secondary" href="/dashboard/subscription">
                   Manage plan
                 </a>
-                {!v.paidPlan &&
+                {demo &&
                   ["Paused", "Sold", "In review"].map((s) => (
                     <button
                       key={s}
@@ -527,29 +540,33 @@ export function Account({
                   ))}
               </div>
               {v.step === "5" && <ShareDraft draft={v} />}
-              <details>
-                <summary>Check buyer fit</summary>
-                <p>
-                  No verified buyers in this demo. Compare your saved buyer
-                  profile with your listing below.
-                </p>
-                <Rows
-                  rows={{
-                    Budget: !+p.budget
-                      ? "Unspecified"
-                      : +p.budget >= +v.price
-                        ? "Within budget"
-                        : "Below asking price",
-                    Industry:
-                      p.industry === v.industry ? "Matches" : "No exact match",
-                    Location:
-                      p.state && p.state === v.state ? "Matches" : "No match",
-                    Continuity:
-                      priorities.filter((x) => p[x]).join(", ") ||
-                      "No shared preferences",
-                  }}
-                />
-              </details>
+              {demo && (
+                <details>
+                  <summary>Check buyer fit</summary>
+                  <p>
+                    No verified buyers in this demo. Compare your saved buyer
+                    profile with your listing below.
+                  </p>
+                  <Rows
+                    rows={{
+                      Budget: !+p.budget
+                        ? "Unspecified"
+                        : +p.budget >= +v.price
+                          ? "Within budget"
+                          : "Below asking price",
+                      Industry:
+                        p.industry === v.industry
+                          ? "Matches"
+                          : "No exact match",
+                      Location:
+                        p.state && p.state === v.state ? "Matches" : "No match",
+                      Continuity:
+                        priorities.filter((x) => p[x]).join(", ") ||
+                        "No shared preferences",
+                    }}
+                  />
+                </details>
+              )}
             </div>
           ) : (
             <div className="box">

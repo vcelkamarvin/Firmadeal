@@ -8,7 +8,8 @@ const base = process.env.BASE || "http://localhost:3187";
       viewport: { width: 390, height: 844 },
     });
     page.setDefaultTimeout(7500);
-    let status = "none",
+    let mode = "disabled",
+      status = "none",
       payload;
     await page.route("**/api/billing/**", (route) => {
       const action = new URL(route.request().url()).pathname.split("/").pop();
@@ -20,7 +21,7 @@ const base = process.env.BASE || "http://localhost:3187";
       }
       return route.fulfill({
         json: {
-          mode: "test",
+          mode,
           status,
           active: status === "active",
           portal: status === "active",
@@ -40,6 +41,28 @@ const base = process.env.BASE || "http://localhost:3187";
     await click("Preview listing");
     await click("Choose a plan");
     await click("Choose Annual");
+    await click("Submit demo listing");
+    await page.getByText("Your demo listing is ready").waitFor();
+    await page.goto(base + "/dashboard/listings", { waitUntil: "networkidle" });
+    await page.getByText("Private demo", { exact: true }).waitFor();
+    assert.equal(
+      await page.getByRole("button", { name: "Choose a plan" }).count(),
+      0,
+    );
+    mode = "live";
+    await page.evaluate(() =>
+      document.dispatchEvent(new Event("visibilitychange")),
+    );
+    await click("Choose a plan");
+    await page.waitForURL(/create-listing/);
+    assert.equal(
+      await page
+        .getByRole("button", { name: "Choose Annual" })
+        .getAttribute("aria-pressed"),
+      "true",
+    );
+    assert.equal(await page.getByText("Submit demo listing").count(), 0);
+
     await click("Continue to Stripe");
     await page.waitForURL("https://checkout.stripe.com/example");
     assert.equal(payload.plan, "Annual");

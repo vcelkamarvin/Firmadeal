@@ -28,7 +28,14 @@ import { track } from "./analytics";
 import "./seller.css";
 import "./onboarding.css";
 
-import { plans, Pricing, CheckoutStep, PublicationControls } from "./billing";
+import {
+  plans,
+  Pricing,
+  CheckoutStep,
+  PublicationPanel,
+  ContinueToPlan,
+  useBilling,
+} from "./billing";
 function Industry({
   value,
   onChange,
@@ -906,6 +913,8 @@ function Wizard() {
   const heading = useRef<HTMLHeadingElement>(null);
   const completedThrough = useRef(0);
   const step = Number(v.step) || 1;
+  const billing = useBilling(ready && step === 5);
+  const demo = billing.info?.mode === "disabled" && !v.paidPlan;
   const patch = (changes: Form) =>
     set((old) => ({ ...old, draft: { ...old.draft, ...changes } }));
   useEffect(() => {
@@ -1014,9 +1023,13 @@ function Wizard() {
       <main className="wrap page narrow finished">
         <ShieldCheck size={44} className="green" />
         <h1>
-          {v.paidPlan ? "Manage your listing" : "Your demo listing is ready"}
+          {billing.info?.active || v.paidPlan
+            ? "Manage your listing"
+            : demo
+              ? "Your demo listing is ready"
+              : "Your private draft is ready"}
         </h1>
-        {v.paidPlan ? (
+        {billing.info?.active || v.paidPlan ? (
           <p>
             <a href="/dashboard/subscription" className="link">
               Check subscription →
@@ -1025,7 +1038,8 @@ function Wizard() {
         ) : (
           <p>Saved on this device. No charge or public listing.</p>
         )}
-        {v.paidPlan && <PublicationControls />}
+        <ContinueToPlan billing={billing} />
+        <PublicationPanel billing={billing} />
         <ShareDraft draft={v} />
         <a className="primary" href="/dashboard/listings">
           Manage my listing

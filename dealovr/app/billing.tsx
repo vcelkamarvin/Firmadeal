@@ -64,7 +64,7 @@ type Status = {
   periodEnd?: number;
   cancelAtPeriodEnd?: boolean;
 };
-function useBilling() {
+export function useBilling(enabled = true) {
   const {
     data: { draft },
   } = useUser();
@@ -73,6 +73,7 @@ function useBilling() {
     [busy, wait] = useState(false),
     [revision, reload] = useState(0);
   useEffect(() => {
+    if (!enabled) return;
     let stopped = false,
       attempt = 0,
       timer: ReturnType<typeof setTimeout>;
@@ -106,13 +107,19 @@ function useBilling() {
         reload((n) => n + 1);
       }
     };
+    // A portal visit or payment in another tab can change this plan.
+    const recheck = () => {
+      if (document.visibilityState === "visible") reload((n) => n + 1);
+    };
+    document.addEventListener("visibilitychange", recheck);
     window.addEventListener("pageshow", resume);
     return () => {
       stopped = true;
       clearTimeout(timer);
+      document.removeEventListener("visibilitychange", recheck);
       window.removeEventListener("pageshow", resume);
     };
-  }, [revision]);
+  }, [revision, enabled]);
   async function open(action: "checkout" | "portal", plan?: string) {
     if (!info || busy || info.mode === "disabled") return;
     fail("");
@@ -294,6 +301,47 @@ function AccessCode({ restore }: { restore: boolean }) {
     </details>
   );
 }
+export function ContinueToPlan({ billing }: { billing: Billing }) {
+  const {
+    data: { draft },
+    saveBeforeNavigation,
+  } = useUser();
+  const s = billing.info;
+  if (
+    !s ||
+    billing.error ||
+    s.mode === "disabled" ||
+    !["none", "open", "canceled"].includes(s.status) ||
+    !draft.title ||
+    !["4", "5"].includes(draft.step)
+  )
+    return null;
+  return (
+    <button
+      type="button"
+      className="primary"
+      onClick={() => {
+        const plan = s.status === "open" ? s.plan || draft.plan : draft.plan;
+        if (
+          saveBeforeNavigation({
+            draft: {
+              ...draft,
+              step: "4",
+              status: "Private",
+              plan,
+              paidPlan: "",
+            },
+          })
+        )
+          location.assign("/create-listing");
+      }}
+    >
+      {s.status === "open" ? "Resume checkout" : "Choose a plan"}{" "}
+      <ArrowRight size={16} />
+    </button>
+  );
+}
+
 export function Subscription() {
   const billing = useBilling(),
     { data, update } = useUser();
@@ -319,7 +367,8 @@ export function Subscription() {
               : "Subscriptions opened in this browser appear here."}
           </p>
           <div className="actions">
-            <a href="/pricing" className="primary">
+            <ContinueToPlan billing={billing} />
+            <a href="/pricing" className="secondary">
               Review plans
             </a>
             {s.mode === "disabled" && data.draft.plan && (
@@ -619,8 +668,6 @@ export function CheckoutStep({ complete }: { complete: () => void }) {
               <button
                 className="primary"
                 onClick={() => {
-                  track("checkout_started");
-                  track("checkout_completed");
                   track("demo_listing_submitted");
                   complete();
                 }}
@@ -666,8 +713,18 @@ export function CheckoutStep({ complete }: { complete: () => void }) {
 }
 
 export function PublicationControls({ inbox = false }: { inbox?: boolean }) {
-  const billing = useBilling(),
-    s = billing.info,
+  const billing = useBilling();
+  return <PublicationPanel billing={billing} inbox={inbox} />;
+}
+
+export function PublicationPanel({
+  billing,
+  inbox = false,
+}: {
+  billing: Billing;
+  inbox?: boolean;
+}) {
+  const s = billing.info,
     published = s?.publication?.visibility === "published";
   const { data, update } = useUser();
   const [busy, wait] = useState(false),
