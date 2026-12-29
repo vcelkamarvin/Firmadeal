@@ -8,7 +8,7 @@ import { uuid } from "@/lib/firmadeal-input";
 import { filters,listSuccessors,successorTitle } from "@/lib/firmadeal-catalog";
 import { rankSuccessors } from "@/lib/firmadeal-match";
 import { PrivateSellerFields,SellerPreview } from "@/app/sell/SellerPreview";
-import { SellerPackage } from "@/components/firmadeal/SellerOffer";
+import { SellerExpectations,SellerPackage } from "@/components/firmadeal/SellerOffer";
 import CheckoutButton from "./CheckoutButton";
 import "@/app/sell/seller.css";
 
@@ -32,6 +32,7 @@ export default async function Page({params,searchParams}: {params:Promise<{id:st
   const matches = rankSuccessors(draft,rows).slice(0,3);
   return <div className="fd-page fd-seller-page"><div className="fd-wrap fd-seller-shell">
     <header className="fd-seller-head"><div><Link className="fd-crumb" href="/konto">← Mein Konto</Link><h1>{paid ? "Ihre Einreichung" : "Vorschau und Zahlung"}</h1></div></header>
+    {!paid && <SellerExpectations privateOnly={!isPublic}/>}
     <div className="fd-seller-order">
       <div className="fd-form fd-seller-order-preview">
         <div className="fd-seller-draft-note"><span>{isPublic ? "Öffentlich nach Prüfung" : "Nur gezielt vorstellen"}</span>

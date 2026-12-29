@@ -11,7 +11,7 @@ import { previewListingAnalysis } from "@/lib/firmadeal-analysis-preview";
 import type { SellerSession } from "@/lib/firmadeal-seller";
 import type { SellerPrefill } from "@/lib/seller-local-draft";
 import { buyerIntroductions } from "@/data/firmadeal/track-record";
-import { SellerPackage,SellerReach,sellerPrice } from "@/components/firmadeal/SellerOffer";
+import { SellerExpectations,SellerPackage,sellerPrice } from "@/components/firmadeal/SellerOffer";
 import { PrivateSellerFields,SellerPreview,sellerCountries,suggestedSellerTitle } from "./SellerPreview";
 import SellerPhotoEditor from "./SellerPhotoEditor";
 import SellerDemand, { type SellerBuyer } from "./SellerDemand";
@@ -45,8 +45,8 @@ async function json(response:Response) {
   return result;
 }
 
-function Wizard({signedIn,paidEdit=false,buyers,exampleTitle,review,publishedOffers}: {
-  signedIn:boolean;paidEdit?:boolean;buyers:SellerBuyer[];exampleTitle?:string;review:boolean;publishedOffers?:number|null;
+function Wizard({signedIn,paidEdit=false,buyers,exampleTitle,review}: {
+  signedIn:boolean;paidEdit?:boolean;buyers:SellerBuyer[];exampleTitle?:string;review:boolean;
 }) {
   const {draft,ready,saved,restoreError,update,updateData,persist,reset,complete} = useWizard();
   const {detail:data,step,visibility,successor,photos} = draft;
@@ -175,6 +175,7 @@ function Wizard({signedIn,paidEdit=false,buyers,exampleTitle,review,publishedOff
     <header className="fd-seller-head"><div><h1 ref={stepHeading} tabIndex={-1}>{heading}</h1>
       {!paidEdit && <p><LockKeyhole size={15} aria-hidden="true"/> Kostenlos starten <span aria-hidden="true">·</span> <Link href="/pricing">{sellerPrice} bei Einreichung</Link></p>}</div>
       {ready && step < 3 && <button type="button" className="fd-button fd-button-outline fd-seller-preview-toggle" disabled={photoBusy} aria-pressed={preview} onClick={() => setPreview(!preview)}><Eye size={16} aria-hidden="true"/> {preview ? "Formular" : "Vorschau"}</button>}</header>
+    {!paidEdit && <SellerExpectations privateOnly={ready && (Boolean(successor) || (step === 3 && visibility === "private"))}/>}
     {!ready ? <p role="status">Entwurf wird geladen …</p> : <>
       <div className={`fd-seller-layout${preview ? " fd-seller-show-preview" : ""}${step===3 ? " fd-seller-review" : ""}`}>
       <form className="fd-card fd-form fd-seller-form" data-clarity-mask="true" onSubmit={submit}>
@@ -280,7 +281,6 @@ function Wizard({signedIn,paidEdit=false,buyers,exampleTitle,review,publishedOff
       </aside>
       </div>
       {!paidEdit && step < 3 && !preview && <div className="fd-seller-mobile-demand"><SellerPackage compact/><SellerDemand buyers={buyers} sector={data.category} region={data.region}/></div>}
-      {!paidEdit && step===1 && <div className="fd-wizard-reach"><SellerReach publishedOffers={publishedOffers} compact/></div>}
       {!paidEdit && step===1 && <div className="fd-seller-proof fd-seller-proof-after">
         <strong>{buyerIntroductions.buyers}</strong><p>Kaufinteressenten hat Firmadeal {buyerIntroductions.year} mit Anbietern in Kontakt gebracht.</p>
       </div>}
@@ -288,10 +288,10 @@ function Wizard({signedIn,paidEdit=false,buyers,exampleTitle,review,publishedOff
   </div></div>;
 }
 
-export default function SellerWizard({initial,signedIn,prefill,buyers=[],exampleTitle,review=false,publishedOffers}: {
-  initial?:SellerSession;signedIn:boolean;prefill?:SellerPrefill;buyers?:SellerBuyer[];exampleTitle?:string;review?:boolean;publishedOffers?:number|null;
+export default function SellerWizard({initial,signedIn,prefill,buyers=[],exampleTitle,review=false}: {
+  initial?:SellerSession;signedIn:boolean;prefill?:SellerPrefill;buyers?:SellerBuyer[];exampleTitle?:string;review?:boolean;
 }) {
   return <WizardProvider initial={initial} prefill={prefill}>
-    <Wizard signedIn={signedIn} paidEdit={initial?.paidEdit} buyers={buyers} exampleTitle={exampleTitle} review={review} publishedOffers={publishedOffers}/>
+    <Wizard signedIn={signedIn} paidEdit={initial?.paidEdit} buyers={buyers} exampleTitle={exampleTitle} review={review}/>
   </WizardProvider>;
 }
