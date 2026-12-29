@@ -1,7 +1,7 @@
 // Public browser ID. No access tokens or form data belong in this module.
 const pixelId = "353260370744957";
 const site = "https://www.firmadeal.de";
-export const consentKey = "firmadeal:meta-pixel:v1";
+export const consentKey = "firmadeal:meta-pixel:v2";
 const pages = new Set(["/", "/listings", "/kaufgesuche", "/kaeufer", "/unternehmen-verkaufen",
   "/unternehmenswert", "/unternehmenswert/szenario", "/nachfolge-atlas", "/nachfolge-ratgeber",
   "/berater", "/pricing", "/blog", "/sell"]);
@@ -27,7 +27,9 @@ const seenLeads = new Set<string>();
 export function choice() {
   try {
     const value = localStorage.getItem(consentKey);
-    return value === "yes" || value === "no" ? value : null;
+    if (value === "yes" || value === "no") return value;
+    // Keep an earlier refusal. A prior browser-only grant does not cover CAPI.
+    return localStorage.getItem("firmadeal:meta-pixel:v1") === "no" ? "no" : null;
   } catch { return null; }
 }
 
@@ -78,9 +80,9 @@ export function revokePixel() {
   }
 }
 
-function send(name: "PageView" | "Lead") {
+function send(name: "PageView" | "Lead", eventID: string = crypto.randomUUID()) {
   if (!active || !owned || currentPage() !== lastPage || !lastPage) return;
-  owned("trackSingle", pixelId, name, {}, { eventID: crypto.randomUUID() });
+  owned("trackSingle", pixelId, name, {}, { eventID });
 }
 
 function update() {
@@ -132,17 +134,34 @@ export function syncPixel(newChoice = false) {
   } catch { pause(); }
 }
 
+type Receipt = { id:string; time:number; proof:string };
+export function inquiryHeaders(): Record<string,string> {
+  const headers: Record<string,string> = {"Content-Type":"application/json"};
+  const page = currentPage();
+  if (active && page && page === lastPage && detail.test(new URL(page).pathname)) {
+    headers["X-FD-Measurement"] = "lead-v2";
+  }
+  return headers;
+}
+
 // A response is eligible only in the same consent window and on the same detail page.
 // The idempotency key is local only, never sent to Meta.
 export function beginInquiry() {
   const page = currentPage();
   const ticket = generation;
-  return (key: string) => {
+  return (key: string, receipt?: Receipt|null) => {
     try {
       if (!key || !page || !active || ticket !== generation || page !== currentPage() ||
           page !== lastPage || !detail.test(new URL(page).pathname) || seenLeads.has(key)) return;
+      if (receipt === null) return;
       seenLeads.add(key);
-      send("Lead");
+      if (!receipt || !/^[a-f0-9]{64}$/.test(receipt.id)) { send("Lead"); return; }
+      send("Lead",receipt.id);
+      if (ticket !== generation || page !== currentPage()) return;
+      void fetch("/api/measurement/lead",{
+        method:"POST", headers:inquiryHeaders(), credentials:"same-origin", mode:"same-origin",
+        keepalive:true, redirect:"error", body:JSON.stringify({id:receipt.id,time:receipt.time,proof:receipt.proof}),
+      }).catch(()=>{ /* The inquiry already succeeded. */ });
     } catch { /* Tracking must never disrupt contact or navigation. */ }
   };
 }

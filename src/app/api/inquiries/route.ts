@@ -1,3 +1,4 @@
+import { confirmedReceipt } from "@/lib/firmadeal-capi";
 import { createHmac, randomUUID } from "node:crypto";
 import { isIP } from "node:net";
 import { after, NextResponse } from "next/server";
@@ -63,5 +64,9 @@ export async function POST(request:Request) {
       if (readError || (notice && !await deliverListingInquiry(db,resendKey,notice))) console.error("[inquiries] notification pending");
     });
   }
-  return NextResponse.json({ok:true,delivery:data});
+  const receipt = await confirmedReceipt(request,"listings",listing,id,async()=>{
+    const row = await db.from("inquiries").select("created_at").eq("id",id).abortSignal(AbortSignal.timeout(800)).maybeSingle();
+    return row.data?.created_at;
+  });
+  return NextResponse.json({ok:true,delivery:data,receipt});
 }

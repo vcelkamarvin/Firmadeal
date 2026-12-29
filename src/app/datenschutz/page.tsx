@@ -79,7 +79,7 @@ export default function DatenschutzPage() {
             </p>
           </Section>
 
-          <Section title="5. Cookies und Meta-Pixel">
+          <Section title="5. Cookies, Meta-Pixel und Conversions API">
             <p>
               Für Anmeldung und Sitzungsverwaltung verwenden wir notwendige Cookies. Ihre Auswahl
               speichern wir lokal im Browser. Sie können die Plattform auch ohne das Meta-Pixel nutzen.
@@ -88,9 +88,16 @@ export default function DatenschutzPage() {
               Nur mit Ihrer Einwilligung laden wir auf ausgewählten öffentlichen Seiten das Pixel von
               Meta Platforms Ireland Limited, Merrion Road, Dublin 4, Irland. Zur Werbemessung erhält
               Meta die besuchte URL, technische Verbindungsdaten wie IP-Adresse und Browser, den
-              Zeitpunkt, eine zufällige Ereigniskennung und gegebenenfalls die Information, dass
+              Zeitpunkt, eine pseudonyme Ereigniskennung und gegebenenfalls die Information, dass
               eine Anfrage erfolgreich gespeichert wurde. Wir übergeben keine Nachrichten, Kontaktdaten
               oder Preisangebote als Ereignisparameter.
+            </p>
+            <p>
+              Bei erfolgreicher Kontaktaufnahme können wir mit derselben Einwilligung das Ereignis auch
+              über die Meta Conversions API vom Server übermitteln. Die Meldung enthält die öffentliche
+              Seitenadresse ohne Suchparameter, den Zeitpunkt, die Browserkennung aus dem Cookie _fbp,
+              den Browsertyp (User-Agent) und dieselbe Ereigniskennung wie das Pixel, damit Meta die
+              Anfrage nur einmal zählt. Ohne aktiviertes Pixel erfolgt keine Servermeldung.
             </p>
             <p>
               Meta kann Cookies wie _fbp und _fbc setzen, Besuche mit Ihrem Meta-Konto verknüpfen
