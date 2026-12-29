@@ -3,6 +3,7 @@ import { openEdition } from "@/lib/de48";
 import { openUS } from "@/lib/us48";
 import { buyerPDF, buyerFileName } from "@/lib/buyer-book";
 import { session } from "@/lib/guide-checkout";
+import { testMeasurement } from "@/lib/meta/server";
 const json = (data: object, status = 200) =>
   Response.json(data, {
     status,
@@ -41,10 +42,11 @@ export async function POST(req: Request) {
     if (action === "start") {
       if (market === "buyer-us" || market === "buyer-de")
         await buyerPDF(market === "buyer-us");
-      return json(await session(market, nonce));
+      const started = await session(market, nonce);
+      return json({ ...started, measurement: started.receipt ? testMeasurement(req, market, "GuideTestCheckoutOpened", started.receipt) : undefined });
     }
     const checked = await session(market, nonce, receipt);
-    if (action === "status") return json({ paid: checked.paid === true });
+    if (action === "status") return json({ paid: checked.paid === true, measurement: checked.paid === true ? testMeasurement(req, market, "GuideTestPaymentConfirmed", receipt) : undefined });
     if (!checked.paid) return json({}, 403);
     const us = market === "us" || market === "buyer-us";
     const buyer = market === "buyer-us" || market === "buyer-de";

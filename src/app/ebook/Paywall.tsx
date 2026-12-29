@@ -3,6 +3,8 @@ import { useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { LockKeyhole, X } from "lucide-react";
 import s from "./checkout.module.css";
+import PremiumPanel from "@/components/guide-premium/PremiumPanel";
+import type { Market } from "@/components/guide-premium/server";
 
 type Embedded = { mount: (node: HTMLElement) => void; destroy: () => void };
 type StripeFactory = (
@@ -59,7 +61,7 @@ export default function Paywall({
   us?: boolean;
   buyer?: boolean;
 }) {
-  const market = (buyer ? "buyer-" : "") + (us ? "us" : "de");
+  const market: Market = buyer ? (us ? "buyer-us" : "buyer-de") : (us ? "us" : "de");
   const price = us ? "$19.99" : "38 €";
   const [open, setOpen] = useState(false);
   const [phase, setPhase] = useState<
@@ -194,6 +196,15 @@ export default function Paywall({
         {us ? "Test checkout" : "Zahlung testen"} · {price} →
       </button>
       <p className={s.caption}>{note}</p>
+      <p className={s.caption}>
+        {us
+          ? buyer
+            ? "Included after verified test payment: purchase and loan calculator, negotiation checklist and editable Excel model."
+            : "Included after verified test payment: offer comparison calculator, negotiation checklist and editable Excel model."
+          : buyer
+            ? "Nach bestätigter Testzahlung: Kaufpreis- und Ratenrechner, Verhandlungscheckliste und editierbares Excel-Modell."
+            : "Nach bestätigter Testzahlung: Angebotsvergleich mit Sofort- und Ratenzahlung, Verhandlungscheckliste und editierbares Excel-Modell."}
+      </p>
       {open &&
         createPortal(
           <dialog
@@ -257,30 +268,33 @@ export default function Paywall({
                 </>
               )}
               {phase === "paid" && (
-                <form method="post" action="/api/guide-test">
-                  <input type="hidden" name="action" value="download" />
-                  <input type="hidden" name="market" value={market} />
-                  <input
-                    type="hidden"
-                    name="receipt"
-                    value={order.current.receipt}
-                  />
-                  <input
-                    type="hidden"
-                    name="nonce"
-                    value={order.current.nonce}
-                  />
-                  <p>
-                    {us
-                      ? "Test payment confirmed. Your PDF is ready."
-                      : "Testzahlung bestätigt. Ihr PDF ist bereit."}
-                  </p>
-                  <button className={s.action}>
-                    {us
-                      ? "Download all 48 pages"
-                      : "Alle 48 Seiten herunterladen"}
-                  </button>
-                </form>
+                <>
+                  <form method="post" action="/api/guide-test">
+                    <input type="hidden" name="action" value="download" />
+                    <input type="hidden" name="market" value={market} />
+                    <input
+                      type="hidden"
+                      name="receipt"
+                      value={order.current.receipt}
+                    />
+                    <input
+                      type="hidden"
+                      name="nonce"
+                      value={order.current.nonce}
+                    />
+                    <p>
+                      {us
+                        ? "Test payment confirmed. Your PDF is ready."
+                        : "Testzahlung bestätigt. Ihr PDF ist bereit."}
+                    </p>
+                    <button className={s.action}>
+                      {us
+                        ? "Download all 48 pages"
+                        : "Alle 48 Seiten herunterladen"}
+                    </button>
+                  </form>
+                  <PremiumPanel market={market} nonce={order.current.nonce} receipt={order.current.receipt} />
+                </>
               )}
             </div>
             <div ref={slot} className={s.mount} />
