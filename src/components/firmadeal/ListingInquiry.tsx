@@ -1,5 +1,7 @@
 "use client";
 
+import { beginInquiry } from "@/lib/firmadeal-pixel";
+
 import Link from "next/link";
 import { useEffect, useRef, useState, type FormEvent } from "react";
 
@@ -66,6 +68,7 @@ export function ListingInquiry({id,archived,currency,isLease,email,suggestion,re
       const content = JSON.stringify(payload);
       const key = attempt.current?.content===content ? attempt.current.key : crypto.randomUUID();
       attempt.current={key,content};
+      const recordLead = beginInquiry();
       const response = await fetch("/api/inquiries",{
         method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({...payload,requestId:key}),
       });
@@ -75,6 +78,7 @@ export function ListingInquiry({id,archived,currency,isLease,email,suggestion,re
         return;
       }
       try {sessionStorage.removeItem(`firmadeal:contact:${id}`);} catch {}
+      if (result.ok === true && (result.delivery === "active" || result.delivery === "archive")) recordLead(key);
       setDelivery(result.delivery);
     } catch {
       setError("Die Anfrage konnte nicht gesendet werden. Bitte versuchen Sie es erneut.");

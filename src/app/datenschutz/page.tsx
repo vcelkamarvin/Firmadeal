@@ -79,12 +79,28 @@ export default function DatenschutzPage() {
             </p>
           </Section>
 
-          <Section title="5. Cookies">
+          <Section title="5. Cookies und Meta-Pixel">
             <p>
-              Wir verwenden ausschließlich technisch notwendige Cookies, die für den Betrieb der Plattform
-              erforderlich sind (Sitzungsverwaltung, Authentifizierung). Diese Cookies erfordern keine
-              Einwilligung gemäß § 25 Abs. 2 TTDSG. Optionale Cookies werden nur mit Ihrer Einwilligung
-              gesetzt.
+              Für Anmeldung und Sitzungsverwaltung verwenden wir notwendige Cookies. Ihre Auswahl
+              speichern wir lokal im Browser. Sie können die Plattform auch ohne das Meta-Pixel nutzen.
+            </p>
+            <p>
+              Nur mit Ihrer Einwilligung laden wir auf ausgewählten öffentlichen Seiten das Pixel von
+              Meta Platforms Ireland Limited, Merrion Road, Dublin 4, Irland. Zur Werbemessung erhält
+              Meta die besuchte URL, technische Verbindungsdaten wie IP-Adresse und Browser, den
+              Zeitpunkt, eine zufällige Ereigniskennung und gegebenenfalls die Information, dass
+              eine Anfrage erfolgreich gespeichert wurde. Wir übergeben keine Nachrichten, Kontaktdaten
+              oder Preisangebote als Ereignisparameter.
+            </p>
+            <p>
+              Meta kann Cookies wie _fbp und _fbc setzen, Besuche mit Ihrem Meta-Konto verknüpfen
+              und Daten auch in den USA verarbeiten. Weitere Informationen zur Verarbeitung,
+              Speicherdauer und Ihren Rechten finden Sie in der{" "}
+              <a href="https://www.facebook.com/privacy/policy/" rel="noopener noreferrer" className="text-[var(--accent)] hover:underline">Datenschutzrichtlinie von Meta</a>.
+            </p>
+            <p>
+              Sie können Ihre Einwilligung jederzeit mit Wirkung für die Zukunft widerrufen.
+              Wählen Sie dazu unten unter „Cookie-Einstellungen“ die Option „Nur notwendige Cookies“.
             </p>
           </Section>
 
