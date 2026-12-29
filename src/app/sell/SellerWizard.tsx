@@ -9,8 +9,10 @@ import { CATEGORIES,REGIONS_BY_COUNTRY,type OperationType } from "@/lib/types";
 import { saleTypes } from "@/lib/firmadeal-taxonomy";
 import { previewListingAnalysis } from "@/lib/firmadeal-analysis-preview";
 import type { SellerSession } from "@/lib/firmadeal-seller";
+import { flushSellerFunnel,recordSellerFunnel } from "@/lib/seller-funnel";
+import { sellerPhotoEntries } from "@/lib/seller-media";
 import type { SellerPrefill } from "@/lib/seller-local-draft";
-import { SellerPackage,sellerPrice } from "@/components/firmadeal/SellerOffer";
+import { sellerPrice } from "@/components/firmadeal/SellerOffer";
 import { PrivateSellerFields,SellerPreview,sellerCountries,suggestedSellerTitle } from "./SellerPreview";
 import SellerPhotoEditor from "./SellerPhotoEditor";
 import SellerDemand, { type SellerBuyer } from "./SellerDemand";
@@ -61,6 +63,7 @@ function Wizard({signedIn,paidEdit=false,buyers,exampleTitle,review}: {
   const [suggestedText,setSuggestedText] = useState<string|null>(null);
   const [analysisOpen,setAnalysisOpen] = useState(false);
   const stepHeading = useRef<HTMLHeadingElement>(null);
+  const descriptionField = useRef<HTMLTextAreaElement>(null);
   const changedStep = useRef(false);
   const title = suggestedSellerTitle(data.category,data.region);
   const currency = data.country==="CH" ? "CHF" : "EUR";
@@ -68,6 +71,11 @@ function Wizard({signedIn,paidEdit=false,buyers,exampleTitle,review}: {
   const hasDraft = data.category || data.title || data.description || draft.id || photos.length > 0;
   const steps = paidEdit ? paidLabels : labels;
   const heading = paidEdit ? paidLabels[step-1] : ["Ihr Betrieb","Fotos und Kaufpreis","Inserat prüfen"][step-1];
+  const submitLabel = step === 1 ? paidEdit ? "Weiter" : "Weiter zu Fotos & Preis"
+    : step === 2 ? "Zur Vorschau"
+    : paidEdit ? "Änderungen einreichen"
+    : review ? "Testvorschau abschließen"
+    : signedIn ? "Weiter zur Zahlung" : "Anmelden und weiter";
 
   useEffect(() => {
     if (!ready || step !== 2) return;
@@ -82,6 +90,18 @@ function Wizard({signedIn,paidEdit=false,buyers,exampleTitle,review}: {
     heading?.focus({preventScroll:true});
     heading?.scrollIntoView({block:"start"});
   },[step]);
+
+  useEffect(() => {
+    if (!ready || paidEdit || review) return;
+    const measure = () => {
+      void flushSellerFunnel();
+      if (hasDraft && !draft.id) void recordSellerFunnel(draft.key,"started");
+    };
+    measure();
+    const consent = (event:StorageEvent) => {if(event.key==="cookie_consent") measure();};
+    window.addEventListener("storage",consent);
+    return () => window.removeEventListener("storage",consent);
+  },[ready,paidEdit,review,Boolean(hasDraft),draft.key,draft.id]);
 
   function go(next:number) {
     if (pending || photoBusy || next === step) return;
@@ -99,13 +119,32 @@ function Wizard({signedIn,paidEdit=false,buyers,exampleTitle,review}: {
     router.push(`/login?redirect=${encodeURIComponent(back.pathname+back.search)}`);
   }
 
+  const submitting = useRef(false);
   async function submit(event:FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    if (pending || photoBusy) return;
-    if (step === 1 && !data.description.trim()) {setError("Beschreiben Sie Ihren Betrieb in wenigen Worten.");return;}
-    if (step < 3) {go(step+1);return;}
+    if (submitting.current || pending || photoBusy) return;
+    if (step === 1 && !data.description.trim()) {
+      setError("Beschreiben Sie Ihren Betrieb in einem Satz.");
+      descriptionField.current?.focus();
+      return;
+    }
+    if (step >= 2 && !paidEdit && !data.price_confidential && data.asking_price &&
+      (!/^\d+$/.test(data.asking_price) || Number(data.asking_price)<1 || Number(data.asking_price)>1000000000)) {
+      if (step===3) {go(2);}
+      setError("Bitte geben Sie einen Kaufpreis in ganzen Euro bzw. CHF zwischen 1 und 1.000.000.000 ein.");
+      return;
+    }
+    if (step < 3) {
+      // Persist the step transition before leaving the visible fields.
+      submitting.current=true;
+      try {await persist({...draft,step:step+1});go(step+1);}
+      catch {setError("Entwurf konnte nicht gespeichert werden. Bitte erneut versuchen.");}
+      finally {submitting.current=false;}
+      return;
+    }
     if ((!paidEdit && (!data.category || !data.type_of_operation)) || !data.description.trim()) {go(1);return;}
     if (requiresReview && !confirmed) return;
+    submitting.current=true;
     setError("");
     setPending(paidEdit ? "Änderungen werden übernommen …" : review ? "Bestellvorschau wird vorbereitet …"
       : signedIn ? "Einreichung wird vorbereitet …" : "Anmeldung wird geöffnet …");
@@ -115,6 +154,7 @@ function Wizard({signedIn,paidEdit=false,buyers,exampleTitle,review}: {
         setReviewFinished(true);
         return;
       }
+      await persist();
       if (!signedIn) {await login();return;}
       const response = await fetch("/api/listings",{
         method:"POST",headers:{"Content-Type":"application/json"},
@@ -131,7 +171,7 @@ function Wizard({signedIn,paidEdit=false,buyers,exampleTitle,review}: {
       const saved = await json(response);
       const savedDraft = {...draft,id:saved.id,revision:saved.revision};
       update({id:saved.id,revision:saved.revision});
-      await persist(savedDraft).catch(() => {});
+      await persist(savedDraft);
       if (draft.photoChanges || saved.photosPending) {
         const images:string[] = [];
         let number=0;
@@ -150,13 +190,19 @@ function Wizard({signedIn,paidEdit=false,buyers,exampleTitle,review}: {
           method:"PUT",headers:{"Content-Type":"application/json"},body:JSON.stringify({images,revision:saved.revision,mode:paidEdit ? "paid" : "draft"}),
         });
         if (orderResponse.status===401) {await login(savedDraft);return;}
-        await json(orderResponse);
+        const order = await json(orderResponse);
+        // Keep the new server revision and photo references recoverable until cleanup.
+        // If the browser exits between now and confirmation, a retry uses the latest revision.
+        const finalized = {...savedDraft,revision:order.revision,photos:sellerPhotoEntries(images),photoChanges:false};
+        update({revision:finalized.revision,photos:finalized.photos,photoChanges:false});
+        await persist(finalized);
       }
+      if (!paidEdit) await recordSellerFunnel(draft.key,"completed");
       await complete();
       router.push(paidEdit ? `/konto?bereich=inserate&gespeichert=${saved.id}` : `/einreichen/${saved.id}`);
     } catch (reason) {
       setError(reason instanceof Error && !/IndexedDB|quota|database/i.test(reason.message) ? reason.message : "Der lokale Entwurf konnte hier nicht gespeichert werden. Lassen Sie dieses Fenster geöffnet.");
-    } finally {setPending("");}
+    } finally {submitting.current=false;setPending("");}
   }
 
   return <div className="fd-page fd-seller-page fd-wizard-page"><div className={"fd-wrap fd-seller-shell"+(step<3?" fd-wizard-compact":"")}>
@@ -172,12 +218,13 @@ function Wizard({signedIn,paidEdit=false,buyers,exampleTitle,review}: {
       })}</ol>
     </nav>
     <header className="fd-seller-head"><div><h1 ref={stepHeading} tabIndex={-1}>{heading}</h1>
-      {!paidEdit && step<3 && <p><LockKeyhole size={15} aria-hidden="true"/> Entwurf kostenlos <span aria-hidden="true">·</span> <Link href="/pricing">{sellerPrice} bei Einreichung</Link></p>}</div>
+      {!paidEdit && step === 1 && <p><LockKeyhole size={15} aria-hidden="true"/> Entwurf kostenlos <span aria-hidden="true">·</span> <Link href="/pricing">{sellerPrice} bei Einreichung</Link></p>}
+      {!paidEdit && step === 2 && <p>Fotos und Kaufpreis sind optional.</p>}</div>
       {ready && step < 3 && <button type="button" className="fd-button fd-button-outline fd-seller-preview-toggle" disabled={photoBusy} aria-pressed={preview} onClick={() => setPreview(!preview)}><Eye size={16} aria-hidden="true"/> {preview ? "Zurück" : "Vorschau"}</button>}</header>
     {!ready ? <p role="status">Entwurf wird geladen …</p> : <>
       <div className={`fd-seller-layout${preview ? " fd-seller-show-preview" : ""}${step===3 ? " fd-seller-review" : ""}`}>
       <form className="fd-card fd-form fd-seller-form" data-clarity-mask="true" onSubmit={submit}>
-        {step===1 && exampleTitle && <p className="fd-seller-source"><strong>Vorausgefüllt aus einem Beispiel-Kaufgesuch</strong> {exampleTitle}</p>}
+        {step===1 && exampleTitle && <p className="fd-seller-source"><strong>Beispiel-Kaufgesuch</strong> {exampleTitle}</p>}
         {restoreError && <p role="status" className="fd-seller-subtle">{restoreError}</p>}
         {step===1 && <>
           {!paidEdit && <><div className="fd-field-row"><label>Branche<select required value={data.category} onChange={event => updateData({category:event.target.value})}><option value="">Bitte wählen</option>
@@ -192,9 +239,9 @@ function Wizard({signedIn,paidEdit=false,buyers,exampleTitle,review}: {
             <option value="">Keine Angabe</option>{REGIONS_BY_COUNTRY[data.country]?.map(region => <option key={region}>{region}</option>)}
           </select></label></div>
           </>}
-          <label>{paidEdit ? "Beschreibung" : "Kurzbeschreibung"}<textarea rows={3} required maxLength={5000} value={data.description}
-            onChange={event => {setSuggestedText(null);updateData({description:event.target.value});}} placeholder={examples[data.category] || "Was macht Ihr Betrieb? Bitte keine Namen angeben."}/></label>
-          {data.description.trim() && <button type="button" className="fd-text-link fd-seller-improve" onClick={() => setSuggestedText(data.description.trim().replace(/\s+([,.!?;:])/g,"$1").replace(/[^\S\n]{2,}/g," ").replace(/(^|[.!?]\s+)([a-zäöü])/g,(_match,prefix,letter) => prefix+letter.toUpperCase()))}>Schreibweise prüfen</button>}
+          <label>{paidEdit ? "Beschreibung" : "Kurzbeschreibung"}<textarea ref={descriptionField} rows={3} required maxLength={5000} value={data.description}
+            onChange={event => {setSuggestedText(null);updateData({description:event.target.value});}} placeholder={examples[data.category] || "Was macht Ihr Betrieb? Ohne Firmennamen."}/></label>
+          {data.description.trim() && <button type="button" className="fd-text-link fd-seller-improve" onClick={() => setSuggestedText(data.description.trim().replace(/\s+([,.!?;:])/g,"$1").replace(/[^\S\n]{2,}/g," ").replace(/(^|[.!?]\s+)([a-zäöü])/g,(_match,prefix,letter) => prefix+letter.toUpperCase()))}>Text glätten</button>}
           {suggestedText!==null && <div className="fd-seller-analysis-option">
             <label>Vorschlag bearbeiten<textarea value={suggestedText} rows={4} maxLength={5000} onChange={event => setSuggestedText(event.target.value)}/></label>
             <div className="fd-seller-actions"><button type="button" className="fd-button" onClick={() => {updateData({description:suggestedText});setSuggestedText(null);}}>Übernehmen</button>
@@ -207,19 +254,19 @@ function Wizard({signedIn,paidEdit=false,buyers,exampleTitle,review}: {
           <SellerPhotoEditor onBusy={setPhotoBusy} photos={photos} onChange={next => update({photos:next,photoChanges:true})}/>
           {!paidEdit && <><label>Kaufpreis ({currency})<input type="number" min={1} max={1000000000} disabled={data.price_confidential} value={data.asking_price} onChange={event => updateData({asking_price:event.target.value})} placeholder="Auf Anfrage"/></label>
           <label className="fd-check"><input type="checkbox" checked={data.price_confidential} onChange={event => updateData({price_confidential:event.target.checked})}/>Preis nur auf Anfrage</label></>}
-          {data.asking_price && !data.price_confidential && <label>Kaufpreis erläutern (optional)
+          {data.asking_price && !data.price_confidential && <label>Hinweis zum Kaufpreis (optional)
             <textarea rows={3} maxLength={600} value={data.asking_price_note} onChange={event=>updateData({asking_price_note:event.target.value})}
               placeholder="Zum Beispiel: Maschinen und Warenbestand sind enthalten."/>
           </label>}
           <details className="fd-wizard-more"><summary>Weitere Angaben (optional)</summary><div className="fd-form">
-          <details className="fd-seller-prompts"><summary>{paidEdit ? "Geschäftsmodell" : "Umsatz, Team und Geschäftsmodell"} (optional)</summary>
-          {!paidEdit && <div className="fd-field-row"><Range label={`Jahresumsatz (${currency}), optional`} value={data.revenue_range} options={revenue} change={value => updateData({revenue_range:value})}/>
-            <Range label="Teamgröße, optional" value={data.employees_range} options={employees} change={value => updateData({employees_range:value})}/></div>}
+          <details className="fd-seller-prompts"><summary>{paidEdit ? "Geschäftsmodell" : "Umsatz, Team und Geschäftsmodell"}</summary>
+          {!paidEdit && <div className="fd-field-row"><Range label={`Jahresumsatz (${currency})`} value={data.revenue_range} options={revenue} change={value => updateData({revenue_range:value})}/>
+            <Range label="Teamgröße" value={data.employees_range} options={employees} change={value => updateData({employees_range:value})}/></div>}
             <label>Wie verdient Ihr Betrieb Geld?<textarea rows={4} maxLength={1000} value={data.operating_summary} onChange={event=>updateData({operating_summary:event.target.value})}
               placeholder="Zum Beispiel: Wartungsverträge mit Stammkunden und einzelne Reparaturaufträge."/></label>
           </details>
-          <details className="fd-seller-private"><summary>Kontaktdaten hinterlegen (optional)</summary><div className="fd-form">
-            <p className="fd-seller-subtle">Nur Sie und Firmadeal sehen diese Kontaktdaten.</p>
+          <details className="fd-seller-private"><summary>Kontaktdaten (privat)</summary><div className="fd-form">
+            <p className="fd-seller-subtle">Sichtbar für Sie und Firmadeal.</p>
             <div className="fd-field-row">
               <label>E-Mail für Rückfragen<input type="email" autoComplete="email" maxLength={254} value={data.contact_email} onChange={event=>updateData({contact_email:event.target.value})}/></label>
               <label>Telefon für Rückfragen<input type="tel" autoComplete="tel" maxLength={40} value={data.phone} onChange={event=>updateData({phone:event.target.value})}/></label>
@@ -246,13 +293,12 @@ function Wizard({signedIn,paidEdit=false,buyers,exampleTitle,review}: {
         </div>}
         {step===3 && !paidEdit && <>
           <fieldset className="fd-seller-visibility"><legend>Sichtbarkeit</legend>
-            <label className="fd-check"><input type="radio" name="visibility" checked={visibility==="private" || Boolean(successor)} onChange={() => update({visibility:"private"})}/><span>Nur gezielt vorstellen<small>Sie wählen im Konto, wer Ihren Betrieb sehen darf.</small></span></label>
-            {successor ? <p className="fd-seller-subtle">Das ausgewählte Kaufgesuch bleibt mit diesem Entwurf verknüpft.</p>
+            <label className="fd-check"><input type="radio" name="visibility" checked={visibility==="private" || Boolean(successor)} onChange={() => update({visibility:"private"})}/><span>Nur gezielt vorstellen<small>Sie wählen die Käufer im Konto aus.</small></span></label>
+            {successor ? <p className="fd-seller-subtle">Das gewählte Kaufgesuch ist mit dem Entwurf verknüpft.</p>
               : <label className="fd-check"><input type="radio" name="visibility" checked={visibility==="public"} onChange={() => update({visibility:"public"})}/><span>Öffentlich nach Prüfung<small>Nach Freigabe im Marktplatz sichtbar.</small></span></label>}
           </fieldset>
-          <SellerPackage/>
-          <p className="fd-seller-subtle">{review ? "Im lokalen Durchlauf können Sie die Bestellvorschau abschließen."
-            : signedIn ? "Im nächsten Schritt öffnen Sie die Zahlung." : "Nach der Anmeldung geht es mit Ihrem Entwurf weiter."}</p>
+          <p><strong>{sellerPrice} einmalig</strong> · 1 Jahr · 0 % Verkaufsprovision</p>
+          {!review && !signedIn && <p className="fd-seller-subtle">Nach der Anmeldung geht es hier mit Ihrem Entwurf weiter.</p>}
           {reviewFinished && <p className="fd-seller-review-result" role="status">Bestellvorschau abgeschlossen. Der Entwurf bleibt in Ihrem Browser.</p>}
           <PrivateSellerFields data={data}/>
         </>}
@@ -260,10 +306,7 @@ function Wizard({signedIn,paidEdit=false,buyers,exampleTitle,review}: {
         <div className="fd-seller-next">
         <div className="fd-seller-actions">
           {step>1 && <button className="fd-button fd-button-outline" type="button" disabled={photoBusy || Boolean(pending)} onClick={() => go(step-1)}>Zurück</button>}
-          <button className="fd-button" type="submit" disabled={photoBusy || Boolean(pending) || reviewFinished}>{pending || (step===1
-            ? (paidEdit ? "Weiter" : "Weiter")
-            : step===2 ? "Inserat prüfen" : error ? "Erneut versuchen" : paidEdit ? "Änderungen einreichen"
-              : review ? "Bestellvorschau abschließen" : signedIn ? "Weiter zur Zahlung" : "Anmelden und weiter")} <ArrowRight size={17} aria-hidden="true"/></button>
+          <button className="fd-button" type="submit" disabled={photoBusy || Boolean(pending) || reviewFinished}>{pending || (step === 3 && error ? "Erneut versuchen" : submitLabel)} <ArrowRight size={17} aria-hidden="true"/></button>
         </div>
         {hasDraft && !restoreError && !pending && <small className="fd-save-status">{saved ? <><Check size={14} aria-hidden="true"/> In diesem Browser gespeichert</> : "Wird gespeichert …"}</small>}
         </div>
@@ -275,7 +318,7 @@ function Wizard({signedIn,paidEdit=false,buyers,exampleTitle,review}: {
       </form>
       <aside className="fd-seller-preview-column" data-clarity-mask="true">
         <p>{step===3 ? "Inseratsvorschau" : "Live-Vorschau"}</p><SellerPreview data={data} photos={photos} analysisSections={draft.analysisSections} full={step===3}/>
-        {!paidEdit && step < 3 && <p className="fd-seller-privacy"><LockKeyhole size={15} aria-hidden="true"/> Ihre Angaben bleiben beim Erstellen privat.</p>}
+        {!paidEdit && step < 3 && <p className="fd-seller-privacy"><LockKeyhole size={15} aria-hidden="true"/> Ihr Entwurf bleibt privat.</p>}
 
       </aside>
       </div>

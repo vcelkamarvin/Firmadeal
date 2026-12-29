@@ -6,7 +6,7 @@ import { BusinessCard, SearchFields, SuccessorCard } from "@/components/firmadea
 import { BuyerExampleCard } from "@/components/firmadeal/BuyerExamples";
 import { featuredBuyerExamples, buyerExamples } from "@/data/firmadeal/buyer-examples";
 import MarketMap from "@/components/firmadeal/MarketMap";
-import { ListingShelf } from "@/components/firmadeal/ListingShelf";
+import { selectHomeListings } from "@/lib/firmadeal-home-listings";
 
 import FundingInstitutions from "@/components/firmadeal/FundingInstitutions";
 import { SaleGuide } from "@/components/firmadeal/SaleGuide";
@@ -64,8 +64,8 @@ export default async function HomePage({ searchParams }: {searchParams: Promise<
   const searchPath = "/listings";
   const liveIds = new Set(companies.rows.map(item=>item.id));
   const historical = archives.rows.filter(item=>!liveIds.has(item.id)).slice(0, pageSize - companies.rows.length);
-  const listings = [...companies.rows, ...historical];
-  const listingCount = companies.count + archives.count;
+  const listings = selectHomeListings(companies.rows, archives.rows);
+  const mapListings = [...companies.rows, ...historical];
   const samples = featuredBuyerExamples.slice(0, Math.max(0,3-successors.rows.length));
   const initialPrice = optionalInt(first(query.kaufpreis), 1_000_000_000) ?? undefined;
   const posts = blog.data?.slice(0, 3) ?? [];
@@ -79,11 +79,10 @@ export default async function HomePage({ searchParams }: {searchParams: Promise<
     <section className="fd-seller-home-intro" id="bewertung" aria-labelledby="start-titel">
       <div className="fd-wrap fd-start-hero">
         <header className="fd-seller-home-copy">
-          <h1 id="start-titel"><span>Nachfolger</span> für Ihren Betrieb finden</h1>
-          <p>Starten Sie mit einem kostenlosen Entwurf. Sie entscheiden, wer Ihren Betrieb sieht.</p>
+          <h1 id="start-titel">Nachfolger finden</h1>
+          <p>Erstellen Sie Ihr Firmeninserat kostenlos als Entwurf.</p>
           <div className="fd-actions">
             <Link href="/sell" className="fd-button">Inserat erstellen <ArrowRight size={17} aria-hidden="true"/></Link>
-            <Link href="/kaufgesuche" className="fd-text-link">Kaufgesuche ansehen</Link>
           </div>
           <Link className="fd-home-terms" href="/pricing">Einmalig 87 € bei Einreichung · 0 % Provision</Link>
         </header>
@@ -91,10 +90,31 @@ export default async function HomePage({ searchParams }: {searchParams: Promise<
       </div>
     </section>
 
+    <section className="fd-home-books" id="e-books" aria-label="E-Books zur Unternehmensnachfolge">
+      <div className="fd-wrap fd-home-books-inner">
+        {[
+          { audience: "Verkauf", title: "Die eigene Firma gut verkaufen", free: "/ebook/kostenlos", paid: "/ebook" },
+          { audience: "Kauf", title: "Ein profitables Unternehmen kaufen", free: "/kaufguide/kostenlos", paid: "/kaufguide" },
+        ].map(book => (
+          <article key={book.audience} className="fd-home-book">
+            <div className="fd-home-book-spine" aria-hidden="true">F</div>
+            <div>
+              <span className="fd-home-book-meta">E-Book · 48 Seiten</span>
+              <h2>{book.title}</h2>
+              <div className="fd-home-book-actions">
+                <Link prefetch={false} href={book.free} aria-label={`Kostenloses PDF zum Thema ${book.audience}`}>Kostenloses PDF</Link>
+                <Link prefetch={false} href={book.paid} aria-label={`Testkauf des E-Books zum Thema ${book.audience}`}>Testkauf <ArrowRight size={14} aria-hidden="true"/></Link>
+              </div>
+            </div>
+          </article>
+        ))}
+      </div>
+    </section>
+
     <section className="fd-wrap fd-start-section fd-home-marketplace" id="angebote" aria-labelledby="market-offers">
       <header className="fd-start-section-head">
         <h2 id="market-offers">Firmen kaufen</h2>
-        <Link className="fd-text-link" href="/listings">Alle {listingCount || ""} Inserate <ArrowRight size={17} aria-hidden="true"/></Link>
+        <Link className="fd-text-link" href="/listings">Alle Inserate <ArrowRight size={17} aria-hidden="true"/></Link>
       </header>
       <div className="fd-home-discovery">
         <nav className="fd-home-categories" aria-label="Unternehmen nach Branche">
@@ -108,10 +128,10 @@ export default async function HomePage({ searchParams }: {searchParams: Promise<
         </details>
       </div>
       {(companies.error || archives.error) && <p role="status">Ein Teil der Inserate ist gerade nicht verfügbar.</p>}
-      {listings.length ? <ListingShelf>
+      {listings.length ? <div className="fd-home-listing-grid">
         {listings.map(item=><BusinessCard key={item.id} item={item} tile/>)}
-      </ListingShelf> : <Link className="fd-text-link" href="/kaeufer">Kostenloses Kaufgesuch erstellen →</Link>}
-      {historical.length>0 && <p className="fd-home-archive-note">Bei Archivangeboten prüft Firmadeal auf Anfrage die Verfügbarkeit.</p>}
+      </div> : !(companies.error || archives.error) && <p role="status">Derzeit sind keine Inserate verfügbar.</p>}
+      {listings.some(item => item.archived) && <p className="fd-home-archive-note">Bei Archivangeboten prüft Firmadeal auf Anfrage die Verfügbarkeit.</p>}
     </section>
 
     <section className="fd-wrap fd-start-section fd-home-seekers" id="aktuelle-kaufgesuche" aria-labelledby="market-seekers">
@@ -149,7 +169,7 @@ export default async function HomePage({ searchParams }: {searchParams: Promise<
         <h2 id="regionen-titel">Nachfolge nach Bundesland</h2>
         <Link className="fd-text-link" href="/nachfolge-atlas">Zum Nachfolge-Atlas <ArrowRight size={17} aria-hidden="true"/></Link>
       </header>
-      <MarketMap rows={regions} listings={listings.map(({ id, title, region, archived })=>({ id, title, region, archived }))}
+      <MarketMap rows={regions} listings={mapListings.map(({ id, title, region, archived })=>({ id, title, region, archived }))}
         initialState={{ metric: first(query.karte), selected: first(query.land), compared: first(query.vergleich) }}/>
     </section>
 

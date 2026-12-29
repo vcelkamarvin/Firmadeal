@@ -88,12 +88,15 @@ export async function POST(request:Request) {
     return editPaidListing(db,user.id,listingId,data);
   }
   const draftKey = typeof data?.draft_key === "string" && uuid.test(data.draft_key) ? data.draft_key : null;
-  if (!title || !category || !Object.hasOwn(saleTypes,type) || !["DE","AT","CH"].includes(country)) {
+  if (!title || !boundedText(data?.description,5000) || !category || !Object.hasOwn(saleTypes,type) || !["DE","AT","CH"].includes(country)) {
     return NextResponse.json({error:"Bitte prüfen Sie Titel, Branche, Land und Übergabeart."},{status:400});
   }
 
   const details = sellerDetails(data);
   if (!details) return NextResponse.json({error:"Bitte prüfen Sie E-Mail-Adresse und Telefonnummer."},{status:400});
+  if (data.price_confidential !== true && data.asking_price != null && data.asking_price !== "" &&
+      optionalInt(data.asking_price,1_000_000_000) === null)
+    return NextResponse.json({error:"Bitte prüfen Sie den Kaufpreis."},{status:400});
   const shortRegion = boundedText(data.region,80);
   const successor = typeof data.successor_id === "string" && uuid.test(data.successor_id)
     ? await db.from("firmadeal_public_successors").select("id").eq("id",data.successor_id).maybeSingle()

@@ -29,6 +29,7 @@ export default function Rechner({ initialBranche, initialRegion, hideHero, compa
   const panel = compact ? "min-w-0" : "min-w-0 rounded-2xl bg-white p-5 sm:p-8 shadow-sm";
   if (home || standalone) return <section className={standalone?"fd-quick-card":"fd-home-estimate"} aria-labelledby={id+"-title"} data-clarity-mask="true">
     <h2 id={id+"-title"} className={standalone?"sr-only":undefined}>{standalone?"Unternehmenswert berechnen":"Was ist Ihr Betrieb wert?"}</h2>
+    {home && <p className="fd-estimate-intro">Der Rechner schätzt den Wert Ihres Betriebs anhand von Branche und Jahres-EBITDA.</p>}
     <form onSubmit={event=>{event.preventDefault();setEstimateShown(true);}}>
       <div className="fd-estimate-fields"><div><label htmlFor={id+"-sector"}>Branche</label>
       <select id={id+"-sector"} value={slug} required onChange={event=>{setConsent(false);setEstimateShown(false);setSlug(event.target.value);}}>

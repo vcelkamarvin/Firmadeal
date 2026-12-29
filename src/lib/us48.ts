@@ -29,3 +29,15 @@ export function usMail(pdf: Buffer) {
     html: `<!doctype html><html lang="en"><meta name="viewport" content="width=device-width,initial-scale=1"><body style="margin:0;background:#f4f5ee;padding:24px 12px;color:#123e32;font:17px/1.5 Arial,sans-serif"><div style="max-width:520px;margin:auto;background:white"><div style="background:#123e32;color:#defb76;padding:24px;font:bold 24px Arial">Dealovr</div><div style="padding:26px"><small>U.S. FIELD GUIDE &nbsp; / &nbsp; 48 PAGES</small><h1 style="font:36px/1.08 Georgia">Your copy of <i>Selling Your Business</i></h1><p>${copy}</p><p style="padding:16px;background:#edf2eb">One question to start with<br><b>How much cash do you need on day one?</b></p><p>The Dealovr team</p></div></div></body></html>`,
   };
 }
+
+// The current Resend SDK forwards attachment content into JSON. Encode the US
+// PDF explicitly so the wire request carries base64, not a Node Buffer object.
+export function usMailForResend(pdf: Buffer) {
+  const message = usMail(pdf);
+  return {
+    ...message,
+    attachments: message.attachments.map(({filename, content}) => ({
+      filename, content: content.toString("base64"), contentType: "application/pdf",
+    })),
+  };
+}

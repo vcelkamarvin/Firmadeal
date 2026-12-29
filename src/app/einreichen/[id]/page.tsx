@@ -10,6 +10,7 @@ import { rankSuccessors } from "@/lib/firmadeal-match";
 import { PrivateSellerFields,SellerPreview } from "@/app/sell/SellerPreview";
 import { SellerPackage } from "@/components/firmadeal/SellerOffer";
 import CheckoutButton from "./CheckoutButton";
+import SellerFunnelRetry from "./SellerFunnelRetry";
 import "@/app/sell/seller.css";
 
 export const metadata:Metadata = {title:"Vorschau und Zahlung",robots:{index:false,follow:false}};
@@ -30,7 +31,7 @@ export default async function Page({params,searchParams}: {params:Promise<{id:st
   const published = paid && isPublic ? await publicDatabase()?.from("firmadeal_public_listings").select("id").eq("id",id).maybeSingle() : null;
   const {rows,error:matchesUnavailable} = paid ? {rows:[],error:false} : await listSuccessors(filters({sector:draft.category}),100);
   const matches = rankSuccessors(draft,rows).slice(0,3);
-  return <div className="fd-page fd-seller-page"><div className="fd-wrap fd-seller-shell">
+  return <div className="fd-page fd-seller-page"><SellerFunnelRetry/><div className="fd-wrap fd-seller-shell">
     <header className="fd-seller-head"><div><Link className="fd-crumb" href="/konto">← Mein Konto</Link><h1>{paid ? "Ihre Einreichung" : "Vorschau und Zahlung"}</h1></div></header>
     <div className="fd-seller-order">
       <div className="fd-form fd-seller-order-preview">

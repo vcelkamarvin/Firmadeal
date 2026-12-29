@@ -4,13 +4,19 @@ import { ArrowRight } from "lucide-react";
 export function BookView({ variant }: { variant: "free" | "paid" }) {
   const seen = useRef(false);
   useEffect(() => {
-    if (seen.current) return;
+    const view = () => {
+      try { if (localStorage.getItem("cookie_consent") !== "all") return; } catch { return; }
+      if (seen.current) return;
     seen.current = true;
     fetch("/api/buch", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ action: "view", variant }),
     }).catch(() => {});
+    };
+    view();
+    window.addEventListener("storage", view);
+    return () => window.removeEventListener("storage", view);
   }, [variant]);
   return null;
 }

@@ -119,7 +119,7 @@ export default function SellerPhotoEditor({photos,onChange,onBusy}: {photos:Sell
       <input ref={camera} hidden type="file" accept="image/*" capture="environment" onChange={event => {void add(Array.from(event.currentTarget.files ?? []));event.currentTarget.value="";}}/>
       <p>{photos.length} von 12 Fotos · JPG, PNG, WebP, HEIC</p>
     </div>
-    <p className="fd-seller-subtle">Prüfen Sie Fotos auf Gesichter, Kennzeichen, Rechnungen, Firmennamen und Adressen.</p>
+    <p className="fd-seller-subtle">Fotos ohne erkennbare Personen, Kennzeichen oder vertrauliche Daten verwenden.</p>
     {status && <p role="status">{status}</p>}
     {error && <p role="alert" className="fd-error">{error}</p>}
     {problems.length > 0 && <ul className="fd-seller-photo-errors">{problems.map(({file,reason},index) => <li key={`${file.name}-${index}`}><p>{file.name} · {reason}</p>

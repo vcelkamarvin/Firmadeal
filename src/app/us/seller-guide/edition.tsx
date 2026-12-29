@@ -1,4 +1,6 @@
-import Offer from "../../ebook/Offer";
+import Image from "next/image";
+import { Check } from "lucide-react";
+import GuideEvents from "./GuideEvents";
 import s from "./guide.module.css";
 export default function Edition({ free }: { free: boolean }) {
   return (
@@ -7,38 +9,73 @@ export default function Edition({ free }: { free: boolean }) {
         <a href="https://dealovr.vercel.app/">Dealovr</a>
         <a href="https://dealovr.vercel.app/sell">Start a draft ↗</a>
       </header>
-      <main>
+      <div>
         <section className={s.hero}>
           <div className={s.copy}>
-            <small>U.S. SELLER’S FIELD GUIDE</small>
-            <h1>Sell your business on your terms.</h1>
-            <p>
-              Which buyer puts more cash in your hands at closing? Compare
-              offers, check financing and plan the handoff.
-            </p>
+            <small className={s.eyebrow}>
+              {free
+                ? "FREE U.S. SELLER’S FIELD GUIDE"
+                : "U.S. SELLER’S FIELD GUIDE"}
+            </small>
+            <h1>
+              Sell your business <em>on your terms.</em>
+            </h1>
+            <ul className={s.benefits}>
+              <li>
+                <Check aria-hidden size={17} />{" "}
+                <span>
+                  <strong>Save time preparing.</strong> Organize your numbers
+                  and next steps before buyer talks.
+                </span>
+              </li>
+              <li>
+                <Check aria-hidden size={17} />{" "}
+                <span>
+                  <strong>Set a working price range.</strong> Calculate owner
+                  earnings and compare cash at closing with deferred payments.
+                </span>
+              </li>
+              <li>
+                <Check aria-hidden size={17} />{" "}
+                <span>
+                  <strong>Find a buyer who can take over.</strong> Use 25
+                  questions to check financing and plans for the business.
+                </span>
+              </li>
+            </ul>
             <div className={s.offer} id="offer">
               <strong>{free ? "Free" : "$19.99"}</strong> · 48 pages · PDF
-              <Offer us free={free} />
+              <GuideEvents free={free} />
             </div>
-            <a href="#sample">Read the sample ↓</a>
+            <a href="#sample">See the $70,000 difference in the sample ↓</a>
           </div>
-          <div aria-hidden className={s.book}>
-            <b>Dealovr</b>
-            <div>
-              Selling Your
-              <br />
-              <i>Business</i>
+          <figure className={s.stage}>
+            <div className={s.book}>
+              <Image
+                src="/ebook-de/inhaber.webp"
+                alt="AI-generated illustration of a fictional business owner holding a key"
+                width={740}
+                height={987}
+                priority
+                unoptimized
+              />
+              <div className={s.ink}>
+                <span>DEALOVR</span>
+                <strong>
+                  Selling Your <i>Business</i>
+                </strong>
+                <small>A field guide for small business owners</small>
+              </div>
+              <b>U.S. EDITION</b>
             </div>
-            <span>A field guide for small business owners</span>
-            {[36, 51, 67, 82, 100].map((n, i) => (
-              <em key={n} style={{ width: n + "%", opacity: (i + 1) / 5 }} />
-            ))}
-            <small>U.S. EDITION · 48 PAGES</small>
-          </div>
+            <figcaption className={s.caption}>
+              AI-generated cover illustration of a fictional person
+            </figcaption>
+          </figure>
         </section>
         <section id="sample" className={s.inside}>
           <small>PAGE 31 / FICTIONAL EXAMPLE</small>
-          <h2>Which offer clears $400,000?</h2>
+          <h2>Which offer meets your $400,000 cash goal?</h2>
           <p>
             A Raleigh cleaning company serves 18 offices. Its owner needs
             $400,000 at closing, before debt, fees and taxes.
@@ -104,7 +141,7 @@ export default function Edition({ free }: { free: boolean }) {
             </p>
           </details>
           <a href="#offer">Back to the guide ↑</a> ·{" "}
-          <a href="https://dealovr.vercel.app/valuation">
+          <a href="https://dealovr.vercel.app/sell">
             Estimate my business value
           </a>
           <div>
@@ -112,7 +149,7 @@ export default function Edition({ free }: { free: boolean }) {
             <a href="/datenschutz">Privacy</a>
           </div>
         </section>
-      </main>
+      </div>
     </div>
   );
 }

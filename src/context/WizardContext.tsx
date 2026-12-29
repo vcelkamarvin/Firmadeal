@@ -149,18 +149,16 @@ function useDraft(initial?:SellerSession,prefill?:SellerPrefill) {
     function flush() {
       if (queued) return;
       queued = true;
-      clearTimeout(timer);
       void persist(draft).catch(() => {
         if (active.current) setRestoreError("Lokales Speichern war nicht möglich. Lassen Sie dieses Fenster geöffnet.");
       });
     }
-    const timer = setTimeout(flush,280);
+    flush();
     function saveOnHide() {
       if (document.visibilityState === "hidden") flush();
     }
     document.addEventListener("visibilitychange",saveOnHide);
     return () => {
-      clearTimeout(timer);
       document.removeEventListener("visibilitychange",saveOnHide);
     };
     // persist uses the snapshot and the write queue; changes are tracked on the full draft.

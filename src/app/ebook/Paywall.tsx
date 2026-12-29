@@ -52,8 +52,14 @@ async function post(fields: Record<string, string>) {
   if (!r.ok) throw Error("Checkout unavailable");
   return r.json();
 }
-export default function Paywall({ us = false }: { us?: boolean }) {
-  const market = us ? "us" : "de";
+export default function Paywall({
+  us = false,
+  buyer = false,
+}: {
+  us?: boolean;
+  buyer?: boolean;
+}) {
+  const market = (buyer ? "buyer-" : "") + (us ? "us" : "de");
   const price = us ? "$19.99" : "38 €";
   const [open, setOpen] = useState(false);
   const [phase, setPhase] = useState<
@@ -178,7 +184,7 @@ export default function Paywall({ us = false }: { us?: boolean }) {
       <button
         aria-haspopup="dialog"
         type="button"
-        className={us ? undefined : "bookBtn"}
+        className={us || buyer ? undefined : "bookBtn"}
         onClick={() => {
           setPhase("loading");
           setOpen(true);

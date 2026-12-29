@@ -11,6 +11,16 @@ export const guides = {
     currency: "usd",
     name: "Dealovr · Selling Your Business · 48 pages",
   },
+  "buyer-de": {
+    amount: 3800,
+    currency: "eur",
+    name: "Firmadeal · Ein profitables Unternehmen kaufen · 48 Seiten",
+  },
+  "buyer-us": {
+    amount: 1999,
+    currency: "usd",
+    name: "Dealovr · How to Buy a Profitable Small Business · 48 pages",
+  },
 } as const;
 type Market = keyof typeof guides;
 export function credentials() {
@@ -35,7 +45,7 @@ export function checkoutData(market: Market) {
     "line_items[0][price_data][unit_amount]": String(g.amount),
     "line_items[0][price_data][product_data][name]": g.name,
     "line_items[0][quantity]": "1",
-    locale: market === "de" ? "de" : "en",
+    locale: market === "de" || market === "buyer-de" ? "de" : "en",
     "metadata[guide]": "guide48-" + market,
   });
 }

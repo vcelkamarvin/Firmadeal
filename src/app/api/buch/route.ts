@@ -1,5 +1,5 @@
 import { readFile } from "node:fs/promises";
-import { openUS, usMail } from "@/lib/us48";
+import { openUS, usMailForResend } from "@/lib/us48";
 import { openEdition } from "@/lib/de48";
 import { createHmac } from "node:crypto";
 import { createClient } from "@supabase/supabase-js";
@@ -74,7 +74,7 @@ export async function POST(req: Request) {
     });
     if (err || !allowed) return response(err ? 503 : 429);
     const message = us
-      ? usMail(
+      ? usMailForResend(
           openUS(
             await readFile(process.cwd() + "/src/lib/us48.bin"),
             process.env.FD_GUIDE_DE48_V1,

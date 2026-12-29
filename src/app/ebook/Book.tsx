@@ -17,7 +17,7 @@ export default function Book({ free }: { free: boolean }) {
     ],
     [
       "Zwei Angebote vergleichen",
-      "Trennen Sie den sicheren Betrag bei Übergabe von Raten und erfolgsabhängigen Zahlungen.",
+      "Trennen Sie die Zahlung bei Übergabe von Raten und erfolgsabhängigen Zahlungen.",
     ],
     [
       "Die Übergabe vorbereiten",
@@ -49,12 +49,31 @@ export default function Book({ free }: { free: boolean }) {
             <br />
             <em>gut</em> verkaufen.
           </h1>
-          <p className="bookSub">
-            Welcher Käufer bietet mehr? So prüfen Sie den Kaufpreis, die
-            Finanzierung und den Übergabeplan.
-          </p>
+          <ul className="bookBenefits">
+            <li>
+              <Check aria-hidden size={17} />{" "}
+              <span>
+                <strong>Den Verkauf rechtzeitig vorbereiten.</strong> Mit dem 90-Tage-Plan
+                die nächsten Schritte festlegen.
+              </span>
+            </li>
+            <li>
+              <Check aria-hidden size={17} />{" "}
+              <span>
+                <strong>Den Preis begründen.</strong> Den bereinigten Gewinn
+                berechnen und Zahlungsbedingungen vergleichen.
+              </span>
+            </li>
+            <li>
+              <Check aria-hidden size={17} />{" "}
+              <span>
+                <strong>Nachfolger einschätzen.</strong> Mit 25 Fragen
+                Finanzierung und Eignung beurteilen.
+              </span>
+            </li>
+          </ul>
         </div>
-        <div className="bookStage">
+        <figure className="bookStage">
           <div className="bookCover">
             <Image
               src="/ebook-de/inhaber.webp"
@@ -75,7 +94,10 @@ export default function Book({ free }: { free: boolean }) {
             </div>
             <b>DEUTSCHLAND</b>
           </div>
-        </div>
+          <figcaption className="bookCaption">
+            KI-generiertes Titelmotiv · fiktive Person
+          </figcaption>
+        </figure>
         <section id="anfordern" aria-label="Angebot">
           <div className="bookPrice">
             <strong>{free ? "0 €" : "38 €"}</strong>
@@ -84,11 +106,19 @@ export default function Book({ free }: { free: boolean }) {
           </div>
           <BookView variant={free ? "free" : "paid"} />
           {free ? <LeadForm /> : <Paywall />}
+          <a className="bookSampleLink" href="#leseprobe">
+            Rechenbeispiel und Leseprobe ↓
+          </a>
         </section>
       </div>
-      <section className="bookInside">
+      <section className="bookInside" id="leseprobe">
         <p className="bookTag">Blick ins Buch</p>
         <h2>Vom ersten Preis bis zur Übergabe</h2>
+        <p className="bookProof">
+          <strong>Fiktives Rechenbeispiel</strong> Bei 500.000 € Kaufpreis und
+          150.000 € späteren Raten fließen bei Übergabe 350.000 €. Das zweite Angebot: 460.000 € Kaufpreis, davon 60.000 € in Raten.
+          Bei Übergabe fließen 400.000 € – also 50.000 € mehr. Vor Steuern und Kosten.
+        </p>
         {points.map(([title, text]) => (
           <div className="bookPoint" key={title}>
             <Check aria-hidden size={22} />
@@ -99,7 +129,7 @@ export default function Book({ free }: { free: boolean }) {
           </div>
         ))}
         {
-          <div id="leseprobe" className="bookSamples">
+          <div className="bookSamples">
             {[14, 39].map((n) => (
               <a
                 target="_blank"
@@ -138,7 +168,7 @@ export default function Book({ free }: { free: boolean }) {
           <p>
             {free
               ? "Sie erhalten die vollständige Ausgabe „Unternehmensverkauf & Nachfolge“ als PDF-Anhang. Alle 48 Seiten sind kostenlos."
-              : "Im Test können Sie die vollständige Ausgabe direkt herunterladen. Es wird kein Geld abgebucht."}
+              : "Nach erfolgreicher Testzahlung können Sie die 48 Seiten als PDF herunterladen. Es wird kein Geld abgebucht."}
           </p>
         </details>
         <details>

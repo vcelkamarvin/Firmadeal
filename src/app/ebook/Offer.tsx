@@ -9,7 +9,7 @@ export default function Offer({ us, free }: { us: boolean; free: boolean }) {
       return (
         <div role="status">
           <p>Check your inbox for all 48 pages.</p>
-          <a href="https://dealovr.vercel.app/valuation">
+          <a href="https://dealovr.vercel.app/sell">
             Estimate my business value →
           </a>
         </div>
@@ -34,7 +34,7 @@ export default function Offer({ us, free }: { us: boolean; free: boolean }) {
                 website: form.get("website"),
               }),
             });
-            set(r.ok ? "sent" : r.status === 429 ? "limit" : "error");
+            set(r.ok ? "sent" : r.status === 429 ? "limit" : r.status >= 500 ? "unavailable" : "error");
           } catch {
             set("error");
           }
@@ -59,6 +59,9 @@ export default function Offer({ us, free }: { us: boolean; free: boolean }) {
         </small>
         {step === "limit" && (
           <p role="alert">Too many attempts. Please try again later.</p>
+        )}
+        {step === "unavailable" && (
+          <p role="alert">The guide is temporarily unavailable. Please try again later.</p>
         )}
         {step === "error" && (
           <p role="alert">

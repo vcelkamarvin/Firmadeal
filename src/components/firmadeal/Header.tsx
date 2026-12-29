@@ -7,6 +7,7 @@ import { useEffect, useRef } from "react";
 import "./site-navigation.css";
 
 const knowledge = [
+  ["/#e-books", "E-Books für Käufer und Verkäufer"],
   ["/nachfolge-ratgeber", "Ratgeber"],
   ["/blog", "Blog"],
   ["/#finanzierung", "Finanzierung"],

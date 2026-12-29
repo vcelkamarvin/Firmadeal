@@ -1,6 +1,7 @@
 import { readFile } from "node:fs/promises";
 import { openEdition } from "@/lib/de48";
 import { openUS } from "@/lib/us48";
+import { buyerPDF, buyerFileName } from "@/lib/buyer-book";
 import { session } from "@/lib/guide-checkout";
 const json = (data: object, status = 200) =>
   Response.json(data, {
@@ -22,7 +23,10 @@ export async function POST(req: Request) {
     nonce = f.get("nonce") || "",
     receipt = f.get("receipt") || "";
   if (
-    (market !== "de" && market !== "us") ||
+    (market !== "de" &&
+      market !== "us" &&
+      market !== "buyer-us" &&
+      market !== "buyer-de") ||
     !/^[a-f0-9]{64}$/.test(nonce) ||
     !action ||
     !["start", "status", "download"].includes(action)
@@ -34,17 +38,24 @@ export async function POST(req: Request) {
   )
     return json({}, 403);
   try {
-    if (action === "start") return json(await session(market, nonce));
+    if (action === "start") {
+      if (market === "buyer-us" || market === "buyer-de")
+        await buyerPDF(market === "buyer-us");
+      return json(await session(market, nonce));
+    }
     const checked = await session(market, nonce, receipt);
     if (action === "status") return json({ paid: checked.paid === true });
     if (!checked.paid) return json({}, 403);
-    const us = market === "us";
-    const pdf = (us ? openUS : openEdition)(
-      await readFile(
-        process.cwd() + "/src/lib/" + (us ? "us48" : "de48") + ".bin",
-      ),
-      process.env.FD_GUIDE_DE48_V1,
-    );
+    const us = market === "us" || market === "buyer-us";
+    const buyer = market === "buyer-us" || market === "buyer-de";
+    const pdf = buyer
+      ? await buyerPDF(us)
+      : (us ? openUS : openEdition)(
+          await readFile(
+            process.cwd() + "/src/lib/" + (us ? "us48" : "de48") + ".bin",
+          ),
+          process.env.FD_GUIDE_DE48_V1,
+        );
     let pos = 0;
     const stream = new ReadableStream({
       pull(controller) {
@@ -61,9 +72,11 @@ export async function POST(req: Request) {
         "Content-Type": "application/pdf",
         "Content-Disposition":
           'attachment; filename="' +
-          (us
-            ? "Selling-Your-Business.pdf"
-            : "Firmadeal-Unternehmensverkauf-2027.pdf") +
+          (buyer
+            ? buyerFileName(us)
+            : us
+              ? "Selling-Your-Business.pdf"
+              : "Firmadeal-Unternehmensverkauf-2027.pdf") +
           '"',
         "X-Robots-Tag": "noindex, noarchive",
         "Cache-Control": "private, no-store",

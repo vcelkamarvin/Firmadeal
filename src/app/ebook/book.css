@@ -79,7 +79,7 @@ body:has(.bookDE),
 }
 .bookHero {
   display: grid;
-  grid-template-areas: "intro" "stage" "offer";
+  grid-template-areas: "intro" "offer" "stage";
   max-width: 570px;
   margin: auto;
   text-align: center;
@@ -115,6 +115,8 @@ body:has(.bookDE),
   grid-area: stage;
   display: grid;
   place-items: center;
+  margin: 0;
+  gap: 12px;
   padding: 22px 0 24px;
   perspective: 1150px;
 }
@@ -436,4 +438,50 @@ body:has(.bookDE) > .fixed.bottom-0:has(a[href="/datenschutz"]) {
   .bookDE .bookSub {
     font-size: clamp(16px, 4.4vw, 20px);
   }
+}
+
+.bookBenefits {
+  display: grid;
+  gap: 8px;
+  max-width: 440px;
+  margin: 16px auto;
+  padding: 0;
+  list-style: none;
+  text-align: left;
+}
+.bookBenefits li {
+  display: flex;
+  gap: 9px;
+  font-size: 15px;
+}
+.bookBenefits svg {
+  flex: none;
+  margin-top: 3px;
+  color: var(--gold);
+}
+.bookDE .bookProof {
+  max-width: 440px;
+  margin: auto;
+  padding: 10px 12px;
+  border-left: 2px solid var(--gold);
+  background: #f2ecdd;
+  font-size: 14px;
+  text-align: left;
+}
+.bookProof strong {
+  display: block;
+}
+.bookCaption {
+  color: #645d50;
+  font-size: 12px;
+}
+
+.bookDE .bookSampleLink {
+  display: inline-block;
+  margin-top: 11px;
+  font-size: 13px;
+}
+.bookInside .bookProof {
+  max-width: none;
+  margin-bottom: 20px;
 }

@@ -1,11 +1,7 @@
 export const dynamic = "force-dynamic";
 import Book from "./Book";
-export const metadata = {
-  title: "Firma verkaufen | Das E-Book von Firmadeal",
-  description:
-    "48 Seiten mit Fallbeispielen, Käuferfragen und Vorlagen für den Unternehmensverkauf.",
-  alternates: { canonical: "/ebook" },
-};
+import { bookMeta } from "@/lib/book-metadata";
+export const metadata = bookMeta(false, false, false);
 export default function Page() {
   return <Book free={false} />;
 }

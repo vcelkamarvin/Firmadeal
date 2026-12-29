@@ -5,6 +5,7 @@ import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { useLanguage } from "@/context/LanguageContext";
 import { createClient } from "@/lib/supabase";
+import { isSellerDraftReturn } from "@/lib/seller-draft-return";
 import { safeReturn } from "@/lib/firmadeal-input";
 
 function LoginForm() {
@@ -12,6 +13,7 @@ function LoginForm() {
   const router = useRouter();
   const searchParams = useSearchParams();
   const redirect = safeReturn(searchParams.get("redirect"));
+  const isSellerDraft = lang === "de" && isSellerDraftReturn(redirect);
 
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
@@ -24,7 +26,7 @@ function LoginForm() {
     e.preventDefault();
     setLoading(true);
     setError("");
-    const { error: err } = await supabase.auth.signInWithPassword({ email, password });
+    const { error: err } = await supabase.auth.signInWithPassword({ email, password }).catch(() => ({error:true}));
     if (err) {
       setError(
         lang === "de"
@@ -64,10 +66,14 @@ function LoginForm() {
           </h1>
           <p className="font-sans text-sm text-[var(--muted)] mb-6">
             {lang === "de"
-              ? "Melden Sie sich an, um Ihre Inserate zu verwalten"
+              ? isSellerDraft ? "Melden Sie sich an, um mit Ihrem Entwurf weiterzumachen." : "Melden Sie sich an, um Ihre Inserate zu verwalten"
               : "Sign in to manage your listings"}
           </p>
 
+          {isSellerDraft && searchParams.get("error") === "auth_callback_failed" && !error &&
+            <p role="alert" className="mb-4 text-sm text-red-700">Der Anmeldelink konnte nicht bestätigt werden. Melden Sie sich im Browser an, in dem Ihr Entwurf gespeichert ist.</p>}
+
+          {isSellerDraft && <Link href={redirect} className="block mb-4 text-sm underline">Zurück zum gespeicherten Entwurf</Link>}
           {/* Google OAuth */}
           <button
             onClick={handleGoogle}
@@ -95,7 +101,7 @@ function LoginForm() {
 
           <form onSubmit={handleLogin} className="space-y-4">
             {error && (
-              <div className="bg-red-50 border border-red-200 text-red-700 text-sm font-sans px-4 py-3 rounded-lg">
+              <div role="alert" className="bg-red-50 border border-red-200 text-red-700 text-sm font-sans px-4 py-3 rounded-lg">
                 {error}
               </div>
             )}

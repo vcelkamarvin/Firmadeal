@@ -5,12 +5,14 @@ import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { useLanguage } from "@/context/LanguageContext";
 import { createClient } from "@/lib/supabase";
+import { isSellerDraftReturn } from "@/lib/seller-draft-return";
 import { safeReturn } from "@/lib/firmadeal-input";
 
 function RegisterForm() {
   const { lang, t } = useLanguage();
   const router = useRouter();
   const next = safeReturn(useSearchParams().get("redirect"), "/konto");
+  const isSellerDraft = lang === "de" && isSellerDraftReturn(next);
 
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
@@ -26,6 +28,7 @@ function RegisterForm() {
   const handleRegister = async (e: React.FormEvent) => {
     e.preventDefault();
     setError("");
+    setSuccess(false);
 
     if (password !== confirmPassword) {
       setError(
@@ -97,10 +100,15 @@ function RegisterForm() {
           </h1>
           <p className="font-sans text-sm text-[var(--muted)] mb-6">
             {lang === "de"
-              ? "Kostenlos registrieren und Ihr erstes Inserat aufgeben"
+              ? isSellerDraft ? "Erstellen Sie ein Konto, um mit Ihrem Entwurf weiterzumachen." : "Kostenlos registrieren und Ihr erstes Inserat aufgeben"
               : "Register for free and post your first listing"}
           </p>
 
+          {isSellerDraft && success && <p role="status" className="mb-4 text-sm text-[var(--ink)]">
+            Prüfen Sie Ihr Postfach. Öffnen Sie den Bestätigungslink im Browser, in dem Sie den Entwurf erstellt haben.
+          </p>}
+
+          {isSellerDraft && <Link href={next} className="block mb-4 text-sm underline">Zurück zum gespeicherten Entwurf</Link>}
           {/* Google OAuth */}
           <button
             onClick={handleGoogle}

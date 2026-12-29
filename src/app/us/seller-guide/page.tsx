@@ -1,8 +1,6 @@
 import Edition from "./edition";
-export const metadata = {
-  robots: { index: false, follow: false },
-  title: "Selling Your Business | US seller's guide",
-};
+import { bookMeta } from "@/lib/book-metadata";
+export const metadata = bookMeta(true, false, false);
 export default function Page() {
   return <Edition free={false} />;
 }

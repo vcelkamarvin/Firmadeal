@@ -24,7 +24,6 @@
   font-weight: 660;
   text-wrap: balance;
 }
-.fd-seller-home .fd-seller-home-copy h1 span { color:var(--fd-forest); }
 .fd-seller-home .fd-seller-home-copy > p {
   margin-top: 16px;
   max-width: 46ch;
@@ -45,6 +44,7 @@
   min-width: 0;
 }
 .fd-home-estimate h2 { font-size: clamp(22px,2.2vw,29px); text-wrap: initial; }
+.fd-home-estimate .fd-estimate-intro { margin: 7px 0 0; font-size: 14px; }
 .fd-home-estimate form { margin-top: 15px; }
 .fd-home-estimate label { margin-bottom: 6px; }
 
@@ -110,34 +110,15 @@
 .fd-home-search summary::-webkit-details-marker { display:none; }
 .fd-home-search .fd-search-bar { margin:12px 0; border-radius:12px; }
 .fd-seller-home .fd-home-marketplace .fd-start-section-head { margin:0; align-items:center; }
-.fd-shelf { position:relative; }
-.fd-shelf .fd-home-listing-grid {
-  display:grid;
-  grid-template-columns:none;
-  grid-auto-flow:column;
-  grid-auto-columns:calc((100% - 48px) / 4);
-  gap:16px;
-  overflow-x:auto;
-  scroll-snap-type:x mandatory;
-  scrollbar-width:none;
-  padding:4px;
-  margin:-4px;
-  scroll-padding-inline:4px;
+.fd-seller-home .fd-home-listing-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 16px;
 }
-.fd-shelf .fd-market-tile { scroll-snap-align:start; }
-.fd-shelf-actions { display:flex; gap:8px; justify-content:end; margin-top:16px; }
-.fd-shelf-actions button {
-  display:grid; place-items:center; width:40px; height:40px;
-  color:var(--fd-forest); border:1px solid var(--fd-rule); border-radius:50%;
-}
-.fd-shelf-actions button:hover:enabled { background:#edf4ef; border-color:var(--fd-forest); }
-.fd-shelf-actions button:disabled { opacity:.4; }
-.fd-seller-home .fd-home-archive-note { font-size:13px; max-width:calc(100% - 100px); }
-.fd-shelf:has(.fd-shelf-actions) + .fd-home-archive-note { margin-top:-34px; min-height:34px; }
+.fd-seller-home .fd-home-archive-note { margin-top: 12px; font-size: 13px; }
 .fd-home-create-search { margin-top:18px; font-size:14px; }
 .fd-seller-home .fd-card { border-radius:var(--fd-home-radius); }
 @media (prefers-reduced-motion:no-preference) {
-  .fd-shelf .fd-home-listing-grid { scroll-behavior:smooth; }
   .fd-estimate-value { animation:fd-estimate-in .22s ease-out; }
   @keyframes fd-estimate-in { from { opacity:.4; transform:translateY(6px); } }
 }
@@ -171,7 +152,6 @@
   .fd-home-search summary { font-size:14px; justify-content:center; min-height:44px; }
 }
 @media (max-width:1100px) {
-  .fd-shelf .fd-home-listing-grid { grid-auto-columns:calc((100% - 32px) / 3); }
   .fd-estimate-fields { grid-template-columns:1fr; }
 }
 @media (max-width: 820px) {
@@ -184,7 +164,7 @@
   .fd-seller-home .fd-seller-home-copy h1 { font-size:clamp(34px,6.3vw,49px); }
   .fd-seller-home .fd-seller-home-copy > p { margin-top:11px; }
   .fd-estimate-fields { grid-template-columns:1fr 1fr; }
-  .fd-shelf .fd-home-listing-grid { grid-auto-columns:calc((100% - 16px) / 2); }
+  .fd-seller-home .fd-home-listing-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .fd-home-seller-package { grid-template-columns:minmax(0,1fr); }
 }
 @media (max-width: 540px) {
@@ -197,12 +177,53 @@
   .fd-seller-home .fd-start-section-head a { font-size:14px; }
   .fd-home-estimate label { font-size:13px; }
   .fd-estimate-fields { gap:8px; }
-  .fd-shelf .fd-home-listing-grid { grid-auto-columns:87%; gap:12px; }
-  .fd-seller-home .fd-shelf .fd-market-tile > a { display:flex; flex-direction:column; }
-  .fd-seller-home .fd-shelf .fd-market-tile-copy { padding:14px; }
+  .fd-seller-home .fd-home-listing-grid { grid-template-columns: minmax(0, 1fr); gap: 12px; }
+  .fd-seller-home .fd-home-listing-grid .fd-market-tile > a { display:flex; flex-direction:column; }
+  .fd-seller-home .fd-home-listing-grid .fd-market-tile-copy { padding:14px; }
   .fd-home-search .fd-search-bar { grid-template-columns:minmax(0,1fr); }
 }
 @media (max-width:380px) {
   .fd-estimate-fields { grid-template-columns:1fr; }
   .fd-seller-home .fd-start-hero .fd-actions { gap:4px 12px; }
+}
+
+/* Keep both guides close to the valuation while keeping its inputs clear. */
+.fd-home-books { border-bottom: 1px solid var(--fd-home-border); }
+.fd-home-books-inner {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: clamp(20px, 3vw, 42px);
+  padding-block: 22px;
+}
+.fd-home-book { display: flex; align-items: center; gap: clamp(14px, 1.5vw, 22px); }
+.fd-home-book-spine {
+  flex: 0 0 58px;
+  height: 82px;
+  display: grid;
+  place-items: center;
+  border-radius: 2px 5px 5px 2px;
+  background: linear-gradient(90deg, #0003 3px, #fff2 5px, transparent 7px), #193d32;
+  color: #f5e5bb;
+  font: 38px/1 Georgia, serif;
+  box-shadow: inset 0 -3px 0 #f6f3eb, 0 2px 0 #193d32, 3px 4px 7px #0001;
+}
+.fd-home-book:last-child .fd-home-book-spine {
+  color: #382919;
+  background-color: #e4c487;
+  box-shadow: inset 0 -3px 0 #faf8f3, 0 2px 0 #90703d, 3px 4px 7px #0001;
+}
+.fd-home-book-meta { color: #575752; font-size: 13px; font-weight: 500; }
+.fd-seller-home .fd-home-book h2 { margin: 3px 0 0; font-size: clamp(18px, 1.5vw, 22px); letter-spacing: -.03em; line-height: 1.2; }
+.fd-home-book-actions { display: flex; align-items: center; gap: 0 18px; flex-wrap: wrap; }
+.fd-seller-home .fd-home-book-actions a {
+  display: inline-flex; gap: 4px; align-items: center; min-height: 44px;
+  font-weight: 600; font-size: 14px; color: #184834; text-decoration: underline; text-underline-offset: 4px;
+}
+.fd-home-book-actions a:hover { text-decoration-thickness: 2px; }
+.fd-home-book-actions a:focus-visible { outline: 2px solid currentColor; outline-offset: 2px; }
+@media (max-width: 820px) {
+  .fd-home-books-inner { grid-template-columns: minmax(0,1fr); gap: 5px; padding-block: 16px 8px; }
+  .fd-home-book + .fd-home-book { border-top: 1px solid var(--fd-home-border); padding-top: 14px; }
+  .fd-home-book-spine { flex-basis: 50px; height: 72px; }
+  .fd-home-book-actions { column-gap: 13px; }
 }
