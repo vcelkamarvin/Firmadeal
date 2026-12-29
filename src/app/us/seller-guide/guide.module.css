@@ -321,3 +321,20 @@
   justify-content: center;
   gap: 8px;
 }
+
+/* The separate, US-only benefit list keeps the CTA above the cover on mobile. */
+.root .copy > ul {
+  padding: 0;
+  margin: 14px 0;
+  text-align: left;
+}
+.root .copy > ul > li {
+  font-size: 15px;
+  margin: 0;
+}
+@media (max-width: 739px) {
+  .root .copy > ul {
+    width: 100%;
+    margin: 0;
+  }
+}

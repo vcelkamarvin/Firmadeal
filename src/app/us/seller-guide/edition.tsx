@@ -1,5 +1,5 @@
 import Image from "next/image";
-import { Check } from "lucide-react";
+import { SellerBullets, SellerChart } from "@/components/guide-us/Market";
 import GuideEvents from "./GuideEvents";
 import s from "./guide.module.css";
 export default function Edition({ free }: { free: boolean }) {
@@ -20,34 +20,12 @@ export default function Edition({ free }: { free: boolean }) {
             <h1>
               Sell your business <em>on your terms.</em>
             </h1>
-            <ul className={s.benefits}>
-              <li>
-                <Check aria-hidden size={17} />{" "}
-                <span>
-                  <strong>Save time preparing.</strong> Organize your numbers
-                  and next steps before buyer talks.
-                </span>
-              </li>
-              <li>
-                <Check aria-hidden size={17} />{" "}
-                <span>
-                  <strong>Set a working price range.</strong> Calculate owner
-                  earnings and compare cash at closing with deferred payments.
-                </span>
-              </li>
-              <li>
-                <Check aria-hidden size={17} />{" "}
-                <span>
-                  <strong>Find a buyer who can take over.</strong> Use 25
-                  questions to check financing and plans for the business.
-                </span>
-              </li>
-            </ul>
+            <SellerBullets />
             <div className={s.offer} id="offer">
               <strong>{free ? "Free" : "$19.99"}</strong> · 48 pages · PDF
               <GuideEvents free={free} />
             </div>
-            <a href="#sample">See the $70,000 difference in the sample ↓</a>
+            <a href="#us-seller-market">See sale prices and your 90-day plan ↓</a>
           </div>
           <figure className={s.stage}>
             <div className={s.book}>
@@ -73,6 +51,7 @@ export default function Edition({ free }: { free: boolean }) {
             </figcaption>
           </figure>
         </section>
+        <SellerChart />
         <section id="sample" className={s.inside}>
           <small>PAGE 31 / FICTIONAL EXAMPLE</small>
           <h2>Which offer meets your $400,000 cash goal?</h2>
@@ -136,7 +115,8 @@ export default function Edition({ free }: { free: boolean }) {
           <details>
             <summary>Are these market prices?</summary>
             <p>
-              No. These are fictional examples for practice. Check your own
+              The market chart shows reported closed sales. The valuation model
+              and the offer comparison are illustrative only. Check your own
               terms with a qualified advisor.
             </p>
           </details>
