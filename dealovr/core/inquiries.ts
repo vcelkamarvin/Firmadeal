@@ -1,3 +1,4 @@
+import { mailbox, type Notice } from "./notifications.ts";
 import type { Card } from "./publishing.ts";
 import { NextRequest, NextResponse } from "next/server.js";
 import { randomBytes, createHash } from "node:crypto";
@@ -12,6 +13,7 @@ type Message = {
 };
 type Room = {
   owner: string;
+  sellerEmail?: string;
   visitors?: string[];
   firstOfferHours?: number;
   title: string;
@@ -52,7 +54,10 @@ export async function handleInquiries(
   storage = privateStore,
   resolveListing?: (
     id: string,
-  ) => Promise<{ card: Card; owner: boolean } | undefined>,
+  ) => Promise<
+    { card: Card; owner: boolean; sellerEmail?: string } | undefined
+  >,
+  notify?: (event: Notice) => void,
 ) {
   const { get, put, del } = storage;
   const origin = req.headers.get("origin");
@@ -89,6 +94,7 @@ export async function handleInquiries(
       const listing = isPublic ? await resolveListing?.(id) : undefined;
       if (isPublic && !listing)
         return fail("This business is no longer listed.", 404);
+      let notification: Notice | undefined;
       let room: Room;
       let etag: string | undefined;
       if (create) {
@@ -105,8 +111,12 @@ export async function handleInquiries(
           price > 99999999999
         )
           return fail("Check the listing title, summary and asking price.");
+        const sellerEmail = mailbox(body.sellerEmail);
+        if (body.sellerEmail && !sellerEmail)
+          return fail("Check the notification email.");
         room = {
           owner: viewer,
+          ...(sellerEmail ? { sellerEmail } : {}),
           title,
           summary,
           price,
@@ -180,9 +190,9 @@ export async function handleInquiries(
           log.length >= 60
         )
           return fail("This preview has reached its conversation limit.");
-        const email = !owner && body.email ? clean(body.email, 254) : "";
+        const email = !owner ? mailbox(body.email) : "";
         if (!owner && listing && !email) return fail("Enter a reply email.");
-        if (!owner && body.email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email))
+        if (!owner && body.email && !email)
           return fail("Check the email address.");
         const offer = !owner ? body.offer : undefined;
         if (offer != null) {
@@ -205,6 +215,27 @@ export async function handleInquiries(
           ...(offer ? { offer } : {}),
         });
         room.threads[target] = log;
+        // A sender can never supply the destination of their own notification.
+        // Honor an empty address on the buyer's latest preview message.
+        const recipient = owner
+          ? log
+              .slice()
+              .reverse()
+              .find((m) => !m.seller)?.email
+          : listing
+            ? listing.sellerEmail
+            : room.sellerEmail;
+        const to = mailbox(recipient);
+        if (to)
+          notification = {
+            kind: owner ? "reply" : offer ? "offer" : "message",
+            to,
+            listing: isPublic ? id : undefined,
+            conversation:
+              !owner && isPublic
+                ? Object.keys(room.threads).indexOf(target) + 1
+                : undefined,
+          };
       }
       if (create || body.action === "send" || newVisit) {
         await put(path, JSON.stringify(room), {
@@ -215,10 +246,27 @@ export async function handleInquiries(
           ...(etag ? { ifMatch: etag } : {}),
         });
       }
+      // Never enqueue until the conditional write succeeds. Mail failures
+      // must not cause another attempt to append a committed message.
+      if (notification && notify) {
+        const recipient = createHash("sha256")
+          .update(notification.to.toLowerCase())
+          .digest("hex");
+        if (!limited("notify:" + recipient, 15) && !limited("mail:" + ip, 30)) {
+          try {
+            notify(notification);
+          } catch {
+            console.error("Dealovr notification scheduling failed");
+          }
+        }
+      }
       const response = NextResponse.json(
         {
           id,
           owner,
+          emailEnabled:
+            !!notify &&
+            (!owner || !!(listing ? listing.sellerEmail : room.sellerEmail)),
           title: room.title,
           summary: room.summary,
           price: room.price,

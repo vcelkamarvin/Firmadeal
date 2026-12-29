@@ -19,6 +19,7 @@ type Room = {
   summary: string;
   price: number;
   owner: boolean;
+  emailEnabled?: boolean;
   views?: number;
   firstOfferHours?: number;
   expires: number;
@@ -139,6 +140,7 @@ function CopyLink({ id }: { id: string }) {
   );
 }
 export function ShareDraft({ draft }: { draft: Form }) {
+  const [sellerEmail, setSellerEmail] = useState("");
   const [room, set] = useState<Room>(),
     [error, fail] = useState(""),
     [busy, wait] = useState(false);
@@ -160,35 +162,53 @@ export function ShareDraft({ draft }: { draft: Form }) {
       {room ? (
         <>
           <CopyLink id={room.id} />
+          {room.emailEnabled && (
+            <small>Email alerts are on for this preview.</small>
+          )}
           <a className="link line" href={address(room.id)}>
             Read replies or stop sharing <ArrowRight size={16} />
           </a>
         </>
       ) : (
-        <button
-          className="primary"
-          disabled={busy}
-          onClick={async () => {
-            wait(true);
-            fail("");
-            try {
-              const r = await call("create", {
-                title: draft.title,
-                price: +draft.price,
-                summary: draft.summary,
-              });
-              remember(r);
-              set(r);
-              track("preview_link_created");
-            } catch (e) {
-              fail((e as Error).message);
-            } finally {
-              wait(false);
-            }
-          }}
-        >
-          {busy ? "Creating…" : "Create preview link"} <ArrowRight size={16} />
-        </button>
+        <>
+          <label>
+            Email for buyer messages and offers (optional)
+            <input
+              type="email"
+              placeholder="you@example.com"
+              autoComplete="email"
+              maxLength={254}
+              value={sellerEmail}
+              onChange={(e) => setSellerEmail(e.target.value)}
+            />
+          </label>
+          <button
+            className="primary"
+            disabled={busy}
+            onClick={async () => {
+              wait(true);
+              fail("");
+              try {
+                const r = await call("create", {
+                  sellerEmail: sellerEmail.trim(),
+                  title: draft.title,
+                  price: +draft.price,
+                  summary: draft.summary,
+                });
+                remember(r);
+                set(r);
+                track("preview_link_created");
+              } catch (e) {
+                fail((e as Error).message);
+              } finally {
+                wait(false);
+              }
+            }}
+          >
+            {busy ? "Creating…" : "Create preview link"}{" "}
+            <ArrowRight size={16} />
+          </button>
+        </>
       )}
       {error && <p role="alert">{error}</p>}
       <small>
@@ -251,11 +271,19 @@ export function SharedPreview({ listingId }: { listingId?: string } = {}) {
           if (current) {
             if (r.owner || r.threads.mine.length)
               remember({ ...r, market: !!listingId });
+            if (r.owner && listingId) {
+              const index =
+                Number(
+                  new URLSearchParams(location.search).get("conversation"),
+                ) - 1;
+              const selected = Object.keys(r.threads)[index];
+              if (selected) pick(selected);
+            }
             if (!r.owner) {
               const last = r.threads.mine
                 .slice()
                 .reverse()
-                .find((m) => m.email);
+                .find((m) => !m.seller);
               setEmail(last?.email || "");
             }
             set(r);
@@ -534,8 +562,12 @@ export function SharedPreview({ listingId }: { listingId?: string } = {}) {
                 </label>
                 <small>
                   {room.owner
-                    ? "Check replies here in this browser."
-                    : "The seller sees any email and offer you include. Offers are non-binding."}
+                    ? room.emailEnabled
+                      ? "We’ll email you about new messages and offers."
+                      : "Check replies here in this browser."
+                    : room.emailEnabled
+                      ? "The seller sees your email and any non-binding offer. We’ll use your email for reply alerts."
+                      : "The seller sees any email and offer you include. Offers are non-binding."}
                 </small>
                 <button className="primary" disabled={busy || !text.trim()}>
                   Send message <Send size={16} />

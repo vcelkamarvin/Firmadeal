@@ -678,7 +678,8 @@ export function CheckoutStep({ complete }: { complete: () => void }) {
                   : ""}
                 {usd(plan.price)} USD per {plan.months === 1 ? "month" : "year"}{" "}
                 plus applicable tax. Renews until canceled. Your draft stays
-                private until you publish.
+                private until you publish. We’ll send buyer alerts to your
+                checkout email.
                 {s.mode === "live" && " Stripe shows Firmadealde at checkout."}
               </small>
               <button

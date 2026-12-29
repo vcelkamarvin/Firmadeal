@@ -97,7 +97,26 @@ export function eligible(state: State, mode: string) {
 export function visible(state: State, mode: string) {
   return eligible(state, mode) && state.publication?.visibility === "published";
 }
+// Only the inquiry handler needs the private recipient. Public callers
+// receive the explicit card and ownership projection below.
+export async function inboxListing(
+  config: Config | null,
+  id: string,
+  req: NextRequest,
+) {
+  return (await listingRecords(config, id, req))[0];
+}
 export async function market(
+  config: Config | null,
+  id?: string,
+  req?: NextRequest,
+) {
+  return (await listingRecords(config, id, req)).map(({ card, owner }) => ({
+    card,
+    owner,
+  }));
+}
+async function listingRecords(
   config: Config | null,
   id?: string,
   req?: NextRequest,
@@ -113,7 +132,7 @@ export async function market(
   const viewer = validId(secret)
     ? createHash("sha256").update(secret).digest("hex")
     : "";
-  const found: { card: Card; owner: boolean }[] = [];
+  const found: { card: Card; owner: boolean; sellerEmail?: string }[] = [];
   // Directory entries are private pointers only. Recheck the authoritative
   // subscription and visibility on each read, including image requests.
   for (let i = 0; i < entries.length; i += 12) {
@@ -136,6 +155,7 @@ export async function market(
         found.push({
           card: { ...content, tier },
           owner: viewer === entry.owner,
+          sellerEmail: state.sellerEmail,
         });
       }),
     );

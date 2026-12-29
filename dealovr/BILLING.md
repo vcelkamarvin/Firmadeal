@@ -38,6 +38,12 @@ The server keeps the latest subscription state and listing in one private Blob r
 
 A seller may create a one-time recovery code under Plan. The code unlocks an encrypted browser binding. The server conditionally consumes it before setting the new browser cookie. Replacing it invalidates the previous code. A second device gains access to billing, publication controls and messages. The original browser retains access. Drafts and original uploads are local. Losing both the browser and the recovery code requires merchant assistance.
 
-Buyer messages stay in the app. A reply email is required on a public listing and visible only to the participants. The seller's dashboard links directly to the conversation panel. Open conversations check for replies every 15 seconds while visible and when the tab becomes visible again. No outbound mail is sent. Conversations expire after 90 days of inactivity. Preview links use separate records and a seven-day expiry.
+Buyer messages stay in the app. A reply email is required on a public listing and visible only to the participants. The seller's dashboard links directly to the conversation panel. Open conversations check for replies every 15 seconds while visible and when the tab becomes visible again. Buyer messages and offers notify the seller at the Stripe Checkout email. A seller reply notifies the buyer at the address on their latest message in that conversation. The originating browser cookie is still required. Conversations expire after 90 days of inactivity. Preview links use separate records and a seven-day expiry.
+
+### Transactional email
+
+Set the sending-only RESEND_API_KEY as a production secret on talent24/dealovr. The default sender is Dealovr <notifications@firmadeal.de>. DEALOVR_EMAIL_FROM can override the address within the approved domain. Keep the key out of client code, previews and development. Paid sellers need no extra address field. Private preview owners can provide an optional notification address when creating a link. Fictional listings never send mail.
+
+Only a committed message triggers an alert. The server schedules delivery after responding, retries transient errors twice with the same idempotency key and logs a failure without addresses or message contents. The inbox remains authoritative if email is delayed or unavailable. A per-instance burst guard limits alerts to 15 per recipient and 30 per IP per minute. Private previews link to the dashboard so preview links never go to an unverified mailbox.
 
 Run npm test for local server integration tests with an isolated Stripe API fixture and memory storage. Run node tests/checkout.cjs for the browser flow with simulated Checkout responses. Neither creates Stripe objects.

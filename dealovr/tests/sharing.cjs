@@ -11,6 +11,13 @@ const base = process.env.BASE || "http://localhost:3191";
   });
   const other = await browser.newPage();
   let id;
+  // Opt in explicitly. Only Resend’s delivery simulator may receive test email.
+  const simulateDelivery = process.env.RESEND_DELIVERY_TEST === "1";
+  const tag = Date.now().toString(36);
+  const buyerEmail = simulateDelivery
+    ? "delivered+buyer" + tag + "@resend.dev"
+    : "buyer@example.com";
+  const sellerEmail = "delivered+seller" + tag + "@resend.dev";
   const click = (p, name) =>
     p.getByRole("button", { name, exact: true }).click();
   const wait = async (p, loc) => {
@@ -35,27 +42,45 @@ const base = process.env.BASE || "http://localhost:3191";
     await click(owner, "Create my private draft");
     await click(owner, "Preview listing");
     await owner.locator(".shareOption summary").click();
+    if (simulateDelivery) {
+      console.log("Resend delivery simulator tag", tag);
+      await owner.getByLabel("Email for buyer messages").fill(sellerEmail);
+    }
     await click(owner, "Create preview link");
     const link = owner.getByLabel("Preview link");
     await wait(owner, link);
     const url = await link.inputValue();
     id = url.split("#")[1];
     assert.match(id, /^[a-f0-9]{64}$/);
+    if (simulateDelivery)
+      await owner.getByText("Email alerts are on for this preview.").waitFor();
     await owner.goto(base + "/dashboard/messages");
     await owner.locator(".sharedLinks a").first().click();
     await wait(owner, owner.getByText("Buyer messages"));
     await buyer.goto(url);
     await wait(buyer, buyer.locator("main textarea"));
-    await buyer.getByLabel("Reply email").fill("buyer@example.com");
+    await buyer.getByLabel("Reply email").fill(buyerEmail);
+    if (simulateDelivery) {
+      await buyer
+        .locator("main textarea")
+        .fill("Could we talk about a transition?");
+      await click(buyer, "Send message");
+      await wait(buyer, buyer.locator(".transcript .mine"));
+      await buyer.getByLabel("Offer in USD").waitFor();
+    }
     await buyer.getByLabel("Offer in USD").fill("395000");
     await buyer
       .locator("main textarea")
       .fill("What training would be included?");
     await click(buyer, "Send message");
-    await wait(buyer, buyer.locator(".transcript .mine"));
+    await wait(buyer, buyer.locator(".transcript .mine").last());
+    await buyer
+      .locator(".transcript")
+      .getByText("What training would be included?")
+      .waitFor();
     await click(owner, "Refresh");
     await wait(owner, owner.getByText("What training would be included?"));
-    await owner.getByText("buyer@example.com").waitFor();
+    await owner.getByText(buyerEmail).first().waitFor();
     await owner.getByText(/Indicative offer · \$395,000/).waitFor();
     assert.match(
       await owner.locator(".previewStats").innerText(),
@@ -72,7 +97,7 @@ const base = process.env.BASE || "http://localhost:3191";
     await buyer.getByLabel("Reply email").waitFor();
     assert.equal(
       await buyer.getByLabel("Reply email").inputValue(),
-      "buyer@example.com",
+      buyerEmail,
     );
     await shot(buyer, "shared-buyer");
     await other.goto(url);

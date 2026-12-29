@@ -1,3 +1,4 @@
+import { mailbox } from "./notifications.ts";
 import { CompactEncrypt, compactDecrypt } from "jose";
 import {
   eligible,
@@ -22,6 +23,7 @@ type Plan = keyof typeof prices;
 type Mode = "test" | "live";
 export type State = {
   backup?: string;
+  sellerEmail?: string;
   publication?: Publication;
   periodEnd?: number;
   plan?: Plan;
@@ -305,8 +307,16 @@ async function reconcileOnce(
     subscription?.current_period_end ??
     (subscription?.items.data[0] as { current_period_end?: number } | undefined)
       ?.current_period_end;
+  // Take the notification address only from the validated Stripe purchase.
+  const sellerEmail =
+    status === "active"
+      ? mailbox(session.customer_details?.email) ||
+        mailbox(session.customer_email) ||
+        record.data.sellerEmail
+      : record.data.sellerEmail;
   const state: State = {
     ...record.data,
+    sellerEmail,
     session: session.id,
     plan,
     periodEnd,
@@ -317,6 +327,7 @@ async function reconcileOnce(
   };
   let etag = record.etag;
   if (
+    record.data.sellerEmail !== sellerEmail ||
     record.data.status !== status ||
     record.data.periodEnd !== periodEnd ||
     record.data.plan !== plan ||

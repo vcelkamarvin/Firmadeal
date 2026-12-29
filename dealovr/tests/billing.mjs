@@ -1,5 +1,5 @@
 import { BlobPreconditionFailedError } from "@vercel/blob";
-import { market } from "../core/publishing.ts";
+import { inboxListing, market } from "../core/publishing.ts";
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { createServer } from "node:http";
@@ -372,6 +372,7 @@ test("Dealovr checkout, renewal, access control, refunds and cancellation", asyn
     status: "complete",
     payment_status: "paid",
     customer: liveSub.customer,
+    customer_details: { email: "seller-private@example.com" },
     subscription: liveSub,
   });
   const directory = new Map();
@@ -423,6 +424,18 @@ test("Dealovr checkout, renewal, access control, refunds and cancellation", asyn
     headers: { cookie },
   });
   assert.equal((await market(config, post.id, visitor))[0].owner, true);
+  assert.equal(
+    (await inboxListing(config, post.id, visitor)).sellerEmail,
+    "seller-private@example.com",
+  );
+  assert.doesNotMatch(
+    JSON.stringify(await market(config)),
+    /seller-private|sellerEmail/,
+  );
+  assert.doesNotMatch(
+    JSON.stringify(await call("status")),
+    /seller-private|sellerEmail/,
+  );
   assert.equal(result.owner, false);
   const sellerCookie = cookie;
   const replaced = await call("backup", {});
