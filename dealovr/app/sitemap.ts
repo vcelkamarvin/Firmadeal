@@ -1,8 +1,6 @@
-import { market } from "../core/data";
+import { origin, production, publicPaths } from "../core/seo";
 export default function sitemap() {
-  return market.demo
-    ? []
-    : ["", "/sell", "/pricing", "/valuation", "/financing", "/resources"].map(
-        (path) => ({ url: "https://" + market.domain + path }),
-      );
+  return production()
+    ? publicPaths.map((path) => ({ url: origin + path }))
+    : [];
 }

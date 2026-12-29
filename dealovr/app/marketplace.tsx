@@ -1,6 +1,7 @@
 "use client";
 import { useEffect, useState } from "react";
 import { ArrowRight, MapPin, ArrowLeft } from "lucide-react";
+import { industryPath, guideFor } from "../core/industries";
 import { IndustryArt } from "./steps";
 import type { Card } from "../core/publishing";
 import { usd, states } from "../core/data";
@@ -35,9 +36,11 @@ const categories: Record<string, string> = {
 export function PublicListings({
   q = {},
   home = false,
+  guide = false,
 }: {
   q?: Form;
   home?: boolean;
+  guide?: boolean;
 }) {
   const [items, set] = useState<Card[]>([]),
     [error, fail] = useState(false);
@@ -72,7 +75,7 @@ export function PublicListings({
       (!q.cat ||
         q.cat === "All" ||
         q.cat === c.industry ||
-        q.cat === categories[c.industry]) &&
+        (!guide && q.cat === categories[c.industry])) &&
       (!q.q ||
         q.q
           .toLowerCase()
@@ -106,7 +109,7 @@ export function PublicListings({
   if (q.sort === "Newest")
     matches.sort((a, b) => b.publishedAt - a.publishedAt);
 
-  if (!items.length) return null;
+  if (!items.length || (guide && !matches.length)) return null;
   return (
     <section className="sellerMarket">
       <h3>
@@ -143,12 +146,13 @@ export function PublicListings({
           Show more seller listings
         </button>
       )}
-      <h3>Sample listings</h3>
+      {!guide && <h3>Sample listings</h3>}
     </section>
   );
 }
 export function PublicPage({ card }: { card: Card }) {
   const [index, show] = useState(0);
+  const sector = guideFor(card.industry);
   return (
     <main className="wrap page livePage">
       <a href="/businesses" className="link line">
@@ -190,6 +194,11 @@ export function PublicPage({ card }: { card: Card }) {
             </>
           )}
           <p>{card.summary}</p>
+          {sector && (
+            <a className="link" href={industryPath(sector)}>
+              {sector} valuation guide →
+            </a>
+          )}
           {Object.entries(card.details).map(([k, v]) => (
             <section key={k}>
               <h3>{labels[k as keyof typeof labels]}</h3>

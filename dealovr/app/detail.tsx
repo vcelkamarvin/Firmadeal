@@ -14,6 +14,7 @@ import {
   ArrowUpRight,
   CircleCheck,
 } from "lucide-react";
+import { guideFor, industryPath } from "../core/industries";
 import { Biz, usd, categoryUrl, inventory, states } from "../core/data";
 import { acquire, benchmarks } from "../core/math";
 import { Grid, Save, Compare, useGallery, Heading } from "./cards";
@@ -1055,6 +1056,11 @@ export function Detail({ b }: { b: Biz }) {
             <MessageCircle size={18} /> Ask Dealovr
           </button>
         </div>
+      )}
+      {guideFor(b.sub) && (
+        <a className="link" href={industryPath(guideFor(b.sub)!)}>
+          {guideFor(b.sub)} valuation guide →
+        </a>
       )}
       <Heading title={"More in " + b.cat} href={categoryUrl(b.cat)} />
       <Grid

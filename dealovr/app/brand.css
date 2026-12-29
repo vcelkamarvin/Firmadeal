@@ -249,3 +249,85 @@ body .branded .estimate > .primary:hover svg {
     padding-inline: 6px;
   }
 }
+
+.guideShelf {
+  margin: 44px auto 58px;
+}
+.guideShelf h2 {
+  margin: 0;
+}
+.guideShelf > div + div {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 14px;
+  margin-top: 18px;
+}
+.guideShelf > div + div a {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  border-radius: 16px;
+  background: var(--soft);
+  padding: 16px;
+}
+.guideShelf .do-art {
+  width: 34%;
+  max-width: 92px;
+}
+.guideShelf a svg:last-child {
+  margin-left: auto;
+}
+.guideShelf a:hover {
+  background: #e5f4e9;
+}
+@media (max-width: 1020px) {
+  .guideShelf > div + div {
+    grid-template-columns: 1fr 1fr;
+  }
+}
+@media (max-width: 570px) {
+  .guideShelf > div + div {
+    gap: 9px;
+  }
+  .guideShelf > div + div a {
+    flex-wrap: wrap;
+    padding: 12px;
+    gap: 6px;
+    font-size: 14px;
+  }
+  .guideShelf .do-art {
+    width: 100%;
+    max-width: none;
+    height: 72px;
+  }
+}
+.sdeMethod {
+  display: grid;
+  grid-template-columns: 1.3fr 1fr;
+  gap: 6%;
+  padding: 44px 0;
+  align-items: start;
+}
+.sdeMethod h2,
+.sdeMethod h3 {
+  margin: 0 0 16px;
+}
+.sdeMethod > div + div {
+  background: var(--soft);
+  padding: 24px;
+  border-radius: 20px;
+}
+.sdeMethod .between {
+  padding: 10px 0;
+  border-bottom: 1px solid var(--border);
+}
+.sdeMethod small {
+  display: block;
+  margin: 14px 0;
+}
+@media (max-width: 780px) {
+  .sdeMethod {
+    grid-template-columns: 1fr;
+    gap: 10px;
+  }
+}

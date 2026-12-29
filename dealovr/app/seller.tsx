@@ -20,6 +20,7 @@ import {
   inventory,
   detailUrl,
 } from "../core/data";
+import { industryPath } from "../core/industries";
 import { rates } from "../core/market";
 import { commission } from "../shared/firmadeal-model";
 import { useUser, Form } from "./state";
@@ -801,7 +802,7 @@ function defaultTitle(v: Form) {
     (v.state && v.hide !== "yes" ? " in " + states[v.state] : "")
   );
 }
-function draftFrom(v: Form): Form {
+export function draftFrom(v: Form): Form {
   const manual = v.priceMode === "manual";
   const sde = amount(v);
   const estimate = Math.round(
@@ -1552,9 +1553,15 @@ function SellerStart({
                 </b>
               ))}
             </div>
-            <a className="link" href="#selling-steps">
-              See how selling works ↓
-            </a>
+            {valuation ? (
+              <a className="link" href="#sde-method">
+                How to calculate owner earnings ↓
+              </a>
+            ) : (
+              <a className="link" href="#selling-steps">
+                See how selling works ↓
+              </a>
+            )}
             <div className="line muted">
               <LockKeyhole size={15} />
               Your estimate stays in this browser.
@@ -1567,6 +1574,38 @@ function SellerStart({
         </div>
       </div>
       <div className="wrap">
+        {valuation && (
+          <section id="sde-method" className="sdeMethod">
+            <div>
+              <h2>How to calculate seller’s discretionary earnings</h2>
+              <p>
+                Start with annual profit before tax. Add back one working
+                owner’s pay if it was deducted, along with interest,
+                depreciation and amortization. Check each adjustment against the
+                income statement and count each expense once.
+              </p>
+              <p>
+                For example, $90,000 in pretax profit plus $60,000 in owner pay
+                and $10,000 in interest and depreciation gives $160,000 in SDE.
+                If the buyer will hire a manager, budget for that role
+                separately.
+              </p>
+            </div>
+            <div>
+              <h3>What would $160,000 in SDE mean?</h3>
+              {["Cleaning", "HVAC", "Laundromats"].map((x) => (
+                <a key={x} className="between link" href={industryPath(x)}>
+                  {x} · {pct(rates[x].multiple)}{" "}
+                  <b>{usd(160000 * rates[x].multiple)} →</b>
+                </a>
+              ))}
+              <small>Illustrative estimates using 2025 US averages.</small>
+              <a className="link" href="/industries">
+                Compare all industry multiples →
+              </a>
+            </div>
+          </section>
+        )}
         <Steps seller />
         <details>
           <summary>Plan your timeline and handover</summary>

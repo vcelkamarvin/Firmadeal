@@ -1,4 +1,5 @@
 "use client";
+import { industryPath } from "../core/industries";
 import { track } from "./analytics";
 import { useState, useEffect } from "react";
 import {
@@ -53,7 +54,12 @@ const ranges = budgets.map((_, i) => [budget(i), priceLink(i)]);
 const industries = groups.map((c) => [c, categoryUrl(c)]);
 const curated = collections.map((c) => [c, "/collections/" + slug(c)]);
 const menus = [
-  ["Categories", ["All industries", "/categories"], ...industries],
+  [
+    "Categories",
+    ["Industry valuation guides", "/industries"],
+    ["All industries", "/categories"],
+    ...industries,
+  ],
   [
     "Locations",
     ["All locations", "/locations"],
@@ -80,6 +86,7 @@ const footer: Record<string, string[][]> = {
     ["Financing", "/financing"],
   ],
   Resources: [
+    ["Industry valuation guides", "/industries"],
     ["Buying guides", "/resources"],
     ["How it works", "/how-it-works"],
   ],
@@ -246,6 +253,23 @@ function Content({ path, query }: { path: string[]; query: Form }) {
         <OwnerValuation />
         <Hero />
         <div className="wrap">
+          <section className="guideShelf">
+            <div className="between">
+              <h2>Valuation guides by industry</h2>
+              <a href="/industries" className="link">
+                All 16 valuation guides →
+              </a>
+            </div>
+            <div>
+              {["Cleaning", "HVAC", "Laundromats", "Coffee shops"].map((x) => (
+                <a key={x} href={industryPath(x)}>
+                  <IndustryArt industry={x} />
+                  <b>{x}</b>
+                  <ArrowRight size={17} />
+                </a>
+              ))}
+            </div>
+          </section>
           <Steps
             seller
             valuationHref="#estimate"
@@ -282,6 +306,11 @@ function Content({ path, query }: { path: string[]; query: Form }) {
     return (
       <main className="wrap page">
         <h1>Browse by {route === "categories" ? "industry" : "location"}</h1>
+        {route === "categories" && (
+          <a className="link" href="/industries">
+            Compare valuation multiples by industry →
+          </a>
+        )}
         {route === "categories" ? (
           <div className="grid tiles">
             {cats.map((c) => (
@@ -362,6 +391,7 @@ export default function App(props: {
   path: string[];
   query: Form;
   listing?: Card;
+  children?: React.ReactNode;
 }) {
   const session = useSession();
   const [route, name] = props.path;
@@ -384,11 +414,12 @@ export default function App(props: {
   return (
     <Session.Provider value={session}>
       <Header />
-      {props.listing ? (
-        <PublicPage card={props.listing} />
-      ) : (
-        <Content {...props} />
-      )}
+      {props.children ??
+        (props.listing ? (
+          <PublicPage card={props.listing} />
+        ) : (
+          <Content {...props} />
+        ))}
       <footer>
         <div className="wrap">
           <div className="grid">

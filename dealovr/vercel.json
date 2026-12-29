@@ -1,1 +1,9 @@
-{"framework":"nextjs","headers":[{"source":"/(.*)","headers":[{"key":"X-Robots-Tag","value":"noindex, nofollow"}]}]}
+{
+  "framework": "nextjs",
+  "headers": [
+    {
+      "source": "/(api|preview|dashboard|listing|admin|create-listing|login|register|businesses)(/.*)?",
+      "headers": [{ "key": "X-Robots-Tag", "value": "noindex, nofollow" }]
+    }
+  ]
+}

@@ -1,0 +1,476 @@
+.ig {
+  font-size: 16px;
+  color: #102e26;
+  padding-bottom: 58px;
+}
+.ig .wrap {
+  max-width: 1140px;
+}
+.ig h1,
+.ig h2,
+.ig p,
+.ig dl,
+.ig dd {
+  margin: 0;
+}
+.ig h1 {
+  font-size: clamp(46px, 4.9vw, 70px);
+  letter-spacing: -0.055em;
+  line-height: 1.04;
+  text-wrap: balance;
+  color: white;
+}
+.ig h1 em {
+  font-family: "Source Serif 4 Variable", Georgia, serif;
+  color: #d9faa9;
+  font-weight: 450;
+}
+.ig h2 {
+  font-size: clamp(24px, 2.4vw, 34px);
+  line-height: 1.14;
+  letter-spacing: -0.04em;
+  text-wrap: balance;
+}
+.ig p {
+  color: #425a52;
+  line-height: 1.62;
+  margin-top: 14px;
+}
+.igBanner {
+  background:
+    radial-gradient(ellipse at 87% 132%, #296b58, transparent 58%),
+    linear-gradient(110deg, #082f28, #0e4b3b);
+  color: white;
+}
+.igHero,
+.igOverview {
+  display: grid;
+  grid-template-columns: minmax(0, 1.42fr) minmax(358px, 1fr);
+  gap: 7%;
+  align-items: center;
+  padding: 46px 0 52px;
+}
+.igCrumbs,
+.igSource {
+  display: flex;
+  gap: 9px;
+  flex-wrap: wrap;
+  font-size: 14px;
+  color: #c5e0d4;
+}
+.igCrumbs {
+  margin-bottom: 20px;
+}
+.igBanner a:not(.link):hover {
+  color: white;
+  text-decoration: underline;
+}
+.igBanner p {
+  max-width: 56ch;
+  font-size: 18px;
+  color: #e0efe8;
+}
+.ig dl {
+  display: flex;
+  margin: 30px 0 14px;
+  gap: 4%;
+}
+.ig dl div {
+  display: flex;
+  padding: 0;
+  border-bottom: 0;
+  flex-direction: column-reverse;
+  justify-content: end;
+  gap: 4px;
+}
+.ig dl div + div {
+  border-left: 1px solid #ffffff38;
+  padding-left: 4%;
+}
+.ig dt {
+  font-size: 14px;
+  color: #d8e6e1;
+  line-height: 1.22;
+}
+.ig dd {
+  text-align: left;
+  font-weight: 680;
+  line-height: 1.1;
+  font-size: clamp(23px, 2.3vw, 32px);
+  letter-spacing: -0.04em;
+}
+.igSource {
+  font-size: 13px;
+  width: fit-content;
+}
+.igCalc {
+  border-radius: 24px;
+  padding: 30px;
+  background: white;
+  color: #10382d;
+  box-shadow: 0 12px 35px #05251c21;
+}
+.igCalc label {
+  font-weight: 700;
+  display: block;
+  font-size: 16px;
+}
+.igInput,
+.igFilter label {
+  display: flex;
+  align-items: center;
+  border: 1px solid #c0d0c8;
+  border-radius: 10px;
+  padding: 0 14px;
+  gap: 8px;
+}
+.igInput {
+  margin: 9px 0 24px;
+  font-size: 21px;
+}
+.igInput:focus-within,
+.igFilter label:focus-within {
+  outline: 2px solid #428871;
+}
+.igInput input,
+.igFilter input {
+  width: 100%;
+  min-width: 0;
+  outline: none;
+  border: none;
+  background: none;
+  box-shadow: none;
+  padding: 13px 0;
+  margin: 0;
+  font: inherit;
+}
+.igInput button {
+  font-size: 14px;
+  font-weight: 700;
+  white-space: nowrap;
+  color: #16634e;
+  min-height: 44px;
+}
+.ig small {
+  display: block;
+  color: #546a61;
+  font-size: 14px;
+  line-height: 1.5;
+}
+.igCalc strong {
+  display: block;
+  font-size: clamp(34px, 3.8vw, 52px);
+  line-height: 1.18;
+  letter-spacing: -0.055em;
+  margin: 4px 0 22px;
+  overflow-wrap: anywhere;
+}
+.igCalc .primary {
+  width: 100%;
+  padding: 15px 8px;
+  font-size: 17px;
+}
+.igCalc > small,
+.igCalc > a {
+  text-align: center;
+  display: block;
+  margin-top: 12px;
+}
+.igCalc [role="alert"] {
+  color: #932e13;
+  margin: 14px 0;
+}
+.igAnalysis,
+.igChecklist {
+  display: grid;
+  grid-template-columns: 1.12fr 1fr;
+  gap: 7%;
+  padding: 52px 0;
+  align-items: start;
+}
+.igAnalysis small {
+  margin-top: 16px;
+}
+.igAnalysis .link {
+  display: block;
+  margin-top: 8px;
+}
+.igExample {
+  background: #f1f7ed;
+  border-radius: 20px;
+  padding: 28px;
+}
+.igExample > div {
+  color: #21614b;
+  font-weight: 740;
+  font-size: 12px;
+  text-transform: uppercase;
+  letter-spacing: 0.11em;
+  margin-bottom: 12px;
+}
+.igExample h2 {
+  font-size: 26px;
+}
+.igChecklist {
+  border-top: 1px solid var(--border);
+  grid-template-columns: 0.8fr 1.45fr;
+}
+.igChecklist ul {
+  padding: 0;
+  margin: 0;
+  list-style: none;
+}
+.igChecklist li {
+  display: flex;
+  align-items: flex-start;
+  gap: 13px;
+}
+.igChecklist li + li {
+  border-top: 1px solid var(--border);
+  margin-top: 17px;
+  padding-top: 17px;
+}
+.igChecklist svg {
+  color: #237352;
+  margin-top: 2px;
+}
+.igNext,
+.igMore {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 18px;
+  flex-wrap: wrap;
+}
+.igNext {
+  background: #eaf4ef;
+  padding: 28px 32px;
+  border-radius: 18px;
+}
+.igNext p {
+  margin-top: 6px;
+}
+.igNext h2 {
+  font-size: 25px;
+}
+.igMore {
+  margin: 48px 0 18px;
+}
+.igRelated {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 18px;
+}
+.igRelated a {
+  display: flex;
+  align-items: center;
+  gap: 18px;
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  padding: 20px;
+}
+.igRelated .do-art {
+  width: 24%;
+  max-width: 115px;
+}
+.igRelated a svg:last-child {
+  margin-left: auto;
+}
+.igRelated b {
+  font-size: 20px;
+  line-height: 1.25;
+}
+.igOverview {
+  grid-template-columns: 1.7fr 1fr;
+}
+.igTown {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+}
+.igTown .do-art:nth-child(2) {
+  transform: translateY(50%);
+}
+.igDirectory {
+  padding-top: 46px;
+}
+.igDirectory > p {
+  max-width: 76ch;
+}
+.igFilter {
+  display: flex;
+  gap: 14px;
+  margin: 26px 0 18px;
+}
+.igFilter label {
+  flex: 1;
+}
+.igFilter select {
+  border: 1px solid #c0d0c8;
+  border-radius: 10px;
+  padding: 10px 24px 10px 14px;
+  background: white;
+  width: auto;
+  margin: 0;
+}
+.igTable {
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  overflow: hidden;
+  margin-bottom: 14px;
+}
+.igTable > a,
+.igTable > div {
+  display: grid;
+  grid-template-columns: 2fr 1fr 1fr 0.65fr 20px;
+  gap: 12px;
+  align-items: center;
+  padding: 18px 24px;
+  text-align: right;
+}
+.igTable > a {
+  border-top: 1px solid var(--border);
+}
+.igTable > a > *:first-child,
+.igTable > div > *:first-child {
+  text-align: left;
+}
+.igTable > div {
+  background: var(--soft);
+  font-size: 14px;
+  font-weight: 680;
+}
+.igTable strong {
+  color: #166747;
+  font-size: inherit;
+}
+.igTable svg {
+  justify-self: end;
+}
+.igTable a:hover,
+.igRelated a:hover {
+  background: #f1f9ee;
+}
+.igTable p {
+  padding: 12px;
+  margin: 0;
+}
+.igTable button {
+  display: inline;
+}
+.igDirectory .igNext {
+  margin-top: 36px;
+}
+@media (max-width: 900px) {
+  .igHero {
+    gap: 4%;
+    grid-template-columns: 1fr 345px;
+  }
+  .igCalc {
+    padding: 22px;
+  }
+  .igBanner p {
+    font-size: 16px;
+  }
+  .ig dt {
+    font-size: 12px;
+  }
+  .ig dd {
+    font-size: 22px;
+  }
+  .ig dl div {
+    justify-content: flex-end;
+  }
+  .igRelated a {
+    gap: 10px;
+    padding: 14px;
+  }
+}
+@media (max-width: 760px) {
+  .igHero,
+  .igOverview,
+  .igAnalysis,
+  .igChecklist,
+  .igRelated {
+    grid-template-columns: 1fr;
+    gap: 24px;
+  }
+  .igHero,
+  .igOverview {
+    padding: 24px 0 32px;
+  }
+  .ig h1 {
+    font-size: clamp(38px, 9vw, 52px);
+  }
+  .igCrumbs {
+    font-size: 12px;
+    margin-bottom: 16px;
+    gap: 6px;
+  }
+  .igBanner p {
+    margin-top: 12px;
+  }
+  .ig dl {
+    margin: 22px 0 10px;
+  }
+  .ig dl div {
+    flex: 1;
+  }
+  .ig dd {
+    font-size: clamp(18px, 5.6vw, 24px);
+  }
+  .igCalc {
+    border-radius: 18px;
+    padding: 20px;
+  }
+  .igCalc strong {
+    margin-bottom: 14px;
+  }
+  .igInput {
+    margin-bottom: 16px;
+  }
+  .igInput input {
+    padding: 10px 0;
+  }
+  .igAnalysis,
+  .igChecklist {
+    padding: 32px 0;
+  }
+  .igNext,
+  .igExample {
+    padding: 22px;
+  }
+  .igExample h2 {
+    font-size: 23px;
+  }
+  .igTown {
+    display: none;
+  }
+  .igDirectory {
+    padding-top: 32px;
+  }
+  .igFilter {
+    flex-direction: column;
+    gap: 10px;
+  }
+  .igFilter select {
+    height: 48px;
+  }
+  .igTable > a,
+  .igTable > div {
+    grid-template-columns: minmax(0, 1.7fr) 1fr 0.86fr 0.68fr;
+    gap: 7px;
+    padding: 14px 11px;
+    font-size: 14px;
+    overflow-wrap: anywhere;
+  }
+  .igTable > div {
+    font-size: 12px;
+    line-height: 1.2;
+  }
+  .igTable a svg {
+    display: none;
+  }
+  .igMore {
+    margin-top: 32px;
+  }
+}

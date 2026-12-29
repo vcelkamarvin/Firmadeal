@@ -7,7 +7,9 @@ import {
   groups,
   collections,
 } from "../../core/data";
-import { notFound, redirect } from "next/navigation";
+import { publicPages, pageMeta, origin } from "../../core/seo";
+import { bySlug, industryPath } from "../../core/industries";
+import { notFound, redirect, permanentRedirect } from "next/navigation";
 import { headers } from "next/headers";
 import { boundedText } from "../../shared/firmadeal-input";
 import App from "../ui";
@@ -19,7 +21,11 @@ type Props = {
 export async function generateMetadata({ params }: Props) {
   const path = (await params).path || [];
   const [route, name] = path;
-  const b = inventory.find((x) => x.slug === name);
+  const key = "/" + path.join("/");
+  const meta = publicPages.get(key);
+  if (meta) return pageMeta(key, ...meta);
+  const b =
+    route === "businesses" ? inventory.find((x) => x.slug === name) : undefined;
   const title = (
     {
       sell: "Sell your business",
@@ -50,6 +56,11 @@ export async function generateMetadata({ params }: Props) {
 export default async function Page({ params, searchParams }: Props) {
   const path = (await params).path || [],
     [route, name, place] = path;
+  if ((route === "valuation" || route === "sell") && name && !place) {
+    const sector = bySlug(name.replace(/-business$/, ""));
+    if (sector) permanentRedirect(industryPath(sector));
+    notFound();
+  }
   if (route === "admin") {
     const pw = process.env.DEALOVR_ADMIN_PASSWORD;
     const authorization = (await headers()).get("authorization");
@@ -101,7 +112,8 @@ export default async function Page({ params, searchParams }: Props) {
       ].includes(route))
   )
     notFound();
-  const b = inventory.find((b) => b.slug === name);
+  const b =
+    route === "businesses" ? inventory.find((b) => b.slug === name) : undefined;
   if (
     (route === "businesses" && name && !b) ||
     (route === "states" &&
@@ -120,6 +132,26 @@ export default async function Page({ params, searchParams }: Props) {
   );
   return (
     <>
+      {!route && (
+        <script
+          type="application/ld+json"
+          dangerouslySetInnerHTML={{
+            __html: JSON.stringify({
+              "@context": "https://schema.org",
+              "@type": "WebSite",
+              name: "Dealovr",
+              url: origin + "/",
+              inLanguage: "en-US",
+              publisher: {
+                "@type": "Organization",
+                name: "Dealovr",
+                url: origin + "/",
+                logo: origin + "/dealovr-mail.png",
+              },
+            }),
+          }}
+        />
+      )}
       {b && (
         <script
           type="application/ld+json"
