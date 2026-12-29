@@ -135,7 +135,7 @@
 .fd-seller-home .fd-home-archive-note { font-size:13px; max-width:calc(100% - 100px); }
 .fd-shelf:has(.fd-shelf-actions) + .fd-home-archive-note { margin-top:-34px; min-height:34px; }
 .fd-home-seekers .fd-start-section-head { margin-bottom:16px; }
-.fd-home-seekers .fd-profile-heading { margin:24px 0 16px; font-size:21px; }
+.fd-home-seekers .fd-start-cards + .fd-start-cards { margin-top:24px; }
 .fd-home-create-search { margin-top:18px; font-size:14px; }
 .fd-seller-home .fd-card { border-radius:var(--fd-home-radius); }
 @media (prefers-reduced-motion:no-preference) {
