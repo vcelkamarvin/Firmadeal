@@ -4,6 +4,7 @@ import { useState, useEffect } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { hasCookieChoice, setMarketingConsent } from "@/lib/meta/client";
+import { guidePath } from "@/lib/meta/guide";
 
 const cookieSettings = "firmadeal:cookie-settings";
 
@@ -14,7 +15,8 @@ export function CookieSettingsButton() {
 
 export default function CookieBanner() {
   const [visible, setVisible] = useState(false);
-  const us = usePathname()?.startsWith("/us/");
+  const pathname = usePathname();
+  const us = pathname?.startsWith("/us/");
 
   useEffect(() => {
     if (!hasCookieChoice()) {
@@ -35,7 +37,15 @@ export default function CookieBanner() {
     setVisible(false);
   };
 
-  if (!visible) return null;
+  if (!visible) {
+    // All eight landing pages hide the marketplace footer in CSS.
+    // Keep an accessible withdrawal/review control outside that hidden footer.
+    return guidePath(pathname || "") ? (
+      <div className="px-5 py-3 text-right text-xs underline text-[var(--ink)]">
+        <CookieSettingsButton />
+      </div>
+    ) : null;
+  }
 
   return (
     <div className="fixed bottom-0 left-0 right-0 z-50 p-4 sm:p-6">
