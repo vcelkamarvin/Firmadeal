@@ -641,6 +641,8 @@ export async function handleBilling(
         client_reference_id: owner,
         metadata,
         subscription_data: { metadata },
+        // US listing plans have fixed USD prices, independent of the shared account defaults.
+        adaptive_pricing: { enabled: false },
         automatic_tax: { enabled: mode === "live" },
         billing_address_collection: "required",
         line_items: [await lineItem(config, plan)],

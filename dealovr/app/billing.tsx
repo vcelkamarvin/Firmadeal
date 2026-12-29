@@ -681,10 +681,10 @@ export function CheckoutStep({ complete }: { complete: () => void }) {
                 {s.mode === "test"
                   ? "Stripe test mode · No real charges. "
                   : ""}
-                {usd(plan.price)} per {plan.months === 1 ? "month" : "year"}{" "}
-                plus applicable tax. Renews automatically until canceled.
-                Checkout saves your title, summary and price privately. You
-                decide when to publish.
+                {usd(plan.price)} USD per {plan.months === 1 ? "month" : "year"}{" "}
+                plus applicable tax. Renews until canceled. Your draft stays
+                private until you publish.
+                {s.mode === "live" && " Stripe shows Firmadealde at checkout."}
               </small>
               <button
                 className="primary"

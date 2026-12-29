@@ -341,6 +341,7 @@ test("Dealovr checkout, renewal, access control, refunds and cancellation", asyn
   cookie = "";
   await call("status");
   await call("checkout", { plan: "Monthly" });
+  assert.equal(requests[4].args["adaptive_pricing[enabled]"], "false");
   assert.equal(requests[4].args["automatic_tax[enabled]"], "true");
   const liveSession = sessions.get("cs_4");
   const liveSub = {

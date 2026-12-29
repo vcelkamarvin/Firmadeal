@@ -63,6 +63,7 @@ const base = process.env.BASE || "http://localhost:3187";
     );
     assert.equal(await page.getByText("Submit demo listing").count(), 0);
 
+    await page.getByText(/399 USD per year.*Firmadealde/).waitFor();
     await click("Continue to Stripe");
     await page.waitForURL("https://checkout.stripe.com/example");
     assert.equal(payload.plan, "Annual");
