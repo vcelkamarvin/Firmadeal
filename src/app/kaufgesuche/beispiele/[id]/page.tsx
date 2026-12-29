@@ -1,7 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { localSellerReview } from "@/lib/firmadeal-local-review";
-import { notFound,redirect } from "next/navigation";
+import { notFound } from "next/navigation";
 import { ExampleProposal } from "@/components/firmadeal/ExampleProposal";
 import { buyerExamples } from "@/data/firmadeal/buyer-examples";
 import { budget, roles, successorBudgetLabel } from "@/lib/firmadeal-catalog";
@@ -9,22 +8,21 @@ import { budget, roles, successorBudgetLabel } from "@/lib/firmadeal-catalog";
 export const metadata: Metadata = {title:"Kaufgesuche",robots:{index:false,follow:true}};
 
 export function generateStaticParams() {
-  if (!localSellerReview()) return [];
   return buyerExamples.map(item=>({ id:item.id }));
 }
 
 export default async function Page({params}: {params: Promise<{id:string}>}) {
-  if (!localSellerReview()) redirect("/kaufgesuche");
   const {id} = await params;
   const item = buyerExamples.find(example=>example.id===id);
   if (!item) notFound();
 
   return <div className="fd-page">
     <header className="fd-wrap fd-page-head">
-      <Link className="fd-crumb" href="/kaufgesuche#beispiele">← Alle {buyerExamples.length} Beispiele</Link>
-      <p className="fd-kicker">Beispielprofil · {roles[item.role]}</p>
+      <Link className="fd-crumb" href="/kaufgesuche#beispiele">← Alle {buyerExamples.length} Suchprofile</Link>
+      <p className="fd-kicker">{roles[item.role]}</p>
       <h1>{item.title}</h1>
       <p>{item.sector} · {item.region}</p>
+      <p>Dieses Suchprofil ist fiktiv und dient zur Orientierung.</p>
     </header>
     <div className="fd-wrap fd-detail">
       <article className="fd-card fd-prose">

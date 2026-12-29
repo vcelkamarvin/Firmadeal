@@ -111,7 +111,14 @@ function useDraft(initial?:SellerSession,prefill?:SellerPrefill) {
           Boolean(previous.paidEdit) === Boolean(initial?.paidEdit) &&
           (!initial || (previous.id === initial.id && previous.revision === initial.revision))) {
           const requestedStep = initial && !resume ? incoming.get("schritt") : null;
-          setDraft({...previous,detail:{...defaultData,...previous.detail},
+          const detail = {...defaultData,...previous.detail};
+          // Older profile links could leave an empty draft while the catalogue was hidden.
+          if (prefill?.exampleId && !previous.id && previous.step===1 && !detail.category && !detail.region &&
+              !detail.description && !detail.title && !detail.type_of_operation && detail.country==="DE") {
+            detail.category = prefill.sector;
+            detail.region = prefill.region;
+          }
+          setDraft({...previous,detail,
             step:requestedStep === "2" || requestedStep === "3" ? Number(requestedStep) : previous.step});
         } else {
           const first = {...emptyDraft(initial),exampleId};
