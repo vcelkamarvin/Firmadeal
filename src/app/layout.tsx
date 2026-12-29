@@ -6,6 +6,8 @@ import Header from "@/components/firmadeal/Header";
 import "./firmadeal.css";
 import Footer from "@/components/Footer";
 import CookieBanner from "@/components/CookieBanner";
+import MetaGuideTracking from "@/components/MetaGuideTracking";
+import { metaConfig } from "@/lib/meta/server";
 import { canIndexSite, seoJsonLd, siteOrigin, siteShareImage } from "@/lib/firmadeal-seo";
 
 export const viewport: Viewport = {
@@ -108,6 +110,7 @@ export default function RootLayout({
           <main id="hauptinhalt" className="flex-1" tabIndex={-1}>{children}</main>
           <Footer />
           <CookieBanner />
+          <MetaGuideTracking dataset={metaConfig(process.env)?.dataset ?? null} />
         </LanguageProvider>
       </body>
     </html>
