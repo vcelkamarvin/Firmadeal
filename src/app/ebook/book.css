@@ -485,3 +485,7 @@ body:has(.bookDE) > .fixed.bottom-0:has(a[href="/datenschutz"]) {
   max-width: none;
   margin-bottom: 20px;
 }
+
+/* German landing only: keep the market anchor clear and the plan apart from the book preview. */
+.bookDE .bookDeMarketAnchor { scroll-margin-top: 18px; }
+.bookDE .bookInside > section:first-child { margin-bottom: 30px; }

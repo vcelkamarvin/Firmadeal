@@ -3,6 +3,7 @@ import { ArrowDown, Check } from "lucide-react";
 import Paywall from "./Paywall";
 import LeadForm, { BookView } from "./LeadForm";
 import "./book.css";
+import { SellerChart, SellerPlan } from "@/components/guide-de/Market";
 
 export default function Book({ free }: { free: boolean }) {
   const open = !free;
@@ -13,7 +14,7 @@ export default function Book({ free }: { free: boolean }) {
     ],
     [
       "Die richtigen Käufer erkennen",
-      "Mit 25 Fragen prüfen Sie, wer den Kauf finanzieren und den Betrieb weiterführen kann.",
+      "Prüfen Sie, wer den Kauf finanzieren und den Betrieb fachlich weiterführen kann.",
     ],
     [
       "Zwei Angebote vergleichen",
@@ -21,11 +22,11 @@ export default function Book({ free }: { free: boolean }) {
     ],
     [
       "Die Übergabe vorbereiten",
-      "Nutzen Sie vier Fallbeispiele und einen 90-Tage-Plan für die nächsten Schritte.",
+      "Klären Sie den Zeitplan, die Aufgabenverteilung und den Zugang zu vertraulichen Unterlagen.",
     ],
   ];
   return (
-    <div className="bookDE">
+    <div className="bookDE" lang="de-DE">
       <header>
         <a className="bookLogo" href="/">
           Firmadeal
@@ -53,22 +54,19 @@ export default function Book({ free }: { free: boolean }) {
             <li>
               <Check aria-hidden size={17} />{" "}
               <span>
-                <strong>Den Verkauf rechtzeitig vorbereiten.</strong> Mit dem 90-Tage-Plan
-                die nächsten Schritte festlegen.
+                <strong>Den Verkauf in 90 Tagen vorbereiten.</strong> Zahlen, Unterlagen und Suchprofil strukturieren.
               </span>
             </li>
             <li>
               <Check aria-hidden size={17} />{" "}
               <span>
-                <strong>Den Preis begründen.</strong> Den bereinigten Gewinn
-                berechnen und Zahlungsbedingungen vergleichen.
+                <strong>Eine belastbare Preisspanne herleiten.</strong> Den Gewinn bereinigen und Branchenwerte vergleichen.
               </span>
             </li>
             <li>
               <Check aria-hidden size={17} />{" "}
               <span>
-                <strong>Nachfolger einschätzen.</strong> Mit 25 Fragen
-                Finanzierung und Eignung beurteilen.
+                <strong>Passende Nachfolger finden und prüfen.</strong> Erfahrung, Finanzierung und Fortführung beurteilen.
               </span>
             </li>
           </ul>
@@ -107,11 +105,15 @@ export default function Book({ free }: { free: boolean }) {
           <BookView variant={free ? "free" : "paid"} />
           {free ? <LeadForm /> : <Paywall />}
           <a className="bookSampleLink" href="#leseprobe">
-            Rechenbeispiel und Leseprobe ↓
+            Marktvergleich und 90-Tage-Plan ↓
           </a>
         </section>
       </div>
-      <section className="bookInside" id="leseprobe">
+      <div className="bookDeMarketAnchor" id="leseprobe">
+        <SellerChart />
+      </div>
+      <section className="bookInside">
+        <SellerPlan />
         <p className="bookTag">Blick ins Buch</p>
         <h2>Vom ersten Preis bis zur Übergabe</h2>
         <p className="bookProof">
