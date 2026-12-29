@@ -13,6 +13,7 @@ const sampleMap: Record<string, string> = {
   "Commercial cleaning": "Cleaning",
   "Residential cleaning": "Cleaning",
   "Lawn care": "Landscaping",
+  "Metal fabrication": "Metal manufacturing",
   Laundry: "Laundromats",
   "Electrical contracting": "Electrical and mechanical contracting",
   "Accounting firms": "Accounting and tax practices",

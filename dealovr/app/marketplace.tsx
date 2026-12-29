@@ -32,6 +32,11 @@ const categories: Record<string, string> = {
   "Apparel stores": "Retail",
   Trucking: "Transportation",
   "Moving and shipping": "Transportation",
+  "Metal manufacturing": "Manufacturing",
+  Software: "Technology",
+  "Property management": "Professional Services",
+  "Pest control": "Home Services",
+  "Pool maintenance": "Home Services",
 };
 export function PublicListings({
   q = {},
@@ -194,6 +199,11 @@ export function PublicPage({ card }: { card: Card }) {
             </>
           )}
           <p>{card.summary}</p>
+          {card.industry === "Pool maintenance" && (
+            <a className="link" href={industryPath(card.industry)}>
+              Calculate pool route revenue →
+            </a>
+          )}
           {sector && (
             <a className="link" href={industryPath(sector)}>
               {sector} valuation guide →

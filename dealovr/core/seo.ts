@@ -48,13 +48,14 @@ export const publicPages = new Map<string, [string, string]>([
     "/industries",
     [
       "Business Valuation Multiples by Industry",
-      "Compare 16 US industries by cash flow multiple, sales volume and median days on market. Explore valuation examples and records to check before a sale.",
+      `Compare ${sectors.length} US industries by cash flow multiple, sales volume and median days on market. Explore valuation examples and records to check before a sale.`,
     ],
   ],
 ]);
 export const publicPaths = [
   ...publicPages.keys(),
   ...sectors.map(industryPath),
+  industryPath("Pool maintenance"),
 ];
 export function production() {
   return (

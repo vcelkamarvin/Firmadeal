@@ -14,7 +14,7 @@ test("Only approved public US production pages can opt in to indexing", () => {
     const index = (path) => pageMeta(path, "Title", "Description").robots.index;
     assert.equal(index("/"), false);
     process.env.VERCEL_ENV = "production";
-    assert.equal(publicPaths.length, 23);
+    assert.equal(publicPaths.length, 32);
     assert.equal(new Set(publicPaths).size, publicPaths.length);
     for (const path of publicPaths) {
       assert.equal(index(path), true);
@@ -66,4 +66,19 @@ test("Guide examples, source, paths and cross-links cover every benchmark exactl
   }
   assert.equal(guideFor("Laundry"), "Laundromats");
   assert.equal(guideFor("Pool maintenance"), undefined);
+});
+
+import { poolRoute } from "../core/pool-route.ts";
+test("Route economics include losses and keep estimates distinct from asking prices", () => {
+  assert.deepEqual(poolRoute(80, 160, 95, 12), {
+    monthly: 12800,
+    annual: 153600,
+    contribution: 5200,
+    weeklyDriveHours: 16,
+  });
+  assert.equal(poolRoute(80, 160, 170, 9).contribution, -800);
+  assert.equal(poolRoute(80, 160, 95, 9).weeklyDriveHours, 12);
+  assert.equal(poolRoute(-1, 160, 95, 10), null);
+  assert.equal(poolRoute(1, Infinity, 95, 10), null);
+  assert.equal(rates["Pool maintenance"], undefined);
 });

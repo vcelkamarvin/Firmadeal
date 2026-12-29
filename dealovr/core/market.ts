@@ -28,6 +28,14 @@ const observations: [string, number, number, number][] = [
   ["Apparel stores", 2.22, 142, 119],
   ["Trucking", 3.11, 231, 34],
   ["Moving and shipping", 2.86, 189, 62],
+  ["E-commerce", 3.33, 85, 339],
+  ["Software", 3.41, 180, 49],
+  ["Metal manufacturing", 3.7, 212, 39],
+  ["Property management", 2.72, 129, 59],
+  ["Pest control", 2.35, 108, 28],
+  ["Pet grooming", 2.15, 193, 69],
+  ["Child care", 3.4, 178, 78],
+  ["Gyms and fitness centers", 2.44, 166, 79],
 ];
 for (const [sector, multiple, days, sales] of observations)
   rates[sector] = { multiple, days, sales, source: provenance.source };

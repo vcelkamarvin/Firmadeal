@@ -172,15 +172,25 @@ export function MarketTable() {
             <ArrowUpRight size={18} />
           </a>
         ))}
-        {!filtered.length && (
-          <p>
-            No match.{" "}
-            <button className="link" type="button" onClick={() => filter("")}>
-              Show all industries
-            </button>
-          </p>
-        )}
+        {!filtered.length &&
+          !"pool maintenance route service".includes(
+            query.trim().toLowerCase(),
+          ) && (
+            <p>
+              No match.{" "}
+              <button className="link" type="button" onClick={() => filter("")}>
+                Show all industries
+              </button>
+            </p>
+          )}
       </div>
+      {"pool maintenance route service".includes(
+        query.trim().toLowerCase(),
+      ) && (
+        <a className="poolLink" href="/industries/pool-maintenance">
+          <b>Pool maintenance</b> <span>Calculate route revenue →</span>
+        </a>
+      )}
     </>
   );
 }

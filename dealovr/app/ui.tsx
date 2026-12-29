@@ -1,5 +1,5 @@
 "use client";
-import { industryPath } from "../core/industries";
+import { industryPath, sectors } from "../core/industries";
 import { track } from "./analytics";
 import { useState, useEffect } from "react";
 import {
@@ -257,7 +257,7 @@ function Content({ path, query }: { path: string[]; query: Form }) {
             <div className="between">
               <h2>Valuation guides by industry</h2>
               <a href="/industries" className="link">
-                All 16 valuation guides →
+                All {sectors.length} valuation guides →
               </a>
             </div>
             <div>

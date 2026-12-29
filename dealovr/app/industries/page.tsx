@@ -18,7 +18,7 @@ export default function Industries() {
     url: origin + "/industries",
     mainEntity: {
       "@type": "ItemList",
-      itemListElement: [...sectors]
+      itemListElement: [...sectors, "Pool maintenance"]
         .sort((a, b) => a.localeCompare(b, "en-US"))
         .map((s, i) => ({
           "@type": "ListItem",

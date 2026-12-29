@@ -31,7 +31,7 @@ const origin = "https://dealovr.vercel.app";
       }
       await go("/industries");
       await shot("hub");
-      assert.equal(await p.locator(".igTable a").count(), 16);
+      assert.equal(await p.locator(".igTable a").count(), 24);
       await p.getByLabel("Sort industries").selectOption("multiple");
       assert.equal(
         await p.locator(".igTable a").first().getAttribute("href"),
@@ -39,6 +39,42 @@ const origin = "https://dealovr.vercel.app";
       );
       await p.getByLabel("Search industries").fill("hvac");
       assert.equal(await p.locator(".igTable a").count(), 1);
+      await p.getByLabel("Search industries").fill("pool");
+      await p.locator(".poolLink").click();
+      await p.waitForURL("**/industries/pool-maintenance");
+      await p.locator(".poolCalc .primary").waitFor();
+      assert(
+        await p.evaluate(
+          () => document.documentElement.scrollWidth <= innerWidth,
+        ),
+        "pool overflow",
+      );
+      await shot("pool");
+      assert.equal(
+        await p.locator(".poolCalc strong").textContent(),
+        "$12,800",
+      );
+      await p.getByLabel("Active pools").fill("100");
+      assert.equal(
+        await p.locator(".poolCalc strong").textContent(),
+        "$16,000",
+      );
+      await p.getByLabel("Your asking price").fill("$395,000");
+      await p.locator(".poolCalc .primary").click();
+      await p.waitForURL("**/create-listing");
+      const poolDraft = await p.evaluate(() => {
+        const draft = JSON.parse(localStorage.getItem("dealovr-us-v1")).draft;
+        return draft;
+      });
+      assert.deepEqual(
+        [poolDraft.industry, poolDraft.price, poolDraft.sde],
+        ["Pool maintenance", "395000", ""],
+      );
+      await p.evaluate(() => localStorage.removeItem("dealovr-us-v1"));
+      await go("/industries/e-commerce");
+      await p.locator("#guide-sde").fill("100000");
+      assert.equal(await p.locator(".igCalc strong").textContent(), "$333,000");
+      await shot("ecommerce");
       await go("/industries/electrical-and-mechanical-contracting");
       await shot("electric");
       await go("/industries/cleaning");
@@ -87,7 +123,7 @@ const origin = "https://dealovr.vercel.app";
     const links = [
       ...(await get("/sitemap.xml")).matchAll(/<loc>(.*?)<\/loc>/g),
     ].map((m) => m[1]);
-    assert.equal(links.length, 23);
+    assert.equal(links.length, 32);
     const titles = new Set(),
       descriptions = new Set();
     for (const url of links) {
@@ -111,6 +147,11 @@ const origin = "https://dealovr.vercel.app";
         path,
       );
       assert.equal(await p.locator("h1").count(), 1, path);
+      if (path === "/")
+        assert.equal(
+          await p.locator('head meta[name="google-site-verification"]').count(),
+          1,
+        );
       titles.add(await p.title());
       descriptions.add(
         await p.locator("meta[name=description]").getAttribute("content"),
@@ -151,7 +192,7 @@ const origin = "https://dealovr.vercel.app";
       404,
     );
     console.log(
-      "All 23 sitemap URLs, HTML without JS, titles, canonical, descriptions, structured data and 7 exclusions passed",
+      "All 32 sitemap URLs, HTML without JS, titles, canonical, descriptions, structured data and 7 exclusions passed",
     );
   } finally {
     await browser.close();

@@ -98,7 +98,8 @@ export default async function Industry({ params }: Props) {
                 ))}
               </dl>
               <a className="igSource" href={rate.source}>
-                BizBuySell · US sales, {provenance.year} ↗
+                BizBuySell · US sales, {provenance.year}{" "}
+                {guide.sampleScope && "· " + guide.sampleScope} ↗
               </a>
             </div>
             <IndustryCalculator industry={industry} example={guide.earnings} />

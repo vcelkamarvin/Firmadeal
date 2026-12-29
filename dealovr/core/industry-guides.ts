@@ -1,6 +1,7 @@
 // Editorial examples are hypothetical operating scenarios, never listing data.
 type Guide = {
   topic: string;
+  sampleScope?: string;
   focus: string;
   earnings: number;
   checks: [string, string, string];
@@ -248,5 +249,132 @@ export const guides: Record<string, Guide> = {
     answer:
       "Thirty upcoming moves with a $200 deposit each represent $6,000 already collected. Check who keeps that cash, who pays the crew and what customers still owe. The incoming operator may have to deliver the moves after the seller receives the deposits.",
     related: ["Trucking", "Cleaning"],
+  },
+
+  "E-commerce": {
+    topic: "E-commerce business",
+    sampleScope: "Websites and ecommerce businesses",
+    focus:
+      "Follow an order from checkout to bank deposit and see how returns, ad costs and old stock affect the cash a store generates.",
+    earnings: 180000,
+    checks: [
+      "Match orders to processor payouts after refunds, chargebacks and sales tax. Reconcile marketplace and direct sales separately.",
+      "Compare first orders and repeat orders after landed product costs, fulfillment, advertising and returns. Flag discounts that only ran once.",
+      "Count aging inventory by SKU. Record open purchase orders, supplier deposits and exactly which stock the asking price covers.",
+    ],
+    question: "How much room is there to pay for a new customer?",
+    answer:
+      "A $75 order costs $30 in goods, $12 to ship and process, and $8 in expected returns. That leaves $25 before advertising and overhead. At $22 per first order in ad spend, only $3 remains. Use repeat purchases from the same customers to check whether the economics improve.",
+    related: ["Software", "Apparel stores"],
+  },
+  Software: {
+    topic: "Software company",
+    sampleScope:
+      "Software and app companies, including businesses without subscriptions",
+    focus:
+      "Check recurring revenue, customer losses and the cost of replacing a founder who writes code or handles support.",
+    earnings: 220000,
+    checks: [
+      "Match billing exports to receipts. Separate subscriptions from setup projects, lifetime deals and usage charges.",
+      "Track what the same customers paid at the start and end of each quarter. Show upgrades and cancellations separately from new sales.",
+      "Document maintenance hours, cloud costs, support coverage and who owns the code. Review third-party services the product depends on.",
+    ],
+    question: "Can new subscriptions hide customer losses?",
+    answer:
+      "Start with $20,000 in monthly recurring revenue. Losing $3,000 and gaining $1,000 in upgrades leaves $18,000 from existing customers, or 90% net revenue retention for the period. Adding $4,000 from new customers brings the total to $22,000. A buyer should see both numbers. The calculator uses earnings, not a multiple of recurring revenue.",
+    related: ["E-commerce", "Accounting and tax practices"],
+  },
+  "Metal manufacturing": {
+    topic: "Metal fabrication shop",
+    sampleScope: "Metal product manufacturers",
+    focus:
+      "Test quoted margins against actual shop hours, rework and scrap before valuing a fabrication business.",
+    earnings: 260000,
+    checks: [
+      "Choose three completed jobs. Match quoted steel, machine time, setup and finishing costs to purchase invoices and time sheets.",
+      "List machine age, service records and financing balances. Identify tooling owned by customers and equipment leased by the shop.",
+      "Separate signed orders from open quotes. Check how much work depends on a single estimator, programmer or major customer.",
+    ],
+    question: "What happens if setup runs over budget?",
+    answer:
+      "A batch of 200 parts sells for $8,000 and costs $6,200 to produce as quoted. An extra eight setup hours at $75 an hour adds $600. The job now contributes $1,200 before overhead, down from $1,800. Check whether the extra setup repeats on each batch.",
+    related: ["Electrical and mechanical contracting", "Automotive repair"],
+  },
+  "Property management": {
+    topic: "Property management business",
+    focus:
+      "Separate management fees from rent collected for owners. Measure the effect of losing a landlord with several properties.",
+    earnings: 160000,
+    checks: [
+      "Reconcile a month of rent rolls with actual fee invoices. Separate pass-through owner funds from management income.",
+      "Group units by landlord and renewal date. Review transfer terms and notice periods on the largest management agreements.",
+      "Compare recurring management fees with leasing, inspection and maintenance charges. Record after-hours coverage and staff workload.",
+    ],
+    question: "What is one multi-unit client worth in fees?",
+    answer:
+      "One owner with 20 units paying $1,500 in collected monthly rent per unit generates $30,000 in rent. At an 8% management fee, the manager earns $2,400 per month, or $28,800 per year at full collection. Deduct the costs that would disappear with that contract to estimate the earnings at risk.",
+    related: ["Cleaning", "Landscaping"],
+  },
+  "Pest control": {
+    topic: "Pest control business",
+    focus:
+      "Review service frequency, repeat visits and drive time to see how much each customer route contributes.",
+    earnings: 105000,
+    checks: [
+      "Count paying accounts by service frequency. Reconcile cancellations and missed appointments with the last year of invoices.",
+      "Compare paid stops with free callbacks and guarantee visits. Include technician time, supplies and mileage in the cost per stop.",
+      "Map route clusters and note who manages scheduling. Check which contracts and vehicles are part of the transfer.",
+    ],
+    question: "How expensive are free return visits?",
+    answer:
+      "A route with 500 paid stops in a month and a 6% callback rate adds 30 unpaid visits. At $35 of direct cost per return, that uses $1,050 in the month. Check the service log before projecting this pattern across seasons, and avoid subtracting expenses already in payroll.",
+    related: ["Landscaping", "Cleaning"],
+  },
+  "Pet grooming": {
+    topic: "Pet grooming business",
+    focus:
+      "Compare repeat bookings, grooming time and staff retention to see which appointments can continue after a sale.",
+    earnings: 85000,
+    checks: [
+      "Count completed appointments by groomer and service type. Exclude canceled bookings and reconcile deposits against completed visits.",
+      "Compare hours used for each service with prices, commissions, supplies and cleaning time. Separate retail items from grooming.",
+      "Identify regulars who book only with the owner. Prepare a transition calendar with staff coverage and outstanding prepaid packages.",
+    ],
+    question: "What does replacing the owner’s shifts cost?",
+    answer:
+      "If a working owner completes 20 grooms a week and a replacement would cost $32 per groom, covering 48 weeks costs $30,720 before additional employer costs. Compare that staffing scenario with a buyer who plans to take those shifts personally.",
+    related: ["Gyms and fitness centers", "Cleaning"],
+  },
+  "Child care": {
+    topic: "Child care center",
+    sampleScope: "Day care and child care centers",
+    focus:
+      "Compare enrollments with actual tuition collections and staffing costs room by room.",
+    earnings: 130000,
+    checks: [
+      "Use anonymous classroom totals to compare paid seats, part-time schedules and actual attendance. Keep children's personal details out of sale materials.",
+      "Reconcile tuition deposits, discounts, subsidies and outstanding balances with collected revenue. Separate registration fees from tuition.",
+      "Check operating hours against staffing schedules. Review classroom capacity, lease terms and local operating requirements before planning enrollment changes.",
+    ],
+    question: "How do empty seats affect monthly cash flow?",
+    answer:
+      "In a room set up for 16 full-time places, 13 paid places at $1,100 each bring in $14,300 a month. Two extra enrollments would add $2,200 in tuition. Check the extra staffing and meal costs before counting any of that increase as profit.",
+    related: ["Gyms and fitness centers", "Property management"],
+  },
+  "Gyms and fitness centers": {
+    topic: "Gym",
+    sampleScope: "Gyms and fitness centers",
+    focus:
+      "Compare active paying members, frozen accounts and trainer costs before estimating what a fitness center could sell for.",
+    earnings: 90000,
+    checks: [
+      "Reconcile memberships with actual bank receipts after freezes, failed payments and refunds. Separate monthly members from prepaid plans.",
+      "Compare class attendance to instructor costs by time slot. Identify classes the owner currently teaches and check trainer availability.",
+      "List equipment leases and expected replacements. Reconcile prepaid training sessions still owed to members with the proposed handover.",
+    ],
+    question: "How many members need to join to keep revenue flat?",
+    answer:
+      "A gym starts the month with 600 members at $50 each. If 30 leave and new members pay an introductory $30, replacing the lost $1,500 in monthly fees takes 50 new members at that rate. Compare collections again after the introductory period ends.",
+    related: ["Pet grooming", "Child care"],
   },
 };

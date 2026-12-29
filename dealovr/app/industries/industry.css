@@ -474,3 +474,97 @@
     margin-top: 32px;
   }
 }
+.igFilter {
+  align-items: center;
+}
+.igFilter label {
+  margin: 0;
+}
+.igFilter select {
+  height: 50px;
+}
+.poolLink {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 6px;
+  padding: 18px 22px;
+  background: #edf6eb;
+  border-radius: 12px;
+  color: #0b503f;
+  margin: 18px 0;
+}
+.poolLink:hover {
+  text-decoration: underline;
+}
+.poolHero {
+  grid-template-columns: 1fr minmax(430px, 0.94fr);
+}
+.poolHero .igSource {
+  margin-top: 24px;
+}
+.poolCalc label,
+.poolCalc button.link {
+  font-size: 14px;
+}
+.poolCalc input {
+  display: block;
+  width: 100%;
+  margin: 5px 0 0;
+  padding: 10px 12px;
+  border: 1px solid #c0d0c8;
+  border-radius: 9px;
+  font-size: 16px;
+}
+.poolGrid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 14px;
+  margin: 20px 0;
+}
+.poolGrid label {
+  display: flex;
+  flex-direction: column;
+  justify-content: end;
+  margin: 0;
+}
+.poolCalc strong {
+  margin-bottom: 10px;
+}
+.poolRows {
+  margin-bottom: 17px;
+}
+.poolRows div {
+  display: flex;
+  gap: 6px;
+  justify-content: space-between;
+  font-size: 14px;
+  padding: 6px 0;
+  border-bottom: 1px solid var(--border);
+}
+.poolRows b {
+  white-space: nowrap;
+}
+.poolCalc form .primary {
+  margin: 14px 0 8px;
+}
+.poolCalc form small {
+  text-align: center;
+}
+@media (max-width: 760px) {
+  .poolHero {
+    grid-template-columns: 100%;
+  }
+  .poolHero .igSource {
+    margin-top: 12px;
+  }
+  .igFilter {
+    align-items: stretch;
+  }
+  .poolGrid {
+    gap: 10px;
+  }
+  .poolGrid label {
+    font-size: 13px;
+  }
+}

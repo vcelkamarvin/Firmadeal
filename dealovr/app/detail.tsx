@@ -1057,6 +1057,11 @@ export function Detail({ b }: { b: Biz }) {
           </button>
         </div>
       )}
+      {b.sub === "Pool maintenance" && (
+        <a className="link" href={industryPath(b.sub)}>
+          Calculate pool route revenue →
+        </a>
+      )}
       {guideFor(b.sub) && (
         <a className="link" href={industryPath(guideFor(b.sub)!)}>
           {guideFor(b.sub)} valuation guide →
