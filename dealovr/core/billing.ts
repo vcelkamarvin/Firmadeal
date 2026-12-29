@@ -49,7 +49,13 @@ export type Config = {
 
 const store: Store = {
   async read(key) {
-    const blob = await get(key, { access: "private", useCache: false });
+    // Compressed reads can return weak ETags. Conditional writes need the
+    // original storage ETag even for long conversations and large listings.
+    const blob = await get(key, {
+      access: "private",
+      useCache: false,
+      headers: { "Accept-Encoding": "identity" },
+    });
     if (!blob || blob.statusCode !== 200) return null;
     return {
       data: await new Response(blob.stream).json(),
@@ -208,7 +214,27 @@ async function lineItem(
 
 // Stripe remains authoritative. Never grant a plan from URL parameters, browser
 // state, or an old event. Even delayed deliveries reconcile the current subscription.
+// A status poll can race another tab or a signed payment event. Only repeat
+// this read/reconcile operation, never a checkout or publication request.
 async function reconcile(
+  config: Config,
+  owner: string,
+  initial: RecordVersion,
+  proof?: Parameters<typeof reconcileOnce>[3],
+) {
+  let record = initial;
+  for (let retry = 0; ; retry++) {
+    try {
+      return await reconcileOnce(config, owner, record, proof);
+    } catch (e) {
+      if (!(e instanceof BlobPreconditionFailedError) || retry >= 2) throw e;
+      const fresh = await config.store.read(keyOf(config.mode, owner));
+      if (!fresh || fresh.data.session !== initial.data.session) throw e;
+      record = fresh;
+    }
+  }
+}
+async function reconcileOnce(
   config: Config,
   owner: string,
   record: RecordVersion,
@@ -454,11 +480,30 @@ export async function handleBilling(
       if (!result) return invalid();
       const restored = Buffer.from(result.plaintext).toString("utf8");
       if (!valid(restored) || hash(restored) !== target) return invalid();
-      await config.store.write(
-        accountPath,
-        { ...account.data, backup: undefined },
-        account.etag,
-      );
+      // If a concurrent status sync updated the owner record, consume only
+      // the same code. A second redemption or replacement must still fail.
+      let latest = account;
+      for (let attempt = 0; ; attempt++) {
+        try {
+          await config.store.write(
+            accountPath,
+            { ...latest.data, backup: undefined },
+            latest.etag,
+          );
+          break;
+        } catch (e) {
+          if (!(e instanceof BlobPreconditionFailedError) || attempt >= 2)
+            throw e;
+          const fresh = await config.store.read(accountPath);
+          if (
+            !fresh ||
+            fresh.data.backup !== account.data.backup ||
+            fresh.data.session !== account.data.session
+          )
+            return invalid();
+          latest = fresh;
+        }
+      }
       const response = json({ restored: true });
       response.cookies.set(cookie, restored, options);
       return response;

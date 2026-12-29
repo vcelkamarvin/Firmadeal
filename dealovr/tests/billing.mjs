@@ -1,3 +1,4 @@
+import { BlobPreconditionFailedError } from "@vercel/blob";
 import { market } from "../core/publishing.ts";
 import { test } from "node:test";
 import assert from "node:assert/strict";
@@ -32,6 +33,8 @@ test("Dealovr checkout, renewal, access control, refunds and cancellation", asyn
     sessions = new Map(),
     requests = [],
     subscriptions = new Map();
+  let conflict = false;
+  let redeemConflict = false;
   let allowSwitch = false,
     live = false;
   const api = await localServer(t, async (req, res, raw) => {
@@ -129,6 +132,20 @@ test("Dealovr checkout, renewal, access control, refunds and cancellation", asyn
       async write(key, data, etag) {
         assert.match(key, /^billing\/(live|test)\/[a-f0-9]{64}\.json$/);
         assert.equal(records.get(key)?.etag, etag);
+        if (redeemConflict && !data.backup) {
+          redeemConflict = false;
+          records.set(key, { data: records.get(key).data, etag: randomUUID() });
+          throw new BlobPreconditionFailedError();
+        }
+        if (conflict && data.status === "active") {
+          conflict = false;
+          const prior = records.get(key).data;
+          records.set(key, {
+            data: { ...prior, backup: "concurrent update" },
+            etag: randomUUID(),
+          });
+          throw new BlobPreconditionFailedError();
+        }
         const next = randomUUID();
         records.set(key, { data, etag: next });
         return next;
@@ -259,10 +276,13 @@ test("Dealovr checkout, renewal, access control, refunds and cancellation", asyn
   await event("checkout.session.completed", session);
   assert.equal((await call("status")).active, false);
   session.payment_status = "paid";
+  conflict = true;
   await event("checkout.session.async_payment_succeeded", session);
   assert.equal([...records.values()][0].data.status, "active");
   const status = await call("status");
   assert.equal(status.active, true);
+  assert.equal(conflict, false);
+  assert.equal([...records.values()][0].data.backup, "concurrent update");
   assert.deepEqual([...records.values()][0].data.listing, listing);
   assert.equal(status.listing, undefined);
   assert.equal(status.plan, "Annual");
@@ -410,7 +430,9 @@ test("Dealovr checkout, renewal, access control, refunds and cancellation", asyn
   await call("status");
   await call("pause", {}, 403);
   await call("recover", replaced, 403);
+  redeemConflict = true;
   await call("recover", backup);
+  assert.equal(redeemConflict, false);
   assert.equal(cookie, sellerCookie);
   cookie = "";
   await call("status");

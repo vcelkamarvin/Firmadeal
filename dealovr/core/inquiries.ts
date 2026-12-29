@@ -112,7 +112,13 @@ export async function handleInquiries(
         threads: {},
       };
     } else {
-      const result = await get(path, { access: "private", useCache: false });
+      // Compressed reads can return weak ETags. Conditional writes need the
+      // original storage ETag even for long conversations and large listings.
+      const result = await get(path, {
+        access: "private",
+        useCache: false,
+        headers: { "Accept-Encoding": "identity" },
+      });
       if ((!result || result.statusCode !== 200) && listing) {
         const { title, price, summary } = listing.card;
         room = {

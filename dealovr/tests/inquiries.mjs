@@ -8,7 +8,8 @@ test("Preview counts distinct buyers, keeps email and offers private and support
     cookies = new Map();
   let rev = 0;
   const store = {
-    async get(path) {
+    async get(path, options) {
+      assert.equal(options.headers["Accept-Encoding"], "identity");
       const room = rooms.get(path);
       return (
         room && {
@@ -87,7 +88,8 @@ test("Published listing resolves seller from billing, separates emails and rejec
   let body,
     visible = true;
   const store = {
-    async get(path) {
+    async get(path, options) {
+      assert.equal(options.headers["Accept-Encoding"], "identity");
       assert.equal(path, "conversations/" + id + ".json");
       return body
         ? {
