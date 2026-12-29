@@ -1,7 +1,7 @@
 "use client";
 
 import { useId, useState } from "react";
-import { BarChart3, Check } from "lucide-react";
+import { BarChart3, CalendarDays, Check, MessagesSquare, Users } from "lucide-react";
 import { money } from "@/lib/firmadeal-format";
 import { listingCurrency, listingDurationDays, listingPrice } from "@/lib/firmadeal-payment";
 import "./seller-offer.css";
@@ -30,6 +30,28 @@ export function SellerPackage({ compact = false }: {compact?: boolean}) {
 
 const marketVisits = 30_000;
 const number = new Intl.NumberFormat("de-DE");
+
+export function SellerExpectations({privateOnly = false}: {privateOnly?: boolean}) {
+  const titleId = useId();
+  return <section className="fd-expectations" aria-labelledby={titleId}>
+    <h2 id={titleId}>Was Sie erwarten können</h2>
+    <dl>
+      <div>
+        <dt><Users aria-hidden="true"/>Reichweite</dt>
+        <dd><strong>{number.format(marketVisits)} Besuche</strong><span>auf Firmadeal pro Monat</span></dd>
+      </div>
+      <div>
+        <dt><MessagesSquare aria-hidden="true"/>Käuferanfragen</dt>
+        <dd><strong>2–4 Nachrichten</strong><span>pro öffentlichem Inserat und Monat</span></dd>
+      </div>
+      <div>
+        <dt><CalendarDays aria-hidden="true"/>Laufzeit</dt>
+        <dd><strong>{listingDurationDays} Tage</strong><span>einmalig {sellerPrice} ohne Abo</span></dd>
+      </div>
+    </dl>
+    <p>Besuche und Anfragen sind Schätzungen, keine Garantie.{privateOnly && " Ihr privates Inserat sehen nur ausgewählte Käufer."}</p>
+  </section>;
+}
 
 export function SellerReach({ publishedOffers, compact = false }: {publishedOffers?: number | null; compact?: boolean}) {
   const input = useId();
