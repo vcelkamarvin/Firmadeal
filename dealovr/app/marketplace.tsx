@@ -164,6 +164,9 @@ export function PublicPage({ card }: { card: Card }) {
           <h2>
             {usd(card.price)} <small>Asking price</small>
           </h2>
+          <a className="primary jumpToMessages" href="#messages">
+            Messages &amp; offers <ArrowRight size={17} />
+          </a>
           {card.photos.length > 0 && (
             <>
               <img

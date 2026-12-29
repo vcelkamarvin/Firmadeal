@@ -1,5 +1,5 @@
 "use client";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import {
   ArrowRight,
   Copy,
@@ -33,6 +33,7 @@ type Room = {
     }[]
   >;
 };
+class RoomUnavailable extends Error {}
 async function call(
   action: string,
   input: Record<string, unknown>,
@@ -43,6 +44,7 @@ async function call(
     body: JSON.stringify({ action, ...input }),
   });
   const result = await response.json();
+  if (response.status === 404) throw new RoomUnavailable(result.error);
   if (!response.ok) throw Error(result.error || "Please try again.");
   return result;
 }
@@ -210,7 +212,7 @@ export function SharedLinks() {
         <a
           key={r.id}
           className="between"
-          href={r.market ? "/listing/" + r.id : address(r.id)}
+          href={r.market ? "/listing/" + r.id + "#messages" : address(r.id)}
         >
           <div>
             <b>{r.title}</b>
@@ -238,8 +240,10 @@ export function SharedPreview({ listingId }: { listingId?: string } = {}) {
   const [email, setEmail] = useState(""),
     [offer, setOffer] = useState("");
   const [refreshed, stamp] = useState("");
+  const [retry, retryLoad] = useState(0);
   useEffect(() => {
     let current = true;
+    fail("");
     function load() {
       const id = listingId || location.hash.slice(1);
       call("view", { id, market: !!listingId })
@@ -247,6 +251,13 @@ export function SharedPreview({ listingId }: { listingId?: string } = {}) {
           if (current) {
             if (r.owner || r.threads.mine.length)
               remember({ ...r, market: !!listingId });
+            if (!r.owner) {
+              const last = r.threads.mine
+                .slice()
+                .reverse()
+                .find((m) => m.email);
+              setEmail(last?.email || "");
+            }
             set(r);
           }
         })
@@ -258,15 +269,62 @@ export function SharedPreview({ listingId }: { listingId?: string } = {}) {
     function reload() {
       location.reload();
     }
-    window.addEventListener("hashchange", reload);
+    if (!listingId) window.addEventListener("hashchange", reload);
     return () => {
       current = false;
       window.removeEventListener("hashchange", reload);
     };
-  }, [listingId]);
+  }, [listingId, retry]);
+  const poll =
+    room && !busy && !closed && (room.owner || room.threads.mine.length)
+      ? room.id
+      : "";
+  const isOwner = room?.owner;
+  useEffect(() => {
+    if (!poll) return;
+    let current = true,
+      pending = false;
+    async function refresh() {
+      if (document.hidden || pending) return;
+      pending = true;
+      try {
+        const r = await call("view", { id: poll, market: !!listingId });
+        if (!current) return;
+        if (r.owner !== isOwner) {
+          location.reload();
+          return;
+        }
+        set(r);
+        stamp(new Date().toLocaleTimeString("en-US"));
+      } catch (e) {
+        if (current) {
+          stamp("");
+          if (e instanceof RoomUnavailable) {
+            fail(e.message);
+            set(undefined);
+          }
+        }
+      } finally {
+        pending = false;
+      }
+    }
+    const timer = window.setInterval(refresh, 15000);
+    document.addEventListener("visibilitychange", refresh);
+    return () => {
+      current = false;
+      window.clearInterval(timer);
+      document.removeEventListener("visibilitychange", refresh);
+    };
+  }, [poll, listingId, isOwner]);
   const threads = Object.keys(room?.threads || {});
   const thread = active || threads[0],
     text = drafts[thread] || "";
+  const transcript = useRef<HTMLDivElement>(null);
+  const messageCount = room?.threads[thread]?.length;
+  useEffect(() => {
+    const node = transcript.current;
+    if (node) node.scrollTop = node.scrollHeight;
+  }, [thread, messageCount]);
   async function change(action: string) {
     if (!room || busy) return;
     if (
@@ -303,12 +361,13 @@ export function SharedPreview({ listingId }: { listingId?: string } = {}) {
         set(r);
         remember({ ...r, market: !!listingId });
         if (action === "send") {
-          write({ ...drafts, [thread]: "" });
+          write((prev) => ({ ...prev, [thread]: "" }));
           setOffer("");
           track("shared_message_sent");
         } else stamp(new Date().toLocaleTimeString("en-US"));
       }
     } catch (e) {
+      if (e instanceof RoomUnavailable) set(undefined);
       fail((e as Error).message);
     } finally {
       wait(false);
@@ -316,6 +375,7 @@ export function SharedPreview({ listingId }: { listingId?: string } = {}) {
   }
   return (
     <Wrapper
+      id={listingId ? "messages" : undefined}
       className={
         listingId ? "sharedRoom liveInbox" : "wrap page narrow sharedRoom"
       }
@@ -328,7 +388,16 @@ export function SharedPreview({ listingId }: { listingId?: string } = {}) {
       {closed ? (
         <h1>Preview deleted</h1>
       ) : !room ? (
-        <p role="status">{error || "Opening preview…"}</p>
+        <>
+          <p role="status">
+            {error || (listingId ? "Opening messages…" : "Opening preview…")}
+          </p>
+          {error && (
+            <button className="link" onClick={() => retryLoad((x) => x + 1)}>
+              Try again
+            </button>
+          )}
+        </>
       ) : (
         <>
           <section>
@@ -383,14 +452,18 @@ export function SharedPreview({ listingId }: { listingId?: string } = {}) {
                     <button
                       key={t}
                       className={thread === t ? "primary" : "secondary"}
+                      disabled={busy}
                       onClick={() => pick(t)}
                     >
                       Buyer {i + 1} ({room.threads[t].length})
+                      {thread !== t &&
+                        room.threads[t].at(-1)?.seller === false &&
+                        " · Awaiting reply"}
                     </button>
                   ))}
                 </div>
               )}
-              <div className="transcript" aria-live="polite">
+              <div ref={transcript} className="transcript" aria-live="polite">
                 {room.threads[thread]?.map((m, i) => (
                   <div
                     key={i}
@@ -421,6 +494,7 @@ export function SharedPreview({ listingId }: { listingId?: string } = {}) {
                     <label>
                       Reply email {!listingId && "(optional)"}
                       <input
+                        disabled={busy}
                         type="email"
                         required={!!listingId}
                         placeholder="you@example.com"
@@ -433,6 +507,7 @@ export function SharedPreview({ listingId }: { listingId?: string } = {}) {
                     <label>
                       Offer in USD (optional)
                       <input
+                        disabled={busy}
                         type="number"
                         min={1}
                         max={99999999999}
@@ -447,6 +522,7 @@ export function SharedPreview({ listingId }: { listingId?: string } = {}) {
                 <label>
                   {room.owner ? "Reply to buyer" : "Your question"}
                   <textarea
+                    disabled={busy}
                     maxLength={1200}
                     required
                     placeholder="Write a message…"

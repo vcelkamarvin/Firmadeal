@@ -65,8 +65,15 @@ const base = process.env.BASE || "http://localhost:3191";
     await click(owner, "Send message");
     await wait(owner, owner.locator(".transcript .mine"));
     await shot(owner, "shared-owner");
-    await click(buyer, "Refresh");
-    await wait(buyer, buyer.getByText("Two weeks of on-site training."));
+    await buyer
+      .getByText("Two weeks of on-site training.")
+      .waitFor({ timeout: 30000 });
+    await buyer.reload();
+    await buyer.getByLabel("Reply email").waitFor();
+    assert.equal(
+      await buyer.getByLabel("Reply email").inputValue(),
+      "buyer@example.com",
+    );
     await shot(buyer, "shared-buyer");
     await other.goto(url);
     await wait(other, other.locator("main textarea"));

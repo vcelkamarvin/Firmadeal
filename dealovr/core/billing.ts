@@ -408,6 +408,7 @@ export async function handleBilling(
           "checkout",
           "publish",
           "pause",
+          "resume",
           "sold",
           "backup",
           "recover",
@@ -528,7 +529,7 @@ export async function handleBilling(
       response.cookies.set(cookie, secret, options);
       return response;
     }
-    if (["publish", "pause", "sold"].includes(action)) {
+    if (["publish", "pause", "resume", "sold"].includes(action)) {
       if (!current)
         return fail(
           "Open your active subscription in the original browser.",
@@ -536,7 +537,7 @@ export async function handleBilling(
         );
       const old = current.state.publication;
       let publication: Publication;
-      if (action === "publish") {
+      if (action === "publish" || action === "resume") {
         if (!eligible(current.state, mode))
           return fail(
             "Wait for a paid, active subscription before publishing.",
@@ -544,9 +545,16 @@ export async function handleBilling(
           );
         const body = await req.json().catch(() => null);
         if (body?.confirm !== true) return fail("Confirm public visibility.");
-        publication = await prepare(config, owner, old, body.listing);
+        if (action === "resume") {
+          if (!old || old.visibility !== "paused" || body.id !== old.content.id)
+            return fail("Refresh to check your current listing.", 409);
+          publication = { ...old, visibility: "published" };
+        } else {
+          publication = await prepare(config, owner, old, body.listing);
+        }
       } else {
-        if (!old) return fail("Listing unavailable.", 404);
+        if (!old || old.visibility === "sold")
+          return fail("Listing unavailable.", 404);
         publication = {
           ...old,
           visibility: action === "sold" ? "sold" : "paused",

@@ -119,6 +119,13 @@
 .publishBox .actions {
   margin-top: 12px;
 }
+.publishBox .reviewPhotos {
+  flex-wrap: wrap;
+}
+.publishBox .reviewPhotos img {
+  border-radius: 8px;
+  object-fit: cover;
+}
 .publishBox label {
   display: flex;
   align-items: flex-start;
@@ -131,7 +138,17 @@
   height: 18px;
   flex-shrink: 0;
 }
+.livePage .jumpToMessages {
+  display: none;
+}
+.liveInbox {
+  scroll-margin-top: 90px;
+}
 @media (max-width: 780px) {
+  .livePage .jumpToMessages {
+    display: flex;
+    margin-bottom: 16px;
+  }
   .liveLayout {
     grid-template-columns: minmax(0, 1fr);
   }

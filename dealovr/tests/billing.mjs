@@ -169,7 +169,8 @@ test("Dealovr checkout, renewal, access control, refunds and cancellation", asyn
       .end(await result.text());
   });
   const origin = "http://127.0.0.1:" + port;
-  let cookie = "";
+  let cookie = "",
+    liveClient = "192.0.2.1";
   const listing = {
     title: "Service business",
     summary: "Example",
@@ -183,7 +184,7 @@ test("Dealovr checkout, renewal, access control, refunds and cancellation", asyn
         origin,
         cookie,
         "content-type": "application/json",
-        "x-forwarded-for": live ? "192.0.2.1" : "192.0.2.2",
+        "x-forwarded-for": live ? liveClient : "192.0.2.2",
         ...extra,
       },
       body: payload ? JSON.stringify(payload) : undefined,
@@ -426,10 +427,12 @@ test("Dealovr checkout, renewal, access control, refunds and cancellation", asyn
   const sellerCookie = cookie;
   const replaced = await call("backup", {});
   const backup = await call("backup", {});
+  liveClient = "192.0.2.3"; // Restore on a second device.
   assert.equal((await call("status")).backup, undefined);
   cookie = "";
   await call("status");
   await call("pause", {}, 403);
+  await call("resume", { confirm: true, id: post.id }, 403);
   await call("recover", replaced, 403);
   redeemConflict = true;
   await call("recover", backup);
@@ -441,6 +444,16 @@ test("Dealovr checkout, renewal, access control, refunds and cancellation", asyn
   cookie = sellerCookie;
   await call("pause", {});
   assert.deepEqual(await market(config, post.id), []);
+  await call("resume", { id: post.id }, 400);
+  const resume = { confirm: true, id: post.id };
+  await call("resume", { ...resume, id: "wrong" }, 409);
+  liveSub.status = "past_due";
+  await call("resume", resume, 403);
+  liveSub.status = "active";
+  assert.equal((await call("resume", resume)).id, post.id);
+  assert.deepEqual((await market(config, post.id))[0].card, result.card);
+  await call("resume", resume, 409);
+  await call("pause", {});
   assert.equal((await call("publish", submission)).id, post.id);
   liveSub.status = "past_due";
   await event("customer.subscription.updated", liveSub);
@@ -454,6 +467,7 @@ test("Dealovr checkout, renewal, access control, refunds and cancellation", asyn
   liveSub.current_period_end = Math.floor(Date.now() / 1000) + 3600;
   await event("customer.subscription.updated", liveSub);
   await call("sold", {});
+  await call("resume", resume, 409);
   assert.equal((await call("status")).publication.visibility, "sold");
   assert.deepEqual(await market(config), []);
 });

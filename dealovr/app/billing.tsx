@@ -723,8 +723,22 @@ export function PublicationPanel({
     [error, fail] = useState(""),
     [consent, agree] = useState(false);
   const v = data.draft;
-  async function change(action: "publish" | "pause" | "sold") {
+  async function change(action: "publish" | "pause" | "resume" | "sold") {
     if (busy) return;
+    if (
+      action === "resume" &&
+      !confirm(
+        "Make the last published details and photos public again? Your local edits will stay private.",
+      )
+    )
+      return;
+    if (
+      action === "sold" &&
+      !confirm(
+        "Mark this business as sold and take it offline? Your subscription will continue until canceled.",
+      )
+    )
+      return;
     wait(true);
     fail("");
     const listing = {
@@ -746,7 +760,11 @@ export function PublicationPanel({
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify(
-          action === "publish" ? { listing, confirm: consent } : {},
+          action === "publish"
+            ? { listing, confirm: consent }
+            : action === "resume"
+              ? { id: s?.publication?.id, confirm: true }
+              : {},
         ),
       });
       const result = await res.json();
@@ -755,7 +773,7 @@ export function PublicationPanel({
         return;
       }
       agree(false);
-      if (v.title)
+      if (v.title && action !== "resume")
         update({
           draft: {
             ...v,
@@ -779,7 +797,7 @@ export function PublicationPanel({
     return published ? (
       <section className="box">
         <h2>Seller inbox</h2>
-        <a href={link} className="link">
+        <a href={link + "#messages"} className="link">
           {s.publication?.title} · View messages →
         </a>
       </section>
@@ -810,10 +828,27 @@ export function PublicationPanel({
           </button>
         </div>
       )}
+      {s.canPublish && s.publication?.visibility === "paused" && (
+        <div className="actions">
+          <button
+            type="button"
+            className="primary"
+            disabled={busy}
+            onClick={() => change("resume")}
+          >
+            Resume listing
+          </button>
+          <small>Restore your last published version, including photos.</small>
+        </div>
+      )}
       {s.canPublish && v.title && (
-        <details open={!published}>
+        <details open={!s.publication}>
           <summary>
-            {published ? "Update public listing" : "Review before publishing"}
+            {published
+              ? "Update public listing"
+              : s.publication
+                ? "Publish from this device’s draft"
+                : "Review before publishing"}
           </summary>
           <h3>
             {v.title} · {usd(+v.price)}
@@ -822,8 +857,22 @@ export function PublicationPanel({
           <small>
             {v.industry} ·{" "}
             {v.hide === "yes" ? "State hidden" : v.state || "United States"} ·{" "}
-            {data.photos.length} uploaded photos
+            {data.photos.length} uploaded{" "}
+            {data.photos.length === 1 ? "photo" : "photos"}
           </small>
+          {!!data.photos.length && (
+            <div className="actions reviewPhotos">
+              {data.photos.map((src, i) => (
+                <img
+                  src={src}
+                  width={80}
+                  height={60}
+                  alt={i ? "Photo " + (i + 1) : "Cover photo"}
+                  key={i}
+                />
+              ))}
+            </div>
+          )}
           {[
             v.description,
             v.model,

@@ -100,6 +100,22 @@ const assert = require("node:assert/strict");
       await click("Preview listing");
       assert.match(await p.locator(".publicDraft").innerText(), /180,000/);
       await snap("priced");
+      if (w === 390) {
+        const input = p.locator('input[type="file"]');
+        await input.setInputFiles({
+          name: "broken.jpg",
+          mimeType: "image/jpeg",
+          buffer: Buffer.from("broken"),
+        });
+        await p.getByText(/Couldn’t open this photo/).waitFor();
+        assert.equal(await p.locator(".sellerPhotos img").count(), 0);
+        await input.setInputFiles("public/photos/3-0.webp");
+        await p
+          .locator(".sellerPhotos img")
+          .first()
+          .waitFor({ state: "attached" });
+        assert.equal(await p.getByText(/Couldn’t open this photo/).count(), 0);
+      }
       await click("Choose a plan");
       await checkPanel();
       assert.equal(

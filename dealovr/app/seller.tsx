@@ -909,10 +909,12 @@ function PublicDraft({ v }: { v: Form }) {
   );
 }
 function Wizard() {
-  const { data, ready, update, notify, saveBeforeNavigation, set } = useUser(),
+  const { data, ready, update, saveBeforeNavigation, set } = useUser(),
     v = data.draft;
   const heading = useRef<HTMLHeadingElement>(null);
   const completedThrough = useRef(0);
+  const [uploading, setUploading] = useState(false),
+    [photoError, setPhotoError] = useState("");
   const step = Number(v.step) || 1;
   const billing = useBilling(ready && step === 5);
   const patch = (changes: Form) =>
@@ -990,32 +992,58 @@ function Wizard() {
     patch({ ...changes, step: String(n) });
   }
   async function upload(files: FileList | null) {
-    if (!files) return;
+    if (!files?.length || uploading) return;
+    setPhotoError("");
+    setUploading(true);
     const urls = [...data.photos];
-    for (const file of Array.from(files)) {
-      if (
-        !["image/jpeg", "image/webp", "image/png"].includes(file.type) ||
-        file.size > 700000 ||
-        urls.length >= 5 ||
-        urls.join("").length + file.size * 1.4 > 3000000
-      ) {
-        notify(
-          "Use up to 5 JPG, PNG or WebP photos under 700 KB each and 2 MB total.",
-        );
-        continue;
+    let bytes = urls.reduce(
+      (n, url) =>
+        n +
+        Math.floor((url.length - url.indexOf(",") - 1) * 0.75) -
+        (url.endsWith("==") ? 2 : url.endsWith("=") ? 1 : 0),
+      0,
+    );
+    try {
+      for (const file of Array.from(files)) {
+        if (
+          !["image/jpeg", "image/webp", "image/png"].includes(file.type) ||
+          file.size > 700000 ||
+          urls.length >= 5 ||
+          bytes + file.size > 2000000
+        ) {
+          setPhotoError(
+            "Use up to 5 JPG, PNG or WebP photos under 700 KB each and 2 MB total.",
+          );
+          continue;
+        }
+        try {
+          const reader = new FileReader();
+          const url = await new Promise<string>((resolve, reject) => {
+            reader.onload = () => resolve(String(reader.result));
+            reader.onerror = reader.onabort = reject;
+            reader.readAsDataURL(file);
+          });
+          const img = new Image();
+          img.src = url;
+          await img.decode();
+          if (
+            !img.naturalWidth ||
+            img.naturalWidth * img.naturalHeight > 30000000
+          )
+            throw Error();
+          urls.push(url);
+          bytes += file.size;
+          track("photo_uploaded");
+        } catch {
+          setPhotoError(
+            "Couldn’t open this photo. Try a JPG, PNG or WebP up to 30 megapixels.",
+          );
+        }
       }
-      const reader = new FileReader();
-      const url = await new Promise<string>((resolve) => {
-        reader.onload = () => resolve(String(reader.result));
-        reader.onerror = () => resolve("");
-        reader.readAsDataURL(file);
-      });
-      if (url) {
-        urls.push(url);
-        track("photo_uploaded");
-      }
+      set((prev) => ({ ...prev, photos: urls }));
+    } finally {
+      setUploading(false);
     }
-    update({ photos: urls });
   }
   if (!ready) return <div>Restoring your draft…</div>;
   if (step === 5)
@@ -1038,8 +1066,11 @@ function Wizard() {
         )}
         <ContinueToPlan billing={billing} />
         <PublicationPanel billing={billing} />
-        <ShareDraft draft={v} />
-        <a className="primary" href="/dashboard/listings">
+        {billing.info && !billing.info.active && <ShareDraft draft={v} />}
+        <a
+          className={billing.info?.active ? "link" : "primary"}
+          href="/dashboard/listings"
+        >
           Manage my listing
         </a>
       </main>
@@ -1192,6 +1223,7 @@ function Wizard() {
                 {label}
                 <textarea
                   value={v[k] || ""}
+                  maxLength={3000}
                   placeholder={
                     (
                       {
@@ -1231,6 +1263,7 @@ function Wizard() {
               Choose photos you own
               <input
                 type="file"
+                disabled={uploading}
                 multiple
                 accept="image/png,image/jpeg,image/webp"
                 onChange={(e) => {
@@ -1240,14 +1273,15 @@ function Wizard() {
               />
             </label>
             <small>
-              Up to 5 photos, under 700 KB each and 2 MB total. The first is
-              your cover.
+              Up to 5 photos, 700 KB each and 2 MB total. The first is your
+              cover.
             </small>
             {data.photos.map((src, i) => (
               <div className="actions photoControls" key={i}>
                 <img src={src} width={90} alt={"Photo " + (i + 1)} />
                 {i > 0 && (
                   <button
+                    disabled={uploading}
                     onClick={() =>
                       update({
                         photos: [src, ...data.photos.filter((_, n) => n !== i)],
@@ -1259,6 +1293,7 @@ function Wizard() {
                 )}
                 {i > 1 && (
                   <button
+                    disabled={uploading}
                     onClick={() => {
                       const photos = [...data.photos];
                       photos.splice(i, 1);
@@ -1270,6 +1305,7 @@ function Wizard() {
                   </button>
                 )}
                 <button
+                  disabled={uploading}
                   onClick={() =>
                     update({ photos: data.photos.filter((_, n) => n !== i) })
                   }
@@ -1294,10 +1330,12 @@ function Wizard() {
                       change("example", e.target.checked ? "yes" : "")
                     }
                   />
-                  Use a representative photo
+                  Show a representative photo in this preview only
                 </label>
               )}
           </details>
+          {uploading && <p role="status">Checking photos…</p>}
+          {photoError && <p role="alert">{photoError}</p>}
           {v.state && (
             <label className="check">
               <input
@@ -1314,6 +1352,7 @@ function Wizard() {
           <div className="listingFooter">
             <button
               className="primary nextStep"
+              disabled={uploading}
               onClick={() => {
                 track("pricing_viewed");
                 next(4);

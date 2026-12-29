@@ -1,3 +1,4 @@
+import { BlobPreconditionFailedError } from "@vercel/blob";
 import test from "node:test";
 import assert from "node:assert/strict";
 import { NextRequest } from "next/server.js";
@@ -85,6 +86,7 @@ test("Preview counts distinct buyers, keeps email and offers private and support
 test("Published listing resolves seller from billing, separates emails and rejects contact while hidden", async () => {
   const id = "c".repeat(64),
     origin = "http://localhost:3187";
+  let conflicts = 0;
   let body,
     visible = true;
   const store = {
@@ -102,6 +104,10 @@ test("Published listing resolves seller from billing, separates emails and rejec
     async put(path, text, opts) {
       assert.equal(opts.access, "private");
       assert.equal(opts.ttlDays, 90);
+      if (conflicts > 0) {
+        conflicts--;
+        throw new BlobPreconditionFailedError();
+      }
       body = text;
     },
   };
@@ -138,12 +144,15 @@ test("Published listing resolves seller from billing, separates emails and rejec
   assert.equal((await visit("a")).owner, true);
   await visit("b");
   await visit("b", "send", { text: "Hello" }, 400);
+  conflicts = 2;
   await visit("b", "send", {
     text: "Offer",
     email: "sample@example.com",
     offer: 90000,
   });
   const seller = await visit("a");
+  assert.equal(conflicts, 0);
+  assert.equal(Object.values(seller.threads)[0].length, 1);
   assert.equal(seller.firstOfferHours, 3);
   assert.equal(seller.views, 1);
   const thread = Object.keys(seller.threads)[0];
@@ -155,6 +164,9 @@ test("Published listing resolves seller from billing, separates emails and rejec
   await visit("a", "send", { thread, text: "Thank you." });
   assert.equal((await visit("b")).threads.mine[1].seller, true);
   await visit("b", "revoke", {}, 403);
+  body = JSON.stringify({ ...JSON.parse(body), expires: Date.now() - 1 });
+  assert.deepEqual((await visit("b")).threads.mine, []);
+  assert.equal((await visit("a")).views, 1);
   visible = false;
   await visit(
     "b",

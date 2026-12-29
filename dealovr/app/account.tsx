@@ -538,7 +538,9 @@ export function Account({
                     </button>
                   ))}
               </div>
-              {v.step === "5" && <ShareDraft draft={v} />}
+              {v.step === "5" && !billing.info?.active && (
+                <ShareDraft draft={v} />
+              )}
               {demo && (
                 <details>
                   <summary>Check buyer fit</summary>
@@ -566,6 +568,11 @@ export function Account({
                 </details>
               )}
             </div>
+          ) : billing.info?.publication ? (
+            <p>
+              Your listing is saved. To change the details, edit the draft on
+              your original device.
+            </p>
           ) : (
             <div className="box">
               <h2>Start with a free estimate</h2>
