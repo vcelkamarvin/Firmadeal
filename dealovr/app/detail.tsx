@@ -707,60 +707,60 @@ export function Detail({ b }: { b: Biz }) {
         <a href="/businesses">Businesses</a> /{" "}
         <a href={categoryUrl(b.cat)}>{b.cat}</a> / {b.place}
       </div>
-      <div className={"gallery n" + b.photos.length} {...swipe}>
-        {b.photos.slice(0, 5).map((src, j) => (
-          <button
-            key={j}
-            onClick={() => {
-              go(j || i);
-              open(true);
-            }}
-          >
-            <img
-              src={j ? src : b.photos[i]}
-              alt={b.sub + " photo " + (j + 1)}
-            />
-          </button>
-        ))}
-        <button className="secondary" onClick={() => open(true)}>
-          <Images size={17} />
-          All {b.photos.length} photos
-        </button>
-      </div>
-      <small>This sample listing uses representative photos.</small>
-      <div className="between dealTitle">
-        <h1>{b.title}</h1>
-        <div className="actions">
-          <Save b={b} label />
-          <Compare b={b} label />
-          <button
-            onClick={async () => {
-              try {
-                await navigator.clipboard.writeText(location.href);
-                notify("Link copied");
-              } catch {
-                prompt("Share link", location.href);
-              }
-            }}
-          >
-            <Share size={18} />
-            Share
-          </button>
-        </div>
-      </div>
-      <div className="line muted">
-        <MapPin size={17} />
-        {b.place} · {b.sub} · Est. {b.year}
-      </div>
-      <div className="jump">
-        <a href="#overview">Overview</a>
-        <a href="#financials">Financials</a>
-        <a href="#calculator">Financing</a>
-        <a href="#handoff">Handover</a>
-        <a href="#records">Documents</a>
-      </div>
       <div className="detailBody">
         <div>
+          <div className="between dealTitle">
+            <h1>{b.title}</h1>
+            <div className="actions">
+              <Save b={b} label />
+              <Compare b={b} label />
+              <button
+                onClick={async () => {
+                  try {
+                    await navigator.clipboard.writeText(location.href);
+                    notify("Link copied");
+                  } catch {
+                    prompt("Share link", location.href);
+                  }
+                }}
+              >
+                <Share size={18} />
+                Share
+              </button>
+            </div>
+          </div>
+          <div className="line muted">
+            <MapPin size={17} />
+            {b.place} · {b.sub} · Est. {b.year}
+          </div>
+          <div className={"gallery n" + b.photos.length} {...swipe}>
+            {b.photos.slice(0, 5).map((src, j) => (
+              <button
+                key={j}
+                onClick={() => {
+                  go(j || i);
+                  open(true);
+                }}
+              >
+                <img
+                  src={j ? src : b.photos[i]}
+                  alt={b.sub + " photo " + ((j || i) + 1)}
+                />
+              </button>
+            ))}
+            <button className="secondary" onClick={() => open(true)}>
+              <Images size={17} />
+              All {b.photos.length} photos
+            </button>
+          </div>
+          <small>This sample listing uses representative photos.</small>
+          <div className="jump">
+            <a href="#overview">Overview</a>
+            <a href="#financials">Financials</a>
+            <a href="#calculator">Financing</a>
+            <a href="#handoff">Handover</a>
+            <a href="#records">Documents</a>
+          </div>
           <div className="dealFigures">
             <div className="between">
               <div>
@@ -900,14 +900,17 @@ export function Detail({ b }: { b: Biz }) {
           aria-labelledby="message-title"
         >
           <div className="sellerContactTitle">
-            <small className="teamKicker">Dealovr team</small>
-            <h2 id="message-title">Find a similar business</h2>
-            <div>
-              {b.title} · {usd(b.price)}
+            <div className="quotePrice">
+              <small>Asking price</small>
+              <strong>{usd(b.price)}</strong>
+              <a className="link" href="#calculator">
+                Calculate financing →
+              </a>
             </div>
+            <h2 id="message-title">Find a similar business</h2>
+
             <p className="sampleInfo">
-              This is a sample listing. Send us your criteria and budget for a
-              similar business.
+              Sample listing. Share your criteria with the Dealovr team.
             </p>
           </div>
           {(sent || data.messages.some((m) => m.id === b.id)) && (

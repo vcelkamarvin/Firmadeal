@@ -3,8 +3,8 @@ import { ShareDraft } from "./sharing";
 import { useEffect, useRef, useState } from "react";
 import {
   ArrowRight,
-  ArrowDown,
-  WandSparkles,
+  Calculator,
+  Tag,
   Check,
   LockKeyhole,
   ImagePlus,
@@ -258,6 +258,14 @@ function Estimate({
       </label>
     );
   }
+  function setPriceMode(useManual: boolean) {
+    if (useManual === manual) return;
+    show(false);
+    setInvalid(false);
+    start(false);
+    change("priceMode", useManual ? "manual" : "estimate");
+    track(useManual ? "listing_draft_price_selected" : "valuation_selected");
+  }
   return (
     <form
       className="estimate"
@@ -293,6 +301,26 @@ function Estimate({
         } else proceed();
       }}
     >
+      <div className="pricePaths" role="group" aria-label="Set an asking price">
+        <button
+          type="button"
+          aria-pressed={!manual}
+          aria-label={
+            manual ? "Estimate my price instead" : "Estimate my price"
+          }
+          onClick={() => setPriceMode(false)}
+        >
+          <Calculator aria-hidden="true" size={19} /> Estimate my price
+        </button>
+        <button
+          type="button"
+          aria-pressed={manual}
+          aria-label="I know my asking price"
+          onClick={() => setPriceMode(true)}
+        >
+          <Tag aria-hidden="true" size={19} /> I know my asking price
+        </button>
+      </div>
       <Industry
         value={v.industry || ""}
         onChange={(x) => change("industry", x)}
@@ -367,7 +395,7 @@ function Estimate({
             <>
               <p>
                 No benchmark available. Use a multiple or enter your asking
-                price below.
+                price above.
               </p>
               {input("multiple", "Illustrative earnings multiple", true, 0.01)}
             </>
@@ -518,24 +546,6 @@ function Estimate({
             </>
           )}
         </>
-      )}
-      {(manual || !result || !valid) && (
-        <button
-          type="button"
-          className="directPrice link"
-          onClick={() => {
-            show(false);
-            setInvalid(false);
-            start(false);
-            change("priceMode", manual ? "estimate" : "manual");
-            track(
-              manual ? "valuation_selected" : "listing_draft_price_selected",
-            );
-          }}
-        >
-          {manual ? "Estimate my price instead" : "I know my asking price"}
-          <ArrowRight size={15} />
-        </button>
       )}
     </form>
   );
@@ -1100,10 +1110,18 @@ function Wizard() {
       <h1 className="stepTitle" tabIndex={-1} ref={heading}>
         {
           [
-            "Set your asking price",
-            "Review your listing",
-            "Preview your listing",
-            "Choose a plan",
+            <>
+              What’s your <em>asking price?</em>
+            </>,
+            <>
+              Describe <em>your business</em>
+            </>,
+            <>
+              Preview <em>your listing</em>
+            </>,
+            <>
+              Choose <em>a plan</em>
+            </>,
           ][step - 1]
         }
       </h1>
@@ -1116,6 +1134,7 @@ function Wizard() {
         )}
         <small>
           <LockKeyhole size={14} /> Private draft
+          {step === 1 && ` · Plans from ${usd(plans[0].price)}/month`}
         </small>
         {step > 1 && (
           <button
@@ -1202,7 +1221,8 @@ function Wizard() {
             Short summary
             <textarea
               required
-              rows={2}
+              rows={3}
+              placeholder="What do you sell, and who buys it?"
               name="summary"
               onInput={(e) => e.currentTarget.setCustomValidity("")}
               maxLength={1000}
@@ -1258,7 +1278,7 @@ function Wizard() {
           <PublicDraft v={v} />
           <details className="uploadOptions">
             <summary>
-              <ImagePlus size={17} /> Add photos (optional)
+              <ImagePlus size={17} /> Add photos ({data.photos.length}/5)
             </summary>
             <label>
               Choose photos you own
@@ -1368,7 +1388,6 @@ function Wizard() {
           </details>
         </>
       )}
-      <Expectations industry={v.industry} />
       {step === 4 && (
         <>
           <CheckoutStep complete={() => next(5, { status: "In review" })} />
@@ -1378,6 +1397,7 @@ function Wizard() {
           </details>
         </>
       )}
+      <Expectations industry={v.industry} />
     </main>
   );
 }
@@ -1413,162 +1433,42 @@ function SellerStart({
     track("listing_draft_started");
     window.location.assign("/create-listing");
   }
-  if (mini) {
-    const industry = v.industry || "Cleaning";
-    const rate = rates[industry];
-    return (
-      <section
-        className="sellerStart ownerHome branded"
-        id="estimate"
-        aria-labelledby="owner-title"
-      >
-        <svg
-          className="brandLines"
-          aria-hidden="true"
-          viewBox="0 0 720 620"
-          fill="none"
-        >
-          {Array.from({ length: 22 }, (_, i) => (
-            <path
-              key={i}
-              d="M-50 600 320 230Q430 120 540 230T540 450L200 790"
-              transform={"translate(" + -i * 7 + " " + i * 5 + ")"}
-            />
-          ))}
-        </svg>
-        <div className="wrap sellerSplit">
-          <div className="sellerCopy">
-            <div className="ownerIntro">
-              <a href="#owner-calculator" aria-current="true">
-                Sell a business
-              </a>
-              <a href="#browse">
-                Buy a business <ArrowDown size={14} />
-              </a>
-            </div>
-            <h1 id="owner-title">
-              What’s your
-              <br />
-              <span>business worth?</span>
-            </h1>
-            <p>
-              Get a free estimate. Start a private listing.
-              <br />
-              Pay <b>0% commission</b> when you sell.
-            </p>
-            {rate && (
-              <a
-                className="marketFact"
-                href={rate.source}
-                target="_blank"
-                rel="noreferrer"
-              >
-                <div>
-                  <small>{industry}</small>
-                  <b>{rate.sales.toLocaleString("en-US")} sales ↗</b>
-                </div>
-                <div>
-                  <small>Avg. multiple</small>
-                  <b>{pct(rate.multiple)}</b>
-                </div>
-                <div>
-                  <small>Median time on market</small>
-                  <b>{months(rate.days)}</b>
-                </div>
-              </a>
-            )}
-          </div>
-          <div className="box">
-            {data.draft.step && (
-              <a
-                className="resumeDraft link"
-                href={
-                  data.draft.step === "5"
-                    ? "/dashboard/listings"
-                    : "/create-listing"
-                }
-              >
-                {data.draft.step === "5"
-                  ? "Manage my listing"
-                  : "Resume my draft"}{" "}
-                <ArrowRight size={16} />
-              </a>
-            )}
-            <div className="between formTop">
-              <h2>
-                {v.priceMode === "manual"
-                  ? "Start your listing"
-                  : "Free valuation"}
-              </h2>
-              <button
-                type="button"
-                className="line link"
-                onClick={() => {
-                  set({ industry: "Cleaning", sde: "180000" });
-                  track("valuation_started");
-                  document
-                    .querySelector<HTMLSelectElement>(
-                      "#owner-calculator select",
-                    )
-                    ?.focus();
-                }}
-              >
-                <WandSparkles size={15} /> Try an example
-              </button>
-            </div>
-            <Estimate v={v} change={change} proceed={proceed} mini />
-          </div>
-        </div>
-      </section>
-    );
-  }
   const price =
     Math.round(amount(v) * (rates[v.industry]?.multiple || +v.multiple)) ||
     500000;
   return (
     <>
-      <div className="sellerStart" id="estimate">
+      <div className="sellerStart guidedSeller" id="estimate">
         <div className="wrap sellerSplit">
           <div className="sellerCopy">
-            {valuation ? (
-              <h1>
-                What could your business <span>sell for?</span>
-              </h1>
-            ) : (
-              <h1>
-                You’ve built a business.
-                <br />
-                <span>Let’s find its next owner.</span>
-              </h1>
-            )}
+            <h1>
+              {valuation ? (
+                <>
+                  What could your business <em>sell for?</em>
+                </>
+              ) : (
+                <>
+                  Find the <em>next owner.</em>
+                </>
+              )}
+            </h1>
             <p>
-              Get a free estimate, check your draft and start talking to buyers.
-              Pay no sales commission.
+              Start a free, private draft. Publish from {usd(plans[0].price)}
+              /month with 0% sales commission.
             </p>
-            <div className="actions">
-              {["Free valuation", "No credit card", "No sign-up"].map((t) => (
-                <b className="line" key={t}>
-                  <Check size={17} />
-                  {t}
-                </b>
-              ))}
-            </div>
-            {valuation ? (
-              <a className="link" href="#sde-method">
-                How to calculate owner earnings ↓
-              </a>
-            ) : (
-              <a className="link" href="#selling-steps">
-                See how selling works ↓
+            {ready && data.draft.step && (
+              <a className="link" href="/create-listing">
+                Resume my draft →
               </a>
             )}
-            <div className="line muted">
-              <LockKeyhole size={15} />
-              Your estimate stays in this browser.
-            </div>
+            <a
+              className="link"
+              href={valuation ? "#sde-method" : "#selling-steps"}
+            >
+              {valuation ? "Calculate owner earnings ↓" : "How selling works ↓"}
+            </a>
           </div>
           <div className="box">
-            <h2>Get your free valuation</h2>
             <Estimate v={v} change={change} proceed={proceed} mini={mini} />
           </div>
         </div>
@@ -1623,7 +1523,7 @@ function SellerStart({
     </>
   );
 }
-const lenders = [
+export const lenders = [
   [
     "OakStar Bank",
     "Business acquisitions and ownership transitions",
@@ -1663,9 +1563,6 @@ export function LenderDirectory() {
   );
 }
 
-export function OwnerValuation() {
-  return <SellerStart mini />;
-}
 export function Seller({ route, name }: { route: string; name: string }) {
   if (route === "create-listing") return <Wizard />;
   if (route === "pricing")

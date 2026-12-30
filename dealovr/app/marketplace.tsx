@@ -170,9 +170,10 @@ export function PublicPage({ card }: { card: Card }) {
             {locationText(card)} · {card.industry}
           </span>
           <h1>{card.title}</h1>
-          <h2>
-            {usd(card.price)} <small>Asking price</small>
-          </h2>
+          <div className="livePrice">
+            <small>Asking price</small>
+            <strong>{usd(card.price)}</strong>
+          </div>
           <a className="primary jumpToMessages" href="#messages">
             Messages &amp; offers <ArrowRight size={17} />
           </a>
@@ -189,6 +190,7 @@ export function PublicPage({ card }: { card: Card }) {
                     <button
                       key={key}
                       aria-label={"Show photo " + (i + 1)}
+                      aria-pressed={i === index}
                       onClick={() => show(i)}
                     >
                       <img alt="" width={68} src={photo(card.id, key)} />
@@ -220,7 +222,13 @@ export function PublicPage({ card }: { card: Card }) {
             making a purchase.
           </small>
         </article>
-        <SharedPreview listingId={card.id} />
+        <div className="liveContact">
+          <div className="livePrice">
+            <small>Asking price</small>
+            <strong>{usd(card.price)}</strong>
+          </div>
+          <SharedPreview listingId={card.id} />
+        </div>
       </div>
     </main>
   );

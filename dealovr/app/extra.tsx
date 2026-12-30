@@ -104,7 +104,7 @@ function Services({ short = false }) {
         return (
           <a key={name} href={url}>
             <Icon />
-            <h3>Dealovr {name}</h3>
+            <h3>{name}</h3>
             <p>{desc}</p>
           </a>
         );
@@ -172,7 +172,7 @@ export function Extra({ route, name }: { route: string; name: string }) {
     return <Account tab={name} login={route !== "dashboard"} />;
   if (route === "services")
     return (
-      <main className="page wrap">
+      <main className="page wrap serviceDirectory">
         <h1>Acquisition services</h1>
         <Services />
         <section id="verification">
@@ -192,13 +192,14 @@ export function Extra({ route, name }: { route: string; name: string }) {
     );
   if (route === "how-it-works")
     return (
-      <main className="wrap page">
-        <h1>How Dealovr works</h1>
+      <main className="wrap page dealSteps">
+        <h1>How <em>Dealovr works</em></h1>
         <div className="actions">
           {["Buying", "Selling"].map((l, i) => (
             <button
               key={l}
               className={!!i === seller ? "primary" : "secondary"}
+              aria-pressed={!!i === seller}
               onClick={() => choose(!!i)}
             >
               {l}
@@ -215,15 +216,15 @@ export function Extra({ route, name }: { route: string; name: string }) {
     const article = guides[+name - 1];
     if (!article)
       return (
-        <main className="page wrap">
-          <h1>Buying and selling guides</h1>
+        <main className="page wrap readingRoom">
+          <h1>Buying and selling <em>guides</em></h1>
           <Guides />
           <Savings />
         </main>
       );
     const [title, intro, body, url, cta, img] = article;
     return (
-      <main className="page wrap narrow">
+      <main className="page wrap narrow readingRoom">
         <h1>{title}</h1>
         <img className="editorial" alt="" src={"/photos/" + img + ".webp"} />
         <p>{intro}</p>
@@ -250,7 +251,7 @@ export function Extra({ route, name }: { route: string; name: string }) {
     "Explore businesses",
   ];
   return (
-    <main className="wrap narrow page">
+    <main className="wrap narrow page readingRoom">
       <IndustryArt industry={data.saved.length ? "Saved" : "Search"} />
       <h1>{title}</h1>
       <p>{desc}</p>

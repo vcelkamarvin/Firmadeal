@@ -1,6 +1,6 @@
 import { useState, useRef } from "react";
 import {
-  Heart,
+  Bookmark,
   Scale,
   ChevronLeft,
   ChevronRight,
@@ -21,7 +21,7 @@ export function Save({ b, label = false }: { b: Biz; label?: boolean }) {
       aria-label={active ? "Unsave " + b.title : "Save " + b.title}
       onClick={() => toggle("saved", b.id)}
     >
-      <Heart size={20} fill={active ? "#164c3a" : "none"} />
+      <Bookmark size={20} fill={active ? "#164c3a" : "none"} />
       {label && (active ? "Saved" : "Save")}
     </button>
   );

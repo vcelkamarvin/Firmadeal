@@ -7,7 +7,7 @@
 .lm .igCrumbs {
   display: flex;
   position: static;
-  color: #deeee4;
+  color: #406355;
   font-weight: 500;
   line-height: 1.55;
 }
@@ -22,8 +22,11 @@
   width: 100%;
   height: auto;
   max-height: 254px;
+  filter: contrast(2) brightness(.77) saturate(2);
 }
 .lmTool {
+  border:1px solid #dbeae3;
+  box-shadow:0 15px 34px #05251c12;
   background: white;
   border-radius: 22px;
   padding: 26px;
@@ -47,6 +50,7 @@
 }
 .lmTool .igCalc {
   padding: 0;
+  border:0;
   box-shadow: none;
 }
 .lmTool > .link,
@@ -69,7 +73,7 @@
 }
 .lmJump {
   margin-top: 28px;
-  color: #d9faa9;
+  color: #0b503f;
   font-weight: 650;
 }
 .lmBody {

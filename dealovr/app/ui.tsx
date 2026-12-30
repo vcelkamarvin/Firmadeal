@@ -3,7 +3,7 @@ import { industryPath, sectors } from "../core/industries";
 import { track } from "./analytics";
 import { useState, useEffect } from "react";
 import {
-  Heart,
+  Bookmark,
   MessageCircle,
   Menu,
   X,
@@ -14,7 +14,9 @@ import {
 import { Session, useSession, useUser, Form } from "./state";
 import { PublicPage } from "./marketplace";
 import type { Card } from "../core/publishing";
-import { Hero, Catalog } from "./catalog";
+import { Catalog } from "./catalog";
+import { MarketHome } from "./market-home";
+import "./market-home.css";
 import { Detail, Calc } from "./detail";
 import { IndustryArt, Steps } from "./steps";
 import { Grid, Heading } from "./cards";
@@ -33,7 +35,7 @@ import {
   byId,
   cats,
 } from "../core/data";
-import { OwnerValuation, LenderDirectory } from "./seller";
+import { LenderDirectory } from "./seller";
 import { SharedPreview } from "./sharing";
 import { Extra } from "./extra";
 import photos from "../core/photos.json";
@@ -126,6 +128,7 @@ function Header() {
     : "Sell your business";
   return (
     <header
+      className="marketHeader"
       onKeyDown={(e) => {
         if (e.key === "Escape") {
           show(-1);
@@ -137,8 +140,9 @@ function Header() {
         <a href="/">
           <img className="logo" src="/wordmark.svg" alt="Dealovr" />
         </a>
-        <nav className={mobile ? "open" : ""}>
+        <nav aria-label="Main" className={mobile ? "open" : ""}>
           <a href="/businesses">Browse businesses</a>
+          <a href="/valuation">Valuation</a>
           {menus.map(([title, ...items], i) => (
             <div key={title}>
               <button
@@ -155,7 +159,9 @@ function Header() {
               )}
             </div>
           ))}
-          <a href="/how-it-works">How it works</a>
+          <a className="mobile" href="/how-it-works">
+            How it works
+          </a>
           <a href="/pricing">Pricing</a>
           <a className="mobile" href="/dashboard">
             Dashboard
@@ -165,8 +171,13 @@ function Header() {
           </a>
         </nav>
         <div className="actions">
-          <a href="/saved" aria-label="Saved businesses" className="line">
-            <Heart size={22} />
+          <a
+            href="/saved"
+            aria-label="Saved businesses"
+            className="line navSaved"
+          >
+            <Bookmark size={18} />
+            <span>Saved</span>
             {data.saved.length || ""}
           </a>
           <a
@@ -175,7 +186,7 @@ function Header() {
             aria-label="Messages"
             title="Messages"
           >
-            <MessageCircle size={21} />
+            <MessageCircle size={19} />
           </a>
           <a
             href={
@@ -191,12 +202,16 @@ function Header() {
               : "Get started"}
           </a>
           <a className="primary desktop" href={sellHref}>
-            {sellLabel}
+            {sellLabel} <ArrowRight size={17} />
           </a>
           <button
             aria-label="Menu"
+            aria-expanded={mobile}
             className="mobile"
-            onClick={() => toggle(!mobile)}
+            onClick={() => {
+              show(-1);
+              toggle(!mobile);
+            }}
           >
             {mobile ? <X /> : <Menu />}
           </button>
@@ -249,10 +264,9 @@ function Content({ path, query }: { path: string[]; query: Form }) {
   if (route === "preview") return <SharedPreview />;
   if (!route)
     return (
-      <>
-        <OwnerValuation />
-        <Hero />
-        <div className="wrap">
+      <main className="marketLanding">
+        <MarketHome />
+        <div className="wrap marketRelated">
           <section className="guideShelf">
             <div className="between">
               <h2>Valuation guides by industry</h2>
@@ -294,9 +308,8 @@ function Content({ path, query }: { path: string[]; query: Form }) {
               See listing fees
             </a>
           </div>
-          <LenderDirectory />
         </div>
-      </>
+      </main>
     );
   if (route === "businesses" && name) {
     const b = inventory.find((b) => b.slug === name);
@@ -363,7 +376,7 @@ function Content({ path, query }: { path: string[]; query: Form }) {
           <Grid items={data.saved.map(byId)} />
         ) : (
           <p>
-            Tap the heart on a business to save it here.{" "}
+            Tap the bookmark on a business to save it here.{" "}
             <a className="link" href="/businesses">
               Explore all businesses →
             </a>
@@ -387,8 +400,8 @@ function Content({ path, query }: { path: string[]; query: Form }) {
     );
   return <Extra route={route} name={name} />;
 }
-export function LocalCatalog({path, query}:{path:string[]; query:Form}) {
-  return <Catalog path={path} query={query} embedded/>;
+export function LocalCatalog({ path, query }: { path: string[]; query: Form }) {
+  return <Catalog path={path} query={query} embedded />;
 }
 export default function App(props: {
   path: string[];
@@ -423,7 +436,7 @@ export default function App(props: {
         ) : (
           <Content {...props} />
         ))}
-      <footer>
+      <footer className="marketFooter">
         <div className="wrap">
           <div className="grid">
             {Object.entries(footer).map(([title, items]) => (
@@ -437,11 +450,15 @@ export default function App(props: {
               </div>
             ))}
           </div>
-          <hr />
-          <a href="/">
-            <img className="logo" src="/wordmark.svg" alt="Dealovr" />
-          </a>
-          © 2026 Dealovr by Firmadeal · US marketplace
+          <div className="marketSignature">
+            <a href="/">
+              <img className="logo" src="/wordmark.svg" alt="Dealovr" />
+            </a>
+            <span>© 2026 Dealovr by Firmadeal · US marketplace</span>
+            <a href="/contact">
+              Contact us <ArrowRight size={15} />
+            </a>
+          </div>
         </div>
       </footer>
       {session.note && (

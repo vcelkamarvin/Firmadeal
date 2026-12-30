@@ -4,6 +4,7 @@ import "./polish.css";
 import "@fontsource-variable/source-serif-4/wght-italic.css";
 import "./brand.css";
 import { production } from "../core/seo";
+import "./market-type.css";
 export const metadata = {
   title: {
     default: "Dealovr | US businesses for sale",

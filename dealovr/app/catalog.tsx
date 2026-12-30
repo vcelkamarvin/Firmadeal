@@ -1,3 +1,4 @@
+import "./catalogue.css";
 import { PublicListings } from "./marketplace";
 import { useState, useRef } from "react";
 import { track } from "./analytics";
@@ -310,7 +311,15 @@ const sorts: Record<string, (b: Biz) => number> = {
   "Highest growth": (b) => -b.growthRate,
   "Price reduced": (b) => -Number(b.tags.includes("Price reduced")),
 };
-export function Catalog({ path, query, embedded }: { path: string[]; query: Form; embedded?: boolean }) {
+export function Catalog({
+  path,
+  query,
+  embedded,
+}: {
+  path: string[];
+  query: Form;
+  embedded?: boolean;
+}) {
   const HeadingTag = embedded ? "h2" : "h1";
   const [route, name, place] = path,
     { data, update, notify } = useUser();
@@ -331,6 +340,14 @@ export function Catalog({ path, query, embedded }: { path: string[]; query: Form
     featured: route === "featured" ? "yes" : query.featured || "",
   });
   const [open, show] = useState(false);
+  const openFilters = useRef<HTMLButtonElement>(null);
+  const closeFilters = useRef<HTMLButtonElement>(null);
+  function toggleFilters(visible: boolean) {
+    show(visible);
+    requestAnimationFrame(() =>
+      (visible ? closeFilters : openFilters).current?.focus(),
+    );
+  }
   const url =
     "/businesses?" +
     new URLSearchParams(Object.entries(q).filter(([, v]) => !!v)).toString();
@@ -397,37 +414,76 @@ export function Catalog({ path, query, embedded }: { path: string[]; query: Form
     Math.min(+q.page || 1, Math.ceil(items.length / 12)),
   );
   return (
-    <main className="wrap page">
+    <main
+      className={"wrap page dealBrowser" + (embedded ? " embeddedMarket" : "")}
+    >
       <HeadingTag>
-        {q.featured
-          ? "Featured businesses"
-          : route === "new"
-            ? "New to Dealovr"
-            : (q.cat ? q.cat + " businesses" : "Businesses") +
-              " for sale" +
-              (q.where ? " in " + q.where : "")}
+        {q.featured ? (
+          "Featured businesses"
+        ) : route === "new" ? (
+          "New to Dealovr"
+        ) : (
+          <>
+            {q.cat ? q.cat + " businesses" : "Businesses"} <em>for sale</em>
+          </>
+        )}
+        {!q.featured && route !== "new" && q.where && (
+          <>
+            {" "}
+            in <em>{q.where}</em>
+          </>
+        )}
       </HeadingTag>
+      <div className="catalogSearch" role="search" aria-label="Find a business">
+        {["q", "where"].map((k, i) => (
+          <label key={k}>
+            {i ? (
+              <MapPin aria-hidden size={18} />
+            ) : (
+              <Search aria-hidden size={18} />
+            )}
+            <span>{i ? "Location" : "Search"}</span>
+            <input
+              type="search"
+              value={q[k] || ""}
+              aria-label={i ? "Location" : "Search"}
+              placeholder={i ? "City or ZIP" : "Business or industry"}
+              onChange={(e) => change(k, e.target.value)}
+            />
+          </label>
+        ))}
+        <label>
+          <span>Industry</span>
+          <select value={q.cat} onChange={(e) => change("cat", e.target.value)}>
+            <option value="">All industries</option>
+            {q.cat && !groups.includes(q.cat) && <option>{q.cat}</option>}
+            {groups.map((c) => (
+              <option key={c}>{c}</option>
+            ))}
+          </select>
+        </label>
+      </div>
       <div className="catalog">
-        <aside className={open ? "filters open" : "filters"}>
+        <aside
+          className={open ? "filters open" : "filters"}
+          aria-label="Filter results"
+          onKeyDown={(event) => {
+            if (event.key === "Escape" && open) toggleFilters(false);
+          }}
+        >
           <div className="between">
             <h3>Filters</h3>
-            <button className="mobile link" onClick={() => show(false)}>
+            <button
+              className="mobile link"
+              ref={closeFilters}
+              onClick={() => toggleFilters(false)}
+            >
               Close
             </button>
             <a href="/businesses" className="link">
               Clear all
             </a>
           </div>
-          {["q", "where"].map((k, i) => (
-            <label key={k}>
-              {i ? "Location" : "Search"}
-              <input
-                value={q[k] || ""}
-                placeholder={i ? "City, state or ZIP" : "Business or industry"}
-                onChange={(e) => change(k, e.target.value)}
-              />
-            </label>
-          ))}
           <label>
             Radius from city or ZIP
             <select
@@ -439,18 +495,6 @@ export function Catalog({ path, query, embedded }: { path: string[]; query: Form
                 <option key={r} value={r}>
                   {r} miles
                 </option>
-              ))}
-            </select>
-          </label>
-          <label>
-            Industry
-            <select
-              value={q.cat}
-              onChange={(e) => change("cat", e.target.value)}
-            >
-              <option value="">All industries</option>
-              {groups.map((c) => (
-                <option key={c}>{c}</option>
               ))}
             </select>
           </label>
@@ -514,17 +558,28 @@ export function Catalog({ path, query, embedded }: { path: string[]; query: Form
               </label>
             ))}
           </details>
-          <button className="primary mobile" onClick={() => show(false)}>
+          <button
+            className="primary mobile"
+            onClick={() => toggleFilters(false)}
+          >
             Show {items.length} businesses
           </button>
         </aside>
         <div>
           <div className="between toolbar">
-            <button className="mobile secondary" onClick={() => show(true)}>
+            <button
+              className="mobile secondary"
+              ref={openFilters}
+              aria-expanded={open}
+              onClick={() => toggleFilters(true)}
+            >
               <SlidersHorizontal />
               Filters
             </button>
-            <b>{items.length} sample listings</b>
+            <b aria-live="polite">
+              <span>{items.length}</span> sample{" "}
+              {items.length === 1 ? "listing" : "listings"}
+            </b>
             <button
               onClick={() => {
                 if (!data.searches.includes(url))
@@ -553,9 +608,24 @@ export function Catalog({ path, query, embedded }: { path: string[]; query: Form
             </button>
             <button
               aria-label="Toggle list view"
-              onClick={() => change("view", q.view ? "" : "list")}
+              aria-pressed={!q.view || q.view === "list"}
+              title={
+                q.view === "grid" || q.view === "map"
+                  ? "List view"
+                  : "Grid view"
+              }
+              onClick={() =>
+                change(
+                  "view",
+                  q.view === "grid" || q.view === "map" ? "list" : "grid",
+                )
+              }
             >
-              {q.view ? <LayoutGrid /> : <List />}
+              {q.view === "grid" || q.view === "map" ? (
+                <List />
+              ) : (
+                <LayoutGrid />
+              )}
             </button>
           </div>
           <div className="actions">
@@ -579,7 +649,7 @@ export function Catalog({ path, query, embedded }: { path: string[]; query: Form
             <>
               <Grid
                 items={items.slice((page - 1) * 12, page * 12)}
-                list={!!q.view}
+                list={q.view !== "grid"}
                 recent={q.sort === "Newest"}
               />
               <div className="actions pages">

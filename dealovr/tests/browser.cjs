@@ -43,12 +43,12 @@ const base = process.env.BASE || "http://localhost:3187";
         await p.locator("nav.open").waitFor();
         await p.getByLabel("Menu", { exact: true }).click();
       }
-      await p.locator(".rail").getByText("Cleaning", { exact: true }).click();
+      await p.getByLabel("Filter by industry").selectOption("Cleaning");
       assert.match(
         await p.locator("article h3").first().innerText(),
         /Cleaning/,
       );
-      await p.locator(".rail").getByText("All", { exact: true }).click();
+      await p.getByLabel("Filter by industry").selectOption("All");
       await p.locator(".save").first().click();
       await p.locator(".compare").first().click();
       await p.locator(".compare").nth(1).click();
@@ -81,6 +81,7 @@ const base = process.env.BASE || "http://localhost:3187";
       await p.getByLabel("Map view").click();
       await p.locator(".map button").first().click();
       await go("/dashboard/searches");
+      await p.getByText("Opening workspace…").waitFor({ state: "hidden" });
       assert.match(await p.locator("main").innerText(), /250000/);
       await go("/businesses?where=33131&radius=50");
       await p.locator(".card").first().waitFor();

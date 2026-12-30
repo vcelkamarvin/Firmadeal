@@ -298,3 +298,115 @@
   color: #972d21;
   font-size: 14px;
 }
+
+.page.detail .detailBody > div {
+  min-width: 0;
+}
+.page.detail .dealTitle {
+  display: block;
+  margin: 0;
+}
+.page.detail .dealTitle h1 {
+  font:
+    400 clamp(36px, 4.6vw, 66px) / 1.04 "Instrument Serif",
+    Georgia,
+    serif;
+  letter-spacing: -0.03em;
+  margin-bottom: 10px;
+}
+.page.detail .dealTitle .actions {
+  gap: 8px;
+  margin: 12px 0;
+}
+.page.detail .dealTitle .actions button {
+  padding: 8px 13px;
+  border: 1px solid var(--border);
+  border-radius: 24px;
+  background: white;
+  color: var(--green);
+  font-size: 13px;
+}
+.page.detail .dealTitle .actions button:hover {
+  background: #edf6f1;
+}
+.page.detail .gallery {
+  aspect-ratio: 2.05;
+  margin: 18px 0 6px;
+}
+.page.detail .jump {
+  gap: 14px;
+  padding-block: 6px;
+  max-width: 100%;
+  margin-bottom: 8px;
+}
+.page.detail .jump a {
+  color: var(--green);
+}
+.page.detail .dealFigures {
+  padding-block: 12px;
+}
+.page.detail .dealFigures strong,
+.page.detail .stickyContact strong {
+  color: var(--green);
+}
+.page.detail .contactPanel {
+  box-shadow: 0 12px 32px rgb(15 69 48 / 7%);
+  border-radius: 18px;
+}
+.page.detail .contactPanel .quotePrice {
+  padding-bottom: 16px;
+  border-bottom: 1px solid var(--border);
+}
+.page.detail .quotePrice small {
+  font-size: 13px;
+}
+.page.detail .quotePrice strong {
+  display: block;
+  color: var(--green);
+  font-size: 32px;
+  letter-spacing: -0.05em;
+  line-height: 1.2;
+  margin: 4px 0;
+}
+.page.detail .quotePrice a {
+  font-size: 14px;
+}
+.page.detail .contactPanel .sampleInfo {
+  padding: 0;
+  background: transparent;
+  margin: 6px 0 14px;
+  color: var(--dim);
+  font-size: 13px;
+}
+.page.detail .contactPanel h2 {
+  font-size: 21px;
+}
+@media (max-width: 940px) {
+  .page.detail .quotePrice {
+    display: none;
+  }
+  .page.detail .stickyContact {
+    padding-bottom: max(12px, env(safe-area-inset-bottom));
+  }
+}
+@media (max-width: 680px) {
+  .page.detail .gallery {
+    aspect-ratio: 1.45;
+  }
+  .page.detail .dealTitle .actions button {
+    padding: 8px;
+    font-size: 12px;
+    gap: 5px;
+    min-height: 38px;
+  }
+  .page.detail .dealTitle .actions button svg {
+    width: 15px;
+  }
+  .page.detail .dealTitle .actions {
+    gap: 5px;
+  }
+  .page.detail .dealTitle + .line {
+    align-items: baseline;
+    font-size: 13px;
+  }
+}

@@ -1,0 +1,294 @@
+body:has(.dealBrowser:not(.embeddedMarket), .page.detail, .livePage) {
+  background: linear-gradient(#f2faf6, #fff 520px);
+}
+.dealBrowser.page.wrap > h1,
+.dealBrowser.page.wrap > h2,
+.page.detail .dealTitle h1,
+.page.livePage .liveLayout h1 {
+  font:
+    400 clamp(44px, 5vw, 68px) / 1.04 "Instrument Serif",
+    Georgia,
+    serif;
+  letter-spacing: -0.03em;
+  overflow-wrap: anywhere;
+  margin: 0 0 22px;
+}
+.dealBrowser h1 em,
+.dealBrowser h2 em {
+  color: var(--green);
+}
+.dealBrowser .catalogSearch {
+  background: white;
+  display: grid;
+  grid-template-columns: 1.2fr 1fr 1fr;
+  padding: 12px 4px;
+  margin: 0 0 24px;
+  border: 1px solid #d5e5dd;
+  border-radius: 14px;
+  box-shadow: 0 6px 20px #1546330a;
+}
+.dealBrowser .catalogSearch label {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  align-items: center;
+  gap: 0 10px;
+  padding: 0 18px;
+  margin: 0;
+  min-width: 0;
+  font-size: 12px;
+  color: var(--dim);
+}
+.dealBrowser .catalogSearch label + label {
+  border-left: 1px solid var(--border);
+}
+.dealBrowser .catalogSearch label:last-child {
+  display: block;
+}
+.catalogSearch label svg {
+  grid-row: span 2;
+  color: var(--green);
+}
+.dealBrowser .catalogSearch :is(input, select) {
+  margin: 0;
+  padding: 4px 0;
+  border: 0;
+  border-radius: 4px;
+  box-shadow: none;
+  background-color: white;
+  color: #182720;
+  min-width: 0;
+  font-size: 16px;
+  font-weight: 500;
+  line-height: 1.35;
+}
+.dealBrowser .catalogSearch :is(input, select):focus-visible {
+  outline: 2px solid #82b39f;
+}
+.dealBrowser .toolbar {
+  gap: 12px;
+  margin: 0 0 14px;
+}
+.dealBrowser .toolbar b {
+  font-weight: 550;
+  font-size: 15px;
+}
+.dealBrowser .toolbar b span {
+  background: #e2f1e9;
+  color: var(--green);
+  font-weight: 700;
+  border-radius: 8px;
+  padding: 4px 8px;
+}
+.dealBrowser .toolbar button {
+  color: var(--green);
+  min-height: 38px;
+  justify-content: center;
+}
+.dealBrowser .toolbar button[aria-label] {
+  min-width: 38px;
+  border: 1px solid var(--border);
+  background: white;
+  border-radius: 9px;
+}
+.dealBrowser .toolbar select {
+  padding: 8px 12px;
+  font-size: 14px;
+}
+.dealBrowser .catalog > .filters {
+  border: 1px solid var(--border);
+  align-self: start;
+  padding: 18px;
+  border-radius: 15px;
+  background: white;
+}
+.dealBrowser .filters input[type="range"] {
+  accent-color: var(--green);
+}
+.dealBrowser .filters .between > h3 {
+  margin: 0;
+}
+.dealBrowser .filters > .between a {
+  font-size: 13px;
+}
+.dealBrowser .catalog .grid.list {
+  gap: 12px;
+}
+.dealBrowser .grid.list .card {
+  padding: 10px;
+  grid-template-columns: clamp(155px, 26%, 245px) minmax(0, 1fr);
+  align-items: stretch;
+}
+.dealBrowser .grid.list .picture {
+  border-radius: 10px;
+}
+.dealBrowser .grid.list .info {
+  padding: 4px 8px 0 20px;
+}
+.dealBrowser .grid.list .card h3 {
+  margin: 5px 0 14px;
+  font-size: 20px;
+}
+.dealBrowser .stats > div:first-child b,
+.dealBrowser .liveCard strong {
+  color: var(--green);
+}
+.dealBrowser .grid.list .stats {
+  max-width: 440px;
+}
+.dealBrowser .grid.list .cardActions {
+  font-size: 13px;
+}
+.dealBrowser .grid.list .cardActions :is(a, button) {
+  min-height: 38px;
+}
+.dealBrowser .grid.list .cardActions .compare {
+  color: var(--green);
+}
+.dealBrowser .catalog .chip {
+  max-width: 100%;
+  overflow-wrap: anywhere;
+}
+@media (min-width: 941px) {
+  .dealBrowser .catalog {
+    grid-template-columns: 260px minmax(0, 1fr);
+    gap: 24px;
+  }
+}
+@media (max-width: 940px) {
+  .dealBrowser .catalog > .filters.open {
+    border: 0;
+    border-radius: 0;
+    align-self: stretch;
+    z-index: 90;
+  }
+  body:has(.dealBrowser .filters.open) {
+    overflow: hidden;
+  }
+}
+@media (max-width: 760px) {
+  .dealBrowser.page.wrap > h1,
+  .dealBrowser.page.wrap > h2,
+  .page.detail .dealTitle h1,
+  .page.livePage .liveLayout h1 {
+    font-size: clamp(36px, 9vw, 46px);
+    margin-bottom: 14px;
+  }
+  .dealBrowser.page.wrap {
+    padding-top: 22px;
+  }
+  .dealBrowser .catalogSearch {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    padding: 10px 0;
+    margin-bottom: 16px;
+    row-gap: 8px;
+  }
+  .dealBrowser .catalogSearch label {
+    padding-inline: 12px;
+    gap: 0 6px;
+  }
+  .dealBrowser .catalogSearch label:first-child {
+    grid-column: span 2;
+    border-bottom: 1px solid var(--border);
+    padding-bottom: 8px;
+  }
+  .dealBrowser .catalogSearch label:nth-child(2) {
+    border: 0;
+  }
+  .dealBrowser .catalogSearch label:nth-child(2) svg {
+    display: none;
+  }
+  .dealBrowser .catalogSearch label:nth-child(2) {
+    display: block;
+  }
+  .dealBrowser .catalogSearch label:first-child span {
+    display: none;
+  }
+  .dealBrowser .catalogSearch :is(input, select) {
+    font-size: 16px;
+  }
+  .dealBrowser .grid.list .card {
+    grid-template-columns: 31% minmax(0, 1fr);
+    padding: 7px;
+  }
+  .dealBrowser .grid.list .card h3 {
+    font-size: 16px;
+    margin-block: 4px 10px;
+  }
+  .dealBrowser .grid.list .info {
+    padding: 3px 0 0 10px;
+  }
+  .dealBrowser .grid.list .picture small {
+    display: none;
+  }
+  .dealBrowser .grid.list .stats {
+    padding-bottom: 9px;
+    font-size: 11px;
+  }
+  .dealBrowser .grid.list .stats b {
+    font-size: 14px;
+  }
+  .dealBrowser .grid.list .cardActions {
+    font-size: 12px;
+  }
+  .dealBrowser .toolbar {
+    gap: 8px;
+    font-size: 13px;
+  }
+  .dealBrowser .toolbar b {
+    font-size: 13px;
+  }
+  .dealBrowser .toolbar .mobile {
+    padding: 8px;
+    min-height: 40px;
+  }
+}
+@media (max-width: 680px) {
+  .dealBrowser .catalog .toolbar {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr) 38px 38px;
+    row-gap: 8px;
+  }
+  .dealBrowser .catalog .toolbar b {
+    grid-column: 2/3;
+    text-align: center;
+  }
+  .dealBrowser .catalog .toolbar button:not([aria-label]):not(.mobile) {
+    grid-column: 3/5;
+    justify-self: end;
+    white-space: nowrap;
+  }
+  .dealBrowser .toolbar button:not([aria-label]) svg {
+    display: none;
+  }
+  .dealBrowser .catalog .toolbar select {
+    grid-area: 2/1/3/3;
+    width: 100%;
+  }
+  .dealBrowser .catalog .toolbar button[aria-label="Map view"] {
+    grid-area: 2/3;
+  }
+  .dealBrowser .catalog .toolbar button[aria-label="Toggle list view"] {
+    grid-area: 2/4;
+  }
+}
+@media (max-width: 380px) {
+  .dealBrowser .toolbar span {
+    padding: 0 !important;
+    background: none !important;
+  }
+  .dealBrowser .toolbar {
+    font-size: 12px;
+  }
+  .dealBrowser .grid.list .stats {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+  }
+  .dealBrowser .grid.list .stats > div + div {
+    padding: 0;
+    border: 0;
+  }
+}
+body .wrap.page:is(.dealBrowser, .detail, .livePage) {
+  max-width: 1180px;
+}

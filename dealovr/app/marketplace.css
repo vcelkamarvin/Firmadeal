@@ -177,3 +177,68 @@
   padding: 0;
   border-bottom: 0;
 }
+
+.page.livePage .liveContact {
+  position: sticky;
+  top: 20px;
+  max-height: calc(100dvh - 40px);
+  overflow: auto;
+  padding: clamp(16px, 2vw, 26px);
+  border-radius: 18px;
+  border: 1px solid var(--border);
+  box-shadow: 0 12px 32px rgb(15 69 48 / 7%);
+  background: white;
+}
+.page.livePage .liveLayout .liveInbox {
+  padding: 0;
+  border: none;
+  box-shadow: none;
+}
+.livePrice {
+  padding-bottom: 14px;
+  margin-bottom: 14px;
+  border-bottom: 1px solid var(--border);
+}
+.livePrice strong {
+  display: block;
+  color: var(--green);
+  font-size: 32px;
+  line-height: 1.2;
+  letter-spacing: -0.05em;
+}
+.page.livePage .liveLayout h1 {
+  font:
+    400 clamp(36px, 4.6vw, 66px) / 1.04 "Instrument Serif",
+    Georgia,
+    serif;
+  margin: 12px 0 20px;
+}
+.liveLayout article .livePrice {
+  display: none;
+}
+.liveLayout .actions button[aria-pressed] {
+  padding: 3px;
+  border: 2px solid transparent;
+  border-radius: 8px;
+}
+.liveLayout .actions button[aria-pressed="true"] {
+  border-color: var(--green);
+}
+.liveLayout .actions img {
+  height: 48px;
+  object-fit: cover;
+  border-radius: 4px;
+}
+@media (max-width: 780px) {
+  .liveLayout article .livePrice {
+    display: block;
+  }
+  .liveLayout .liveContact .livePrice {
+    display: none;
+  }
+  .page.livePage .liveContact {
+    position: static;
+    max-height: none;
+    overflow: visible;
+  }
+}

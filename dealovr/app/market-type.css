@@ -1,0 +1,111 @@
+@font-face {
+  font-family: "Instrument Serif";
+  font-weight: 400;
+  font-display: swap;
+  src: url("/fonts/instrument.woff2") format("woff2");
+}
+@font-face {
+  font-family: "Instrument Serif";
+  font-weight: 400;
+  font-style: italic;
+  font-display: swap;
+  src: url("/fonts/instrument-italic.woff2") format("woff2");
+}
+:root {
+  --market-serif: "Instrument Serif", Georgia, serif;
+}
+
+/* Shared marketplace typography across the directory, account and buying guides. */
+body .page:is(.pricingShell, .readingRoom, .dealSteps, .serviceDirectory) > h1,
+body .page.account > .between h1,
+body .ig h1 {
+  font: 400 clamp(46px, 5.25vw, 74px) / 1.01 var(--market-serif);
+  letter-spacing: -0.03em;
+  color: #11231d;
+  text-wrap: balance;
+}
+body .ig h1 em,
+body .page .pricingTitle em,
+body .page.readingRoom h1 em,
+body .page.dealSteps h1 em {
+  color: var(--green);
+  font: italic 400 1em/1 var(--market-serif);
+}
+body .page.account > .between h1 {
+  font-size: clamp(39px, 4vw, 56px);
+}
+body .ig :is(.igAnalysis, .lmBody, .lmSearch, .igDirectory) > h2,
+body .ig .lmBody section > h2,
+body .readingRoom > h2,
+body .serviceDirectory h2,
+body .do-steps > h2 {
+  font: 400 clamp(32px, 3.2vw, 45px) / 1.06 var(--market-serif);
+  letter-spacing: -0.02em;
+}
+body .page:is(.readingRoom, .serviceDirectory, .dealSteps) {
+  padding-top: clamp(30px, 5vw, 62px);
+}
+body .page.readingRoom .tiles a,
+body .serviceDirectory .services a {
+  background: white;
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  overflow: hidden;
+  transition:
+    border-color 0.18s,
+    box-shadow 0.18s;
+}
+body .page.readingRoom .tiles a:hover,
+body .serviceDirectory .services a:hover {
+  border-color: #81af9f;
+  box-shadow: 0 6px 24px #063a2710;
+}
+body .dealSteps .actions {
+  display: inline-flex;
+  gap: 4px;
+  padding: 5px;
+  border-radius: 32px;
+  background: #edf5f1;
+}
+body .dealSteps .actions button {
+  border: none;
+  border-radius: 30px;
+}
+body .dealSteps .actions button[aria-pressed="false"] {
+  background: transparent;
+  color: var(--green);
+}
+body .dealSteps .do-steps {
+  margin-top: 22px;
+  border: none;
+  padding-top: 10px;
+}
+body .dealSteps .do-steps h2 {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+body .dealSteps .do-steps h3 span {
+  color: var(--green);
+  background: var(--soft);
+  border-radius: 16px;
+  padding: 5px 8px;
+}
+body .account .actions.tabs a {
+  border-radius: 24px;
+  padding: 9px 14px;
+}
+body .account .actions.tabs a:not(.primary) {
+  background: var(--soft);
+  color: var(--green);
+}
+@media (max-width: 760px) {
+  body .ig h1,
+  body
+    .page:is(.pricingShell, .readingRoom, .dealSteps, .serviceDirectory)
+    > h1 {
+    font-size: clamp(40px, 11vw, 56px);
+  }
+}

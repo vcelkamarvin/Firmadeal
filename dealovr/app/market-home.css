@@ -1,0 +1,827 @@
+.marketLanding .wrap,
+.marketHeader > .wrap,
+.marketFooter .wrap {
+  max-width: 1180px;
+}
+.marketHeader > .wrap {
+  height: 74px;
+  font-weight: 550;
+  letter-spacing: -0.012em;
+}
+.marketHeader img.logo {
+  width: 128px;
+}
+.marketHeader .actions {
+  gap: 15px;
+}
+.marketHeader .navSaved,
+.marketHeader .primary {
+  border-radius: 40px;
+  padding: 10px 15px;
+}
+.marketHeader .navSaved {
+  border: 1px solid var(--border);
+}
+.marketHeader .primary {
+  box-shadow: 0 4px 11px #06493820;
+}
+.marketHeader .mega {
+  border-radius: 0 0 18px 18px;
+  max-width: 1180px;
+  margin: auto;
+}
+.marketHeader .backdrop {
+  left: 0;
+}
+.marketFooter {
+  border-top: 1px solid var(--border);
+  padding: 46px 0 48px;
+  margin-top: 64px;
+}
+.marketFooter .grid {
+  gap: 32px 16px;
+}
+.marketFooter a {
+  color: var(--dim);
+}
+.marketSignature {
+  margin-top: 32px;
+  border-top: 1px solid var(--border);
+  padding-top: 24px;
+  display: flex;
+  align-items: center;
+  gap: 24px;
+  color: var(--dim);
+  font-size: 13px;
+}
+.marketSignature a,
+.marketSignature .logo {
+  margin: 0;
+}
+.marketSignature a:last-child {
+  margin-left: auto;
+  color: var(--green);
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-weight: 600;
+}
+.marketLanding .marketRelated h2,
+.marketLanding .mhTop h2 {
+  font: 400 clamp(32px, 3.3vw, 42px) / 1.08 var(--market-serif);
+  letter-spacing: -0.03em;
+}
+.mhHero {
+  background:
+    radial-gradient(
+      ellipse 52% 95% at 79% 83%,
+      #d4eee4 0%,
+      #edf8f3 50%,
+      transparent 100%
+    ),
+    linear-gradient(180deg, #fff 15%, #f6fbf9);
+}
+.mhSplit {
+  display: grid;
+  grid-template-columns: 1.55fr 1fr;
+  align-items: center;
+  gap: 6.5%;
+  padding-block: 52px;
+}
+.mhSplit > * {
+  min-width: 0;
+}
+.mhStatus,
+.mhChips,
+.mhChips a,
+.mhFind label,
+.mhCalcHead,
+.mhCalcHead span,
+.mhValue,
+.mhMeasure,
+.mhMeasure span,
+.mhCalcLinks,
+.mhBanks .wrap,
+.mhTop,
+.mhTop a,
+.mhTop label,
+.mhSectors > a {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.mhStatus {
+  font-size: 13px;
+  font-weight: 520;
+  color: #39594c;
+  gap: 11px;
+  width: fit-content;
+}
+.mhStatus i {
+  display: block;
+  width: 8px;
+  height: 8px;
+  border-radius: 100%;
+  margin-left: 4px;
+  background: #0bb47d;
+  box-shadow: 0 0 0 4px #dff8ef;
+}
+.mhHero .mhIntro h1 {
+  font: 400 clamp(61px, 6.42vw, 88px) / 0.98 var(--market-serif);
+  letter-spacing: -0.032em;
+  margin: 19px 0 16px;
+  color: #101814;
+}
+.mhHero .mhIntro h1 em {
+  color: var(--green);
+  font: italic 400 1em/0.98 var(--market-serif);
+  letter-spacing: inherit;
+}
+.mhIntro > p {
+  font-size: 17px;
+  color: var(--dim);
+  letter-spacing: -0.018em;
+  line-height: 1.52;
+  margin: 0;
+}
+.mhIntro > p a,
+.mhChips a:first-child,
+.mhCalcLinks button,
+.mhCalcLinks a,
+.mhMeasure button,
+.mhTop a {
+  color: var(--green);
+  font-weight: 620;
+}
+.mhIntro > p a:hover,
+.mhChips a:first-child:hover,
+.mhCalcLinks button:hover,
+.mhCalcLinks a:hover,
+.mhMeasure a:hover,
+.mhMeasure button:hover,
+.mhTop a:hover,
+.mhValue button:hover {
+  text-decoration: underline;
+}
+.mhHero .mhFind {
+  display: grid;
+  grid-template-columns: minmax(0, 1.44fr) minmax(0, 1fr) auto;
+  gap: 7px;
+  padding: 7px;
+  margin: 29px 0 16px;
+  background: #fff;
+  border: 1px solid #dfe9e3;
+  box-shadow:
+    0 4px 14px #143f3010,
+    0 1px 3px #12281b08;
+}
+.mhFind label {
+  color: #5b726a;
+  padding-left: 9px;
+  min-width: 0;
+}
+.mhFind label + label {
+  border-left: 1px solid var(--border);
+  padding-left: 15px;
+}
+.mhFind input,
+.mhFind select,
+.mhTop select {
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  font-size: 14px;
+  min-width: 0;
+  height: 32px;
+  color: #13271e;
+  font-weight: 450;
+  text-overflow: ellipsis;
+}
+.mhFind select,
+.mhTop select {
+  appearance: none;
+  cursor: pointer;
+}
+.mhFind label + label,
+.mhTop label {
+  position: relative;
+}
+.mhFind select {
+  position: absolute;
+  inset: 0;
+  padding: 0 24px 0 40px;
+}
+.mhFind label + label svg:last-child {
+  margin-left: auto;
+}
+.mhFind label svg,
+.mhTop label svg {
+  pointer-events: none;
+}
+.mhFind label + label {
+  height: 32px;
+}
+.mhHero .mhFind .primary {
+  grid-column: auto;
+  gap: 8px;
+  height: 48px;
+  min-height: 44px;
+  font-size: 14px;
+  border-radius: 11px;
+  padding: 0 19px;
+}
+.mhChips {
+  font-size: 12px;
+  flex-wrap: wrap;
+}
+.mhChips a {
+  border: 1px solid #dce8e1;
+  border-radius: 40px;
+  padding: 5px 12px;
+  color: #40544b;
+  background: #ffffffa8;
+}
+.mhChips a:hover {
+  border-color: var(--green);
+}
+.mhChips a:first-child {
+  background: none;
+  border: none;
+  padding-left: 0;
+  font-size: 13px;
+  gap: 5px;
+}
+.mhCalc {
+  border: 1px solid #dfeae4;
+  background: #fff;
+  border-radius: 22px;
+  box-shadow:
+    0 24px 48px -20px #134d3933,
+    0 4px 10px #0f433406;
+  padding: 25px 28px 20px;
+  scroll-margin-top: 94px;
+}
+.mhCalcHead span {
+  background: #e8f5ee;
+  color: var(--green);
+  padding: 8px;
+  border-radius: 10px;
+}
+.mhCalc .mhCalcHead h2 {
+  font:
+    670 17px/1.2 "DM Sans Variable",
+    sans-serif;
+  letter-spacing: -0.03em;
+  white-space: nowrap;
+}
+.mhCalcHead select {
+  margin: 0 0 0 auto;
+  max-width: 42%;
+  cursor: pointer;
+  padding: 7px;
+  font-size: 13px;
+  font-weight: 540;
+  text-overflow: ellipsis;
+}
+.mhValue,
+.mhMeasure,
+.mhCalcLinks {
+  justify-content: space-between;
+}
+.mhValue {
+  flex-wrap: wrap;
+  margin: 15px 0 18px;
+}
+.mhValue output {
+  font-size: clamp(36px, 3.65vw, 52px);
+  font-weight: 650;
+  line-height: 1.12;
+  letter-spacing: -0.055em;
+  color: var(--green);
+}
+.mhValue button {
+  font-size: 12px;
+  color: var(--dim);
+}
+.mhMeasure,
+.mhMeasure label {
+  font-size: 14px;
+  font-weight: 540;
+  color: #33493f;
+}
+.mhMeasure span {
+  padding: 4px 9px;
+  border: 1px solid var(--border);
+  background: #fafcfb;
+  font-weight: 600;
+  border-radius: 8px;
+  gap: 2px;
+  color: #14251e;
+  line-height: 1.4;
+  min-height: 30px;
+}
+.mhMeasure input {
+  width: 8ch;
+  margin: 0;
+  font: inherit;
+  color: inherit;
+  background: none;
+  border: 0;
+  padding: 0;
+  text-align: right;
+}
+.mhCalc input[type="range"] {
+  appearance: none;
+  cursor: pointer;
+  width: 100%;
+  height: 28px;
+  padding: 0;
+  display: block;
+  margin: 3px 0 9px;
+  border: 0;
+  background-position: center;
+  background-size: 100% 5px;
+  background-repeat: no-repeat;
+  accent-color: var(--green);
+}
+.mhCalc input[type="range"]::-webkit-slider-thumb {
+  appearance: none;
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  border: 3px solid white;
+  background: var(--green);
+  box-shadow:
+    0 0 0 1px #acd1bf,
+    0 2px 6px #17403245;
+}
+.mhCalc input[type="range"]::-moz-range-thumb {
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  border: 3px solid white;
+  background: var(--green);
+  box-shadow: 0 0 0 1px #acd1bf;
+}
+.mhCalc > .primary {
+  width: 100%;
+  padding: 10px;
+  font-size: 14px;
+}
+.mhCalcLinks {
+  margin-top: 12px;
+  gap: 5px;
+  flex-wrap: wrap;
+  font-size: 12px;
+}
+.mhCalcLinks a {
+  color: var(--dim);
+  font-weight: 500;
+}
+.mhManual {
+  margin: 24px 0 20px;
+}
+.mhCalc .quote {
+  margin: 0 0 12px;
+  padding: 12px;
+  background: var(--soft);
+  font-size: 13px;
+  border-radius: 10px;
+  color: var(--green);
+}
+.mhCalc .quote a {
+  margin-top: 4px;
+  display: block;
+  font-size: 12px;
+  text-decoration: underline;
+}
+.mhBanks {
+  border-block: 1px solid var(--border);
+}
+.mhBanks .wrap {
+  padding-block: 19px;
+  gap: 16px;
+}
+.mhBanks .bankLinks {
+  display: flex;
+  flex: 1;
+  align-items: center;
+  margin: 0;
+  gap: 8px;
+  min-width: 0;
+}
+.mhBanks .bankLinks a {
+  flex: 1;
+  min-width: 0;
+  display: grid;
+  place-items: center;
+  min-height: 48px;
+  border: 1px solid transparent;
+  padding: 4px 8px;
+  letter-spacing: -0.045em;
+  font-size: 23px;
+  font-weight: 700;
+  color: #1d3763;
+  text-align: center;
+}
+.mhBanks .bankLinks a:hover {
+  border-color: #dbe8e0;
+  background: #f8faf9;
+}
+.mhBanks img {
+  display: block;
+  width: 100%;
+  max-width: 158px;
+  height: 36px;
+  object-fit: contain;
+}
+.mhBanks .round {
+  height: 34px;
+  width: 34px;
+  min-height: 34px;
+  color: var(--dim);
+}
+.mhFinance {
+  font-size: 13px;
+  color: var(--dim);
+  line-height: 1.4;
+  font-weight: 520;
+}
+.mhOffers {
+  padding-block: 26px 6px;
+  scroll-margin-top: 22px;
+}
+.mhSectors.rail {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 16px;
+  margin: 0 0 28px;
+  border: none;
+}
+.mhSectors button,
+.mhSectors > a {
+  padding: 9px;
+  text-align: left;
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  gap: 14px;
+  height: 86px;
+}
+.mhSectors button:hover,
+.mhSectors button[aria-pressed="true"],
+.mhSectors > a:hover {
+  background: #eef8f3;
+  border-color: #94baa7;
+}
+.mhSectors img {
+  width: 66px;
+  height: 100%;
+  border-radius: 9px;
+  object-fit: cover;
+}
+.mhSectors b,
+.mhSectors small {
+  display: block;
+  font-size: 15px;
+  letter-spacing: -0.015em;
+}
+.mhSectors small {
+  font-size: 13px;
+}
+.mhSectors > a {
+  background: #eff8f4;
+  color: var(--green);
+  padding: 10px 20px;
+}
+.mhSectors > a small {
+  color: inherit;
+}
+.mhTop {
+  gap: 20px;
+  flex-wrap: wrap;
+}
+.mhTop label {
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  width: 164px;
+  justify-content: space-between;
+  padding: 10px 12px;
+  height: 44px;
+}
+.mhTop select {
+  position: absolute;
+  inset: 0;
+  height: 100%;
+  padding: 0 32px 0 39px;
+  font-weight: 570;
+}
+.mhTop a {
+  margin-left: auto;
+  font-size: 14px;
+}
+.mhSample {
+  font-size: 13px;
+  margin: 8px 0 20px;
+  font-weight: 600;
+  color: var(--dim);
+}
+.mhSample span {
+  font-weight: 400;
+  margin-left: 10px;
+}
+@media (max-width: 1100px) {
+  .mhSplit {
+    grid-template-columns: 1.4fr 1fr;
+    gap: 4%;
+  }
+  .mhCalc {
+    padding: 21px;
+  }
+  .mhHero .mhFind .primary {
+    padding: 0 14px;
+  }
+  .mhSectors.rail {
+    gap: 10px;
+  }
+  .mhSectors button,
+  .mhSectors > a {
+    gap: 9px;
+  }
+  .mhSectors img {
+    width: 52px;
+    height: 56px;
+  }
+  .mhSectors b {
+    font-size: 14px;
+  }
+  .mhSectors small {
+    font-size: 12px;
+  }
+}
+@media (max-width: 940px) {
+  .mhSplit {
+    grid-template-columns: 1fr;
+    gap: 25px;
+    justify-items: center;
+    padding-block: 36px;
+  }
+  .mhIntro {
+    max-width: 640px;
+    width: 100%;
+    text-align: center;
+  }
+  .mhStatus {
+    margin: auto;
+  }
+  .mhChips {
+    justify-content: center;
+  }
+  .mhSplit #estimate {
+    max-width: 490px;
+    width: 100%;
+  }
+  .mhBanks .wrap {
+    gap: 8px;
+  }
+  .mhSectors.rail {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .mhBanks .bankLinks a {
+    font-size: 18px;
+  }
+  .marketHeader .actions {
+    gap: 12px;
+  }
+}
+@media (max-width: 700px) {
+  .marketHeader > .wrap {
+    height: 64px;
+  }
+  .marketHeader img.logo {
+    width: 111px;
+  }
+  .marketHeader .navSaved {
+    padding: 0;
+    border: 0;
+  }
+  .marketHeader .navSaved span {
+    display: none;
+  }
+  .marketLanding .wrap,
+  .marketHeader > .wrap,
+  .marketFooter .wrap {
+    width: calc(100% - 32px);
+  }
+  .mhSplit {
+    padding-block: 28px;
+    gap: 22px;
+  }
+  .mhStatus {
+    font-size: 12px;
+  }
+  .mhHero .mhIntro h1 {
+    font-size: clamp(40px, 12.85vw, 62px);
+    margin: 14px 0;
+  }
+  .mhIntro > p {
+    font-size: 15px;
+    max-width: 32ch;
+    margin-inline: auto;
+    line-height: 1.45;
+  }
+  .mhHero .mhFind {
+    grid-template-columns: 1fr auto;
+    margin: 19px 0 12px;
+    gap: 6px;
+  }
+  .mhFind label:first-child {
+    grid-column: 1/-1;
+    border-bottom: 1px solid var(--border);
+    padding-bottom: 6px;
+  }
+  .mhFind input,
+  .mhMeasure input {
+    font-size: 16px;
+  }
+  .mhFind label + label {
+    padding-left: 9px;
+    border: none;
+  }
+  .mhFind select {
+    padding-left: 35px;
+  }
+  .mhHero .mhFind .primary {
+    height: 44px;
+    padding: 0 18px;
+  }
+  .mhChips {
+    gap: 5px;
+  }
+  .mhChips a {
+    padding: 5px 9px;
+  }
+  .mhChips a:first-child {
+    font-size: 12px;
+    padding-right: 2px;
+  }
+  .mhCalc {
+    padding: 18px;
+    border-radius: 17px;
+  }
+  .mhCalc .mhCalcHead h2 {
+    font-size: 15px;
+  }
+  .mhCalcHead {
+    gap: 7px;
+  }
+  .mhCalcHead select {
+    font-size: 12px;
+    padding: 6px 3px;
+  }
+  .mhValue {
+    margin: 12px 0;
+    gap: 4px;
+  }
+  .mhCalc input[type="range"] {
+    margin: 0 0 6px;
+  }
+  .mhMeasure span {
+    padding: 3px 7px;
+  }
+  .mhMeasure input {
+    width: 7.8ch;
+  }
+  .mhFinance {
+    font-size: 11px;
+  }
+  .mhBanks .wrap {
+    gap: 6px;
+    padding-block: 9px;
+  }
+  .mhBanks .bankLinks {
+    gap: 4px;
+  }
+  .mhBanks .bankLinks a {
+    padding: 3px;
+    font-size: 14px;
+    line-height: 1.1;
+  }
+  .mhBanks .bankLinks a:nth-child(n + 3) {
+    display: none;
+  }
+  .mhSectors button,
+  .mhSectors > a {
+    height: 68px;
+    padding: 7px;
+    gap: 8px;
+  }
+  .mhSectors > a {
+    justify-content: center;
+  }
+  .mhSectors img {
+    width: 43px;
+    height: 48px;
+  }
+  .mhSectors b {
+    font-size: 13px;
+  }
+  .mhSectors small {
+    font-size: 11px;
+    line-height: 1.25;
+  }
+  .mhSectors.rail {
+    gap: 8px;
+    margin-bottom: 22px;
+  }
+  .mhTop {
+    gap: 6px;
+    justify-content: space-between;
+  }
+  .mhTop a {
+    display: none;
+  }
+  .mhTop label {
+    width: 121px;
+    height: 38px;
+    padding: 7px;
+  }
+  .mhTop select {
+    font-size: 12px;
+    padding: 0 18px 0 28px;
+  }
+  .marketLanding .mhTop h2 {
+    font-size: clamp(26px, 7.9vw, 33px);
+  }
+  .mhSample {
+    font-size: 12px;
+    margin: 8px 0 15px;
+  }
+  .mhSample span {
+    display: none;
+  }
+  .marketSignature {
+    flex-wrap: wrap;
+    gap: 16px;
+  }
+  .marketSignature span {
+    order: 3;
+  }
+  .marketFooter .grid {
+    gap: 26px 12px;
+  }
+}
+@media (max-width: 375px) {
+  .marketHeader .actions {
+    gap: 9px;
+  }
+  .marketHeader img.logo {
+    width: 95px;
+  }
+  .mhSectors small,
+  .mhChips a:first-child svg {
+    display: none;
+  }
+  .mhSectors b {
+    font-size: 12px;
+  }
+  .mhSectors img {
+    width: 36px;
+    height: 44px;
+  }
+  .mhCalc {
+    padding: 14px;
+  }
+  .mhMeasure label,
+  .mhMeasure {
+    font-size: 13px;
+  }
+  .mhCalcLinks,
+  .mhValue button {
+    font-size: 11px;
+  }
+  .mhValue output {
+    font-size: 32px;
+  }
+}
+.mhHero #estimate {
+  border: none;
+  padding: 0;
+}
+.mhMeasure label,
+.mhFind label,
+.mhTop label {
+  margin: 0;
+}
+.mhBanks {
+  padding: 0;
+}
+.mhHero .mhValue output {
+  max-width: 100%;
+  overflow-wrap: anywhere;
+}
+@media (max-width: 375px) {
+  .mhValue output {
+    font-size: 29px;
+  }
+}

@@ -7,7 +7,7 @@ import {
 } from "./billing";
 import { ShareDraft, SharedLinks } from "./sharing";
 import { ArrowRight, Store, Search, Send } from "lucide-react";
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import {
   byId,
   inventory,
@@ -168,6 +168,12 @@ function Welcome() {
   const { data, saveBeforeNavigation } = useUser();
   const [buyer, choose] = useState(false),
     [prefs, set] = useState<Form>(data.profile);
+  const question = useRef<HTMLHeadingElement>(null);
+  const changed = useRef(false);
+  useEffect(() => {
+    if (changed.current) question.current?.focus();
+    changed.current = false;
+  }, [buyer]);
   const matched = inventory.filter((b) => match(b, prefs));
   const url =
     "/businesses?" +
@@ -178,9 +184,40 @@ function Welcome() {
     });
   return (
     <main className="wrap page narrow welcome">
+      <div
+        className="welcomeSteps"
+        aria-label={buyer ? "Step 2 of 2" : "Step 1 of 2"}
+      >
+        {buyer && (
+          <button
+            className="link"
+            onClick={() => {
+              changed.current = true;
+              choose(false);
+            }}
+          >
+            ← Back
+          </button>
+        )}
+        <span>{buyer ? "2" : "1"} of 2</span>
+        <div aria-hidden="true">
+          <i />
+          <i data-active={buyer} />
+        </div>
+      </div>
+      <h1 tabIndex={-1} ref={question}>
+        {buyer ? (
+          <>
+            What’s <em>your budget?</em>
+          </>
+        ) : (
+          <>
+            What’s your <em>next move?</em>
+          </>
+        )}
+      </h1>
       {!buyer ? (
-        <>
-          <h1>What’s your next move?</h1>
+        <div className="welcomeChoices">
           <a
             className="pathChoice"
             href={data.draft.step ? "/create-listing" : "/sell"}
@@ -191,29 +228,31 @@ function Welcome() {
               <small>
                 {data.draft.step
                   ? "Continue my listing"
-                  : "Estimate the price and start a private listing."}
+                  : "Estimate a price. Start a private draft."}
               </small>
             </div>
             <ArrowRight />
           </a>
-          <button className="pathChoice" onClick={() => choose(true)}>
+          <button
+            className="pathChoice"
+            onClick={() => {
+              changed.current = true;
+              choose(true);
+            }}
+          >
             <Search />
             <div>
               <b>Buy a business</b>
-              <small>Match businesses to my budget and location.</small>
+              <small>Filter by location and budget.</small>
             </div>
             <ArrowRight />
           </button>
           <a href="/businesses" className="link">
             Browse all listings →
           </a>
-        </>
+        </div>
       ) : (
         <>
-          <button className="link" onClick={() => choose(false)}>
-            ← Back
-          </button>
-          <h1>Find businesses that fit</h1>
           <form
             className="box"
             onSubmit={(e) => {
@@ -265,6 +304,28 @@ function Welcome() {
                   onChange={(e) => set({ ...prefs, budget: e.target.value })}
                 />
               </label>
+            </div>
+            <div
+              className="budgetChoices"
+              role="group"
+              aria-label="Set a maximum price"
+            >
+              {[100000, 250000, 500000, 1000000].map((amount) => (
+                <button
+                  key={amount}
+                  type="button"
+                  aria-pressed={prefs.budget === String(amount)}
+                  onClick={() =>
+                    set({
+                      ...prefs,
+                      budget:
+                        prefs.budget === String(amount) ? "" : String(amount),
+                    })
+                  }
+                >
+                  {usd(amount)}
+                </button>
+              ))}
             </div>
             {matched.length ? (
               <button className="primary">
