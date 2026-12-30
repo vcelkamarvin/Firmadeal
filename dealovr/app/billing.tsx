@@ -8,7 +8,7 @@ import {
   LockKeyhole,
   RefreshCw,
   Users,
-  Handshake,
+  MessageSquare,
   CalendarDays,
 } from "lucide-react";
 import { useUser } from "./state";
@@ -392,9 +392,15 @@ export function Subscription() {
 }
 
 // A planning example, independent of traffic, pricing tiers and private preview stats.
-const viewersPerOffer = 10_000;
+const viewersPerLead = 10_000;
 
-export function Expectations({ industry = "" }: { industry?: string }) {
+export function Expectations({
+  industry = "",
+  compact = false,
+}: {
+  industry?: string;
+  compact?: boolean;
+}) {
   const [reach, setReach] = useState(30_000);
   const [chosen, pick] = useState<{ industry: string; sector: string }>();
   const sector =
@@ -404,12 +410,46 @@ export function Expectations({ industry = "" }: { industry?: string }) {
         ? industry
         : "";
   const rate = rates[sector];
-  const offers = reach / viewersPerOffer;
+  const leads = reach / viewersPerLead;
+  const timing = (
+    <div className="saleTiming">
+      <span>
+        <CalendarDays aria-hidden="true" />{" "}
+        {rate ? "Time on market" : "Time to close"}
+      </span>
+      <strong>{rate?.days || 170} days</strong>
+      <select
+        aria-label="Industry benchmark"
+        value={sector}
+        onChange={(e) => pick({ industry, sector: e.target.value })}
+      >
+        <option value="">All US industries</option>
+        {Object.keys(rates).map((x) => (
+          <option key={x}>{x}</option>
+        ))}
+      </select>
+      <a
+        href={
+          rate
+            ? provenance.source
+            : "https://www.bizbuysell.com/blog/2025-year-in-review/"
+        }
+        target="_blank"
+        rel="noreferrer"
+        title="BizBuySell US sales data"
+      >
+        {rate
+          ? "2025 median · " + rate.sales.toLocaleString("en-US") + " sales"
+          : "2025 US median"}{" "}
+        <ExternalLink size={12} aria-hidden="true" />
+      </a>
+    </div>
+  );
   const people = reach.toLocaleString("en-US");
   return (
-    <aside className="expectations" aria-label="Reach, offers and sale timing">
+    <aside className="expectations" aria-label="Reach, leads and sale timing">
       <div className="reachExample">
-        <h2>Monthly reach &amp; offers</h2>
+        <h2>Monthly estimate</h2>
         <div className="reachNumbers">
           <div>
             <strong>{people}</strong>
@@ -419,10 +459,10 @@ export function Expectations({ industry = "" }: { industry?: string }) {
           </div>
           <ArrowRight aria-hidden="true" className="reachArrow" />
           <div aria-live="polite" aria-atomic="true">
-            <strong>{offers}</strong>
+            <strong>{leads}</strong>
             <span>
-              <Handshake aria-hidden="true" /> Buyer{" "}
-              {offers === 1 ? "offer" : "offers"}
+              <MessageSquare aria-hidden="true" /> Expected{" "}
+              {leads === 1 ? "lead" : "leads"}
             </span>
           </div>
         </div>
@@ -430,7 +470,7 @@ export function Expectations({ industry = "" }: { industry?: string }) {
           type="range"
           min={0}
           max={60_000}
-          step={viewersPerOffer}
+          step={viewersPerLead}
           value={reach}
           aria-label="Monthly reach target"
           aria-valuetext={people + " people per month"}
@@ -438,42 +478,18 @@ export function Expectations({ industry = "" }: { industry?: string }) {
           style={{ backgroundSize: (reach / 60_000) * 100 + "% 5px, 100% 5px" }}
         />
         <small>
-          Model assumes 1 offer per {viewersPerOffer.toLocaleString("en-US")}{" "}
-          viewers. Results vary.
+          Model assumes 1 inquiry per {viewersPerLead.toLocaleString("en-US")}{" "}
+          viewers.
         </small>
       </div>
-      <div className="saleTiming">
-        <span>
-          <CalendarDays aria-hidden="true" />{" "}
-          {rate ? "Time on market" : "Time to close"}
-        </span>
-        <strong>{rate?.days || 170} days</strong>
-        <select
-          aria-label="Industry benchmark"
-          value={sector}
-          onChange={(e) => pick({ industry, sector: e.target.value })}
-        >
-          <option value="">All US industries</option>
-          {Object.keys(rates).map((x) => (
-            <option key={x}>{x}</option>
-          ))}
-        </select>
-        <a
-          href={
-            rate
-              ? provenance.source
-              : "https://www.bizbuysell.com/blog/2025-year-in-review/"
-          }
-          target="_blank"
-          rel="noreferrer"
-          title="BizBuySell US sales data"
-        >
-          {rate
-            ? "2025 median · " + rate.sales.toLocaleString("en-US") + " sales"
-            : "2025 US median"}{" "}
-          <ExternalLink size={12} aria-hidden="true" />
-        </a>
-      </div>
+      {compact ? (
+        <details className="sellerBenchmarks">
+          <summary>Industry data</summary>
+          {timing}
+        </details>
+      ) : (
+        timing
+      )}
     </aside>
   );
 }

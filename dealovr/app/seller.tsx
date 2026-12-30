@@ -1522,6 +1522,7 @@ function Wizard() {
           )}
         </div>
         <aside className="sellerSide">
+          <Expectations compact industry={v.industry} />
           {step === 3 ? (
             <>
               <PublicDraft v={v} />
@@ -1552,10 +1553,6 @@ function Wizard() {
               </small>
             </section>
           )}
-          <details className="sellerBenchmarks">
-            <summary>Reach &amp; industry data</summary>
-            <Expectations industry={v.industry} />
-          </details>
         </aside>
       </div>
     </main>

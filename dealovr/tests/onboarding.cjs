@@ -38,27 +38,34 @@ const assert = require("node:assert/strict");
       await p
         .getByRole("combobox", { name: "State", exact: true })
         .selectOption("TX");
-      await p.locator(".sellerBenchmarks summary").click();
       const panel = p.getByRole("complementary", {
-        name: "Reach, offers and sale timing",
+        name: "Reach, leads and sale timing",
       });
       const reach = panel.getByRole("slider", {
         name: "Monthly reach target",
       });
       const industry = panel.getByLabel("Industry benchmark");
       const checkPanel = async () => {
-        assert.ok(await panel.isVisible());
+        await panel.waitFor({ state: "visible" });
+        assert.ok(await reach.isVisible());
+        assert.equal(await reach.locator("xpath=ancestor::details").count(), 0);
+        assert.match(await panel.innerText(), /Expected leads/i);
 
         assert.doesNotMatch(await panel.innerText(), /Example only/i);
         assert.match(
           await panel.innerText(),
-          /assumes 1 offer per 10,000 viewers/i,
+          /assumes 1 inquiry per 10,000 viewers/i,
         );
         assert.equal(await reach.inputValue(), "30000");
+        if (!(await industry.isVisible())) {
+          await p.locator(".sellerBenchmarks summary").click();
+        }
         assert.equal(await industry.inputValue(), "Cleaning");
         assert.match(await panel.innerText(), /153 days/);
       };
       await checkPanel();
+      await p.locator(".sellerBenchmarks summary").click();
+      assert.ok(await reach.isVisible());
       await snap("directBasics");
       await p.getByRole("textbox", { name: "Short summary" }).fill("   ");
       await click("Photos & price");
@@ -73,6 +80,7 @@ const assert = require("node:assert/strict");
         await p.getByLabel("Asking price ($)").inputValue(),
         "410000",
       );
+      assert.ok(await reach.isVisible());
       await click("Preview listing");
       await p.locator(".listingCopy summary").click();
       assert.doesNotMatch(
@@ -94,7 +102,6 @@ const assert = require("node:assert/strict");
       await p.waitForURL(base + "/");
       await p.getByRole("link", { name: "Resume my draft" }).click();
       await p.waitForURL(/create-listing/);
-      await p.locator(".sellerBenchmarks summary").click();
       await checkPanel();
       await click("Estimate my price");
       await p.getByLabel("Annual owner earnings ($)").fill("180000");
@@ -144,7 +151,7 @@ const assert = require("node:assert/strict");
         await panel.locator(".reachNumbers strong").last().innerText(),
         "1",
       );
-      assert.match(await panel.innerText(), /Buyer offer\b/i);
+      assert.match(await panel.innerText(), /Expected lead\b/i);
       await p.locator(".publicDraft").waitFor();
       assert.equal(await reach.inputValue(), "10000");
       assert.equal(await industry.inputValue(), "Plumbing");

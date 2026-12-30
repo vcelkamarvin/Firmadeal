@@ -555,7 +555,7 @@ body .wrap.listingFlow .wizardMeta small {
 }
 .industryStart > button,
 .sellerTerms,
-.sellerBenchmarks,
+.sellerSide .expectations,
 .sellerQuestions .selectPlan {
   border: 1px solid #d5e4db;
   border-radius: 17px;
@@ -630,27 +630,85 @@ body .wrap.listingFlow .wizardMeta small {
   font-weight: 650;
   color: var(--green);
 }
-.sellerBenchmarks {
-  padding-block: 0;
-}
-.sellerBenchmarks > summary {
-  font-weight: 600;
-  color: var(--green);
-  padding-block: 17px;
-  cursor: pointer;
-}
 body .sellerSide .expectations {
   display: block;
-  width: 100%;
-  margin: 0 0 15px;
-  min-width: 0;
+  margin: 0;
+  background: #edf5f0;
+  padding: clamp(16px, 2vw, 23px);
+  padding-bottom: 0;
 }
-.sellerSide .expectations > * {
-  padding: 12px;
-  margin: 10px 0;
+.sellerSide .reachExample {
+  padding: 0;
 }
-.sellerSide .expectations .reachNumbers {
-  flex-wrap: wrap;
+.sellerSide .reachNumbers {
+  margin-top: 12px;
+}
+.sellerSide .reachNumbers strong {
+  color: #073f32;
+}
+.sellerSide .reachNumbers span {
+  margin-top: 3px;
+}
+.sellerSide .reachExample input[type="range"] {
+  height: 35px;
+}
+.sellerBenchmarks {
+  border-top: 1px solid #cbded3;
+  margin-top: 12px;
+}
+.sellerBenchmarks > summary {
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--green);
+  padding-block: 13px;
+  cursor: pointer;
+}
+.sellerBenchmarks .saleTiming {
+  border: 0;
+  padding: 0 0 16px;
+}
+@media (min-width: 871px) and (min-height: 720px) {
+  .sellerSide {
+    position: sticky;
+    top: 88px;
+  }
+}
+@media (max-width: 870px) {
+  .listingFlow .sellerSide {
+    display: contents;
+  }
+  .sellerSide .expectations {
+    grid-row: 1;
+  }
+  body .sellerSide .expectations {
+    padding: 14px 16px 0;
+  }
+  .sellerSide .reachNumbers {
+    margin-top: 7px;
+  }
+  .sellerSide .reachNumbers strong {
+    font-size: 26px;
+  }
+  .sellerSide .reachNumbers span {
+    font-size: 13px;
+  }
+  .sellerSide .sellerBenchmarks {
+    margin-top: 9px;
+  }
+  .sellerBenchmarks > summary {
+    padding-block: 11px;
+  }
+}
+@media (max-width: 380px) {
+  .sellerSide .reachNumbers span {
+    font-size: 12px;
+  }
+  .sellerSide .reachNumbers span svg {
+    display: none;
+  }
+  .sellerSide .reachArrow {
+    width: 18px;
+  }
 }
 .sellerSide .publicDraft {
   margin: 0;
@@ -678,9 +736,6 @@ body:has(.listingFlow[data-step="3"]) .marketFooter > .wrap > .grid {
   }
   .sellerColumns {
     grid-template-columns: minmax(0, 1fr);
-  }
-  .listingFlow[data-step="3"] .sellerSide {
-    grid-row: 1;
   }
 
   body .wrap.listingFlow .wizardRail button {
@@ -725,19 +780,12 @@ body:has(.listingFlow[data-step="3"]) .marketFooter > .wrap > .grid {
   color: var(--green);
 }
 @media (max-width: 870px) {
-  .listingFlow[data-step="3"] .sellerSide {
-    display: contents;
-  }
   .listingFlow[data-step="3"] .sellerSide .publicDraft {
-    grid-row: 1;
+    grid-row: 2;
   }
   .listingFlow[data-step="3"] .sellerSide > button {
-    grid-row: 2;
+    grid-row: 3;
     justify-self: start;
-  }
-  .listingFlow[data-step="3"] .sellerSide .sellerBenchmarks {
-    display: block;
-    grid-row: 4;
   }
   .listingFlow[data-step="3"] .sellerSide .sellerPhotos img {
     max-height: 144px;
