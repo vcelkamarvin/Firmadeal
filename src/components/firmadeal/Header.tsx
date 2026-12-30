@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { ChevronDown, Menu, X } from "lucide-react";
+import { ArrowRight, ChevronDown, Menu, X } from "lucide-react";
 import { useEffect, useRef } from "react";
 import "./site-navigation.css";
 
@@ -73,27 +73,26 @@ export default function Header() {
     <div className="fd-wrap fd-header-inner">
       <Link href="/" className="fd-brand" aria-label="Firmadeal Startseite" onClick={closeMenus}>Firma<span>deal</span></Link>
       <nav className="fd-site-nav" aria-label="Hauptnavigation">
-        <Link href="/listings" aria-current={current("/listings")} onClick={closeMenus}>Unternehmen kaufen</Link>
+        <Link href="/listings" aria-current={current("/listings")} onClick={closeMenus}>Firmen kaufen</Link>
         <Link href="/kaufgesuche" aria-current={current("/kaufgesuche")} onClick={closeMenus}>Kaufgesuche</Link>
-        <Link href="/unternehmenswert" aria-current={current("/unternehmenswert")} onClick={closeMenus}>Unternehmenswert</Link>
-        <Link href="/unternehmen-verkaufen" aria-current={current("/unternehmen-verkaufen")} onClick={closeMenus}>Verkaufen</Link>
+        <Link href="/unternehmenswert" aria-current={current("/unternehmenswert")} onClick={closeMenus}>Bewertung</Link>
+        <Link href="/unternehmen-verkaufen" aria-current={current("/unternehmen-verkaufen")} onClick={closeMenus}>So geht’s</Link>
         <details className="fd-site-disclosure fd-site-disclosure-knowledge" name="firmadeal-navigation" suppressHydrationWarning>
           <summary className={inKnowledge ? "fd-site-current" : undefined}>Mehr <ChevronDown size={14} aria-hidden="true"/></summary>
           <div className="fd-site-panel">
-            <Links items={[["/pricing","Preise"],...knowledge,["/konto","Mein Konto"]]} pathname={pathname} onNavigate={closeMenus}/>
+            <Links items={[...knowledge,["/konto","Mein Konto"]]} pathname={pathname} onNavigate={closeMenus}/>
           </div>
         </details>
       </nav>
       <div className="fd-site-actions">
-        {pathname === "/" && <Link href="/listings" className="fd-site-sell fd-mobile-catalog" onClick={closeMenus}>Firmen kaufen</Link>}
-        {!on("/sell") && !on("/einreichen") && <Link href="/sell" className="fd-site-sell" onClick={closeMenus}>Inserat erstellen</Link>}
+        <Link href="/pricing" className="fm-price" onClick={closeMenus}>Preise</Link>
+        {!on("/sell") && !on("/einreichen") && <Link href="/sell" className="fd-site-sell" onClick={closeMenus}>Inserat erstellen <ArrowRight size={16} aria-hidden/></Link>}
         <details className="fd-site-mobile" name="firmadeal-navigation" suppressHydrationWarning>
           <summary className="fd-site-icon" aria-label="Menü">
             <Menu className="fd-site-menu-open" size={22} aria-hidden="true"/>
             <X className="fd-site-menu-close" size={22} aria-hidden="true"/>
           </summary>
           <nav className="fd-site-panel" aria-label="Mobile Navigation">
-            {pathname === "/" && <Link href="/sell" className="fd-site-sell" onClick={closeMenus}>Inserat erstellen</Link>}
             <Links items={[
               ["/listings","Unternehmen kaufen"], ["/kaufgesuche","Kaufgesuche"],
               ["/unternehmenswert","Unternehmenswert"], ["/unternehmen-verkaufen","Verkaufen"],

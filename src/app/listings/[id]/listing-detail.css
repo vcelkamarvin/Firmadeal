@@ -217,3 +217,51 @@ body:has(.fd-listing-page) .fd-header-inner { min-height: 64px; }
   .fd-listing-grid {grid-template-rows:auto auto 1fr;}
   .fd-listing-heading {padding-bottom:14px;}
 }
+
+/* Keep the offer facts and the contact form beside the story. */
+.fd-page.fd-listing-page {background:linear-gradient(#f2faf6,#fff 500px);--fd-rule:#d9e7df}
+.fd-listing-page .fd-listing-toolbar {margin-bottom:20px}
+.fd-listing-toolbar > div button {border:1px solid var(--fd-rule);border-radius:24px;padding:8px 14px;background:white}
+.fd-listing-toolbar a {color:var(--fd-forest)}
+.fd-listing-intro {min-width:0}
+.fd-listing-intro .fd-listing-heading h1 {
+  font:400 clamp(44px,4.6vw,66px)/1.02 "Instrument Serif",Georgia,serif;
+  letter-spacing:-.03em;
+  overflow-wrap:anywhere;
+}
+.fd-listing-intro .fd-listing-status {margin-top:16px;gap:8px 14px}
+.fd-listing-intro .fd-listing-status span:first-child {background:#e2f1e9;color:var(--fd-forest);padding:5px 9px;border-radius:6px}
+.fd-listing-status a {color:var(--fd-forest);font-weight:600}
+.fd-listing-status a:hover {text-decoration:underline}
+.fd-listing-page .fd-listing-price strong,.fd-listing-page .fd-listing-text-link,.fd-listing-page .fd-listing-bottom>span {color:var(--fd-forest)}
+.fd-listing-page .fd-listing-sidebar {border-radius:18px;box-shadow:0 12px 32px rgb(15 69 48 / 7%)}
+.fd-listing-page .fd-listing-editor-head h2 {font-size:19px}
+.fd-listing-page .fd-button {background:var(--fd-forest);color:white}
+.fd-listing-page .fd-button:hover {background:#0b3529}
+.fd-listing-inquiry {container-type:inline-size}
+.fd-inquiry-pair {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.fd-inquiry-pair label {min-width:0;align-content:space-between}
+@container (max-width:305px) {.fd-inquiry-pair {grid-template-columns:1fr}}
+.fd-listing-page .fd-listing-anchors a {background:white;border:1px solid var(--fd-rule);font-weight:540}
+.fd-listing-page .fd-listing-anchors a:hover {background:var(--fd-tint)}
+.fd-listing-page .fd-listing-section h2 {font-size:clamp(20px,2vw,24px)}
+.fd-listing-page .fd-listing-numbers>div,.fd-listing-page .fd-listing-questions li,.fd-listing-page .fd-listing-chart {background:#f3f8f5}
+.fd-listing-page .fd-listing-points li::marker {color:var(--fd-forest)}
+.fd-listing-page .fd-listing-chart-track span {background:#a2cbb8}
+.fd-listing-page .fd-listing-chart-bars button[aria-pressed=true] .fd-listing-chart-track span {background:var(--fd-forest)}
+.fd-listing-page .fd-listing-related h2 {font:400 clamp(33px,3vw,44px)/1.08 "Instrument Serif",Georgia,serif;letter-spacing:-.02em}
+@media(min-width:761px) {
+  .fd-listing-page .fd-listing-grid {grid-template-columns:minmax(0,1fr) clamp(340px,34%,404px);column-gap:clamp(22px,4vw,60px)}
+  .fd-listing-page .fd-listing-sidebar {padding:clamp(16px,1.8vw,25px)}
+  .fd-listing-page .fd-listing-price strong {font-size:clamp(28px,2.4vw,36px)}
+}
+@media(max-width:760px) {
+  .fd-listing-page .fd-listing-toolbar {margin:8px 0 14px}
+  .fd-listing-toolbar>div button {padding:8px}
+  .fd-listing-intro .fd-listing-heading h1 {font-size:clamp(35px,8.5vw,47px)}
+  .fd-listing-intro .fd-listing-status {margin-top:10px;gap:5px 8px;font-size:12px}
+  .fd-listing-page .fd-listing-sidebar {box-shadow:none;background:transparent}
+  .fd-listing-page .fd-listing-bottom {box-shadow:0 -4px 20px #2040340a}
+}
+.fd-listing-page>.fd-wrap {max-width:1120px}
+.fd-listing-intro .fd-listing-heading h1,.fd-listing-page .fd-listing-related h2 {font-family:var(--market-serif)!important}

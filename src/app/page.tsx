@@ -1,17 +1,20 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { redirect } from "next/navigation";
-import { Search, ArrowRight, BriefcaseBusiness, Factory, Hammer, HeartPulse, Laptop, Store, Truck, Utensils } from "lucide-react";
-import { BusinessCard, SearchFields, SuccessorCard } from "@/components/firmadeal/Market";
+import { Search, ArrowRight, BriefcaseBusiness, FileSearch, MapPin, HeartPulse, Store } from "lucide-react";
+import { BusinessCard, SuccessorCard } from "@/components/firmadeal/Market";
 import { BuyerProfileList } from "@/components/firmadeal/BuyerExamples";
 import { featuredBuyerExamples, buyerExamples } from "@/data/firmadeal/buyer-examples";
 import MarketMap from "@/components/firmadeal/MarketMap";
 import { ListingShelf } from "@/components/firmadeal/ListingShelf";
 
-import FundingInstitutions from "@/components/firmadeal/FundingInstitutions";
+import FundingInstitutions, { BankStrip } from "@/components/firmadeal/FundingInstitutions";
 import { SaleGuide } from "@/components/firmadeal/SaleGuide";
 import { SellerPackage, SellerExpectations } from "@/components/firmadeal/SellerOffer";
-import Rechner from "@/app/unternehmenswert/Rechner";
+import Image from "next/image";
+import { listingPhotos } from "@/lib/firmadeal-photos";
+import { regions as regionsForSearch } from "@/lib/firmadeal-taxonomy";
+import { MarketFilter, MarketEstimate } from "@/components/firmadeal/MarketStart";
 import { getAtlasRegions } from "@/lib/firmadeal-atlas";
 import { blogTopic, blogTopics, listBlogPosts } from "@/lib/firmadeal-blog";
 import { filters, first, listBusinesses, listSuccessors, pageSize, searchHref, type Query } from "@/lib/firmadeal-catalog";
@@ -21,14 +24,9 @@ import { canIndexSite } from "@/lib/firmadeal-seo";
 import "./homepage.css";
 
 const categories = [
-  ["Handwerk", "Handwerk", Hammer],
-  ["Dienstleistungen", "Dienstleistungen", BriefcaseBusiness],
-  ["Produktion", "Produktion", Factory],
-  ["Gastronomie", "Gastronomie", Utensils],
-  ["Einzelhandel", "Einzelhandel", Store],
-  ["Gesundheit", "Gesundheit", HeartPulse],
-  ["IT & Tech", "IT & Tech", Laptop],
-  ["Transport & Logistik", "Logistik", Truck],
+  ["Dienstleistungen", "Service & Beratung", BriefcaseBusiness],
+  ["Gesundheit", "Praxen & Pflege", HeartPulse],
+  ["Einzelhandel", "Läden & Fachhandel", Store],
 ] as const;
 
 export const dynamic = "force-dynamic";
@@ -61,7 +59,6 @@ export default async function HomePage({ searchParams }: {searchParams: Promise<
     listBlogPosts(undefined, 1),
   ]);
 
-  const searchPath = "/listings";
   const liveIds = new Set(companies.rows.map(item=>item.id));
   const historical = archives.rows.filter(item=>!liveIds.has(item.id)).slice(0, pageSize - companies.rows.length);
   const listings = [...companies.rows, ...historical];
@@ -75,42 +72,58 @@ export default async function HomePage({ searchParams }: {searchParams: Promise<
   ];
 
   return <div className="fd-page fd-start fd-market-home fd-seller-home">
-    <section className="fd-seller-home-intro" id="bewertung" aria-labelledby="start-titel">
-      <div className="fd-wrap fd-start-hero">
-        <header className="fd-seller-home-copy">
-          <h1 id="start-titel"><span>Nachfolger</span> für Ihren Betrieb finden</h1>
-          <p>Starten Sie mit einem kostenlosen Entwurf. Sie entscheiden, wer Ihren Betrieb sieht.</p>
-          <div className="fd-actions">
-            <Link href="/sell" className="fd-button">Inserat erstellen <ArrowRight size={17} aria-hidden="true"/></Link>
-            <Link href="/kaufgesuche" className="fd-text-link">Kaufgesuche ansehen</Link>
-          </div>
-          <Link className="fd-home-terms" href="/pricing">Einmalig 87 € bei Einreichung · 0 % Provision</Link>
+    <section className="fm-hero" id="bewertung" aria-labelledby="start-titel">
+      <div className="fd-wrap fm-grid">
+        <header className="fm-intro">
+          <Link className="fm-status" href="#angebote">
+            <i aria-hidden/>{listingCount ? listingCount+" Inserate im Katalog" : "Firmen und Kaufgesuche"} · Deutschland, Österreich & Schweiz
+          </Link>
+          <h1 id="start-titel">Firma verkaufen.<br/><em>Nachfolger finden.</em></h1>
+          <p>Was ist Ihr Betrieb wert? <Link href="/sell">Inserat kostenlos vorbereiten <ArrowRight size={16} aria-hidden/></Link></p>
+          <form action="/listings" method="get" role="search" className="fm-search">
+            <label><Search size={18} aria-hidden/>
+              <input name="q" maxLength={70} type="search" placeholder="Firma, Branche oder Stichwort" aria-label="Firma, Branche oder Stichwort"/>
+            </label>
+            <label><MapPin size={17} aria-hidden/>
+              <select aria-label="Region" name="region" defaultValue="">
+                <option value="">Alle Regionen</option>
+                {regionsForSearch.map(name=><option key={name}>{name}</option>)}
+              </select>
+            </label>
+            <button type="submit">Firmen finden <ArrowRight size={16} aria-hidden/></button>
+          </form>
+          <nav className="fm-chips" aria-label="Direkt zum Marktplatz">
+            <Link href="/listings">Alle Firmen <ArrowRight size={14} aria-hidden/></Link>
+            <Link href="/kaufgesuche">Kaufgesuche</Link>
+            <Link href="/listings?region=Bayern">Bayern</Link>
+            <Link href="/listings?region=Berlin">Berlin</Link>
+          </nav>
         </header>
-        <Rechner home/>
+        <MarketEstimate/>
       </div>
     </section>
-
+    <BankStrip/>
+    <nav className="fd-wrap fm-shortcuts" aria-label="Unternehmen nach Branche">
+      {categories.map(([sector,description,Icon])=>{
+        const item=listings.find(b=>b.category===sector && listingPhotos(b.images,b.archived).length);
+        const photo=item && listingPhotos(item.images,item.archived)[0];
+        return <Link key={sector} href={searchHref("/listings",{sector})}>
+          {photo?<Image unoptimized src={photo} alt="" width={54} height={54}/>:<Icon size={24} aria-hidden/>}
+          <span>{sector}<small>{description}</small></span>
+        </Link>;
+      })}
+      <Link href="/kaeufer"><span className="fm-buyer-icon"><FileSearch size={25} aria-hidden/></span><span>Kaufgesuch<small>Kostenlos erstellen →</small></span></Link>
+    </nav>
     <section className="fd-wrap fd-start-section fd-home-marketplace" id="angebote" aria-labelledby="market-offers">
       <header className="fd-start-section-head">
-        <h2 id="market-offers">Firmen kaufen</h2>
-        <Link className="fd-text-link" href="/listings">Alle {listingCount || ""} Inserate <ArrowRight size={17} aria-hidden="true"/></Link>
+        <h2 id="market-offers">Firmen kaufen {listingCount>0&&<small>{listingCount}</small>}</h2>
+        <div className="fm-controls"><Link className="fd-text-link" href="/listings">Alle Inserate <ArrowRight size={16} aria-hidden/></Link><MarketFilter/></div>
       </header>
-      <div className="fd-home-discovery">
-        <nav className="fd-home-categories" aria-label="Unternehmen nach Branche">
-          {categories.map(([sector,label,Icon])=><Link key={label} href={searchHref(searchPath,{sector})}>
-            <Icon size={17} strokeWidth={1.7} aria-hidden="true"/>{label}
-          </Link>)}
-        </nav>
-        <details className="fd-home-search">
-          <summary><Search size={17} aria-hidden="true"/> <span>Suche</span><span>Branche, Region oder Suchbegriff</span></summary>
-          <SearchFields f={f} mode="businesses" action={searchPath} compact/>
-        </details>
-      </div>
+      {historical.length>0 && <p className="fd-home-archive-note">Bei Archivangeboten prüfen wir die Verfügbarkeit auf Anfrage.</p>}
       {(companies.error || archives.error) && <p role="status">Ein Teil der Inserate ist gerade nicht verfügbar.</p>}
       {listings.length ? <ListingShelf>
         {listings.map(item=><BusinessCard key={item.id} item={item} tile/>)}
       </ListingShelf> : <Link className="fd-text-link" href="/kaeufer">Kostenloses Kaufgesuch erstellen →</Link>}
-      {historical.length>0 && <p className="fd-home-archive-note">Bei Archivangeboten prüft Firmadeal auf Anfrage die Verfügbarkeit.</p>}
     </section>
 
     <section className="fd-wrap fd-start-section fd-home-seekers" id="aktuelle-kaufgesuche" aria-labelledby="market-seekers">

@@ -18,7 +18,7 @@ export default function UnternehmenswertPage() {
   return <div className="fd-page fd-sale-shell fd-valuation-shell">
     <div className="fd-sale-band">
       <header className="fd-wrap fd-sale-heading">
-        <h1>Was ist Ihr Unternehmen wert?</h1>
+        <h1>Was ist Ihr Unternehmen <em>wert?</em></h1>
         <p>Wählen Sie Ihre Branche und geben Sie Ihr Betriebsergebnis ein. Sie erhalten eine erste Wertspanne für den Verkauf.</p>
       </header>
       <Rechner hideHero/>

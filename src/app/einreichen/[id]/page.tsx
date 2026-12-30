@@ -30,9 +30,9 @@ export default async function Page({params,searchParams}: {params:Promise<{id:st
   const published = paid && isPublic ? await publicDatabase()?.from("firmadeal_public_listings").select("id").eq("id",id).maybeSingle() : null;
   const {rows,error:matchesUnavailable} = paid ? {rows:[],error:false} : await listSuccessors(filters({sector:draft.category}),100);
   const matches = rankSuccessors(draft,rows).slice(0,3);
-  return <div className="fd-page fd-seller-page"><div className="fd-wrap fd-seller-shell">
+  return <div className="fd-page fd-seller-page fd-interview"><div className="fd-wrap fd-seller-shell">
     <header className="fd-seller-head"><div><Link className="fd-crumb" href="/konto">← Mein Konto</Link><h1>{paid ? "Ihre Einreichung" : "Vorschau und Zahlung"}</h1></div></header>
-    {!paid && <SellerExpectations privateOnly={!isPublic}/>}
+
     <div className="fd-seller-order">
       <div className="fd-form fd-seller-order-preview">
         <div className="fd-seller-draft-note"><span>{isPublic ? "Öffentlich nach Prüfung" : "Nur gezielt vorstellen"}</span>
@@ -63,5 +63,6 @@ export default async function Page({params,searchParams}: {params:Promise<{id:st
         </>}
       </aside>
     </div>
+    {!paid && <SellerExpectations privateOnly={!isPublic}/>}
   </div></div>;
 }

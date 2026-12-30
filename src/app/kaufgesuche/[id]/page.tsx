@@ -20,7 +20,7 @@ export default async function Page({params}: {params:Promise<{id:string}>}) {
   const {data: choices} = viewer && db && !mine ? await db.from("listings").select("id,title").eq("user_id",viewer.id)
     .not("paid_at","is",null).gt("plan_expires_at",new Date().toISOString()).order("updated_at",{ascending:false}) : {data:[]};
 
-  return <div className="fd-page">
+  return <div className="fd-page fm-request">
     <header className="fd-wrap fd-page-head"><Link className="fd-crumb" href="/kaufgesuche">← Kaufgesuche</Link>
       <p className="fd-kicker">{roles[item.role]}</p><h1>{successorTitle(item)}</h1><p>{item.sector} · {item.region}</p>
     </header>

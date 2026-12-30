@@ -1,8 +1,9 @@
 "use client";
 
-import { useEffect, useState, type FormEvent } from "react";
+import { useEffect, useRef, useState, type FormEvent } from "react";
 import Link from "next/link";
-import { ArrowRight } from "lucide-react";
+import FirstChoice from "../sell/FirstChoice";
+import { ArrowRight, Check, LockKeyhole } from "lucide-react";
 import { professions, regions, roles, sectors } from "@/lib/firmadeal-taxonomy";
 import { money } from "@/lib/firmadeal-format";
 
@@ -48,7 +49,7 @@ export default function KaeuferForm({initialRegion,initialSector}: {initialRegio
   async function submit(event: FormEvent) {
     event.preventDefault();
     setError("");
-    if (current < 3) { setCurrent(current + 1); event.currentTarget.scrollIntoView({block:"start"}); return; }
+    if (current < 3) { setCurrent(current + 1); return; }
     if (!auth) {
       window.location.assign(`/login?redirect=${encodeURIComponent(buyerLoginReturn(buyerDraft(values,current)))}`);
       return;
@@ -69,25 +70,45 @@ export default function KaeuferForm({initialRegion,initialSector}: {initialRegio
     } finally {setPending(false);}
   }
 
+  const heading=useRef<HTMLHeadingElement>(null);
+  const choosing = current===1 && !values.role;
+  const lastScreen=useRef("");
+  useEffect(()=>{
+    if (!loaded) return;
+    const screen=choosing?"role":String(current);
+    if(lastScreen.current && screen!==lastScreen.current) {
+      heading.current?.focus({preventScroll:true});
+      heading.current?.scrollIntoView({block:"start"});
+    }
+    lastScreen.current=screen;
+  },[current,choosing,loaded]);
   const currency = values.region === "Schweiz" ? "CHF" : "EUR";
   const role = values.role as keyof typeof roles;
-  return <section className="fd-card">
-    {success ? <div className="fd-form" role="status"><h2 className="fd-small-title">Kaufgesuch gespeichert</h2>
+  return <section>
+    {!success && <ol className="fd-steps" aria-label="Schritte">{["Suche","Erfahrung","Vorschau"].map((item,i) => <li key={item} className={current >= i+1 ? "fd-step-active" : ""} aria-current={current === i+1 ? "step" : undefined}>
+      {current > i+1 ? <button type="button" disabled={pending} onClick={()=>setCurrent(i+1)}><Check size={15}/> {item}</button> : <span>{i+1} {item}</span>}
+    </li>)}</ol>}
+    <header className="fd-seller-head"><div>
+      <h1 tabIndex={-1} ref={heading}>{success ? "Kaufgesuch gespeichert" : choosing ? <>Wie möchten Sie <em>einsteigen?</em></> :
+        current===1 ? <>Welchen Betrieb <em>suchen Sie?</em></> : current===2 ? <>Was bringen Sie <em>mit?</em></> : <>Ihr <em>Kaufgesuch</em></>}</h1>
+      {!success && <p><LockKeyhole size={15} aria-hidden="true"/> Kostenlos · Kontaktdaten bleiben privat.</p>}
+    </div></header>
+    {!loaded ? <p role="status">Kaufgesuch wird geladen …</p> : success ? <div className="fd-form fd-card" role="status">
       <p>{success.visibility === "pending" ? "Wir prüfen Ihr Gesuch. Erst nach der Freigabe erscheint es öffentlich." : "Ihr Kaufgesuch ist privat gespeichert."}</p>
       <div className="fd-actions"><Link className="fd-button" href="/listings">Betriebe ansehen</Link>
         <Link className="fd-button fd-button-outline" href="/konto?bereich=suchprofil">Status ansehen</Link>
         <button className="fd-button fd-button-outline" onClick={() => {setSuccess(null);setCurrent(3);}}>Bearbeiten</button></div></div>
-      : <form className="fd-form" data-clarity-mask="true" onSubmit={submit}>
-      <ol className="fd-steps" aria-label="Schritte">{["Suche","Erfahrung","Vorschau"].map((item,i) => <li key={item} className={current === i+1 ? "fd-step-active" : ""} aria-current={current === i+1 ? "step" : undefined}>{i+1}. {item}</li>)}</ol>
-      {current === 1 && <fieldset><legend>Was möchten Sie übernehmen?</legend>
-        <label>Übernahmeart<select value={values.role} onChange={(e) => change("role",e.target.value)} required><option value="">Bitte wählen</option>{Object.entries(roles).map(([v,l]) => <option value={v} key={v}>{l}</option>)}</select></label>
+      : choosing ? <FirstChoice buyer choose={key=>change("role",key)}/> : <form className="fd-form fd-card" data-clarity-mask="true" onSubmit={submit}>
+
+      {current === 1 && <fieldset><legend className="sr-only">Was möchten Sie übernehmen?</legend>
+        <label>Übernahmeart<select value={values.role} onChange={(e) => change("role",e.target.value)} required><option value="" disabled>Bitte wählen</option>{Object.entries(roles).map(([v,l]) => <option value={v} key={v}>{l}</option>)}</select></label>
         <div className="fd-field-row">
           <label>Branche<select value={values.sector} onChange={(e) => change("sector",e.target.value)} required><option value="">Bitte wählen</option>{sectors.map((item) => <option key={item}>{item}</option>)}</select></label>
           <label>Region<select value={values.region} onChange={(e) => change("region",e.target.value)} required><option value="">Bitte wählen</option>{regions.map((item) => <option key={item}>{item}</option>)}</select></label>
-        </div><label>Übernahme innerhalb von Monaten <input value={values.months} onChange={(e) => change("months",e.target.value)} type="number" min={1} max={120} placeholder="Noch offen"/></label>
-        <Link className="fd-text-link" href={`/listings?${new URLSearchParams({sector:values.sector,region:values.region})}`}>Passende Angebote ansehen <ArrowRight size={16}/></Link>
+        </div><label>Zeitraum in Monaten <input value={values.months} onChange={(e) => change("months",e.target.value)} type="number" min={1} max={120} placeholder="Noch offen"/></label>
+
       </fieldset>}
-      {current === 2 && <fieldset><legend>Was bringen Sie mit?</legend>
+      {current === 2 && <fieldset><legend className="sr-only">Was bringen Sie mit?</legend>
         <div className="fd-field-row">
           <label>Beruflicher Hintergrund<select value={values.profession} onChange={(e) => change("profession",e.target.value)} required><option value="">Bitte wählen</option>{professions.map((item) => <option key={item}>{item}</option>)}</select></label>
           <label>Jahre Erfahrung<input type="number" min={0} max={80} value={values.years} onChange={(e) => change("years",e.target.value)}/></label>
@@ -97,7 +118,7 @@ export default function KaeuferForm({initialRegion,initialSector}: {initialRegio
           <label>Bis ({currency})<input type="number" min={values.budget_min || 1} max={1000000000} value={values.budget_max} onChange={(e) => change("budget_max",e.target.value)} placeholder="Noch offen"/></label>
         </div>
       </fieldset>}
-      {current === 3 && <fieldset><legend>{auth ? "Wer darf Ihr Gesuch sehen?" : "Ihr Kaufgesuch"}</legend>
+      {current === 3 && <fieldset><legend className={auth ? undefined : "sr-only"}>{auth ? "Wer darf Ihr Gesuch sehen?" : "Ihr Kaufgesuch"}</legend>
         {auth && <>
         <label className="fd-check"><input type="radio" name="visibility" checked={values.visibility === "private"} onChange={() => {change("visibility","private");setConsent(false);}}/>Privat speichern</label>
         <label className="fd-check"><input type="radio" name="visibility" checked={values.visibility === "public"} onChange={() => change("visibility","public")}/>Zur Veröffentlichung einreichen</label></>}
@@ -109,11 +130,12 @@ export default function KaeuferForm({initialRegion,initialSector}: {initialRegio
         </div>
         {auth && values.visibility === "public" && <label className="fd-check"><input type="checkbox" checked={consent} required onChange={(e) => setConsent(e.target.checked)}/>Ich möchte diese Angaben nach Freigabe veröffentlichen. Änderungen werden erneut geprüft. Das Gesuch läuft 90 Tage nach Einreichung ab.</label>}
         {auth && <label>Private Notiz<textarea value={values.private_note} maxLength={2000} onChange={(e) => change("private_note",e.target.value)}/></label>}
-        {!auth && <p>Nach der Anmeldung können Sie Ihr Gesuch privat speichern oder anonym veröffentlichen.</p>}
+        {!auth && <p>Nach der Anmeldung privat speichern oder zur Prüfung einreichen.</p>}
       </fieldset>}
       {error && <p role="alert" className="fd-error">{error}</p>}
-      <div className="fd-actions">{current > 1 && <button className="fd-button fd-button-outline" type="button" onClick={() => setCurrent(current-1)}>Zurück</button>}
+      <div className="fd-actions"><button className="fd-button fd-button-outline" type="button" disabled={pending} onClick={() => current>1 ? setCurrent(current-1) : change("role","")}>Zurück</button>
         <button className="fd-button" disabled={pending || !loaded}>{pending ? "Wird gespeichert…" : current === 1 ? "Weiter zur Erfahrung" : current === 2 ? "Vorschau ansehen" : auth ? (values.visibility === "public" ? "Kostenlos zur Prüfung senden" : "Kaufgesuch speichern") : "Anmelden und fortsetzen"} <ArrowRight size={17}/></button></div>
+      {current===1 && <Link className="fd-text-link" href={`/listings?${new URLSearchParams({sector:values.sector,region:values.region})}`}>Passende Angebote ansehen <ArrowRight size={16}/></Link>}
     </form>}
   </section>;
 }

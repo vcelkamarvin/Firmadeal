@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { ArrowDownRight, ArrowRight, Building2, MapPin, Search, UsersRound } from "lucide-react";
+import { ArrowDownRight, ArrowRight, Building2, MapPin, Search, UsersRound, List, LayoutGrid, SlidersHorizontal } from "lucide-react";
 import { budget, filters, first, listBusinesses, listSuccessors, money, pageSize, regions, roles, searchHref, sectors, successorBudgetLabel, successorTitle,
   type Business, type Filters, type Query, type Successor } from "@/lib/firmadeal-catalog";
 import { getListingAnalysis } from "@/lib/firmadeal-analysis";
@@ -11,6 +11,7 @@ import { filterBuyerExamples } from "@/data/firmadeal/buyer-examples";
 import { optionalInt } from "@/lib/firmadeal-input";
 import { BuyerProfileList } from "./BuyerExamples";
 import "./browse-shell.css";
+import "./catalogue.css";
 
 export function BusinessCard({ item, tile=false }: {item: Business;tile?:boolean}) {
   const currency = item.country === "CH" ? "CHF" : "EUR";
@@ -70,7 +71,7 @@ export function SearchFields({mode,f,compact=false,action,catalogue=false}: {mod
     <label>Branche<select name="sector" defaultValue={f.sector}><option value="">Alle Branchen</option>{f.sector && !sectors.includes(f.sector) && <option>{f.sector}</option>}{sectors.map((s) => <option key={s}>{s}</option>)}</select></label>
     <label>Region<select name="region" defaultValue={f.region}><option value="">Alle Regionen</option>{regions.map((r) => <option key={r}>{r}</option>)}</select></label>
     {catalogue ? <details className="fd-browse-refine" open={Boolean(f.role || f.max || f.sort) || undefined}>
-      <summary>{isSuccessor ? "Übernahmeart und Budget" : "Preis und Sortierung"}</summary>
+      <summary><SlidersHorizontal aria-hidden="true" size={15}/>{isSuccessor ? "Übernahmeart und Budget" : "Preis und Sortierung"}</summary>
       <div className="fd-field-row">{isSuccessor ? roleFilter : sort}{budgetFilter}</div>
     </details> : <>
       {!compact && <>{isSuccessor ? roleFilter : sort}{budgetFilter}</>}
@@ -101,7 +102,11 @@ export async function Market({mode, query}: {mode: "successors" | "businesses"; 
 
   const hasCurrent = results.rows.length > 0;
   const hasMore = Boolean(archive?.rows.length || examples.length);
-  const title = isSuccessor ? "Kaufgesuche" : "Unternehmen kaufen";
+  const display = !isSuccessor && (hasCurrent || hasMore) ? <fieldset className="fd-display">
+    <legend className="sr-only">Darstellung der Inserate</legend>
+    <label title="Liste"><input className="sr-only" type="radio" name="ansicht" value="liste" defaultChecked aria-label="Liste"/><List aria-hidden="true" size={18}/></label>
+    <label title="Kacheln"><input className="sr-only" type="radio" name="ansicht" value="kacheln" aria-label="Kacheln"/><LayoutGrid aria-hidden="true" size={17}/></label>
+  </fieldset> : null;
   const action = isSuccessor ? <Link className="fd-text-link" href={searchHref("/kaeufer",sharedFilters)}>Kaufgesuch erstellen <ArrowRight size={16} aria-hidden="true"/></Link>
     : <SaveSearch href={searchHref(path,{...active,aktuell:"1"})}/>;
 
@@ -109,15 +114,15 @@ export async function Market({mode, query}: {mode: "successors" | "businesses"; 
     {!isSuccessor && <ListingCatalogueMarker href={searchHref(path,archivePage > 1 ? {...f,archivseite:archivePage} : f)}/>}
     <div className="fd-browse-band">
       <header className="fd-wrap fd-page-head">
-        <h1>{title}</h1>
+        <h1>{isSuccessor ? "Kaufgesuche" : <>Unternehmen <em>kaufen</em></>}</h1>
         <nav className="fd-tabs" aria-label="Marktplatz">
           <Link aria-current={!isSuccessor ? "page" : undefined} href={searchHref("/listings",sharedFilters)}>Unternehmen</Link>
           <Link aria-current={isSuccessor ? "page" : undefined} href={searchHref("/kaufgesuche",sharedFilters)}>Kaufgesuche</Link>
         </nav>
       </header>
+      <div className="fd-wrap"><SearchFields key={searchHref(path,f)} mode={mode} f={f} action={path} catalogue/></div>
     </div>
     <div className="fd-wrap fd-browse-results">
-      <SearchFields key={searchHref(path,f)} mode={mode} f={f} action={path} catalogue/>
         <div className="fd-active-filters">{(["q","role","sector","region","max"] as const).filter(key=>Boolean(f[key])).map(key=>
           <Link className="fd-tag" key={key} href={searchHref(path,{...active,[key]:key==="max" ? null : ""})}>
             {key==="role" && f.role ? roles[f.role as keyof typeof roles] : f[key]} <span aria-label="entfernen">×</span>
@@ -141,7 +146,7 @@ export async function Market({mode, query}: {mode: "successors" | "businesses"; 
         </>}
       </div>}
       {(hasCurrent || pageCount>1) && <section aria-labelledby="market-current">
-        <div className="fd-result-head"><h2 id="market-current">{isSuccessor ? "Aktuelle Kaufgesuche" : "Aktuelle Angebote"} ({results.count})</h2>{action}</div>
+        <div className="fd-result-head"><h2 id="market-current">{isSuccessor ? "Aktuelle Kaufgesuche" : "Aktuelle Angebote"} <span>{results.count}</span></h2><div className="fd-browse-tools">{action}{display}</div></div>
         {!hasCurrent ? <Link href={path}>Zur ersten Seite</Link>
           : isSuccessor ? <div className="fd-results fd-browse-buyers">{(results.rows as Successor[]).map(item=><SuccessorCard key={item.id} item={item}/>)}</div>
             : <div className="fd-browse-compare"><CompareBusinesses rows={results.rows as Business[]}>
@@ -151,9 +156,9 @@ export async function Market({mode, query}: {mode: "successors" | "businesses"; 
       </section>}
       {archive && Boolean(archive.error || archive.count || archivePage > 1) && <section className="fd-market-secondary" id="fruehere-inserate" aria-labelledby="market-archive">
         <header className="fd-result-head">
-          <div><h2 id="market-archive">Inserate im Archiv ({archive.count})</h2>
+          <div><h2 id="market-archive">Inserate im Archiv <span>{archive.count}</span></h2>
             <p>Verfügbarkeit direkt im Inserat anfragen.</p></div>
-          {!hasCurrent && action}
+          {!hasCurrent && <div className="fd-browse-tools">{action}{pageCount<=1 && display}</div>}
         </header>
         {archive.error ? <p className="fd-market-notice" role="status">Das Archiv ist vorübergehend nicht verfügbar.</p>
           : archive.rows.length ? <div className="fd-archive-results">{archive.rows.map(item=><BusinessCard key={item.id} item={item} tile/>)}</div>
@@ -162,7 +167,7 @@ export async function Market({mode, query}: {mode: "successors" | "businesses"; 
       </section>}
       {isSuccessor && examples.length > 0 && <section className="fd-market-secondary" id="beispiele" aria-labelledby="market-examples">
         <header className="fd-result-head">
-          <h2 id="market-examples">Kaufgesuche ({examples.length})</h2>
+          <h2 id="market-examples">Kaufgesuche <span>{examples.length}</span></h2>
           {!hasCurrent && action}
         </header>
         <BuyerProfileList items={examples} className="fd-results fd-browse-buyers"/>

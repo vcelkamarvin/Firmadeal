@@ -80,7 +80,7 @@ export async function listBusinesses(f: Filters, limit = pageSize, archived = fa
   const transferTypes = ["vollstaendige_uebertragung", "unternehmensuebertragung", "anteilsuebertragung", "unternehmensverpachtung"];
   let request = db.from(archived ? "firmadeal_public_listing_archive" : "firmadeal_public_listings").select(businesses, { count: "exact" });
   if (!archived) request = request.in("type_of_operation", transferTypes);
-  if (f.q) request = request.or(`title.ilike.%${f.q}%,description.ilike.%${f.q}%`);
+  if (f.q) request = request.or(`title.ilike.%${f.q}%,description.ilike.%${f.q}%,category.ilike.%${f.q}%`);
   if (f.sector) request = request.eq("category", f.sector);
   if (f.region === "Ganz Deutschland") request = request.eq("country", "DE");
   else if (f.region === "Österreich") request = request.eq("country", "AT");

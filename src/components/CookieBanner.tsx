@@ -54,32 +54,15 @@ export default function CookieBanner() {
   if (!visible) return null;
 
   return (
-    <div className="fixed max-h-[95dvh] overflow-y-auto bottom-0 left-0 right-0 z-50 p-4 sm:p-6">
-      <div className="max-w-2xl mx-auto sm:mx-0 sm:max-w-xl bg-white border border-[var(--border)] rounded-2xl shadow-xl p-5 sm:p-6">
-        <p className="font-sans text-[13px] text-[var(--ink)] leading-relaxed mb-4">
-          Wir verwenden notwendige Cookies. Mit Ihrer Einwilligung messen wir Seitenaufrufe und erfolgreiche Anfragen über das Meta-Pixel. Erfolgreiche Anfragen können zusätzlich über die Conversions API unseres Servers an Meta gemeldet werden. Meta kann diese Daten Ihrem Konto zuordnen und in den USA verarbeiten. Sie können Ihre Wahl über die Cookie-Einstellungen jederzeit ändern. Mehr in
-          unserer{" "}
-          <Link href="/datenschutz" className="text-[var(--accent)] hover:underline">
-            Datenschutzerklärung
-          </Link>
-          .
-        </p>
-        {/* Both buttons must be equally prominent — DSGVO-required reject parity */}
-        <div className="flex flex-col sm:flex-row gap-2">
-          <button
-            onClick={() => choose("no")}
-            className="flex-1 border border-[var(--border)] text-[var(--ink)] font-sans font-semibold text-[13px] px-5 py-2.5 rounded-full hover:bg-[var(--surface2)] transition-colors"
-          >
-            Nur notwendige Cookies
-          </button>
-          <button
-            onClick={() => choose("yes")}
-            className="flex-1 bg-[var(--accent)] text-white font-sans font-semibold text-[13px] px-5 py-2.5 rounded-full hover:bg-[var(--accent-hover)] transition-colors"
-          >
-            Meta-Messung erlauben
-          </button>
-        </div>
+    <aside className="fd-cookie-choice" aria-label="Cookie-Einstellungen">
+      <p>
+        Wir nutzen notwendige Cookies. Mit Ihrer Zustimmung messen wir Seitenaufrufe und Anfragen über das Meta-Pixel und melden erfolgreiche Anfragen auch per Conversions API. Meta kann Daten Ihrem Konto zuordnen und in den USA verarbeiten. Ihre Wahl können Sie jederzeit unten ändern.{" "}
+        <Link href="/datenschutz">Datenschutz</Link>
+      </p>
+      <div>
+        <button type="button" onClick={() => choose("no")}>Nur notwendige Cookies</button>
+        <button type="button" onClick={() => choose("yes")}>Meta-Messung erlauben</button>
       </div>
-    </div>
+    </aside>
   );
 }

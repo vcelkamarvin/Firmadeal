@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import "../sell/seller.css";
 import KaeuferForm from "./KaeuferForm";
 import { regions,sectors } from "@/lib/firmadeal-taxonomy";
 
@@ -10,16 +11,9 @@ export const metadata: Metadata = {
 
 export default async function Page({searchParams}: {searchParams:Promise<{region?:string;sector?:string}>}) {
   const {region,sector} = await searchParams;
-  return <div className="fd-page fd-buyer-flow">
-    <header className="fd-wrap fd-page-head"><p className="fd-kicker">Kostenlos für Nachfolger</p>
-      <h1>Kaufgesuch erstellen</h1>
-    </header>
-    <div className="fd-wrap fd-two">
+  return <div className="fd-page fd-buyer-flow fd-interview">
+    <div className="fd-wrap fd-buyer-shell">
       <KaeuferForm initialRegion={region && regions.includes(region) ? region : ""} initialSector={sector&&sectors.includes(sector) ? sector : ""}/>
-      <aside className="fd-card">
-        <h2 className="fd-small-title">Wer sieht Ihre Angaben?</h2>
-        <p>Nur freigegebene Gesuche sind öffentlich. Kontaktdaten und Notizen bleiben privat.</p>
-      </aside>
     </div>
   </div>;
 }

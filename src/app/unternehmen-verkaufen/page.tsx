@@ -23,7 +23,7 @@ export default async function Page() {
     <section className="fd-sale-band">
       <div className="fd-wrap fd-sale-split">
         <header className="fd-sale-heading">
-          <h1>So verkaufen Sie Ihr Unternehmen</h1>
+          <h1>So verkaufen Sie <em>Ihr Unternehmen.</em></h1>
           <p>Starten Sie kostenlos. Erst nach der Vorschau zahlen Sie einmalig 87 € für ein Jahr.</p>
           <div className="fd-actions">
             <Link href="/sell" className="fd-button">Inserat erstellen <ArrowRight size={17} aria-hidden="true"/></Link>
