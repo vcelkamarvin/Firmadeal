@@ -13,19 +13,19 @@ import { BuyerProfileList } from "./BuyerExamples";
 import "./browse-shell.css";
 import "./catalogue.css";
 
-export function BusinessCard({ item, tile=false }: {item: Business;tile?:boolean}) {
+export function BusinessCard({ item, tile=false, homepage=false }: {item: Business;tile?:boolean;homepage?:boolean}) {
   const currency = item.country === "CH" ? "CHF" : "EUR";
   const [cover] = listingPhotos(item.images,item.archived);
   const href = `/listings/${item.id}`;
   const price = item.asking_price === null ? (item.archived ? "Nicht angegeben" : "Auf Anfrage") : money(item.asking_price,currency);
   const title = item.archived ? getListingAnalysis(item)?.shortTitle || item.title : item.title;
-  const facts = <dl className="fd-facts"><div><dt>{item.archived?"Preis im Archiv":"Kaufpreis"}</dt><dd>{price}</dd></div>
+  const facts = <dl className="fd-facts"><div><dt>{item.archived && !homepage ? "Preis im Archiv" : "Kaufpreis"}</dt><dd>{price}</dd></div>
     {item.employees_range && <div><dt>Beschäftigte</dt><dd>{item.employees_range}</dd></div>}</dl>;
   if (tile) return <article className="fd-market-tile">
     <Link href={href}>
       <div className="fd-market-tile-media">
         {cover ? <BusinessPhoto src={cover} alt=""/> : <div className="fd-market-no-photo"><Building2 size={26} aria-hidden="true"/></div>}
-        <span className="fd-market-tile-label">{item.archived ? "Archiv" : "Aktuell"}</span>
+        {(!homepage || !item.archived) && <span className="fd-market-tile-label">{item.archived ? "Archiv" : "Aktuell"}</span>}
       </div>
       <div className="fd-market-tile-copy">
         <p className="fd-meta"><MapPin size={14}/>{item.region || item.country} · {item.category}</p>

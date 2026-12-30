@@ -1,0 +1,22 @@
+.fd-listing-inquiry input { min-height: 42px; }
+.fd-listing-inquiry button { width: 100%; }
+.fd-listing-inquiry .fd-inquiry-privacy a { text-decoration: underline; text-underline-offset: 3px; }
+.fd-listing-inquiry-sent { border-radius: 9px; padding: 12px; background: var(--fd-tint); }
+.fd-listing-inquiry-sent p { margin-top: 4px; font-size: 13px; }
+.fd-listing-inquiry .fd-inquiry-privacy {color:var(--fd-muted);}
+.fd-listing-inquiry {container-type:inline-size}
+.fd-inquiry-pair {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.fd-inquiry-pair label {min-width:0;align-content:space-between}
+@container (max-width:305px) {.fd-inquiry-pair {grid-template-columns:1fr}}
+.fm-request .fd-listing-inquiry {gap:12px;}
+.fm-request .fd-listing-inquiry > p {font-size:14px;line-height:1.45;}
+.fm-request .fd-listing-inquiry .fd-inquiry-privacy {font-size:13px;}
+.fm-request .fd-listing-inquiry textarea {min-height:96px;}
+.fm-request .fd-propose-option {border-top:1px solid var(--fd-rule);padding-top:14px;}
+.fm-request .fd-propose-option summary {cursor:pointer;font-weight:600;}
+.fm-request .fd-propose-option form {margin-top:14px;}
+.fm-request .fd-buyer-jump {display:none;}
+@media (max-width:900px) {
+  .fm-request .fd-buyer-jump {display:inline-flex;margin-top:12px;}
+  .fm-request #betrieb-vorschlagen {scroll-margin-top:80px;}
+}

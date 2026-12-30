@@ -7,6 +7,7 @@ import { useEffect, useRef } from "react";
 import "./site-navigation.css";
 
 const knowledge = [
+  ["/unternehmen-verkaufen", "Verkauf vorbereiten"],
   ["/nachfolge-ratgeber", "Ratgeber"],
   ["/blog", "Blog"],
   ["/#finanzierung", "Finanzierung"],
@@ -66,7 +67,7 @@ export default function Header() {
 
   const on = (route: string) => pathname === route || pathname.startsWith(route + "/");
   const current = (route: string) => pathname === route ? "page" : on(route) ? "location" : undefined;
-  const inKnowledge = ["/blog","/nachfolge-ratgeber","/nachfolge-atlas","/berater","/pricing","/konto","/login"].some(on);
+  const inKnowledge = ["/unternehmen-verkaufen","/blog","/nachfolge-ratgeber","/nachfolge-atlas","/berater","/konto","/login"].some(on);
 
   return <header ref={header} className="fd-header">
     <a className="fd-skip-link" href="#hauptinhalt" onClick={closeMenus}>Zum Inhalt springen</a>
@@ -76,7 +77,7 @@ export default function Header() {
         <Link href="/listings" aria-current={current("/listings")} onClick={closeMenus}>Firmen kaufen</Link>
         <Link href="/kaufgesuche" aria-current={current("/kaufgesuche")} onClick={closeMenus}>Kaufgesuche</Link>
         <Link href="/unternehmenswert" aria-current={current("/unternehmenswert")} onClick={closeMenus}>Bewertung</Link>
-        <Link href="/unternehmen-verkaufen" aria-current={current("/unternehmen-verkaufen")} onClick={closeMenus}>So geht’s</Link>
+        <Link href="/pricing" aria-current={current("/pricing")} onClick={closeMenus}>Preis &amp; Leistung</Link>
         <details className="fd-site-disclosure fd-site-disclosure-knowledge" name="firmadeal-navigation" suppressHydrationWarning>
           <summary className={inKnowledge ? "fd-site-current" : undefined}>Mehr <ChevronDown size={14} aria-hidden="true"/></summary>
           <div className="fd-site-panel">
@@ -85,7 +86,6 @@ export default function Header() {
         </details>
       </nav>
       <div className="fd-site-actions">
-        <Link href="/pricing" className="fm-price" onClick={closeMenus}>Preise</Link>
         {!on("/sell") && !on("/einreichen") && <Link href="/sell" className="fd-site-sell" onClick={closeMenus}>Inserat erstellen <ArrowRight size={16} aria-hidden/></Link>}
         <details className="fd-site-mobile" name="firmadeal-navigation" suppressHydrationWarning>
           <summary className="fd-site-icon" aria-label="Menü">
@@ -95,8 +95,8 @@ export default function Header() {
           <nav className="fd-site-panel" aria-label="Mobile Navigation">
             <Links items={[
               ["/listings","Unternehmen kaufen"], ["/kaufgesuche","Kaufgesuche"],
-              ["/unternehmenswert","Unternehmenswert"], ["/unternehmen-verkaufen","Verkaufen"],
-              ["/pricing","Preise"], ["/konto","Mein Konto"],
+              ["/unternehmenswert","Unternehmenswert"],
+              ["/pricing","Preis & Leistung"], ["/konto","Mein Konto"],
             ]} pathname={pathname} onNavigate={closeMenus}/>
             <Links items={knowledge} pathname={pathname} onNavigate={closeMenus}/>
           </nav>

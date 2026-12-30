@@ -1,3 +1,4 @@
+import AcquisitionCalculator from "@/components/firmadeal/AcquisitionCalculator";
 import type { Metadata } from "next";
 import { cache } from "react";
 import Link from "next/link";
@@ -128,8 +129,7 @@ export default async function Page({params,searchParams}: {
     if (!questions.includes(financeQuestion)) questions.push(financeQuestion);
   }
   const offerSearch = searchHref("/listings",{aktuell:"1",sector:item.category,region:searchRegion});
-  const finance = !archived && !isLease && currency==="EUR" && item.asking_price
-    ? `/?kaufpreis=${item.asking_price}#finanzierung` : null;
+
   const transferHeading = Boolean(transfer.length || risks.length);
   const guide = listingGuide(item);
   const breadcrumbs = {
@@ -166,13 +166,14 @@ export default async function Page({params,searchParams}: {
               {ownFacts.map(({label,value})=><div key={label}><dt>{label}</dt><dd>{value}</dd></div>)}
             </dl>}
 
-            {finance&&<Link className="fd-listing-text-link fd-listing-finance" href={finance}>Finanzierung berechnen <ArrowRight aria-hidden="true" size={15}/></Link>}
+            <a className="fd-listing-text-link fd-listing-finance" href="#finanzierung">Finanzierung berechnen <ArrowRight aria-hidden="true" size={15}/></a>
           </div>
         </ListingInteraction>
         <div className="fd-listing-body">
           <nav className="fd-listing-anchors" aria-label="Zum Abschnitt springen">
             {(summary || showOriginal) && <a href="#betrieb">Überblick</a>}
             <a href="#zahlen">Zahlen</a>
+            <a href="#finanzierung">Finanzierung</a>
             <a href="#geschaeftsmodell">Geschäftsmodell</a>
             <a href="#standort">Standort</a>
             {transferHeading&&<a href="#uebergabe">Übergabe</a>}
@@ -196,6 +197,14 @@ export default async function Page({params,searchParams}: {
               <p className="fd-listing-original">{item.asking_price_note}</p></div>}
             {!item.revenue_range&&!item.employees_range&&canAct&&!questions.includes(financeQuestion)&&
               <ListingQuestion id={id} text={financeQuestion} label="Umsatz und Teamgröße erfragen"/>}
+          </section>
+          <section className="fd-listing-section fd-listing-loan" id="finanzierung">
+            <h2>Welche Monatsrate passt zu Ihnen?</h2>
+            {isLease ? <p>Rechnen Sie mit dem einmaligen Kapitalbedarf. Die laufende Pacht kommt separat hinzu.</p>
+              : archived && item.asking_price ? <p>Der Startwert ist der damalige Angebotspreis. Sie können ihn ändern.</p> : null}
+            <AcquisitionCalculator key={id} listing currency={currency} isLease={isLease}
+              initialPrice={isLease ? undefined : item.asking_price ?? undefined}/>
+            <p className="fd-funding-disclosure">Firmadeal kann bei erfolgreicher Vermittlung eine Vergütung erhalten.</p>
           </section>
           <section className="fd-listing-section" id="geschaeftsmodell">
             <h2>Geschäftsmodell</h2>

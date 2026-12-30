@@ -4,6 +4,7 @@ import { notFound } from "next/navigation";
 import { budget, getSuccessor, roles, successorTitle } from "@/lib/firmadeal-catalog";
 import { confirmedUser, privateDatabase } from "@/lib/firmadeal-db";
 import { uuid } from "@/lib/firmadeal-input";
+import { ListingInquiry } from "@/components/firmadeal/ListingInquiry";
 import { Contact } from "@/components/firmadeal/Contact";
 
 export const dynamic = "force-dynamic";
@@ -23,6 +24,7 @@ export default async function Page({params}: {params:Promise<{id:string}>}) {
   return <div className="fd-page fm-request">
     <header className="fd-wrap fd-page-head"><Link className="fd-crumb" href="/kaufgesuche">← Kaufgesuche</Link>
       <p className="fd-kicker">{roles[item.role]}</p><h1>{successorTitle(item)}</h1><p>{item.sector} · {item.region}</p>
+      {!mine&&<a className="fd-button fd-buyer-jump" href="#betrieb-vorschlagen">Nachricht schreiben</a>}
     </header>
     <div className="fd-wrap fd-detail"><article className="fd-card fd-prose">
       <h2>Beruflicher Hintergrund</h2><p>{item.profession}{item.years === null ? "" : ` · ${item.years} Jahre Erfahrung`}</p>
@@ -31,13 +33,18 @@ export default async function Page({params}: {params:Promise<{id:string}>}) {
         <div><dt>{item.role === "lease" ? "Pacht pro Monat" : "Budget"}</dt><dd>{budget(item)}</dd></div>
         <div><dt>Zeithorizont</dt><dd>{item.months ? `Bis ${item.months} Monate` : "Noch offen"}</dd></div>
       </dl><p>Die Suchkriterien stammen von der betreffenden Person. Die E-Mail-Adresse wurde bestätigt.</p>
-    </article><aside className="fd-card fd-form">
-      <h2 className="fd-small-title">Betrieb vorschlagen</h2>
-      {mine ? <Link className="fd-button fd-button-outline" href="/kaeufer">Gesuch bearbeiten</Link>
-        : choices?.length ? <Contact successor={id} choices={choices}/>
-        : <><p>Sie können einen anonymen Entwurf für diese Person vorbereiten. Die Anfrage bestätigen Sie separat.</p>
-          <Link className="fd-button" href={`/sell?nachfolger=${id}`}>Vorschlag vorbereiten</Link>
-          {!viewer && <Link className="fd-text-link" href={`/login?redirect=${encodeURIComponent(`/kaufgesuche/${id}`)}`}>Anmelden und Betrieb auswählen</Link>}</>}
+    </article><aside className="fd-card fd-form" id="betrieb-vorschlagen">
+      <h2 className="fd-small-title">{mine?"Ihr Kaufgesuch":"Nachricht schreiben"}</h2>
+      {mine ? <Link className="fd-button fd-button-outline" href="/kaeufer">Gesuch bearbeiten</Link> : <>
+        <ListingInquiry target="buyer" id={id} email={viewer?.email} currency={item.currency} isLease={item.role==="lease"}/>
+        {choices?.length ? <details className="fd-propose-option">
+          <summary>Vorhandenes Inserat vorschlagen</summary>
+          <Contact successor={id} choices={choices}/>
+        </details> : <div className="fd-propose-option fd-form">
+          <Link className="fd-button fd-button-outline" href={`/sell?nachfolger=${id}`}>Betrieb vorschlagen</Link>
+          {!viewer && <Link className="fd-text-link" href={`/login?redirect=${encodeURIComponent(`/kaufgesuche/${id}`)}`}>Anmelden und Betrieb auswählen</Link>}
+        </div>}
+      </>}
     </aside></div>
   </div>;
 }

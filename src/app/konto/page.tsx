@@ -1,3 +1,4 @@
+import { money } from "@/lib/firmadeal-format";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { redirect } from "next/navigation";
@@ -46,14 +47,29 @@ export default async function Page({searchParams}: {searchParams:Promise<Query>}
   if (!user) redirect(`/login?redirect=${encodeURIComponent(sectionUrl(section))}`);
   const db=privateDatabase();
   if (!db) return <div className="fd-page"><div className="fd-wrap fd-page-head"><h1>Mein Konto</h1><p>Das Konto ist vorübergehend nicht verfügbar.</p></div></div>;
-  const [profile,threads,searches,stars,owned,payments]=await Promise.all([
+  const [profile,threads,searches,stars,owned,payments,offers,incomingListings]=await Promise.all([
     section==="suchprofil" ? db.from("firmadeal_successors").select("id,visibility,confirmed_at").eq("user_id",user.id).maybeSingle():null,
     section==="uebersicht"||section==="nachrichten" ? db.from("firmadeal_threads").select("id,shared_title,state,created_at,initiator_id").or(`owner_id.eq.${user.id},buyer_id.eq.${user.id}`).order("created_at",{ascending:false}).limit(40):null,
     section==="suchauftraege" ? db.from("firmadeal_searches").select("filters,alert_frequency").eq("user_id",user.id).order("created_at",{ascending:false}).limit(40):null,
     section==="merkliste" ? db.from("firmadeal_favourites").select("listing_id").eq("user_id",user.id).order("created_at",{ascending:false}).limit(24):null,
     section==="uebersicht"||section==="inserate"||section==="rechnungen" ? db.from("listings").select("id,title,status,visibility,paid_at,approved_at,successor_id,category,country,region,type_of_operation,asking_price,images,is_example,plan_expires_at,updated_at,checkout_session_id").eq("user_id",user.id).order("updated_at",{ascending:false}).limit(40):null,
     section==="rechnungen" ? db.from("payments").select("id,amount,created_at,status,listing_id").eq("user_id",user.id).order("created_at",{ascending:false}).limit(40):null,
+    section==="nachrichten" ? db.from("firmadeal_successor_inquiries")
+      .select("id,sender_email,sender_phone,offer_amount,currency,message,created_at")
+      .eq("recipient_id",user.id).order("created_at",{ascending:false}).limit(40):null,
+    // Bind private replies to both the original recipient and the current listing owner.
+    section==="nachrichten" ? db.from("inquiries")
+      .select("id,sender_email,sender_phone,offer_amount,currency:offer_currency,message,created_at,listings!inner(user_id,title),firmadeal_mail_outbox!inner(account_id)")
+      .eq("inquiry_type","listing_contact").eq("listings.user_id",user.id)
+      .eq("firmadeal_mail_outbox.account_id",user.id).order("created_at",{ascending:false}).limit(40):null,
   ]);
+  const directMessages = [
+    ...(offers?.data ?? []).map(offer=>({...offer,subject:"Anfrage zu Ihrem Kaufgesuch"})),
+    ...(incomingListings?.data ?? []).map(offer=>{
+      const listing = Array.isArray(offer.listings) ? offer.listings[0] : offer.listings;
+      return {...offer,subject:listing?.title || "Anfrage zu Ihrem Inserat"};
+    }),
+  ].sort((a,b)=>Date.parse(b.created_at)-Date.parse(a.created_at));
   const favorites=(await Promise.all((stars?.data??[]).map(item=>getBusiness(item.listing_id)))).filter((item):item is Business=>Boolean(item));
   const favouritesSection=section==="merkliste";
   const listings=owned?.data??[];
@@ -157,8 +173,17 @@ export default async function Page({searchParams}: {searchParams:Promise<Query>}
         </section>}
 
         {section==="nachrichten"&&<section className="fd-form"><h2 className="fd-small-title">Nachrichten</h2>
+          {offers?.error && <p role="status">Die Anfragen zu Ihrem Kaufgesuch konnten nicht geladen werden.</p>}
+          {incomingListings?.error && <p role="status">Die Anfragen zu Ihren Inseraten konnten nicht geladen werden.</p>}
+          {directMessages.map(offer=><article key={offer.id} className="fd-card fd-form" data-clarity-mask="true" style={{overflowWrap:"anywhere"}}>
+            <h3>{offer.subject} · {dateLabel(offer.created_at)}</h3>
+            {offer.offer_amount && <strong>Vorschlag · {money(offer.offer_amount,offer.currency ?? "EUR")}</strong>}
+            {offer.message && <p style={{whiteSpace:"pre-wrap"}}>{offer.message}</p>}
+            {offer.sender_email && <a className="fd-text-link" href={"mailto:"+encodeURIComponent(offer.sender_email).replace("%40","@")}>Antwort an {offer.sender_email}</a>}
+            {offer.sender_phone && <a className="fd-text-link" href={"tel:"+offer.sender_phone.replace(/[^+0-9]/g,"")}>{offer.sender_phone}</a>}
+          </article>)}
           {threads?.error ? <p>Die Nachrichten konnten nicht geladen werden.</p> : !messages.length
-            ? <Link className="fd-text-link" href="/listings?aktuell=1">Unternehmen zur Übernahme ansehen <ArrowRight size={16}/></Link>
+            ? !directMessages.length && <Link className="fd-text-link" href="/listings?aktuell=1">Unternehmen zur Übernahme ansehen <ArrowRight size={16}/></Link>
             : messages.map(item=><Link key={item.id} className="fd-card fd-tool fd-account-message" href={`/konto/nachrichten/${item.id}`}>
               <strong>{item.shared_title}</strong>
               <span>{item.state==="pending"&&item.initiator_id!==user.id?"Antwort offen · ":""}{dateLabel(item.created_at)}</span>

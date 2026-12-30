@@ -8,7 +8,7 @@ import { canIndexSite, siteShareImage } from "@/lib/firmadeal-seo";
 
 type Props={searchParams:Promise<{thema?:string;seite?:string}>};
 const title="Wissen zu Firmenkauf und Unternehmensnachfolge";
-const description="Ratgeber für Inhaber und Käufer. Erfahren Sie, wie Sie einen Betrieb bewerten, den Verkauf vorbereiten oder eine Übernahme finanzieren.";
+const description="Was ist der Betrieb wert? Welche Unterlagen brauchen Käufer? Mit Checklisten und Rechnern den Verkauf oder die Übernahme vorbereiten.";
 const topicTitles = {
   kaufen: "Unternehmen kaufen",
   verkaufen: "Unternehmen verkaufen",
@@ -41,26 +41,31 @@ export default async function BlogPage({searchParams}:Props) {
   if (!error&&page>1&&page>pageCount) notFound();
   const next=topic?blogTopics[topic]:undefined;
 
-  return <div className="fd-page">
-    <header className="fd-wrap fd-page-head fd-blog-head">
-      <h1>{topic ? topicTitles[topic] : title}</h1>
+  return <div className="fd-page fd-journal">
+    <header className="fd-blog-head">
+      <div className="fd-wrap fd-page-head">
+        <h1>{topic ? topicTitles[topic] : <>Firmenkauf &amp; <em>Nachfolge</em></>}</h1>
+        <Link className="fd-text-link" href={next?.href??"/nachfolge-ratgeber"}>{next?.action??"Zur Checkliste für die Übergabe"} <ArrowRight size={16} aria-hidden="true"/></Link>
+      </div>
+    </header>
+    <div className="fd-wrap">
       <nav className="fd-tabs fd-blog-topics" aria-label="Ratgeber nach Thema">
         <Link aria-current={!topic?"page":undefined} href={blogHref(undefined)}>Alle</Link>
         {(Object.keys(blogTopics) as BlogTopic[]).map(key=><Link aria-current={key===topic?"page":undefined} key={key} href={blogHref(key)}>{blogTopics[key].label}</Link>)}
       </nav>
-    </header>
-    <div className="fd-wrap">
-      <p className="fd-blog-next"><Link className="fd-text-link" href={next?.href??"/nachfolge-ratgeber"}>{next?.action??"Checkliste für die Betriebsübergabe"} <ArrowRight size={16} aria-hidden="true"/></Link></p>
       {error ? <p className="fd-status" role="status">Die Ratgeber können gerade nicht geladen werden.</p> : data?.length
         ? <div className="fd-blog-grid">{data.map(post=>{
           const key=blogTopic(post.category,post.slug);
           const date=dateLabel(post.published_at);
-          return <article className="fd-card fd-tool fd-blog-card" key={post.id}>
+          return <article className="fd-blog-card" key={post.id}>
             <Link href={`/blog/${encodeURIComponent(post.slug)}`}>
-              <p className="fd-meta">{key?blogTopics[key].label:"Nachfolge"}{date&&<> · <time dateTime={post.published_at}>{date}</time></>}</p>
+              <p className="fd-meta">
+                <span>{key?blogTopics[key].label:"Nachfolge"}</span>
+                {date && <time dateTime={post.published_at}>{date}</time>}
+                {post.reading_time_minutes > 0 && <span>{post.reading_time_minutes} Min. Lesezeit</span>}
+              </p>
               <h2>{post.title}</h2>
-              {post.excerpt&&<p className="fd-excerpt">{post.excerpt}</p>}
-              <ArrowRight size={18} aria-hidden="true"/>
+              <ArrowRight size={20} aria-hidden="true"/>
             </Link>
           </article>;
         })}</div>

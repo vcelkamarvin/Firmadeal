@@ -1,3 +1,4 @@
+import { notifySuccessorInquiry } from "@/lib/firmadeal-successor-mail";
 import { createHash } from "node:crypto";
 import { NextResponse } from "next/server";
 import { Resend } from "resend";
@@ -44,6 +45,13 @@ export async function GET(request:Request) {
   if (inquiryError) failed++;
   for (const result of await Promise.all((inquiries ?? []).map(notice=>deliverListingInquiry(db,process.env.RESEND_API_KEY!,notice)))) {
     if (result) sent++;
+    else failed++;
+  }
+  const {data:offers,error:offerError} = await db.from("firmadeal_successor_inquiries").select("id")
+    .is("sent_at",null).order("created_at").limit(10);
+  if (offerError) failed++;
+  for (const offer of offers ?? []) {
+    if (await notifySuccessorInquiry(db,process.env.RESEND_API_KEY,offer.id)) sent++;
     else failed++;
   }
   const {data:due,error:dueError} = await db.rpc("firmadeal_due_searches");

@@ -4,16 +4,16 @@ import type { Metadata } from "next";
 export const metadata:Metadata = {robots:{index:false,follow:false}};
 
 const NAV_ITEMS = [
-  { href: "/admin",           label: "📊 Übersicht",  short: "📊" },
-  { href: "/admin/listings",  label: "📋 Inserate",   short: "📋" },
-  { href: "/admin/nachfolge", label: "Nachfolge und Umsatz", short: "Umsatz" },
-  { href: "/admin/freigaben", label: "Freigaben", short: "Freigaben" },
-  { href: "/admin/archivpruefung", label: "Archivprüfung", short: "Archiv" },
-  { href: "/admin/users",     label: "👥 Nutzer",     short: "👥" },
-  { href: "/admin/inquiries", label: "💬 Anfragen",   short: "💬" },
-  { href: "/admin/blog",      label: "✍️ Blog",       short: "✍️" },
-  { href: "/admin/payments",  label: "💳 Zahlungen",  short: "💳" },
-  { href: "/admin/instantly", label: "📧 Instantly",   short: "📧" },
+  { href: "/admin",           label: "📊 Übersicht" },
+  { href: "/admin/listings",  label: "📋 Inserate" },
+  { href: "/admin/nachfolge", label: "Nachfolge und Umsatz" },
+  { href: "/admin/freigaben", label: "Freigaben" },
+  { href: "/admin/archivpruefung", label: "Archivprüfung" },
+  { href: "/admin/users",     label: "👥 Nutzer" },
+  { href: "/admin/inquiries", label: "💬 Anfragen" },
+  { href: "/admin/blog",      label: "✍️ Blog" },
+  { href: "/admin/payments",  label: "💳 Zahlungen" },
+  { href: "/admin/instantly", label: "📧 Instantly" },
 ];
 
 export default function AdminLayout({ children }: { children: React.ReactNode }) {
@@ -47,30 +47,18 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
       </div>
 
       {/* Main content */}
-      <div className="admin-main-area" style={{ marginLeft: 220, flex: 1, padding: "32px", background: "#f5f5f5", minHeight: "100vh" }}>
+      <div className="admin-main-area" style={{ marginLeft: 220, minWidth: 0, flex: 1, padding: "32px", background: "#f5f5f5", minHeight: "100vh" }}>
+        <details className="admin-mobile-menu">
+          <summary>Administration</summary>
+          <nav aria-label="Administration">
+            {NAV_ITEMS.map(item => <Link key={item.href} href={item.href}>
+              {item.label.replace(/^\p{Extended_Pictographic}\uFE0F? /u, "")}
+            </Link>)}
+          </nav>
+        </details>
         {children}
       </div>
 
-      {/* Mobile bottom tab bar */}
-      <div className="admin-mobile-tabs" style={{
-        position: "fixed", bottom: 0, left: 0, right: 0,
-        background: "#1a3329", zIndex: 100,
-        paddingBottom: "env(safe-area-inset-bottom)",
-        justifyContent: "space-around", alignItems: "stretch",
-      }}>
-        {NAV_ITEMS.map((item) => (
-          <Link key={item.href} href={item.href} style={{
-            flex: 1, display: "flex", flexDirection: "column", alignItems: "center",
-            justifyContent: "center", padding: "6px 2px", color: "rgba(255,255,255,0.7)",
-            textDecoration: "none", gap: 2, minHeight: 52,
-          }}>
-            <span style={{ fontSize: 20 }}>{item.short}</span>
-            <span style={{ fontSize: 8, whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis", maxWidth: "100%", textAlign: "center" }}>
-              {item.label.replace(/^[\S]+ /, "")}
-            </span>
-          </Link>
-        ))}
-      </div>
     </div>
   );
 }

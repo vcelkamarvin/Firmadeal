@@ -5,10 +5,11 @@ import NewsletterForm from "./NewsletterForm";
 import "../sale-shell.css";
 
 const questions = [
-  { question: "Was brauche ich für den Entwurf?", answer: "Beginnen Sie mit Branche, Übergabeart und Beschreibung. Fotos, Kaufpreis und Angaben zu Umsatz oder Team können Sie ergänzen. Die Vorschau schlägt einen Titel vor." },
-  { question: "Welche Informationen sieht ein Käufer?", answer: "Ein freigegebenes Inserat zeigt Titel, Region, Beschreibung und freigegebene Fotos. Firmenname, Stadt, Kontaktdaten und EBITDA bleiben intern." },
-  { question: "Wann zahle ich?", answer: "Sie können den Entwurf kostenlos erstellen und die Vorschau prüfen. Bei Einreichung zahlen Sie einmalig 87 € Gesamtpreis. Es gibt kein Abo und keine Verkaufsprovision." },
-  { question: "Was passiert nach der Zahlung?", answer: "Bei öffentlicher Sichtbarkeit geht das Inserat zur Prüfung. Bei privater Sichtbarkeit wählen Sie im Konto, wem Sie es vorstellen. Anfragen zum öffentlichen Inserat kommen per E-Mail." },
+  { question: "Was kann ich kostenlos ausprobieren?", answer: "Berechnen Sie den Firmenwert, sehen Sie sich Kaufgesuche an und erstellen Sie Ihren Entwurf. Die Vorschau zeigt, was Käufer später sehen." },
+  { question: "Wann zahle ich die 87 €?", answer: "Erst im dritten Schritt, nach der Vorschau. Die Laufzeit beträgt 365 Tage. Das Inserat verlängert sich nicht automatisch." },
+  { question: "Wann ist mein Inserat sichtbar?", answer: "Öffentliche Inserate erscheinen nach der Freigabe im Katalog. Bei einem privaten Inserat wählen Sie selbst, wem Sie es vorstellen." },
+  { question: "Wie bleibe ich vertraulich?", answer: "Die Felder für Firmenname, Stadt, E-Mail, Telefon und EBITDA bleiben intern. Lassen Sie Namen und Kontaktdaten auch in der Beschreibung und auf Ihren Fotos weg." },
+  { question: "Was kostet ein Kaufgesuch?", answer: "Ein Kaufgesuch ist kostenlos. Nach der Freigabe ist es 90 Tage sichtbar. Angebote finden Sie in Ihrem Konto unter „Nachrichten“." },
 ];
 
 export default function PricingPage() {
@@ -16,21 +17,19 @@ export default function PricingPage() {
     <section className="fd-sale-band fd-pricing-offer">
       <div className="fd-wrap fd-sale-split">
         <header className="fd-sale-heading">
-          <h1>Was kostet <em>ein Inserat?</em></h1>
-          <p>Entwurf und Vorschau sind kostenlos. Sie zahlen erst beim Einreichen.</p>
-          <Link className="fd-text-link" href="/unternehmen-verkaufen">So funktioniert der Verkauf <ArrowRight size={16} aria-hidden="true"/></Link>
+          <h1>365 Tage inserieren. <em>Einmalig 87 €.</em></h1>
+          <p>Erstellen Sie Ihren Entwurf kostenlos. Sie entscheiden vor der Zahlung, ob Sie öffentlich suchen oder einzelne Käufer ansprechen.</p>
+          <div className="fd-sale-offer">
+            <SellerPackage/>
+            <Link href="/sell" className="fd-button">Kostenlosen Entwurf starten <ArrowRight size={17} aria-hidden="true"/></Link>
+          </div>
         </header>
-        <div className="fd-sale-offer">
-          <SellerPackage/>
-          <p className="fd-sale-note">Gesamtpreis einschließlich gegebenenfalls anfallender Umsatzsteuer.</p>
-          <Link href="/sell" className="fd-button">Inserat erstellen <ArrowRight size={17} aria-hidden="true"/></Link>
-        </div>
+        <aside className="fd-pricing-expectations" id="pricing-reach">
+          <SellerExpectations/>
+          <Link href="/kaufgesuche" className="fd-text-link">Wer sucht einen Betrieb? <ArrowRight size={16} aria-hidden="true"/></Link>
+        </aside>
       </div>
     </section>
-    <div className="fd-wrap fd-pricing-expectations" id="pricing-reach">
-      <SellerExpectations/>
-      <Link href="/kaufgesuche" className="fd-text-link">Kaufgesuche ansehen <ArrowRight size={16} aria-hidden="true"/></Link>
-    </div>
     <section className="fd-wrap fd-sale-section fd-sale-faq" aria-labelledby="pricing-faq">
       <h2 id="pricing-faq">Häufige Fragen</h2>
       {questions.map(({ question, answer }) => <details key={question}>

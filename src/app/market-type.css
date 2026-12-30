@@ -34,25 +34,14 @@
 .fd-header .fd-brand span {
   font-weight: 500;
 }
-.fd-site-actions .fd-site-sell,
-.fm-price {
+.fd-site-actions .fd-site-sell {
   border-radius: 100px;
   gap: 8px;
   font-size: 14px;
   font-weight: 580;
   min-height: 43px;
   padding-inline: 18px;
-}
-.fd-site-actions .fd-site-sell {
   box-shadow: 0 3px 8px #124b3521;
-}
-.fm-price {
-  display: inline-flex;
-  align-items: center;
-  border: 1px solid #d5e1db;
-}
-.fm-price:hover {
-  background: #f1f8f4;
 }
 .fd-header .fd-site-actions {
   gap: 10px;
@@ -92,11 +81,6 @@
 }
 .fd-page.fd-sale-shell .fd-sale-offer .fd-offer-price strong {
   color: var(--fd-forest);
-}
-@media (max-width: 1140px) {
-  .fd-header .fm-price {
-    display: none;
-  }
 }
 @media (max-width: 760px) {
   .fd-header .fd-header-inner {

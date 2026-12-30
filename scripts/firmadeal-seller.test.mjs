@@ -104,6 +104,27 @@ function fixture() {
     setUser:next => {user=next;},setAdmin:next => {admin=next;}};
 }
 
+test("inline checkout requires a signed-in owner and can switch to a single hosted fallback",async () => {
+  const app=fixture();
+  app.setUser(null);
+  assert.equal((await app.checkout({mode:"embedded"})).status,401);
+  app.setUser("10000000-0000-4000-8000-000000000005");
+  assert.equal((await app.checkout({mode:"hosted"})).status,404);
+  assert.equal((await app.checkout({statusOnly:true})).status,404);
+  assert.equal(app.requests.length,0);
+  app.setUser(owner);
+  assert.equal((await app.checkout({mode:"embedded"})).status,200);
+  const embedded=app.row.checkout_session_id;
+  const fallback=await app.checkout({mode:"hosted"});
+  assert.equal(app.sessions.get(embedded).status,"expired");
+  assert.match(fallback.body.url,/^https:\/\/checkout\.stripe\.com\//);
+  assert.equal(app.requests[1].params.line_items[0].price_data.unit_amount,8700);
+  assert.equal(app.requests[1].params.line_items[0].price_data.currency,"eur");
+  assert.deepEqual(await app.checkout({mode:"hosted"}),fallback);
+  assert.equal(app.requests.length,2);
+  assert.equal([...app.sessions.values()].filter(session=>session.status==="open").length,1);
+});
+
 test("seller checkout mounts embedded sessions, reuses open sessions and expires a legacy hosted session before switching",async () => {
   const app=fixture();
   const original=await app.checkout({mode:"hosted"});
@@ -169,7 +190,12 @@ test("seller photos are private, validated and linked by version, and immediatel
   assert.equal((await uploadPhoto(jpg)).status,200);
   await assert.rejects(read,/NEXT_HTTP_ERROR_FALLBACK;404/);
   assert.equal((await commit([`/api/listing-photos/${stranger}/${photo}`])).status,400);
-  assert.equal((await commit([asset])).status,200);
+  const ordered=await commit([asset]);
+  assert.equal(ordered.status,200);
+  const {revision:photoRevision}=await ordered.json();
+  assert.equal(photoRevision,app.row.seller_revision);
+  assert.equal((await app.checkout({mode:"embedded",revision})).status,409);
+  assert.equal((await app.checkout({mode:"embedded",revision:photoRevision})).status,200);
   assert.equal(app.row.seller_photos_pending,false);
   assert.notEqual(app.row.seller_revision,revision);
   const file=await read();

@@ -1,0 +1,175 @@
+.fd-page:is(.fd-journal, .fd-blog-article) {
+  --fd-ink: #12251e;
+  --fd-rule: #dceae3;
+  --fd-muted: #52665e;
+  background: white;
+}
+:is(.fd-journal, .fd-blog-article) .fd-wrap {
+  max-width: 1120px;
+}
+.fd-journal .fd-blog-head {
+  background: linear-gradient(110deg, #fff 4%, #ddfaea);
+  border-bottom: 1px solid var(--fd-rule);
+}
+.fd-journal .fd-page-head {
+  background: url("/firmadeal/marktstrasse.svg") no-repeat right bottom / 38% auto;
+  padding-block: clamp(44px, 5vw, 72px);
+}
+.fd-journal .fd-page-head h1 {
+  max-width: 61%;
+  font-size: clamp(40px, 5.2vw, 72px);
+  margin-bottom: 18px;
+  hyphens: auto;
+}
+.fd-journal .fd-page-head em {
+  color: #097752;
+}
+.fd-journal .fd-blog-topics {
+  border: none;
+  padding-block: 26px 20px;
+  gap: 8px;
+}
+.fd-journal .fd-blog-topics a {
+  border: 1px solid var(--fd-rule);
+  padding: 10px 18px;
+  font-size: 15px;
+  font-weight: 540;
+  border-radius: 30px;
+}
+.fd-journal .fd-blog-topics a:hover {
+  border-color: var(--fd-forest);
+}
+.fd-journal .fd-blog-topics a[aria-current] {
+  background: var(--fd-forest);
+  color: white;
+}
+.fd-journal .fd-blog-grid {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+}
+.fd-journal .fd-blog-card > a {
+  grid-template-columns: 1fr auto;
+  border: 1px solid var(--fd-rule);
+  border-radius: 16px;
+  gap: 16px 22px;
+  padding: clamp(18px, 2.2vw, 30px);
+  align-items: center;
+  transition: background-color .18s, border-color .18s;
+}
+.fd-journal .fd-blog-card > a:hover {
+  background: #f4fbf7;
+  border-color: #9dc9b3;
+}
+.fd-journal .fd-blog-card .fd-meta {
+  grid-column: 1 / -1;
+  gap: 6px 12px;
+  font-size: 13px;
+}
+.fd-journal .fd-blog-card .fd-meta span:first-child {
+  font-weight: 610;
+  color: #086c4c;
+}
+.fd-journal .fd-blog-card h2 {
+  font-size: clamp(20px, 1.8vw, 25px);
+  font-weight: 560;
+  line-height: 1.24;
+  letter-spacing: -.03em;
+  hyphens: auto;
+}
+.fd-journal .fd-blog-card svg {
+  grid-area: 2 / 2;
+  margin: 0;
+  color: var(--fd-forest);
+}
+.fd-journal .fd-pagination {
+  margin-top: 32px;
+}
+.fd-blog-article .fd-page-head > h1 {
+  max-width: 32ch;
+  font-size: clamp(35px, 4.7vw, 62px);
+  line-height: 1.07;
+  hyphens: auto;
+}
+.fd-blog-article .fd-page-head > .fd-meta {
+  gap: 6px 18px;
+  font-size: 14px;
+}
+.fd-blog-article-layout .fd-prose {
+  border: none;
+  padding: 0;
+  min-width: 0;
+  max-width: 70ch;
+}
+.fd-blog-article .fd-blog-article-layout {
+  gap: clamp(24px, 4vw, 62px);
+}
+.fd-blog-article-layout > aside {
+  background: #f2faf6;
+  padding: 22px;
+}
+.fd-blog-article .fd-prose :is(p, li) {
+  line-height: 1.75;
+  overflow-wrap: anywhere;
+}
+.fd-blog-article .fd-prose h2 {
+  margin-block: 32px 12px;
+  line-height: 1.16;
+  hyphens: auto;
+}
+.fd-blog-article .fd-prose .fd-blog-lead {
+  font-size: clamp(17px, 1.65vw, 20px);
+  font-weight: 500;
+  line-height: 1.55;
+}
+.fd-blog-article .fd-article :is(img, pre) {
+  max-width: 100%;
+  overflow: auto;
+}
+@media (max-width: 760px) {
+  .fd-page:is(.fd-journal, .fd-blog-article) .fd-wrap {
+    width: calc(100% - 32px);
+    padding-inline: 0 !important;
+  }
+  .fd-journal .fd-page-head {
+    padding-block: 30px clamp(84px, 23vw, 134px);
+    background-size: min(68%, 365px) auto;
+  }
+  .fd-journal .fd-page-head h1 {
+    max-width: none;
+    font-size: clamp(36px, 10.4vw, 52px);
+    margin-bottom: 12px;
+  }
+  .fd-journal .fd-blog-topics {
+    gap: 6px;
+    padding-block: 16px;
+  }
+  .fd-journal .fd-blog-topics a {
+    padding: 9px 13px;
+    font-size: 14px;
+  }
+  .fd-journal .fd-blog-grid {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 10px;
+  }
+  .fd-journal .fd-blog-card > a {
+    gap: 10px;
+  }
+  .fd-journal .fd-blog-card .fd-meta {
+    font-size: 12px;
+    column-gap: 9px;
+  }
+}
+@media (max-width: 500px) {
+  .fd-journal .fd-blog-topics {
+    display: grid;
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+  }
+  .fd-journal .fd-blog-topics a {
+    grid-column: span 2;
+    padding-inline: 4px;
+    text-align: center;
+  }
+  .fd-journal .fd-blog-topics a:nth-last-child(-n+2) {
+    grid-column: span 3;
+  }
+}

@@ -8,11 +8,11 @@ import "./seller-offer.css";
 
 export const sellerPrice = money(listingPrice / 100,listingCurrency.toUpperCase());
 export const sellerFeatures = [
-  `1 Unternehmensinserat mit ${listingDurationDays} Tagen Laufzeit`,
-  "Öffentlich nach Prüfung oder gezielt einzelnen Käufern vorstellen",
-  "Bis zu 12 Fotos und Vorschau",
-  "Anfragen zum öffentlichen Inserat per E-Mail",
-  "Kein Abo und 0 % Verkaufsprovision",
+  `1 Inserat für ${listingDurationDays} Tage`,
+  "Nach Freigabe öffentlich oder nur für ausgewählte Käufer",
+  "Bis zu 12 Fotos mit Vorschau",
+  "Käuferanfragen zum öffentlichen Inserat per E-Mail",
+  "Kein Abo, 0 % Verkaufsprovision",
 ];
 
 export function SellerPackage({ compact = false }: {compact?: boolean}) {
@@ -37,18 +37,18 @@ export function SellerExpectations({privateOnly = false}: {privateOnly?: boolean
     <h2 id={titleId}>Was Sie erwarten können</h2>
     <dl>
       <div>
-        <dt><Users aria-hidden="true"/>Reichweite</dt>
-        <dd><strong>ca. {number.format(marketVisits)} Besuche</strong><span>auf Firmadeal pro Monat</span></dd>
+        <dt><Users aria-hidden="true"/>Firmadeal</dt>
+        <dd><strong>ca. {number.format(marketVisits)} Besuche</strong><span>pro Monat auf der Plattform (Schätzung)</span></dd>
       </div>
       <div>
-        <dt><MessagesSquare aria-hidden="true"/>Käuferanfragen</dt>
-        <dd><strong>ca. 2–4 Nachrichten</strong><span>pro öffentlichem Inserat und Monat</span></dd>
+        <dt><MessagesSquare aria-hidden="true"/>Anfragen</dt>
+        <dd><strong>ca. 2–4 Nachrichten</strong><span>pro öffentlichem Inserat im Monat (Schätzung)</span></dd>
       </div>
       <div>
         <dt><CalendarDays aria-hidden="true"/>Laufzeit</dt>
         <dd><strong>{listingDurationDays} Tage</strong><span>einmalig {sellerPrice} ohne Abo</span></dd>
       </div>
     </dl>
-    {privateOnly && <p>Ihr privates Inserat sehen nur ausgewählte Käufer.</p>}
+    {privateOnly && <p>Sie haben „privat“ gewählt. Nur Käufer, die Sie auswählen, sehen das Inserat.</p>}
   </section>;
 }

@@ -233,3 +233,42 @@ test("guest listing enquiries are private, idempotent and routed by listing stat
     }
   } finally {await db.close();}
 });
+
+test("guest offers go to an approved buyer's private inbox or to the team for illustrative requests", async () => {
+  const db = await setup();
+  const query = async (sql, params = []) => (await db.query(sql,params)).rows;
+  try {
+    await db.exec(await readFile(new URL("../supabase/migrations/20261230210000_successor_inquiries.sql",import.meta.url),"utf8"));
+    await query("insert into auth.users values ($1,'buyer@example.invalid',now())",[buyer]);
+    await query(`insert into firmadeal_successors(id,user_id,role,sector,region,profession,currency,visibility)
+      values ($1,$2,'operator','Handwerk','Schweiz','Meister','CHF','pending')`,[lead,buyer]);
+    const submit = async (...params) => (await query("select firmadeal_submit_successor_inquiry($1,$2,$3,$4,$5,$6,$7,$8) as result",params))[0].result;
+    const args = [owner,lead,null,"","+41 00 555 0111",410000,"","a".repeat(64)];
+    assert.equal(await submit(...args),"unavailable");
+    await query("update firmadeal_successors set visibility='public',published_at=now() where id=$1",[lead]);
+    await query("set role service_role");
+    assert.equal(await submit(...args),"buyer");
+    assert.equal(await submit(...args),"buyer");
+    await query("reset role");
+    assert.equal(await submit(...args.with(5,350000)),"invalid");
+    assert.equal(await submit(...args.with(0,other).with(4,"")),"invalid");
+    assert.equal(await submit(...args.with(0,other).with(2,listing)),"invalid");
+    assert.equal(await submit(other,null,listing,"guest@example.invalid","",null,"Kaufinteresse","b".repeat(64)),"team");
+    assert.deepEqual(await query("select recipient_id,successor_id,example_id,currency from firmadeal_successor_inquiries order by id"),[
+      {recipient_id:buyer,successor_id:lead,example_id:null,currency:"CHF"},
+      {recipient_id:null,successor_id:null,example_id:listing,currency:"EUR"},
+    ]);
+    for (let n=1;n<=5;n++) {
+      const result=await submit(...args.with(0,"20000000-0000-4000-8000-00000000000"+n).with(4,"41005550111"));
+      assert.equal(result,n===5?"limited":"buyer");
+    }
+    await query("update firmadeal_successors set visibility='private' where id=$1",[lead]);
+    assert.equal(await submit(...args.with(0,listing)),"unavailable");
+    for (const role of ["anon","authenticated"]) {
+      assert.equal((await query("select has_table_privilege($1,'public.firmadeal_successor_inquiries','select,insert,update,delete') as ok",[role]))[0].ok,false);
+      assert.equal((await query("select has_function_privilege($1,'public.firmadeal_submit_successor_inquiry(uuid,uuid,uuid,text,text,bigint,text,text)','execute') as ok",[role]))[0].ok,false);
+    }
+    await query("delete from firmadeal_successors where id=$1",[lead]);
+    assert.equal((await query("select id from firmadeal_successor_inquiries")).length,1);
+  } finally { await db.close(); }
+});
