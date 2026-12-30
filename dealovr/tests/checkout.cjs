@@ -35,11 +35,30 @@ const base = process.env.BASE || "http://localhost:3187";
     const click = (name) =>
       page.getByRole("button", { name, exact: true }).click();
     await page.goto(base, { waitUntil: "networkidle" });
-    await click("Try an example");
-    await click("Get my free valuation");
-    await click("Create my private draft");
+    const slider = page.getByRole("slider", { name: "Monthly reach target" });
+    const checkReach = async () => {
+      assert.equal(await slider.inputValue(), "40000");
+      assert.deepEqual(
+        await page.locator(".reachNumbers strong").allTextContents(),
+        ["40,000", "4"],
+      );
+    };
+    await slider.press("ArrowRight");
+    await page.locator('.mhPlanLinks a[href="/pricing"]').click();
+    await page.locator("#plans .tier button:enabled").first().waitFor();
+    await checkReach();
+    await page.locator("#plans .tier").first().getByRole("button").click();
+    await page
+      .locator(".industryStart button")
+      .filter({ hasText: "Cleaning" })
+      .click();
+    await checkReach();
+    await page.getByLabel("Short summary").fill("Commercial cleaning business");
     await click("Photos & price");
+    await checkReach();
+    await page.getByLabel("Asking price ($)", { exact: true }).fill("414000");
     await click("Preview listing");
+    await checkReach();
     await click("Choose Annual");
     await click("Save privately");
     await page.getByText("Your private draft is ready").waitFor();
@@ -64,6 +83,7 @@ const base = process.env.BASE || "http://localhost:3187";
     assert.equal(await page.getByText("Save privately").count(), 0);
 
     await page.getByText(/399 USD per year.*Firmadealde/).waitFor();
+    await checkReach();
     await click("Continue to Stripe");
     await page.waitForURL("https://checkout.stripe.com/example");
     assert.equal(payload.plan, "Annual");
@@ -77,6 +97,7 @@ const base = process.env.BASE || "http://localhost:3187";
     await page.goto(base + "/create-listing?checkout=cancel");
     await page.getByText(/Checkout canceled/).waitFor();
     await page.getByRole("button", { name: "Continue to Stripe" }).waitFor();
+    await checkReach();
     status = "processing";
     await page.goto(base + "/create-listing?checkout=success");
     await page.getByText(/Waiting for payment confirmation/).waitFor();

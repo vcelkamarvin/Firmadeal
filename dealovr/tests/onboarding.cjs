@@ -45,18 +45,21 @@ const assert = require("node:assert/strict");
         name: "Monthly reach target",
       });
       const industry = panel.getByLabel("Industry benchmark");
-      const checkPanel = async () => {
+      const checkPanel = async (target = "30000") => {
         await panel.waitFor({ state: "visible" });
         assert.ok(await reach.isVisible());
         assert.equal(await reach.locator("xpath=ancestor::details").count(), 0);
-        assert.match(await panel.innerText(), /Expected leads/i);
+        assert.match(
+          await panel.innerText(),
+          target === "10000" ? /Expected lead\b/i : /Expected leads\b/i,
+        );
 
         assert.doesNotMatch(await panel.innerText(), /Example only/i);
         assert.match(
           await panel.innerText(),
           /assumes 1 inquiry per 10,000 viewers/i,
         );
-        assert.equal(await reach.inputValue(), "30000");
+        assert.equal(await reach.inputValue(), target);
         if (!(await industry.isVisible())) {
           await p.locator(".sellerBenchmarks summary").click();
         }
@@ -160,7 +163,10 @@ const assert = require("node:assert/strict");
       assert.equal(await industry.inputValue(), "Plumbing");
       assert.match(await p.locator(".publicDraft").innerText(), /Cleaning/i);
       await p.goto(base + "/pricing", { waitUntil: "networkidle" });
-      await checkPanel();
+      await checkPanel("10000");
+      await reach.press("Home");
+      await p.reload({ waitUntil: "networkidle" });
+      await checkPanel("0");
       await industry.selectOption("Restaurants");
       await snap("pricingBenchmark");
       assert.deepEqual(errors, []);

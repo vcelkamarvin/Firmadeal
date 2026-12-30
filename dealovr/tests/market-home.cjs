@@ -24,15 +24,23 @@ const origin = process.env.BASE || "http://localhost:3187";
       await page.locator('.mhIntro a[href="#listing-cost"]').click();
       const estimate = page.locator(".expectations");
       const numbers = estimate.locator(".reachNumbers strong");
+      let leads = 3;
       for (const section of [".mhListingCost", "#plans"]) {
         const price = page.locator(section + " .planPrice").first();
         await price.waitFor();
         assert.match(await price.innerText(), /\$79/);
-        assert.deepEqual(await numbers.allTextContents(), ["30,000", "3"]);
+        assert.deepEqual(await numbers.allTextContents(), [
+          (leads * 10000).toLocaleString("en-US"),
+          String(leads),
+        ]);
         assert.ok(await numbers.last().isVisible());
         await estimate.getByRole("slider").press("ArrowRight");
-        await estimate.getByText("4", { exact: true }).waitFor();
-        assert.deepEqual(await numbers.allTextContents(), ["40,000", "4"]);
+        leads++;
+        await estimate.getByText(String(leads), { exact: true }).waitFor();
+        assert.deepEqual(await numbers.allTextContents(), [
+          (leads * 10000).toLocaleString("en-US"),
+          String(leads),
+        ]);
         if (section === ".mhListingCost") {
           await page.locator('.mhPlanLinks a[href="/pricing"]').click();
           await page.waitForURL("**/pricing");
@@ -45,6 +53,7 @@ const origin = process.env.BASE || "http://localhost:3187";
         }
       }
       await enter();
+      assert.deepEqual(await numbers.allTextContents(), ["50,000", "5"]);
       await click("Next lender");
       assert.equal(
         await page.locator(".bankLinks img").first().getAttribute("alt"),
@@ -83,6 +92,8 @@ const origin = process.env.BASE || "http://localhost:3187";
       await click("Get my free valuation");
       await click("Create my private draft");
       await page.waitForURL("**/create-listing");
+      await page.locator(".listingBasics").waitFor();
+      assert.deepEqual(await numbers.allTextContents(), ["50,000", "5"]);
       await click("Photos & price");
       assert.equal(
         await page.getByLabel("Asking price ($)", { exact: true }).inputValue(),

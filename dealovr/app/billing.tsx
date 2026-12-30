@@ -393,6 +393,48 @@ export function Subscription() {
 
 // A planning example, independent of traffic, pricing tiers and private preview stats.
 const viewersPerLead = 10_000;
+const maxReach = 60_000;
+const defaultReach = 30_000;
+export const reachStorageKey = "dealovr-monthly-reach-v1";
+
+// Keep the estimate independent of listing resets, photos and Stripe payloads.
+function useMonthlyReach() {
+  const [reach, setReach] = useState(defaultReach);
+  useEffect(() => {
+    function restore() {
+      try {
+        const raw = localStorage.getItem(reachStorageKey);
+        const value = raw?.trim() ? Number(raw) : defaultReach;
+        setReach(
+          value >= 0 && value <= maxReach && value % viewersPerLead === 0
+            ? value
+            : defaultReach,
+        );
+      } catch {
+        // Storage can be blocked. The slider still works on this page.
+      }
+    }
+    function onStorage(event: StorageEvent) {
+      if (event.key === reachStorageKey || event.key === null) restore();
+    }
+    restore();
+    window.addEventListener("pageshow", restore);
+    window.addEventListener("storage", onStorage);
+    return () => {
+      window.removeEventListener("pageshow", restore);
+      window.removeEventListener("storage", onStorage);
+    };
+  }, []);
+
+  function changeReach(value: number) {
+    setReach(value);
+    // Persist before a plan button or link can navigate away.
+    try {
+      localStorage.setItem(reachStorageKey, String(value));
+    } catch {}
+  }
+  return [reach, changeReach] as const;
+}
 
 export function Expectations({
   industry = "",
@@ -401,7 +443,7 @@ export function Expectations({
   industry?: string;
   compact?: boolean;
 }) {
-  const [reach, setReach] = useState(30_000);
+  const [reach, setReach] = useMonthlyReach();
   const [chosen, pick] = useState<{ industry: string; sector: string }>();
   const sector =
     chosen?.industry === industry
@@ -472,14 +514,16 @@ export function Expectations({
         <input
           type="range"
           min={0}
-          max={60_000}
+          max={maxReach}
           step={viewersPerLead}
           value={reach}
           aria-label="Monthly reach target"
           aria-valuetext={people + " people per month"}
           onChange={(e) => setReach(Number(e.target.value))}
           style={
-            { "--filled": (reach / 60_000) * 100 + "%" } as React.CSSProperties
+            {
+              "--filled": (reach / maxReach) * 100 + "%",
+            } as React.CSSProperties
           }
         />
         <small>

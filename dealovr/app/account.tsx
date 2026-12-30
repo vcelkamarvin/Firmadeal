@@ -1,4 +1,5 @@
 import {
+  reachStorageKey,
   Subscription,
   PublicationControls,
   PublicationPanel,
@@ -553,6 +554,7 @@ export function Account({
               ) {
                 localStorage.removeItem("dealovr-us-v1");
                 localStorage.removeItem("dealovr-events-v1");
+                localStorage.removeItem(reachStorageKey);
                 location.assign("/");
               }
             }}
