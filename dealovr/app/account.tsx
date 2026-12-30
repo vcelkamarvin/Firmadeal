@@ -171,6 +171,9 @@ function Welcome() {
   const question = useRef<HTMLHeadingElement>(null);
   const changed = useRef(false);
   useEffect(() => {
+    if (new URLSearchParams(location.search).get("intent") === "buy") choose(true);
+  }, []);
+  useEffect(() => {
     if (changed.current) question.current?.focus();
     changed.current = false;
   }, [buyer]);

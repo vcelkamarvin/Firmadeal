@@ -59,6 +59,7 @@ const origin = process.env.BASE || "http://localhost:3187";
       await click("Get my free valuation");
       await click("Create my private draft");
       await page.waitForURL("**/create-listing");
+      await click("Photos & price");
       assert.equal(
         await page.getByLabel("Asking price ($)", { exact: true }).inputValue(),
         "562000",

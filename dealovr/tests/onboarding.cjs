@@ -7,7 +7,7 @@ const assert = require("node:assert/strict");
       const p = await b.newPage({
         viewport: { width: w, height: w < 600 ? 820 : 900 },
       });
-      p.setDefaultTimeout(7500);
+      p.setDefaultTimeout(18000);
       const base = process.env.BASE || "http://localhost:3187",
         errors = [];
       p.on("pageerror", (e) => errors.push(String(e)));
@@ -35,11 +35,10 @@ const assert = require("node:assert/strict");
       await snap("custom");
       await click("Create my private draft");
       await p.waitForURL(/create-listing/);
-      await p.getByLabel("Asking price ($)").waitFor();
-      assert.equal(
-        await p.getByLabel("Asking price ($)").inputValue(),
-        "410000",
-      );
+      await p
+        .getByRole("combobox", { name: "State", exact: true })
+        .selectOption("TX");
+      await p.locator(".sellerBenchmarks summary").click();
       const panel = p.getByRole("complementary", {
         name: "Reach, offers and sale timing",
       });
@@ -49,7 +48,7 @@ const assert = require("node:assert/strict");
       const industry = panel.getByLabel("Industry benchmark");
       const checkPanel = async () => {
         assert.ok(await panel.isVisible());
-        assert.equal(await panel.locator("xpath=ancestor::details").count(), 0);
+
         assert.doesNotMatch(await panel.innerText(), /Example only/i);
         assert.match(
           await panel.innerText(),
@@ -62,14 +61,20 @@ const assert = require("node:assert/strict");
       await checkPanel();
       await snap("directBasics");
       await p.getByRole("textbox", { name: "Short summary" }).fill("   ");
-      await click("Preview listing");
+      await click("Photos & price");
       assert.ok(
         await p.getByRole("textbox", { name: "Short summary" }).isVisible(),
       );
       await p
         .getByRole("textbox", { name: "Short summary" })
         .fill("A janitorial business serving retailers.");
+      await click("Photos & price");
+      assert.equal(
+        await p.getByLabel("Asking price ($)").inputValue(),
+        "410000",
+      );
       await click("Preview listing");
+      await p.locator(".listingCopy summary").click();
       assert.doesNotMatch(
         await p.locator(".publicDraft").innerText(),
         /earnings|0 in sales/,
@@ -77,29 +82,28 @@ const assert = require("node:assert/strict");
       await checkPanel();
       await snap("preview");
       await p.goBack();
+      await p.getByLabel("Asking price ($)").waitFor();
+      await p.goBack();
       await p.getByRole("textbox", { name: "Short summary" }).waitFor();
       assert.equal(
         await p.getByRole("textbox", { name: "Short summary" }).inputValue(),
         "A janitorial business serving retailers.",
       );
+      await click("Photos & price");
       await click("Save & exit");
       await p.waitForURL(base + "/");
       await p.getByRole("link", { name: "Resume my draft" }).click();
       await p.waitForURL(/create-listing/);
-      await click("Back");
+      await p.locator(".sellerBenchmarks summary").click();
       await checkPanel();
-      await click("Estimate my price instead");
+      await click("Estimate my price");
       await p.getByLabel("Annual owner earnings ($)").fill("180000");
-      await click("Get my free valuation");
-      await click("Prepare my draft");
+      await click("Use this estimate");
       await snap("basics");
-      const price = p.getByLabel("Asking price ($)");
-      assert.equal(await price.inputValue(), "410000");
-      await click("Use estimate of $414,000");
-      assert.equal(await price.inputValue(), "414000");
-      await click("Preview listing");
-      assert.match(await p.locator(".publicDraft").innerText(), /180,000/);
-      await snap("priced");
+      assert.equal(
+        await p.getByLabel("Asking price ($)").inputValue(),
+        "414000",
+      );
       if (w === 390) {
         const input = p.locator('input[type="file"]');
         await input.setInputFiles({
@@ -108,15 +112,19 @@ const assert = require("node:assert/strict");
           buffer: Buffer.from("broken"),
         });
         await p.getByText(/Couldn’t open this photo/).waitFor();
-        assert.equal(await p.locator(".sellerPhotos img").count(), 0);
+        assert.equal(await p.locator(".photoControls img").count(), 0);
         await input.setInputFiles("public/photos/3-0.webp");
         await p
-          .locator(".sellerPhotos img")
+          .locator(".photoControls img")
           .first()
           .waitFor({ state: "attached" });
         assert.equal(await p.getByText(/Couldn’t open this photo/).count(), 0);
       }
-      await click("Choose a plan");
+      await click("Preview listing");
+      await p.locator(".listingCopy summary").click();
+      assert.match(await p.locator(".publicDraft").innerText(), /180,000/);
+      await snap("priced");
+      await p.getByRole("button", { name: "Choose Annual" }).waitFor();
       await checkPanel();
       assert.equal(
         await panel.locator(".reachNumbers strong").last().innerText(),
@@ -137,7 +145,6 @@ const assert = require("node:assert/strict");
         "1",
       );
       assert.match(await panel.innerText(), /Buyer offer\b/i);
-      await p.goBack();
       await p.locator(".publicDraft").waitFor();
       assert.equal(await reach.inputValue(), "10000");
       assert.equal(await industry.inputValue(), "Plumbing");

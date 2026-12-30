@@ -40,6 +40,7 @@ const base = process.env.BASE || "http://localhost:3191";
     await click(owner, "Try an example");
     await click(owner, "Get my free valuation");
     await click(owner, "Create my private draft");
+    await click(owner, "Photos & price");
     await click(owner, "Preview listing");
     await owner.locator(".shareOption summary").click();
     if (simulateDelivery) {

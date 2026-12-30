@@ -11,6 +11,10 @@ import {
   Trash2,
   ArrowLeft,
   ShieldCheck,
+  Utensils,
+  Sparkles,
+  Wrench,
+  Trees,
 } from "lucide-react";
 import {
   states,
@@ -207,7 +211,7 @@ function Estimate({
 }) {
   const [help, setHelp] = useState(false);
   const manual = v.priceMode === "manual";
-  const firstListing = listing && !v.title;
+  const firstListing = listing;
   const [started, start] = useState(false),
     [invalid, setInvalid] = useState(false),
     [result, show] = useState(false);
@@ -301,30 +305,38 @@ function Estimate({
         } else proceed();
       }}
     >
-      <div className="pricePaths" role="group" aria-label="Set an asking price">
-        <button
-          type="button"
-          aria-pressed={!manual}
-          aria-label={
-            manual ? "Estimate my price instead" : "Estimate my price"
-          }
-          onClick={() => setPriceMode(false)}
-        >
-          <Calculator aria-hidden="true" size={19} /> Estimate my price
-        </button>
-        <button
-          type="button"
-          aria-pressed={manual}
-          aria-label="I know my asking price"
-          onClick={() => setPriceMode(true)}
-        >
-          <Tag aria-hidden="true" size={19} /> I know my asking price
-        </button>
-      </div>
-      <Industry
-        value={v.industry || ""}
-        onChange={(x) => change("industry", x)}
-      />
+      {!listing && (
+        <>
+          <div
+            className="pricePaths"
+            role="group"
+            aria-label="Set an asking price"
+          >
+            <button
+              type="button"
+              aria-pressed={!manual}
+              aria-label={
+                manual ? "Estimate my price instead" : "Estimate my price"
+              }
+              onClick={() => setPriceMode(false)}
+            >
+              <Calculator aria-hidden="true" size={19} /> Estimate my price
+            </button>
+            <button
+              type="button"
+              aria-pressed={manual}
+              aria-label="I know my asking price"
+              onClick={() => setPriceMode(true)}
+            >
+              <Tag aria-hidden="true" size={19} /> I know my asking price
+            </button>
+          </div>
+          <Industry
+            value={v.industry || ""}
+            onChange={(x) => change("industry", x)}
+          />
+        </>
+      )}
       {manual ? (
         <>
           {input("price", "Asking price ($)", true, 1)}
@@ -349,6 +361,12 @@ function Estimate({
                 <option value="Help">Help me calculate my earnings</option>
               </select>
             </label>
+          )}
+          {basis === "EBITDA" && (
+            <small>
+              EBITDA means earnings before interest, taxes, depreciation and
+              amortization. Use your annual figure.
+            </small>
           )}
           {basis === "SDE" ? (
             input("sde", "Annual owner earnings ($)", true, 1)
@@ -404,10 +422,12 @@ function Estimate({
             <details>
               <summary>Optional details</summary>
               <div className="fields">
-                <Location
-                  value={v.state}
-                  onChange={(x) => change("state", x)}
-                />
+                {!listing && (
+                  <Location
+                    value={v.state}
+                    onChange={(x) => change("state", x)}
+                  />
+                )}
                 {input("revenue", "Annual revenue ($)")}
                 {input("years", "Years in business")}
                 {input("employees", "Employees")}
@@ -505,7 +525,7 @@ function Estimate({
           )}
           <button type="submit" className="primary">
             {firstListing
-              ? "Create my private draft"
+              ? "Use this estimate"
               : result && valid
                 ? listing
                   ? "Prepare my draft"
@@ -844,7 +864,7 @@ export function draftFrom(v: Form): Form {
     ...v,
     sde: sde > 0 ? String(sde) : "",
     status: "Draft",
-    step: "2",
+    step: "1",
     price: manual
       ? v.price
       : keepEdit(v.price, v.suggestedPrice, String(estimate)),
@@ -898,25 +918,51 @@ function PublicDraft({ v }: { v: Form }) {
         )}
       </div>
       <strong>{usd(+v.price)}</strong>
-      {v.summary !== v.industry + " business for sale" && <p>{v.summary}</p>}
-      {v.description && <p>{v.description}</p>}
-      <dl>
-        {Object.entries({
-          "Business model": v.model,
-          "Financial overview": v.financials,
-          Highlights: v.highlights,
-          "Growth opportunities": v.growth,
-          "Transition support": v.training,
-        })
-          .filter(([, x]) => x)
-          .map(([k, x]) => (
-            <div key={k}>
-              <dt>{k}</dt>
-              <dd>{x}</dd>
-            </div>
-          ))}
-      </dl>
+      <details className="listingCopy">
+        <summary>Listing details</summary>
+        <p>{v.summary}</p>
+        {v.description && <p>{v.description}</p>}
+        <dl>
+          {Object.entries({
+            "Business model": v.model,
+            "Financial overview": v.financials,
+            Highlights: v.highlights,
+            "Growth opportunities": v.growth,
+            "Transition support": v.training,
+          })
+            .filter(([, x]) => x)
+            .map(([k, x]) => (
+              <div key={k}>
+                <dt>{k}</dt>
+                <dd>{x}</dd>
+              </div>
+            ))}
+        </dl>
+      </details>
     </div>
+  );
+}
+function PriceTool({
+  draft,
+  onApply,
+}: {
+  draft: Form;
+  onApply: (v: Form) => void;
+}) {
+  const [inputs, setInputs] = useState<Form>({
+    ...draft,
+    priceMode: "estimate",
+  });
+  return (
+    <Estimate
+      listing
+      v={inputs}
+      change={(key, value) => setInputs((old) => ({ ...old, [key]: value }))}
+      proceed={() => {
+        const result = draftFrom({ ...inputs, price: "" });
+        onApply(result);
+      }}
+    />
   );
 }
 function Wizard() {
@@ -926,7 +972,11 @@ function Wizard() {
   const completedThrough = useRef(0);
   const [uploading, setUploading] = useState(false),
     [photoError, setPhotoError] = useState("");
-  const step = Number(v.step) || 1;
+  // Step 4 was the standalone plan screen. Old drafts and Stripe returns still use it.
+  const step = v.step === "4" ? 3 : Number(v.step) || 1;
+  const [estimateOpen, setEstimateOpen] = useState(false);
+  const choosing = step === 1 && !v.industry;
+  const priceField = useRef<HTMLInputElement>(null);
   const billing = useBilling(ready && step === 5);
   const patch = (changes: Form) =>
     set((old) => ({ ...old, draft: { ...old.draft, ...changes } }));
@@ -957,7 +1007,12 @@ function Wizard() {
       set((old) => {
         const current = Number(old.draft.step) || 1;
         // Editing an earlier form invalidates its saved forward steps.
-        if (current === 5 || previous > completedThrough.current) return old;
+        if (
+          current === 5 ||
+          previous > completedThrough.current ||
+          previous === 4
+        )
+          return old;
         return { ...old, draft: { ...old.draft, step: String(previous) } };
       });
     };
@@ -968,10 +1023,17 @@ function Wizard() {
     if (!ready) return;
     heading.current?.focus({ preventScroll: true });
     window.scrollTo(0, 0);
-  }, [ready, step]);
+  }, [ready, step, choosing]);
   const change = (k: string, x: string) => {
     if (step <= 2) completedThrough.current = step;
     const changes: Form = { [k]: x };
+    if (
+      k === "industry" &&
+      v.suggestedSummary &&
+      v.summary === v.suggestedSummary
+    ) {
+      changes.summary = changes.suggestedSummary = x + " business for sale";
+    }
     if (
       ["state", "industry", "hide"].includes(k) &&
       v.title === defaultTitle(v)
@@ -981,6 +1043,7 @@ function Wizard() {
     patch(changes);
   };
   function next(n: number, changes: Form = {}) {
+    setEstimateOpen(false);
     const base = history.state?.listingBase ?? step;
     if (n < step && n >= base && history.state?.listingStep === step) {
       history.go(n - step);
@@ -1092,12 +1155,12 @@ function Wizard() {
       <div
         className="wizardRail"
         role="group"
-        aria-label={"Step " + step + " of 4"}
+        aria-label={"Step " + step + " of 3"}
       >
-        {["Price", "Listing", "Preview", "Plan"].map((x, i) => (
+        {["Business", "Photos & price", "Review"].map((x, i) => (
           <button
             type="button"
-            disabled={i + 1 >= step}
+            disabled={i + 1 >= step || uploading}
             onClick={() => next(i + 1)}
             aria-current={i + 1 === step ? "step" : undefined}
             className={i + 1 <= step ? "done" : ""}
@@ -1108,26 +1171,31 @@ function Wizard() {
         ))}
       </div>
       <h1 className="stepTitle" tabIndex={-1} ref={heading}>
-        {
-          [
-            <>
-              What’s your <em>asking price?</em>
-            </>,
-            <>
-              Describe <em>your business</em>
-            </>,
-            <>
-              Preview <em>your listing</em>
-            </>,
-            <>
-              Choose <em>a plan</em>
-            </>,
-          ][step - 1]
-        }
+        {choosing ? (
+          <>
+            What’s your <em>industry?</em>
+          </>
+        ) : step === 1 ? (
+          <>
+            Tell us about <em>your business</em>
+          </>
+        ) : step === 2 ? (
+          <>
+            Photos &amp; <em>asking price</em>
+          </>
+        ) : (
+          <>
+            Review <em>your listing</em>
+          </>
+        )}
       </h1>
       <div className="wizardMeta">
         {step > 1 && (
-          <button className="link" onClick={() => next(step - 1)}>
+          <button
+            className="link"
+            disabled={uploading}
+            onClick={() => next(step - 1)}
+          >
             <ArrowLeft size={16} />
             Back
           </button>
@@ -1148,256 +1216,348 @@ function Wizard() {
           </button>
         )}
       </div>
-      {step === 1 && (
-        <Estimate
-          v={v}
-          change={change}
-          listing
-          proceed={() => {
-            track("listing_draft_started");
-            next(2, draftFrom(v));
-          }}
-        />
-      )}
-      {step === 2 && (
-        <form
-          className="listingBasics"
-          onSubmit={(e) => {
-            e.preventDefault();
-            if (!v.summary?.trim()) {
-              const summary =
-                e.currentTarget.querySelector<HTMLTextAreaElement>(
-                  'textarea[name="summary"]',
-                );
-              summary?.setCustomValidity("Add a short summary.");
-              summary?.reportValidity();
-              return;
-            }
-            track("listing_draft_completed");
-            track("listing_previewed");
-            next(3);
-          }}
-        >
-          <label>
-            Confidential title
-            <input
-              required
-              maxLength={100}
-              pattern=".*\S.*"
-              placeholder="Leave out identifying details"
-              value={v.title || ""}
-              onChange={(e) => change("title", e.target.value)}
-            />
-          </label>
-          <div className="fields">
-            <label>
-              Asking price ($)
-              <input
-                required
-                type="number"
-                min={1}
-                max={99999999999}
-                inputMode="numeric"
-                onPaste={(e) => {
-                  const parsed = readDollars(e);
-                  if (parsed !== undefined) change("price", parsed);
-                }}
-                value={v.price || ""}
-                onChange={(e) => change("price", e.target.value)}
-              />
-            </label>
-            <Location value={v.state} onChange={(x) => change("state", x)} />
-          </div>
-          {v.suggestedPrice && v.price !== v.suggestedPrice && (
-            <button
-              className="resetPrice link"
-              type="button"
-              onClick={() => change("price", v.suggestedPrice)}
-            >
-              Use estimate of {usd(+v.suggestedPrice)}
-            </button>
-          )}
-          <label>
-            Short summary
-            <textarea
-              required
-              rows={3}
-              placeholder="What do you sell, and who buys it?"
-              name="summary"
-              onInput={(e) => e.currentTarget.setCustomValidity("")}
-              maxLength={1000}
-              value={v.summary || ""}
-              onChange={(e) => change("summary", e.target.value)}
-            />
-          </label>
-          <details className="extraFields">
-            <summary>Business details and financials (optional)</summary>
-            {Object.entries({
-              description: "What does your business do?",
-              model: "How does it earn money?",
-              financials: "Financial overview",
-              highlights: "What makes it stand out?",
-              growth: "Growth opportunities",
-              training: "Training and transition",
-            }).map(([k, label]) => (
-              <label key={k}>
-                {label}
-                <textarea
-                  value={v[k] || ""}
-                  maxLength={3000}
-                  placeholder={
-                    (
-                      {
-                        description:
-                          "Describe your services and a typical week.",
-                        model: "How do customers pay and how often?",
-                        highlights: "Include only facts you can document.",
-                        growth: "What could the next owner test?",
-                        training: "How long could you help the new owner?",
-                      } as Form
-                    )[k]
-                  }
-                  onChange={(e) => change(k, e.target.value)}
-                />
-              </label>
-            ))}
-          </details>
-          <details>
-            <summary>What matters to you in a buyer?</summary>
-            <Legacy v={v} change={change} />
-          </details>
-          <div className="listingFooter">
-            <button className="primary nextStep">
-              Preview listing <ArrowRight size={17} />
-            </button>
-          </div>
-        </form>
-      )}
-      {step === 3 && (
-        <>
-          <PublicDraft v={v} />
-          <details className="uploadOptions">
-            <summary>
-              <ImagePlus size={17} /> Add photos ({data.photos.length}/5)
-            </summary>
-            <label>
-              Choose photos you own
-              <input
-                type="file"
-                disabled={uploading}
-                multiple
-                accept="image/png,image/jpeg,image/webp"
-                onChange={(e) => {
-                  void upload(e.target.files);
-                  e.target.value = "";
-                }}
-              />
-            </label>
-            <small>
-              Up to 5 photos, 700 KB each and 2 MB total. The first is your
-              cover.
-            </small>
-            {data.photos.map((src, i) => (
-              <div className="actions photoControls" key={i}>
-                <img src={src} width={90} alt={"Photo " + (i + 1)} />
-                {i > 0 && (
-                  <button
-                    disabled={uploading}
-                    onClick={() =>
-                      update({
-                        photos: [src, ...data.photos.filter((_, n) => n !== i)],
-                      })
-                    }
-                  >
-                    Make cover
-                  </button>
-                )}
-                {i > 1 && (
-                  <button
-                    disabled={uploading}
-                    onClick={() => {
-                      const photos = [...data.photos];
-                      photos.splice(i, 1);
-                      photos.splice(i - 1, 0, src);
-                      update({ photos });
-                    }}
-                  >
-                    Move earlier
-                  </button>
-                )}
+      <div className="sellerColumns">
+        <div className="sellerQuestions">
+          {choosing ? (
+            <div className="industryStart">
+              {(
+                [
+                  ["Restaurants", "Dining & takeout", Utensils],
+                  ["Cleaning", "Residential & commercial", Sparkles],
+                  ["Plumbing", "Service & installation", Wrench],
+                  ["Landscaping", "Lawn & garden", Trees],
+                ] as const
+              ).map(([industry, detail, Icon]) => (
                 <button
-                  disabled={uploading}
-                  onClick={() =>
-                    update({ photos: data.photos.filter((_, n) => n !== i) })
-                  }
+                  type="button"
+                  key={industry}
+                  onClick={() => change("industry", industry)}
                 >
-                  <Trash2 size={16} />
-                  Remove
+                  <Icon size={22} aria-hidden="true" />
+                  <span>
+                    <b>{industry}</b>
+                    <small>{detail}</small>
+                  </span>
+                  <ArrowRight size={17} aria-hidden="true" />
                 </button>
-              </div>
-            ))}
-            {!data.photos.length &&
-              inventory.some(
-                (b) =>
-                  b.cat === v.industry ||
-                  b.sub === v.industry ||
-                  v.industry === "Laundromats",
-              ) && (
+              ))}
+              <Industry value="" onChange={(x) => change("industry", x)} />
+            </div>
+          ) : step === 1 ? (
+            <form
+              className="listingBasics"
+              onSubmit={(e) => {
+                e.preventDefault();
+                if (!v.summary?.trim()) return;
+                track("listing_draft_started");
+                next(2, { title: v.title || defaultTitle(v), status: "Draft" });
+              }}
+            >
+              <Industry
+                value={v.industry}
+                onChange={(x) => change("industry", x)}
+              />
+              <Location value={v.state} onChange={(x) => change("state", x)} />
+              {v.state && (
                 <label className="check">
                   <input
                     type="checkbox"
-                    checked={v.example === "yes"}
+                    checked={v.hide === "yes"}
                     onChange={(e) =>
-                      change("example", e.target.checked ? "yes" : "")
+                      change("hide", e.target.checked ? "yes" : "")
                     }
                   />
-                  Show a representative photo in this preview only
+                  Hide state in the location and default title
                 </label>
               )}
-          </details>
-          {uploading && <p role="status">Checking photos…</p>}
-          {photoError && <p role="alert">{photoError}</p>}
-          {v.state && (
-            <label className="check">
-              <input
-                type="checkbox"
-                checked={v.hide === "yes"}
-                onChange={(e) => change("hide", e.target.checked ? "yes" : "")}
-              />
-              Hide state in the location and default title
-            </label>
+              <label>
+                Short summary
+                <textarea
+                  required
+                  rows={3}
+                  placeholder="What do you sell, and who buys it?"
+                  name="summary"
+                  maxLength={1000}
+                  value={v.summary || ""}
+                  onChange={(e) => {
+                    e.target.setCustomValidity(
+                      e.target.value.trim() ? "" : "Add a short summary.",
+                    );
+                    change("summary", e.target.value);
+                  }}
+                />
+              </label>
+              <div className="listingFooter">
+                <button className="primary nextStep">
+                  Photos &amp; price <ArrowRight size={17} />
+                </button>
+              </div>
+            </form>
+          ) : step === 2 ? (
+            <>
+              {estimateOpen && (
+                <PriceTool
+                  draft={v}
+                  onApply={(values) => {
+                    patch({ ...values, step: "2" });
+                    setEstimateOpen(false);
+                    requestAnimationFrame(() => priceField.current?.focus());
+                  }}
+                />
+              )}
+              <form
+                className="listingBasics"
+                onSubmit={(e) => {
+                  e.preventDefault();
+                  if (uploading || estimateOpen) return;
+                  track("listing_draft_completed");
+                  track("listing_previewed");
+                  track("pricing_viewed");
+                  next(3);
+                }}
+              >
+                <details className="uploadOptions" open>
+                  <summary>
+                    <ImagePlus size={17} /> Add photos ({data.photos.length}/5)
+                  </summary>
+                  <label>
+                    Choose photos you own
+                    <input
+                      type="file"
+                      disabled={uploading}
+                      multiple
+                      accept="image/png,image/jpeg,image/webp"
+                      onChange={(e) => {
+                        void upload(e.target.files);
+                        e.target.value = "";
+                      }}
+                    />
+                  </label>
+                  <small>
+                    Up to 5 photos, 700 KB each and 2 MB total. The first is
+                    your cover.
+                  </small>
+                  {data.photos.map((src, i) => (
+                    <div className="actions photoControls" key={i}>
+                      <img src={src} width={90} alt={"Photo " + (i + 1)} />
+                      {i > 0 && (
+                        <button
+                          type="button"
+                          disabled={uploading}
+                          onClick={() =>
+                            update({
+                              photos: [
+                                src,
+                                ...data.photos.filter((_, n) => n !== i),
+                              ],
+                            })
+                          }
+                        >
+                          Make cover
+                        </button>
+                      )}
+                      {i > 1 && (
+                        <button
+                          type="button"
+                          disabled={uploading}
+                          onClick={() => {
+                            const photos = [...data.photos];
+                            photos.splice(i, 1);
+                            photos.splice(i - 1, 0, src);
+                            update({ photos });
+                          }}
+                        >
+                          Move earlier
+                        </button>
+                      )}
+                      <button
+                        type="button"
+                        disabled={uploading}
+                        onClick={() =>
+                          update({
+                            photos: data.photos.filter((_, n) => n !== i),
+                          })
+                        }
+                      >
+                        <Trash2 size={16} />
+                        Remove
+                      </button>
+                    </div>
+                  ))}
+                  {!data.photos.length &&
+                    inventory.some(
+                      (b) =>
+                        b.cat === v.industry ||
+                        b.sub === v.industry ||
+                        v.industry === "Laundromats",
+                    ) && (
+                      <label className="check">
+                        <input
+                          type="checkbox"
+                          checked={v.example === "yes"}
+                          onChange={(e) =>
+                            change("example", e.target.checked ? "yes" : "")
+                          }
+                        />
+                        Show a representative photo in this preview only
+                      </label>
+                    )}
+                </details>
+                {uploading && <p role="status">Checking photos…</p>}
+                {photoError && <p role="alert">{photoError}</p>}
+
+                <label>
+                  Asking price ($)
+                  <input
+                    ref={priceField}
+                    required
+                    type="number"
+                    min={1}
+                    max={99999999999}
+                    inputMode="numeric"
+                    onPaste={(e) => {
+                      const parsed = readDollars(e);
+                      if (parsed !== undefined) change("price", parsed);
+                    }}
+                    value={v.price || ""}
+                    onChange={(e) => change("price", e.target.value)}
+                  />
+                </label>
+                <button
+                  type="button"
+                  className="link"
+                  aria-expanded={estimateOpen}
+                  onClick={() => {
+                    setEstimateOpen(!estimateOpen);
+                    if (!estimateOpen)
+                      requestAnimationFrame(() =>
+                        document
+                          .querySelector(".sellerQuestions .estimate")
+                          ?.scrollIntoView({ block: "start" }),
+                      );
+                  }}
+                >
+                  {estimateOpen ? "Close calculator" : "Estimate my price"}
+                </button>
+
+                {v.suggestedPrice && v.price !== v.suggestedPrice && (
+                  <button
+                    className="resetPrice link"
+                    type="button"
+                    onClick={() => change("price", v.suggestedPrice)}
+                  >
+                    Use estimate of {usd(+v.suggestedPrice)}
+                  </button>
+                )}
+                <label>
+                  Confidential title
+                  <input
+                    required
+                    maxLength={100}
+                    pattern=".*\S.*"
+                    placeholder="Leave out identifying details"
+                    value={v.title || ""}
+                    onChange={(e) => change("title", e.target.value)}
+                  />
+                </label>
+                <details className="extraFields">
+                  <summary>Business details and financials (optional)</summary>
+                  {Object.entries({
+                    description: "What does your business do?",
+                    model: "How does it earn money?",
+                    financials: "Financial overview",
+                    highlights: "What makes it stand out?",
+                    growth: "Growth opportunities",
+                    training: "Training and transition",
+                  }).map(([k, label]) => (
+                    <label key={k}>
+                      {label}
+                      <textarea
+                        value={v[k] || ""}
+                        maxLength={3000}
+                        placeholder={
+                          (
+                            {
+                              description:
+                                "Describe your services and a typical week.",
+                              model: "How do customers pay and how often?",
+                              highlights:
+                                "Include only facts you can document.",
+                              growth: "What could the next owner test?",
+                              training:
+                                "How long could you help the new owner?",
+                            } as Form
+                          )[k]
+                        }
+                        onChange={(e) => change(k, e.target.value)}
+                      />
+                    </label>
+                  ))}
+                </details>
+                <details>
+                  <summary>What matters to you in a buyer?</summary>
+                  <Legacy v={v} change={change} />
+                </details>
+                <div className="listingFooter">
+                  <button
+                    className="primary nextStep"
+                    disabled={uploading || estimateOpen}
+                  >
+                    Preview listing <ArrowRight size={17} />
+                  </button>
+                </div>
+              </form>
+            </>
+          ) : (
+            <>
+              <CheckoutStep complete={() => next(5, { status: "In review" })} />
+              <small className="privacyCheck">
+                Only publish details you’re ready to share.
+              </small>
+              <details className="shareOption">
+                <summary>Share a preview for free</summary>
+                <ShareDraft draft={v} />
+              </details>
+            </>
           )}
-          <small className="privacyCheck">
-            Remove private names and contact info before sharing.
-          </small>
-          <div className="listingFooter">
-            <button
-              className="primary nextStep"
-              disabled={uploading}
-              onClick={() => {
-                track("pricing_viewed");
-                next(4);
-              }}
-            >
-              Choose a plan <ArrowRight size={17} />
-            </button>
-          </div>
-          <details className="shareOption">
-            <summary>Share a preview for free</summary>
-            <ShareDraft draft={v} />
+        </div>
+        <aside className="sellerSide">
+          {step === 3 ? (
+            <>
+              <PublicDraft v={v} />
+              <button type="button" className="link" onClick={() => next(2)}>
+                Edit listing
+              </button>
+            </>
+          ) : (
+            <section className="sellerTerms">
+              <h2>What to expect</h2>
+              <dl>
+                <div>
+                  <dt>Private draft</dt>
+                  <dd>Free</dd>
+                </div>
+                <div>
+                  <dt>One listing</dt>
+                  <dd>From {usd(plans[0].price)}/month</dd>
+                </div>
+                <div>
+                  <dt>Sales commission</dt>
+                  <dd>0%</dd>
+                </div>
+              </dl>
+              <small>
+                You choose when to publish. Buyer alerts go to your checkout
+                email.
+              </small>
+            </section>
+          )}
+          <details className="sellerBenchmarks">
+            <summary>Reach &amp; industry data</summary>
+            <Expectations industry={v.industry} />
           </details>
-        </>
-      )}
-      {step === 4 && (
-        <>
-          <CheckoutStep complete={() => next(5, { status: "In review" })} />
-          <details>
-            <summary>Review your listing</summary>
-            <PublicDraft v={v} />
-          </details>
-        </>
-      )}
-      <Expectations industry={v.industry} />
+        </aside>
+      </div>
     </main>
   );
 }

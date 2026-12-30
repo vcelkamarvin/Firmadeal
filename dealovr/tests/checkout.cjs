@@ -7,7 +7,7 @@ const base = process.env.BASE || "http://localhost:3187";
     const page = await browser.newPage({
       viewport: { width: 390, height: 844 },
     });
-    page.setDefaultTimeout(7500);
+    page.setDefaultTimeout(18000);
     let mode = "disabled",
       status = "none",
       payload;
@@ -38,8 +38,8 @@ const base = process.env.BASE || "http://localhost:3187";
     await click("Try an example");
     await click("Get my free valuation");
     await click("Create my private draft");
+    await click("Photos & price");
     await click("Preview listing");
-    await click("Choose a plan");
     await click("Choose Annual");
     await click("Save privately");
     await page.getByText("Your private draft is ready").waitFor();

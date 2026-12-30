@@ -1,5 +1,5 @@
 body {
-  --green: #0b503f;
+  --green: #073f32;
   --soft: #f4f8f6;
   --dim: #51635d;
   --border: #dfe7e2;
@@ -138,7 +138,7 @@ body .branded .box .formTop h2 {
   text-decoration: underline;
 }
 body .branded .estimate > .primary {
-  background: #0b503f;
+  background: #073f32;
 }
 body .branded .estimate > .primary:hover {
   background: #063c2f;

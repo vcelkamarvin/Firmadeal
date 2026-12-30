@@ -70,7 +70,11 @@ const menus = [
   ],
 ] as [string, ...string[][]][];
 const footer: Record<string, string[][]> = {
-  "Buy a business": [...buy, ["Buying guides", "/resources"]],
+  "Buy a business": [
+    ["Set buying preferences", "/login?intent=buy"],
+    ...buy,
+    ["Buying guides", "/resources"],
+  ],
   "Sell a business": [
     ["Sell your business", "/sell"],
     ["Free valuation", "/valuation"],

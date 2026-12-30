@@ -313,7 +313,7 @@ export function ContinueToPlan({ billing }: { billing: Billing }) {
     s.mode === "disabled" ||
     !["none", "open", "canceled"].includes(s.status) ||
     !draft.title ||
-    !["4", "5"].includes(draft.step)
+    !["3", "4", "5"].includes(draft.step)
   )
     return null;
   return (

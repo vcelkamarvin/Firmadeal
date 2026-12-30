@@ -50,6 +50,7 @@ const assert = require("node:assert/strict");
       await shot("owner-result");
       await click("Create my private draft");
       await p.waitForURL(/create-listing/);
+      await click("Photos & price");
       assert.equal(
         await p.getByLabel("Asking price ($)").inputValue(),
         "414000",
@@ -61,17 +62,17 @@ const assert = require("node:assert/strict");
       await p.getByRole("link", { name: "Resume my draft" }).click();
       await p.waitForURL(/create-listing/);
       assert.equal(await price.inputValue(), "420000");
-      await click("Back");
+      await click("Estimate my price");
       await p
         .getByLabel("Annual owner earnings ($)", { exact: true })
         .fill("190000");
-      await click("Get my free valuation");
-      await click("Prepare my draft");
-      assert.equal(await price.inputValue(), "420000");
+      await click("Use this estimate");
+      assert.equal(await price.inputValue(), "437000");
       await click("Preview listing");
+      await p.locator(".listingCopy summary").click();
       assert.match(await p.locator(".publicDraft").innerText(), /190,000/);
       await shot("owner-preview");
-      await click("Choose a plan");
+
       await shot("owner-plans");
       await click("Choose Annual");
       await click("Save privately");
@@ -103,6 +104,7 @@ const assert = require("node:assert/strict");
       await shot("estimate");
       await click("Create my free listing draft");
       await p.waitForURL(/create-listing/);
+      await click("Photos & price");
       await p.getByText("Confidential title", { exact: true }).waitFor();
       assert.equal(
         await p.getByLabel("Asking price ($)").inputValue(),
@@ -112,7 +114,7 @@ const assert = require("node:assert/strict");
       await p.getByLabel("Employees", { exact: true }).check();
       await shot("draft");
       await click("Preview listing");
-      await click("Choose a plan");
+
       await click("Choose Annual");
       await click("Save privately");
       await go("/dashboard/listings");

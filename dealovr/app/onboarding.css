@@ -509,3 +509,238 @@ body .wrap.welcome .welcomeChoices .link {
     padding-inline: 5px;
   }
 }
+
+/* Listing editor shares the marketplace's three-step layout. */
+body .wrap.listingFlow {
+  max-width: 1100px;
+  --green: #073f32;
+}
+body .wrap.listingFlow .wizardRail {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+body .wrap.listingFlow .wizardRail button {
+  border-radius: 0;
+  font-size: 14px;
+  min-width: 0;
+}
+body .wrap.listingFlow .stepTitle {
+  text-align: left;
+  margin: 16px 0 8px;
+}
+body .wrap.listingFlow .wizardMeta {
+  justify-content: flex-start;
+  padding-bottom: 22px;
+}
+body .wrap.listingFlow .wizardMeta small {
+  margin-inline: 0 auto;
+}
+.sellerColumns {
+  display: grid;
+  grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr);
+  align-items: start;
+  gap: clamp(20px, 3vw, 34px);
+}
+.sellerQuestions,
+.sellerSide {
+  display: grid;
+  min-width: 0;
+  gap: 15px;
+  align-content: start;
+}
+.industryStart {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px;
+}
+.industryStart > button,
+.sellerTerms,
+.sellerBenchmarks,
+.sellerQuestions .selectPlan {
+  border: 1px solid #d5e4db;
+  border-radius: 17px;
+  background: #fff;
+  padding: clamp(16px, 2.4vw, 25px);
+  box-shadow: 0 6px 24px #0e493508;
+  min-width: 0;
+}
+.industryStart > button {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 18px 4px;
+  align-items: center;
+  text-align: left;
+  color: var(--green);
+}
+.industryStart > button:hover,
+.industryStart > button:focus-visible {
+  border-color: var(--green);
+  background: #f5f9f7;
+}
+.industryStart > button > svg:first-child {
+  grid-column: 1/-1;
+  box-sizing: content-box;
+  padding: 10px;
+  border-radius: 12px;
+  background: #e7f0eb;
+}
+.industryStart b,
+.industryStart small {
+  display: block;
+}
+.industryStart b {
+  font-weight: 600;
+  font-size: 18px;
+  letter-spacing: -0.03em;
+  color: #12271f;
+}
+.industryStart small,
+.sellerTerms small {
+  font-size: 14px;
+  line-height: 1.45;
+  color: #50645a;
+}
+.industryStart > label {
+  grid-column: 1/-1;
+  margin: 0;
+}
+.sellerTerms {
+  background: #f2f6f3;
+}
+.sellerTerms h2 {
+  font-size: 23px;
+  margin: 0 0 10px;
+  letter-spacing: -0.035em;
+}
+.sellerTerms dl {
+  margin: 0 0 14px;
+}
+.sellerTerms dl div {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  flex-wrap: wrap;
+  font-size: 15px;
+  border-bottom: 1px solid #d3e2da;
+  padding-block: 15px;
+}
+.sellerTerms dd {
+  margin: 0;
+  font-weight: 650;
+  color: var(--green);
+}
+.sellerBenchmarks {
+  padding-block: 0;
+}
+.sellerBenchmarks > summary {
+  font-weight: 600;
+  color: var(--green);
+  padding-block: 17px;
+  cursor: pointer;
+}
+body .sellerSide .expectations {
+  display: block;
+  width: 100%;
+  margin: 0 0 15px;
+  min-width: 0;
+}
+.sellerSide .expectations > * {
+  padding: 12px;
+  margin: 10px 0;
+}
+.sellerSide .expectations .reachNumbers {
+  flex-wrap: wrap;
+}
+.sellerSide .publicDraft {
+  margin: 0;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.sellerQuestions .estimate {
+  scroll-margin-top: 94px;
+}
+.sellerQuestions .uploadOptions {
+  margin-top: 0;
+}
+.sellerQuestions .selectPlan > p:first-child {
+  margin: 0 0 14px;
+}
+.sellerQuestions .privacyCheck {
+  margin: 0;
+}
+body:has(.listingFlow[data-step="3"]) .marketFooter > .wrap > .grid {
+  display: none;
+}
+@media (max-width: 870px) {
+  body .wrap.listingFlow {
+    max-width: 650px;
+  }
+  .sellerColumns {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .listingFlow[data-step="3"] .sellerSide {
+    grid-row: 1;
+  }
+
+  body .wrap.listingFlow .wizardRail button {
+    font-size: clamp(11px, 3vw, 14px);
+  }
+  body .wrap.listingFlow .wizardMeta {
+    font-size: 13px;
+    gap: 6px;
+    flex-wrap: wrap;
+  }
+}
+@media (max-width: 580px) {
+  .industryStart {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 10px;
+  }
+  .industryStart > button {
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    padding: 13px;
+    gap: 11px;
+  }
+  .industryStart > button > svg:first-child {
+    grid-column: auto;
+  }
+  .industryStart b {
+    font-size: 16px;
+  }
+  .industryStart small {
+    font-size: 13px;
+  }
+}
+
+.sellerSide .listingCopy {
+  margin: 14px 0 0;
+  border-top: 1px solid var(--border);
+  padding-top: 12px;
+}
+.sellerSide .listingCopy summary {
+  cursor: pointer;
+  font-size: 15px;
+  font-weight: 600;
+  color: var(--green);
+}
+@media (max-width: 870px) {
+  .listingFlow[data-step="3"] .sellerSide {
+    display: contents;
+  }
+  .listingFlow[data-step="3"] .sellerSide .publicDraft {
+    grid-row: 1;
+  }
+  .listingFlow[data-step="3"] .sellerSide > button {
+    grid-row: 2;
+    justify-self: start;
+  }
+  .listingFlow[data-step="3"] .sellerSide .sellerBenchmarks {
+    display: block;
+    grid-row: 4;
+  }
+  .listingFlow[data-step="3"] .sellerSide .sellerPhotos img {
+    max-height: 144px;
+    object-fit: cover;
+  }
+}
