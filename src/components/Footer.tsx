@@ -10,7 +10,7 @@ const groups = [
       ["/listings", "Unternehmen kaufen"],
       ["/listings#market-current", "Aktuelle Angebote"],
       ["/listings#fruehere-inserate", "Frühere Inserate"],
-      ["/kaeufer", "Suchprofil erstellen"],
+      ["/kaeufer", "Kaufgesuch kostenlos erstellen"],
     ],
   },
   {
@@ -51,6 +51,7 @@ export default function Footer() {
         <Link href="/" className="fd-brand">Firma<span>deal</span></Link>
         <p>Unternehmensnachfolge in Deutschland, Österreich und der Schweiz.</p>
         <a href="mailto:info@firmadeal.de">info@firmadeal.de</a>
+        <a className="fd-search-mail" href="mailto:info@firmadeal.de?subject=Unternehmenssuche&amp;body=Ich%20suche%20einen%20Betrieb%20in%20...%0ABranche%3A%20%0ARegion%3A%20%0AKaufbudget%3A%20%0AZeitraum%3A%20">Suchwunsch per E-Mail senden <ArrowUpRight size={14} aria-hidden="true"/></a>
         <nav className="fd-footer-social" aria-label="Firmadeal in sozialen Netzwerken">
           {socialProfiles.map(({name, href}) => (
             <a key={href} href={href} target="_blank" rel="me noopener noreferrer">

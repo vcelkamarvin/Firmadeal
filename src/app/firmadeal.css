@@ -1,11 +1,11 @@
 :root {
   --fd-ink: #151515;
-  --fd-forest: #174838;
+  --fd-forest: #073f32;
   --fd-paper: #f8f8f8;
   --fd-surface: #fff;
   --fd-rule: #dfdfdf;
   --fd-muted: #565656;
-  --fd-copper: #2e644e;
+  --fd-copper: #195541;
   --fd-tint: #edf4ef;
 }
 .fd-page {
@@ -627,3 +627,7 @@
   .fd-print-worksheet .fd-worksheet { width: 100%; margin: 0; }
   .fd-worksheet > .fd-print-source { display: block; margin-top: 12px; font-size: 9pt; overflow-wrap: anywhere; }
 }
+.fd-footer .fd-search-mail {display:inline-flex;align-items:center;gap:4px;color:var(--fd-forest);font-weight:600;line-height:1.4;margin-top:8px;}
+.fd-footer .fd-search-mail:hover {text-decoration:underline;}
+body:has(.fd-seller-checkout) .fd-footer-top {display:none;}
+body:has(.fd-seller-checkout) .fd-footer {padding-top:0;}

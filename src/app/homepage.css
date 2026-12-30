@@ -105,14 +105,14 @@
   --fd-home-radius: 15px;
   --fd-muted: #52655e;
   --fd-rule: #dfe9e4;
-  --fm-accent: #097752;
+  --fm-accent: #075540;
   --fd-ink: #111b17;
 }
 .fm-hero {
   isolation: isolate;
   position: relative;
   overflow: clip;
-  background: linear-gradient(118deg, #fff 11%, #f2fff8 52%, #cbf8df);
+  background: linear-gradient(118deg, #fff 11%, #f3f7f5 52%, #cfdfd8);
   border-bottom: 1px solid var(--fd-rule);
 }
 .fm-hero::before {
@@ -122,9 +122,9 @@
   z-index: -1;
   inset: -15% -12%;
   background:
-    radial-gradient(ellipse 29% 56% at 82% 66%, #4fe9a0a6, transparent),
-    radial-gradient(ellipse 34% 50% at 54% 92%, #96f2ccaa, transparent),
-    radial-gradient(ellipse 36% 61% at 75% 4%, #b8ffccab, transparent);
+    radial-gradient(ellipse 29% 56% at 82% 66%, #29654f66, transparent),
+    radial-gradient(ellipse 34% 50% at 54% 92%, #9cbdaf80, transparent),
+    radial-gradient(ellipse 36% 61% at 75% 4%, #dde9e2ab, transparent);
 }
 @media (prefers-reduced-motion: no-preference) {
   .fm-hero::before {
@@ -932,3 +932,6 @@
     font-size: 34px;
   }
 }
+.fm-estimate .fm-definition {margin:3px 0 15px;font-size:13px;color:#36584c;}
+.fm-estimate .fm-definition summary {cursor:pointer;color:var(--fm-accent);font-weight:600;width:fit-content;}
+.fm-estimate .fm-definition p {margin:6px 0;line-height:1.5;}

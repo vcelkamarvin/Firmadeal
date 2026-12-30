@@ -72,7 +72,7 @@ export function MarketEstimate() {
         <small>{edited ? "Schätzung" : "Beispiel"}</small>
       </output>
       <div className="fm-pair">
-        <label htmlFor="fm-profit">Jahresergebnis (EBITDA)</label>
+        <label htmlFor="fm-profit">EBITDA pro Jahr</label>
         <span>
           <input
             id="fm-profit"
@@ -101,6 +101,7 @@ export function MarketEstimate() {
         onChange={(e) => edit(formatter.format(Number(e.target.value)))}
         style={fill(Math.min(amount, 500000), 0, 500000)}
       />
+      <details className="fm-definition"><summary>Was ist EBITDA?</summary><p>EBITDA ist das Betriebsergebnis vor Zinsen, Steuern und Abschreibungen. Verwenden Sie den Wert für ein ganzes Geschäftsjahr.</p></details>
       {!valid && (
         <p id="fm-error" role="alert">
           Bitte 1 bis 1.000.000.000 € eingeben.

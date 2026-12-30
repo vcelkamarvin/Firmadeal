@@ -201,11 +201,7 @@ function Wizard({signedIn,paidEdit=false,buyers,exampleTitle,review}: {
       </div> : <>
       <div className={`fd-seller-layout${preview ? " fd-seller-show-preview" : ""}${checkout ? " fd-seller-checkout" : step===3 ? " fd-seller-review" : ""}`}>
       {checkout ? <section className="fd-card fd-form fd-seller-payment" aria-label="Zahlung" data-clarity-mask="true">
-        <div className="fd-seller-draft-note">
-          <span>{successor || visibility==="private" ? "Privates Inserat" : "Öffentlich nach Prüfung"}</span>
-          <a className="fd-text-link" href={`/sell?entwurf=${checkout.id}&schritt=3`}>Entwurf bearbeiten</a>
-        </div>
-        <p className="fd-seller-total"><strong>{sellerPrice} einmalig</strong> für {listingDurationDays} Tage</p>
+        <div className="fd-checkout-price"><strong>{sellerPrice}</strong> einmalig · {listingDurationDays} Tage · kein Abo</div>
         <CheckoutButton id={checkout.id} revision={checkout.revision} inline/>
         <Link className="fd-text-link" target="_blank" rel="noopener noreferrer" href="/agb#widerruf">AGB und Widerruf</Link>
       </section> : <form className="fd-card fd-form fd-seller-form" data-clarity-mask="true" onSubmit={submit}>
@@ -260,6 +256,7 @@ function Wizard({signedIn,paidEdit=false,buyers,exampleTitle,review}: {
             <div className="fd-field-row"><label>Firmenname<input maxLength={160} value={data.company_name} onChange={event => updateData({company_name:event.target.value})}/></label>
               <label>Ort<input maxLength={120} value={data.city} onChange={event => updateData({city:event.target.value})}/></label></div>
             <Range label={`EBITDA (${currency})`} value={data.ebitda_range} options={ebitda} change={value => updateData({ebitda_range:value})}/>
+            <p className="fd-seller-subtle">EBITDA ist das Betriebsergebnis vor Zinsen, Steuern und Abschreibungen. Verwenden Sie den Wert für ein ganzes Geschäftsjahr.</p>
           </div></details>}
           <div id="analyse" className="fd-seller-analysis-option"><button type="button" className="fd-text-link" aria-expanded={analysisOpen} onClick={() => setAnalysisOpen(!analysisOpen)}>Branchenhinweise auswählen</button>
             {analysis && <div className="fd-form"><p>Wählen Sie, welche vorbereiteten Hinweise im Inserat erscheinen sollen.</p>
@@ -304,12 +301,27 @@ function Wizard({signedIn,paidEdit=false,buyers,exampleTitle,review}: {
           <button type="button" className="fd-text-link" onClick={() => {void reset();setResetting(false);}}>Neu beginnen</button>
           <button type="button" className="fd-text-link" onClick={() => setResetting(false)}>Abbrechen</button></div>}
       </form>}
+      {checkout ? <aside className="fd-order-card" data-clarity-mask="true" aria-label="Bestellübersicht">
+        <p><LockKeyhole size={15} aria-hidden="true"/>{successor || visibility==="private" ? "Privates Inserat" : "Öffentlich nach Prüfung"}</p>
+        <h2>{data.title.trim() || suggestedSellerTitle(data.category,data.region)}</h2>
+        <a className="fd-text-link" href={`/sell?entwurf=${checkout.id}&schritt=3`}>Entwurf bearbeiten</a>
+        <details><summary>Inserat ansehen</summary>
+          <SellerPreview data={data} photos={photos} analysisSections={draft.analysisSections} full/>
+        </details>
+        <details><summary>Was ist enthalten?</summary>
+          <SellerPackage compact/>
+          {successor || visibility==="private"
+            ? <p>Nur ausgewählte Käufer sehen Ihr Inserat.</p>
+            : <SellerExpectations/>}
+        </details>
+      </aside> : <>
       <aside className="fd-seller-preview-column" data-clarity-mask="true">
         <p>{step===3 ? "Inseratsvorschau" : "Live-Vorschau"}</p><SellerPreview data={data} photos={photos} analysisSections={draft.analysisSections} full={step===3}/>
         {!paidEdit && step < 3 && <p className="fd-seller-privacy"><LockKeyhole size={15} aria-hidden="true"/> Ihr Entwurf bleibt privat.</p>}
         {!paidEdit && step < 3 && <SellerDemand buyers={buyers} sector={data.category} region={data.region}/>}
       </aside>
       {!paidEdit && <SellerExpectations privateOnly={Boolean(successor) || (step === 3 && visibility === "private")}/>}
+      </>}
       </div>
       {!paidEdit && step < 3 && !preview && <div className="fd-seller-mobile-demand"><SellerDemand buyers={buyers} sector={data.category} region={data.region}/></div>}
       {!paidEdit && step===1 && <div className="fd-seller-proof fd-seller-proof-after">
