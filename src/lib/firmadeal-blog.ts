@@ -1,3 +1,4 @@
+import { blogToolFor, blogToolsUpdated } from "@/data/firmadeal/blog-tools";
 import { cache } from "react";
 import { blogRevisionDate, blogRevisions } from "@/data/firmadeal/blog-revisions";
 import { publicDatabase } from "@/lib/firmadeal-db";
@@ -42,7 +43,8 @@ export function blogLastModified(slug: string, updated: string | null, published
   const updatedAt = validSeoDate(updated);
   const publishedAt = validSeoDate(published);
   const revisedAt = Object.hasOwn(blogRevisions,slug) ? validSeoDate(blogRevisionDate) : undefined;
-  return [updatedAt, publishedAt, revisedAt].filter((date): date is string => Boolean(date)).sort().at(-1);
+  const worksheetDate = blogToolFor(slug) ? validSeoDate(blogToolsUpdated) : undefined;
+  return [updatedAt, publishedAt, revisedAt, worksheetDate].filter((date): date is string => Boolean(date)).sort().at(-1);
 }
 
 export async function listBlogPosts(topic:BlogTopic|undefined,page:number) {

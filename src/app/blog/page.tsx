@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { ArrowRight } from "lucide-react";
+import { publishedSellerGuides, SellerGuides } from "@/components/firmadeal/SellerGuides";
 import { blogHref,blogPageSize,blogQuery,blogTopic,blogTopics,dateLabel,listBlogPosts,type BlogTopic } from "@/lib/firmadeal-blog";
 import { canIndexSite, siteShareImage } from "@/lib/firmadeal-seo";
 
@@ -32,7 +33,10 @@ export async function generateMetadata({searchParams}:Props):Promise<Metadata> {
 export default async function BlogPage({searchParams}:Props) {
   const {thema,seite}=await searchParams;
   const {topic,page}=blogQuery(thema,seite);
-  const {data,count,error}=await listBlogPosts(topic,page);
+  const [{data,count,error}, guides]=await Promise.all([
+    listBlogPosts(topic,page),
+    !topic && page===1 ? publishedSellerGuides() : [],
+  ]);
   const pageCount=Math.ceil((count??0)/blogPageSize);
   if (!error&&page>1&&page>pageCount) notFound();
   const next=topic?blogTopics[topic]:undefined;
@@ -66,6 +70,8 @@ export default async function BlogPage({searchParams}:Props) {
         <span>Seite {page} von {pageCount}</span>
         {page<pageCount&&<Link href={blogHref(topic,page+1)}>Weiter</Link>}
       </nav>}
+      {!error && <SellerGuides className="fd-home-section"
+        guides={guides.filter(guide => !data?.some(post => post.slug===guide.slug))}/>}
     </div>
   </div>;
 }

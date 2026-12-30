@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { ArrowRight, ClipboardList, EyeOff, MessagesSquare } from "lucide-react";
 import { SellerPackage } from "@/components/firmadeal/SellerOffer";
+import { publishedSellerGuides, SellerGuides } from "@/components/firmadeal/SellerGuides";
 import "../sale-shell.css";
 
 export const metadata: Metadata = {
@@ -16,7 +17,8 @@ const steps = [
   { icon: MessagesSquare, title: "Mit Käufern sprechen", copy: "Anfragen zum öffentlichen Inserat kommen per E-Mail. Sie entscheiden, wem Sie antworten." },
 ];
 
-export default function Page() {
+export default async function Page() {
+  const guides = await publishedSellerGuides();
   return <div className="fd-page fd-sale-shell">
     <section className="fd-sale-band">
       <div className="fd-wrap fd-sale-split">
@@ -55,5 +57,6 @@ export default function Page() {
         <div><dt>Bleibt intern</dt><dd>Firmenname, Stadt, Kontaktdaten und EBITDA.</dd></div>
       </dl>
     </section>
+    <SellerGuides className="fd-wrap fd-sale-section" guides={guides}/>
   </div>;
 }

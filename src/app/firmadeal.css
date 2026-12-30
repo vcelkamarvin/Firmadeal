@@ -611,3 +611,19 @@
 .fd-buyer-flow .fd-steps li {border-top:3px solid var(--fd-rule);padding:8px 0;text-decoration:none;}
 .fd-buyer-flow .fd-steps .fd-step-active {border-color:var(--fd-forest);}
 .fd-blog-card .fd-excerpt {display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:3;overflow:hidden;}
+
+/* Seller worksheets live on the existing article URL. */
+.fd-worksheet-nav { margin-top: 16px; column-gap: 22px; }
+.fd-worksheet { margin-bottom: 24px; }
+.fd-worksheet > .fd-actions { margin-top: 14px; }
+.fd-worksheet > section, #ratgeber { scroll-margin-top: 100px; }
+.fd-worksheet > .fd-print-source { display: none; }
+.fd-blog-article .fd-guide-title { margin: 0 0 14px; }
+.fd-lease-note { padding: 18px; border-radius: 12px; background: var(--fd-tint); }
+@media print {
+  .fd-print-worksheet > :not(main),
+  .fd-print-worksheet .fd-blog-article > :not(.fd-worksheet) { display: none !important; }
+  .fd-print-worksheet .fd-blog-article { padding: 0; min-height: 0; }
+  .fd-print-worksheet .fd-worksheet { width: 100%; margin: 0; }
+  .fd-worksheet > .fd-print-source { display: block; margin-top: 12px; font-size: 9pt; overflow-wrap: anywhere; }
+}
