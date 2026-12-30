@@ -311,5 +311,14 @@
     "branche": "Druckerei",
     "intent": "ablauf",
     "score": 7
+  },
+  {
+    "slug": "kosten-zweite-fuehrungsebene-gartenbau-systematisch-kalkulieren",
+    "title": "Kosten der zweiten Führungsebene im Gartenbau systematisch kalkulieren",
+    "date": "2026-12-30T12:54:36.85351+00:00",
+    "topic_id": "db9f05ca08e382d2bd83",
+    "branche": "Gartenbau",
+    "intent": "bewerten",
+    "score": 7
   }
 ]

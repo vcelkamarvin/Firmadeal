@@ -299,7 +299,7 @@
     "intent": "bewerten",
     "score": 92.5,
     "region": "Deutschland",
-    "published": false,
+    "published": true,
     "generated": true,
     "id": "db9f05ca08e382d2bd83"
   },
