@@ -4,7 +4,7 @@ import { notFound } from "next/navigation";
 import { budget, getSuccessor, roles, successorTitle } from "@/lib/firmadeal-catalog";
 import { confirmedUser, privateDatabase } from "@/lib/firmadeal-db";
 import { uuid } from "@/lib/firmadeal-input";
-import { ListingInquiry } from "@/components/firmadeal/ListingInquiry";
+import { BuyerContactJump, ListingInquiry } from "@/components/firmadeal/ListingInquiry";
 import { Contact } from "@/components/firmadeal/Contact";
 
 export const dynamic = "force-dynamic";
@@ -24,7 +24,7 @@ export default async function Page({params}: {params:Promise<{id:string}>}) {
   return <div className="fd-page fm-request">
     <header className="fd-wrap fd-page-head"><Link className="fd-crumb" href="/kaufgesuche">← Kaufgesuche</Link>
       <p className="fd-kicker">{roles[item.role]}</p><h1>{successorTitle(item)}</h1><p>{item.sector} · {item.region}</p>
-      {!mine&&<a className="fd-button fd-buyer-jump" href="#betrieb-vorschlagen">Nachricht schreiben</a>}
+      {!mine&&<BuyerContactJump/>}
     </header>
     <div className="fd-wrap fd-detail"><article className="fd-card fd-prose">
       <h2>Beruflicher Hintergrund</h2><p>{item.profession}{item.years === null ? "" : ` · ${item.years} Jahre Erfahrung`}</p>

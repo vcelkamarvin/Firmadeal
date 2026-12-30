@@ -8,6 +8,17 @@ import { useEffect, useRef, useState, type FormEvent } from "react";
 
 type Suggestion = {value:string;sequence:number};
 
+// Scroll without changing the address. Fragment URLs intentionally disable measurement.
+export function BuyerContactJump() {
+  return <button type="button" className="fd-button fd-buyer-jump" aria-controls="betrieb-vorschlagen"
+    onClick={()=>{
+      const form=document.getElementById("betrieb-vorschlagen");
+      if (!form) return;
+      form.scrollIntoView({block:"start"});
+      form.querySelector<HTMLElement>("textarea, [role=status]")?.focus({preventScroll:true});
+    }}>Nachricht schreiben</button>;
+}
+
 export function ListingInquiry({id,archived,currency,isLease,email,suggestion,resumeToken,target="listing"}: {
   target?:"listing"|"buyer"|"team";id:string;archived?:boolean;currency:string;isLease:boolean;email?:string;suggestion?:Suggestion;resumeToken?:string;
 }) {
