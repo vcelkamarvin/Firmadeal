@@ -1,3 +1,4 @@
+import { deliverThreadNotice } from "@/lib/firmadeal-thread-mail";
 import { notifySuccessorInquiry } from "@/lib/firmadeal-successor-mail";
 import { createHash } from "node:crypto";
 import { NextResponse } from "next/server";
@@ -16,7 +17,7 @@ export async function GET(request:Request) {
 
   // Anonymous submissions remain stored without sending mail to an unverified address.
   const {data,error} = await db.from("firmadeal_mail_outbox").select("id,dedupe_key,account_id")
-    .eq("template","thread_notice").is("sent_at",null).gte("created_at",new Date(Date.now()-86400000).toISOString())
+    .eq("template","thread_notice").is("sent_at",null)
     .order("created_at").limit(15);
   if (error) return NextResponse.json({error:"storage"},{status:503});
 
@@ -24,20 +25,8 @@ export async function GET(request:Request) {
   let sent = 0;
   let failed = 0;
   for (const message of data ?? []) {
-    if (!message.account_id) continue;
-    const {data:account} = await db.auth.admin.getUserById(message.account_id);
-    if (!account.user?.email_confirmed_at || !account.user.email) continue;
-    try {
-      const result = await resend.emails.send({
-        from:"Firmadeal <noreply@firmadeal.de>",to:account.user.email,
-        subject:"Neue Nachricht bei Firmadeal",
-        text:"In Ihrem Firmadeal-Konto wartet eine neue Nachricht. Melden Sie sich an, um sie zu lesen: https://www.firmadeal.de/konto",
-      },{idempotencyKey:message.dedupe_key});
-      if (result.error) {failed++;continue;}
-      const {error:markError} = await db.from("firmadeal_mail_outbox").update({sent_at:new Date().toISOString()}).eq("id",message.id);
-      if (markError) failed++;
-      else sent++;
-    } catch {failed++;}
+    if (await deliverThreadNotice(db,process.env.RESEND_API_KEY,message)) sent++;
+    else failed++;
   }
   const {data:inquiries,error:inquiryError} = await db.from("firmadeal_mail_outbox")
     .select("id,dedupe_key,account_id,inquiry_id").eq("template","listing_inquiry").is("sent_at",null)

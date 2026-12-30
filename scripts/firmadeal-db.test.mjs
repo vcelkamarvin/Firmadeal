@@ -42,7 +42,7 @@ async function setup() {
     grant usage on schema auth to service_role;
 
   `);
-  for (const name of ["20261220215738_nachfolge_release","20261220221008_lock_down_marketplace","20261220223606_business_photos","20261220232119_original_listing_archive","20261221000331_seller_media","20261221000334_archive_review","20261221000338_public_analysis_sections","20261221000759_v2_operational_funnel","20261222151100_firmadeal_listing_inquiries","20261222151200_firmadeal_inquiry_counter","20261229214500_buyer_review"]) {
+  for (const name of ["20261220215738_nachfolge_release","20261220221008_lock_down_marketplace","20261220223606_business_photos","20261220232119_original_listing_archive","20261221000331_seller_media","20261221000334_archive_review","20261221000338_public_analysis_sections","20261221000759_v2_operational_funnel","20261222151100_firmadeal_listing_inquiries","20261222151200_firmadeal_inquiry_counter","20261229214500_buyer_review","20261230220000_reply_notifications"]) {
     await db.exec(await readFile(new URL(`../supabase/migrations/${name}.sql`,import.meta.url),"utf8"));
   }
   return db;
@@ -95,6 +95,9 @@ test("durable submissions, explicit public visibility, one paid entitlement and 
     assert.equal((await query("select firmadeal_reply($1,$2,'reply','Fremde Nachricht.') as ok",[other,started.thread]))[0].ok,false);
     assert.equal((await query("select firmadeal_reply($1,$2,'reply','Vielen Dank. Gerne sprechen wir.') as ok",[buyer,started.thread]))[0].ok,true);
     assert.equal((await query("select * from firmadeal_messages")).length,2);
+    assert.deepEqual(await query("select account_id from firmadeal_mail_outbox where template='thread_notice' order by dedupe_key"),[{account_id:owner},{account_id:buyer}]);
+    await query("insert into firmadeal_messages(thread_id,author_id,body,created_at) select thread_id,author_id,body,created_at from firmadeal_messages where author_id=$1",[buyer]);
+    assert.equal((await query("select * from firmadeal_mail_outbox where dedupe_key like 'reply:%'")).length,1);
     assert.equal((await query("select state from firmadeal_threads"))[0].state,"accepted");
 
     await query("update firmadeal_successors set confirmed_at=now()-interval '91 days' where id=$1",[profile.id]);

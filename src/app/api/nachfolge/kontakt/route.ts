@@ -1,3 +1,4 @@
+import { notifyThread } from "@/lib/firmadeal-thread-mail";
 import { confirmedReceipt } from "@/lib/firmadeal-capi";
 import { NextResponse } from "next/server";
 import { confirmedUser, privateDatabase } from "@/lib/firmadeal-db";
@@ -19,6 +20,7 @@ export async function POST(request: Request) {
     p_actor:user.id,p_listing:listing,p_successor:successor,p_body:body,
   });
   if (error || !id) return NextResponse.json({error:error ? "storage" : "unavailable"}, {status:error ? 503 : 403});
+  notifyThread(db,id,user.id);
   const receipt = successor ? await confirmedReceipt(request,"kaufgesuche",successor,id,async()=>{
     const row = await db.from("firmadeal_threads").select("created_at,initiator_id").eq("id",id).abortSignal(AbortSignal.timeout(800)).maybeSingle();
     if (!row.data) return;
