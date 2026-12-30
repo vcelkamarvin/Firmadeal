@@ -21,6 +21,6 @@ export const PLANS = {
   test: {
     name: "Firmadeal Listing",
     price: 8700, // cents, one-time
-    description: "Inserat · 4.000 Käufer/Monat · Newsletter · Pipeline",
+    description: "Ein Inserat für 365 Tage · Keine Verkaufsprovision",
   },
 } as const;

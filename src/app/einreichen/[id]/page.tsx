@@ -60,9 +60,9 @@ export default async function Page({params,searchParams}: {params:Promise<{id:st
           {draft.seller_photos_pending ? <p role="status">Bitte speichern Sie zuerst Ihre Fotos im Entwurf.</p>
             : <CheckoutButton id={id} revision={session.revision} returning={zahlung==="zurueck"} hasCheckout={Boolean(draft.checkout_session_id)}/>}
           <Link className="fd-text-link" href="/agb#widerruf">AGB und Widerruf</Link>
+          <SellerExpectations privateOnly={!isPublic}/>
         </>}
       </aside>
     </div>
-    {!paid && <SellerExpectations privateOnly={!isPublic}/>}
   </div></div>;
 }

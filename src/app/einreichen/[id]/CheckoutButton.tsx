@@ -7,7 +7,9 @@ import { ArrowRight } from "lucide-react";
 
 type State = "ready"|"loading"|"embedded"|"checking"|"processing"|"paid";
 
-export default function CheckoutButton({id,revision,returning,hasCheckout}: {id:string;revision:string;returning:boolean;hasCheckout:boolean}) {
+export default function CheckoutButton({id,revision,returning=false,hasCheckout=false,inline=false}: {
+  id:string;revision:string;returning?:boolean;hasCheckout?:boolean;inline?:boolean;
+}) {
   const router = useRouter();
   const [state,setState] = useState<State>(returning || hasCheckout ? "checking" : "ready");
   const [error,setError] = useState("");
@@ -17,10 +19,21 @@ export default function CheckoutButton({id,revision,returning,hasCheckout}: {id:
   const instance = useRef<StripeEmbeddedCheckout|null>(null);
   const active = useRef(true);
   const lock = useRef(false);
+  const started = useRef(false);
   const publishable = process.env.NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY;
+
+  const finish = useCallback(() => {
+    setState("paid");
+    if (inline) router.replace(`/einreichen/${id}`);
+    else router.refresh();
+  },[id,inline,router]);
 
   const request = useCallback(async (body:object,signal?:AbortSignal) => {
     const response = await fetch("/api/create-checkout-session",{method:"POST",signal,headers:{"Content-Type":"application/json"},body:JSON.stringify({listingId:id,revision,...body})});
+    if (response.status === 401 && !signal?.aborted) {
+      window.location.assign(`/login?redirect=${encodeURIComponent(`/einreichen/${id}`)}`);
+      throw new Error("Bitte melden Sie sich erneut an.");
+    }
     const data = await response.json().catch(() => ({}));
     if (!response.ok && !["paid","processing"].includes(data.state)) throw new Error(data.error ?? "Die Zahlung ist vorübergehend nicht verfügbar.");
     return data;
@@ -40,7 +53,7 @@ export default function CheckoutButton({id,revision,returning,hasCheckout}: {id:
       try {
         const data = await request({statusOnly:true},controller.signal);
         if (controller.signal.aborted) return;
-        if (data.state === "paid") {setState("paid");router.refresh();return;}
+        if (data.state === "paid") {finish();return;}
         if (data.state === "ready" || data.state === "open") {
           setState("ready");return;
         }
@@ -52,9 +65,9 @@ export default function CheckoutButton({id,revision,returning,hasCheckout}: {id:
     }
     void check();
     return () => {controller.abort();clearTimeout(timer);};
-  },[state,request,retryStatus,router]);
+  },[state,request,retryStatus,finish]);
 
-  async function checkout(mode:"embedded"|"hosted") {
+  const checkout = useCallback(async (mode:"embedded"|"hosted") => {
     if (lock.current || state !== "ready") return;
     lock.current=true;
     setError("");
@@ -64,7 +77,7 @@ export default function CheckoutButton({id,revision,returning,hasCheckout}: {id:
       if (mode === "embedded" && !publishable) throw new Error("Die eingebettete Zahlung kann gerade nicht geladen werden.");
       const data = await request({mode});
       if (!active.current) return;
-      if (data.state === "paid") {setState("paid");router.refresh();return;}
+      if (data.state === "paid") {finish();return;}
       if (data.state === "processing") {setState("processing");return;}
       if (mode === "hosted") {
         if (!data.url || new URL(data.url).origin !== "https://checkout.stripe.com") throw new Error("Die Zahlungsseite konnte nicht geöffnet werden.");
@@ -92,7 +105,15 @@ export default function CheckoutButton({id,revision,returning,hasCheckout}: {id:
       setError(reason instanceof Error ? reason.message : "Bitte versuchen Sie es erneut.");
       setState("ready");
     } finally {lock.current=false;}
-  }
+  },[finish,publishable,request,state]);
+
+  // Only a successful save of the current wizard submission mounts an inline checkout.
+  // Account links, payment returns, retries and closed forms always require a user action.
+  useEffect(() => {
+    if (!inline || started.current || state !== "ready") return;
+    started.current=true;
+    void checkout(publishable ? "embedded" : "hosted");
+  },[checkout,inline,publishable,state]);
 
   return <div className="fd-form">
     {error && <p className="fd-error" role="alert">{error}</p>}
@@ -100,8 +121,8 @@ export default function CheckoutButton({id,revision,returning,hasCheckout}: {id:
       <strong>{state === "paid" ? "Zahlung bestätigt" : "Zahlung wird geprüft"}</strong>
       {state !== "paid" && <button className="fd-text-link" type="button" onClick={() => {setError("");setRetryStatus(value => value+1);}}>Status erneut prüfen</button>}
     </div>}
-    {state === "ready" && <button className="fd-button" type="button" onClick={() => void checkout("embedded")}>{attempted ? "Erneut versuchen" : "Zahlung öffnen"} <ArrowRight size={17}/></button>}
-    {state === "ready" && (error || !publishable) && <button className="fd-text-link" type="button" onClick={() => void checkout("hosted")}>Zahlung alternativ auf Stripe öffnen</button>}
+    {state === "ready" && <button className="fd-button" type="button" onClick={() => void checkout(publishable ? "embedded" : "hosted")}>{attempted ? "Erneut versuchen" : "Zahlung öffnen"} <ArrowRight size={17}/></button>}
+    {state === "ready" && error && publishable && <button className="fd-text-link" type="button" onClick={() => void checkout("hosted")}>Zahlung alternativ auf Stripe öffnen</button>}
     {state === "loading" && <p role="status">Zahlung wird geladen …</p>}
     <div className="fd-seller-stripe" ref={target} hidden={state!=="embedded"}/>
     {state === "embedded" && <button className="fd-text-link" type="button" onClick={() => {instance.current?.destroy();instance.current=null;setState("checking");}}>Zahlungsformular schließen</button>}

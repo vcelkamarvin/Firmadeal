@@ -54,11 +54,6 @@ body:has(.fd-listing-page) .fd-header-inner { min-height: 64px; }
 .fd-listing-editor .fd-check { display: flex; align-items: center; gap: 8px !important; }
 .fd-listing-editor .fd-check input { flex: 0 0 16px; min-height: 16px; width: 16px; }
 .fd-listing-editor .fd-listing-inquiry label { font-size: 13px; font-weight: 550; }
-.fd-listing-inquiry input { min-height: 42px; }
-.fd-listing-inquiry button { width: 100%; }
-.fd-listing-inquiry .fd-inquiry-privacy a { text-decoration: underline; text-underline-offset: 3px; }
-.fd-listing-inquiry-sent { border-radius: 9px; padding: 12px; background: var(--fd-tint); }
-.fd-listing-inquiry-sent p { margin-top: 4px; font-size: 13px; }
 .fd-listing-existing-thread { margin-top: 12px; }
 .fd-listing-body { grid-area: 2 / 1; min-width: 0; }
 .fd-listing-section { scroll-margin-block-start: 84px; border-bottom: 1px solid var(--fd-rule); padding: 19px 0 23px; }
@@ -212,7 +207,6 @@ body:has(.fd-listing-page) .fd-header-inner { min-height: 64px; }
 .fd-listing-grid {grid-template-rows:auto 1fr;}
 .fd-listing-grid .fd-listing-photo-layout-multiple .fd-listing-photo-previews[data-count="1"] {grid-template:1fr / 1fr;}
 .fd-listing-editor .fd-listing-inquiry {gap:10px;}
-.fd-listing-inquiry .fd-inquiry-privacy {color:var(--fd-muted);}
 @media (max-width:760px) {
   .fd-listing-grid {grid-template-rows:auto auto 1fr;}
   .fd-listing-heading {padding-bottom:14px;}
@@ -238,10 +232,6 @@ body:has(.fd-listing-page) .fd-header-inner { min-height: 64px; }
 .fd-listing-page .fd-listing-editor-head h2 {font-size:19px}
 .fd-listing-page .fd-button {background:var(--fd-forest);color:white}
 .fd-listing-page .fd-button:hover {background:#0b3529}
-.fd-listing-inquiry {container-type:inline-size}
-.fd-inquiry-pair {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
-.fd-inquiry-pair label {min-width:0;align-content:space-between}
-@container (max-width:305px) {.fd-inquiry-pair {grid-template-columns:1fr}}
 .fd-listing-page .fd-listing-anchors a {background:white;border:1px solid var(--fd-rule);font-weight:540}
 .fd-listing-page .fd-listing-anchors a:hover {background:var(--fd-tint)}
 .fd-listing-page .fd-listing-section h2 {font-size:clamp(20px,2vw,24px)}
@@ -265,3 +255,20 @@ body:has(.fd-listing-page) .fd-header-inner { min-height: 64px; }
 }
 .fd-listing-page>.fd-wrap {max-width:1120px}
 .fd-listing-intro .fd-listing-heading h1,.fd-listing-page .fd-listing-related h2 {font-family:var(--market-serif)!important}
+
+.fd-listing-loan { container-type:inline-size; }
+.fd-listing-loan .fd-acquisition { grid-template-columns: minmax(0,1.3fr) minmax(0,1fr); }
+.fd-listing-loan .fd-acquisition-fields label { align-content:space-between; min-width:0; font-size:13px; }
+.fd-listing-loan .fd-acquisition-fields label:nth-child(2) {grid-column:1 / -1; grid-row:2;}
+.fd-listing-loan .fd-acquisition-inputs { background:#f4f9f6; padding:16px; }
+.fd-listing-loan .fd-acquisition-output { background:var(--fd-forest); padding:16px; }
+.fd-listing-loan .fd-acquisition-output dl {grid-template-columns:1fr; gap:7px;}
+.fd-listing-loan .fd-acquisition-output dd { font-size:clamp(20px,4cqw,26px); }
+.fd-listing-loan .fd-acquisition-output p, .fd-listing-loan .fd-acquisition-output dt {color:#daf4e7;}
+.fd-listing-loan .fd-acquisition-output .fd-button { background:#fff; padding-inline:12px; color:var(--fd-forest); }
+.fd-listing-loan .fd-acquisition-output .fd-button:hover {background:#dff4e8;}
+.fd-listing-loan .fd-funding-disclosure {font-size:12px;color:var(--fd-muted);margin-top:8px;}
+@container (max-width:620px) {
+  .fd-listing-loan .fd-acquisition {grid-template-columns:minmax(0,1fr);}
+  .fd-listing-loan .fd-acquisition-output dl {grid-template-columns:repeat(auto-fit,minmax(170px,1fr));}
+}

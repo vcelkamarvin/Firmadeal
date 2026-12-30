@@ -51,6 +51,18 @@ async function check(browser, width) {
     "Gastronomie",
   );
   assert.doesNotMatch(page.url(), /100000|300000/);
+  const expectations = page.locator(".fd-seller-layout .fd-expectations");
+  const offer = await expectations.innerText();
+  assert.match(offer, /30\.000 Besuche/);
+  assert.match(offer, /2–4 Nachrichten/);
+  assert.match(offer, /Schätzung/);
+  assert.match(offer, /365 Tage/);
+  assert.match(offer, /87\s*€/);
+  const panel = await expectations.boundingBox();
+  const form = await page.locator(".fd-seller-form").boundingBox();
+  assert(panel && form);
+  if (width > 850) assert(panel.x >= form.x + form.width - 1);
+  else assert(panel.y >= form.y + form.height - 1);
   await checkLayout("seller");
   await go("/kaeufer");
   await page.locator(".fd-first-choices button").first().waitFor();

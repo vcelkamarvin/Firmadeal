@@ -162,7 +162,7 @@
   .fd-wizard-page .fd-seller-form .fd-seller-actions .fd-button[type=submit] {flex-basis:auto;}
 }
 
-/* The first question stands alone. Prefilled and saved listings skip this choice. */
+/* Prefilled and saved listings skip the industry chooser. */
 .fd-interview.fd-page {
   --seller-border:#d5e4db;
   --seller-muted:#52665e;
@@ -173,7 +173,7 @@
 }
 .fd-interview .fd-buyer-shell {padding-inline:0!important;}
 .fd-interview .fd-buyer-shell,.fd-interview .fd-seller-shell {padding-block:clamp(24px,4vh,48px) 68px;}
-.fd-interview .fd-buyer-shell,.fd-interview[data-choosing] .fd-seller-shell {max-width:650px;}
+.fd-interview .fd-buyer-shell {max-width:650px;}
 .fd-interview .fd-seller-head {margin-bottom:24px;}
 .fd-interview .fd-seller-head h1 {
   --font-sans:"Instrument Serif",Georgia,serif;
@@ -184,8 +184,8 @@
 }
 .fd-interview .fd-seller-head h1 em {color:var(--fd-forest);margin-inline-start:.04em;}
 .fd-interview .fd-seller-head h1[tabindex="-1"]:focus {outline:0;}
-.fd-interview[data-choosing] .fd-seller-head,.fd-buyer-flow .fd-seller-head {display:block;text-align:center;}
-.fd-interview[data-choosing] .fd-seller-head p,.fd-buyer-flow .fd-seller-head p {
+.fd-buyer-flow .fd-seller-head {display:block;text-align:center;}
+.fd-buyer-flow .fd-seller-head p {
   display:flex;
   align-items:center;
   flex-direction:row;
@@ -262,8 +262,36 @@
 .fd-interview .fd-seller-preview-facts dd {font-size:18px;font-weight:600;color:var(--fd-forest);}
 .fd-interview .fd-seller-preview-column {gap:10px;}
 .fd-interview .fd-seller-proof {margin-bottom:0;}
-.fd-interview .fd-seller-shell>.fd-expectations {margin:24px 0 0;}
-.fd-interview[data-choosing] .fd-expectations strong {font-size:clamp(15px,2.1vw,20px);}
+.fd-interview .fd-seller-total {margin:0;color:var(--seller-muted);}
+.fd-interview .fd-seller-total strong {color:var(--fd-forest);font-size:22px;}
+.fd-interview .fd-expectations {min-width:0;}
+@media (min-width:851px) {
+  .fd-interview .fd-seller-layout:has(>.fd-expectations):not(.fd-seller-start) {
+    grid-template-rows:auto 1fr;
+    row-gap:18px;
+  }
+  .fd-interview .fd-seller-layout:has(>.fd-expectations) > :is(.fd-seller-form,.fd-seller-payment) {grid-area:1/1/3/2;}
+  .fd-interview .fd-seller-layout>.fd-expectations {grid-area:1/2;}
+  .fd-interview .fd-seller-layout:has(>.fd-expectations)>.fd-seller-preview-column {grid-area:2/2;position:static;}
+  .fd-interview .fd-seller-start>.fd-expectations {align-self:stretch;display:grid;align-content:center;}
+  .fd-interview .fd-seller-start .fd-first-choices {min-width:0;}
+  .fd-interview .fd-seller-start .fd-first-choices select {min-width:0;width:100%;}
+}
+@media (min-width:741px) {
+  .fd-interview .fd-expectations {border:1px solid var(--seller-border);padding:clamp(16px,1.8vw,24px);}
+  .fd-interview .fd-expectations h2 {margin:0;font-size:clamp(20px,1.7vw,24px);}
+  .fd-interview .fd-expectations dl {display:block;margin:10px 0 0;}
+  .fd-interview .fd-expectations dl>div {display:grid;grid-template-columns:1fr auto;align-items:center;gap:4px;padding:14px 0;}
+  .fd-interview .fd-expectations dl>div:last-child {padding-bottom:0;}
+  .fd-interview .fd-expectations dl>div+div {border-left:0;border-top:1px solid #d0ded6;}
+  .fd-interview .fd-expectations dd {display:contents;}
+  .fd-interview .fd-expectations strong {grid-area:1/2;margin:0;font-size:clamp(16px,1.4vw,20px);text-align:right;}
+  .fd-interview .fd-expectations dd span {grid-column:1/-1;font-size:13px;}
+}
+@media (max-width:850px) {
+  .fd-interview[data-choosing] .fd-seller-head {display:block;text-align:center;}
+  .fd-interview[data-choosing] .fd-seller-head p {flex-direction:row;justify-content:center;gap:4px 7px;}
+}
 .fd-interview .fd-offer-summary-compact .fd-offer-features li {color:var(--fd-forest);background:#eff7f3;}
 .fd-interview .fd-seller-payment :is(.fd-offer-summary,.fd-offer-summary-compact) {border:none;padding:0;background:none;}
 .fd-interview .fd-seller-payment .fd-offer-price strong {color:var(--fd-forest);}
@@ -288,7 +316,6 @@
   .fd-interview .fd-seller-head {margin-bottom:20px;}
   .fd-interview .fd-seller-journey ol,.fd-interview .fd-steps {margin-bottom:10px;}
   .fd-interview .fd-actions .fd-button {padding-inline:10px;font-size:14px;}
-  .fd-interview .fd-seller-shell>.fd-expectations {margin-top:18px;}
   .fd-interview[data-choosing] .fd-seller-head p span {display:inline;}
   .fd-interview .fd-seller-head .fd-seller-preview-toggle {align-self:center;}
 }

@@ -22,6 +22,7 @@ export default async function Page({params}: {params: Promise<{id:string}>}) {
       <p className="fd-kicker">{roles[item.role]}</p>
       <h1>{item.title}</h1>
       <p>{item.sector} · {item.region}</p>
+      <a className="fd-button fd-buyer-jump" href="#betrieb-vorschlagen">Ähnliche Käufer finden</a>
     </header>
     <div className="fd-wrap fd-detail">
       <article className="fd-card fd-prose">
@@ -34,7 +35,7 @@ export default async function Page({params}: {params: Promise<{id:string}>}) {
         </dl>
         <h2>Beruflicher Hintergrund</h2><p>{item.profession} · {item.years} Jahre Erfahrung</p>
       </article>
-      <ExampleProposal id={item.id}/>
+      <ExampleProposal id={item.id} isLease={item.role==="lease"}/>
     </div>
   </div>;
 }

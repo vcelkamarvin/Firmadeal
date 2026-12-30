@@ -12,9 +12,9 @@ export const metadata: Metadata = {
 };
 
 const steps = [
-  { icon: ClipboardList, title: "Inserat vorbereiten", copy: "Beschreiben Sie Ihren Betrieb, ergänzen Sie Fotos und legen Sie Ihren Wunschpreis fest. Den Entwurf können Sie später fortsetzen." },
-  { icon: EyeOff, title: "Sichtbarkeit wählen", copy: "Stellen Sie Ihren Betrieb ausgewählten Interessenten vor oder reichen Sie ein öffentliches Inserat zur Prüfung ein." },
-  { icon: MessagesSquare, title: "Mit Käufern sprechen", copy: "Anfragen zum öffentlichen Inserat kommen per E-Mail. Sie entscheiden, wem Sie antworten." },
+  { icon: ClipboardList, title: "Inserat vorbereiten", copy: "Wählen Sie Branche, Region und Übergabeart. Beschreiben Sie in wenigen Sätzen, womit Ihr Betrieb Geld verdient." },
+  { icon: EyeOff, title: "Fotos und Preis ergänzen", copy: "Zeigen Sie bis zu 12 Fotos. Sie können einen Preis angeben oder ihn erst im Gespräch nennen." },
+  { icon: MessagesSquare, title: "Vorschau prüfen und bezahlen", copy: "Wählen Sie privat oder öffentlich. Für 87 € bleibt Ihr Inserat 365 Tage gültig. Öffentliche Angebote prüfen wir vor der Freigabe." },
 ];
 
 export default async function Page() {
@@ -23,10 +23,10 @@ export default async function Page() {
     <section className="fd-sale-band">
       <div className="fd-wrap fd-sale-split">
         <header className="fd-sale-heading">
-          <h1>So verkaufen Sie <em>Ihr Unternehmen.</em></h1>
-          <p>Starten Sie kostenlos. Erst nach der Vorschau zahlen Sie einmalig 87 € für ein Jahr.</p>
+          <h1>Wer übernimmt <em>Ihren Betrieb?</em></h1>
+          <p>Prüfen Sie zuerst, wer in Ihrer Region sucht. Mit einem Inserat können Sie Ihren Betrieb gezielt vorstellen oder öffentlich anbieten.</p>
           <div className="fd-actions">
-            <Link href="/sell" className="fd-button">Inserat erstellen <ArrowRight size={17} aria-hidden="true"/></Link>
+            <Link href="/sell" className="fd-button">Entwurf kostenlos starten <ArrowRight size={17} aria-hidden="true"/></Link>
             <Link href="/unternehmenswert" className="fd-button fd-button-outline">Wert berechnen</Link>
           </div>
           <Link className="fd-text-link" href="/kaufgesuche">Kaufgesuche ansehen <ArrowRight size={16} aria-hidden="true"/></Link>
@@ -38,7 +38,7 @@ export default async function Page() {
       </div>
     </section>
     <section className="fd-wrap fd-sale-section" id="ablauf">
-      <h2>Vom Entwurf zur ersten Anfrage</h2>
+      <h2>In drei Schritten zum Inserat</h2>
       <ol className="fd-sale-steps">
         {steps.map(({ icon: Icon, title, copy }) => <li key={title}>
           <Icon size={23} strokeWidth={1.7} aria-hidden="true"/>
@@ -49,7 +49,7 @@ export default async function Page() {
     </section>
     <section className="fd-wrap fd-sale-section fd-sale-split fd-sale-privacy" aria-labelledby="seller-privacy-title">
       <div><h2 id="seller-privacy-title">Was erfahren Käufer über Ihren Betrieb?</h2>
-        <p>Sie prüfen die Vorschau und stimmen der gewünschten Sichtbarkeit vor der Einreichung zu.</p>
+        <p>Lassen Sie Namen und Kontaktdaten in Texten und auf Fotos weg, wenn Sie diskret verkaufen möchten.</p>
         <Link className="fd-text-link" href="/nachfolge-ratgeber">Ratgeber für die erste Übergabe <ArrowRight size={16} aria-hidden="true"/></Link>
       </div>
       <dl>

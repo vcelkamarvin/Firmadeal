@@ -113,7 +113,7 @@ export default async function BlogArticlePage({params}:Props) {
   return <div className="fd-page fd-blog-article">
     <script type="application/ld+json" dangerouslySetInnerHTML={{__html:seoJsonLd(structured)}}/>
     <header className="fd-wrap fd-page-head">
-      <nav aria-label="Brotkrumennavigation"><Link href="/blog" className="fd-crumb">← Wissen &amp; Ratgeber</Link></nav>
+      <nav aria-label="Brotkrumennavigation"><Link href="/blog" className="fd-crumb">← Alle Artikel</Link></nav>
       <h1>{title}</h1>
       <p className="fd-meta">{post.author&&<span>{post.author}</span>}{published&&<time dateTime={post.published_at}>{published}</time>}
         {post.reading_time_minutes>0&&<span>{post.reading_time_minutes} Min. Lesezeit</span>}</p>
@@ -147,12 +147,12 @@ export default async function BlogArticlePage({params}:Props) {
       </article>
       <aside className="fd-card fd-form" aria-label="Weitere Schritte">
         <h2 className="fd-small-title">Nächster Schritt</h2>
-        {sellerCategory ? <DraftLink category={sellerCategory}>{tool ? "Kostenlosen Inseratsentwurf starten" : `Entwurf für ${sellerCategory} starten`}</DraftLink>
+        {sellerCategory ? <DraftLink category={sellerCategory}>{tool ? "Inserat kostenlos entwerfen" : `Entwurf für ${sellerCategory} starten`}</DraftLink>
           : current?.count===0&&!current.error ? <SaveSearch href={searchHref("/listings",buy)} label="Suche nach aktiven Angeboten speichern"/>
           : <Link className="fd-button" href={next?.href??"/nachfolge-ratgeber"}>{next?.action??"Zur Checkliste für die Übergabe"}</Link>}
         {related.length>0&&<><h2 className="fd-small-title">Weitere Artikel</h2>
           {related.map(item=><Link key={item.slug} className="fd-text-link" href={`/blog/${encodeURIComponent(item.slug)}`}>{item.title}</Link>)}</>}
-        {next&&<Link className="fd-text-link" href={blogHref(topic)}>Alle Artikel: {next.label}</Link>}
+        {next&&<Link className="fd-text-link" href={blogHref(topic)}>Mehr zum Thema {next.label}</Link>}
         <Link className="fd-text-link" href="/nachfolge-ratgeber">Checkliste für die Betriebsübergabe</Link>
       </aside>
     </div>

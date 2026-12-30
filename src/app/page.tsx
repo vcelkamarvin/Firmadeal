@@ -12,6 +12,7 @@ import FundingInstitutions, { BankStrip } from "@/components/firmadeal/FundingIn
 import { SaleGuide } from "@/components/firmadeal/SaleGuide";
 import { SellerPackage, SellerExpectations } from "@/components/firmadeal/SellerOffer";
 import Image from "next/image";
+import { listingPrice, listingDurationDays } from "@/lib/firmadeal-payment";
 import { listingPhotos } from "@/lib/firmadeal-photos";
 import { regions as regionsForSearch } from "@/lib/firmadeal-taxonomy";
 import { MarketFilter, MarketEstimate } from "@/components/firmadeal/MarketStart";
@@ -34,7 +35,7 @@ export async function generateMetadata({ searchParams }: {searchParams: Promise<
   const query = await searchParams;
   const f = filters(query);
   const title = "Unternehmen bewerten, verkaufen und kaufen";
-  const description = "Schätzen Sie den Wert Ihres Unternehmens und bereiten Sie den Verkauf kostenlos vor. Entdecken Sie Betriebe zur Übernahme und Kaufgesuche von Nachfolgern.";
+  const description = `Firmenwert kostenlos schätzen, Kaufgesuche prüfen und den passenden Nachfolger finden. Ein Inserat kostet einmalig ${listingPrice / 100} € für ${listingDurationDays} Tage. Ohne Provision.`;
   const hasFilters = Boolean(f.q || f.sector || f.region || f.max || f.sort || f.page > 1 || query.kaufpreis || query.karte || query.land || query.vergleich);
   return {
     title,
@@ -79,7 +80,7 @@ export default async function HomePage({ searchParams }: {searchParams: Promise<
             <i aria-hidden/>{listingCount ? listingCount+" Inserate im Katalog" : "Firmen und Kaufgesuche"} · Deutschland, Österreich & Schweiz
           </Link>
           <h1 id="start-titel">Firma verkaufen.<br/><em>Nachfolger finden.</em></h1>
-          <p>Was ist Ihr Betrieb wert? <Link href="/sell">Inserat kostenlos vorbereiten <ArrowRight size={16} aria-hidden/></Link></p>
+          <p>{listingDurationDays} Tage für {listingPrice / 100} €. Ohne Provision. <Link href="/sell">Entwurf kostenlos erstellen <ArrowRight size={16} aria-hidden/></Link></p>
           <form action="/listings" method="get" role="search" className="fm-search">
             <label><Search size={18} aria-hidden/>
               <input name="q" maxLength={70} type="search" placeholder="Firma, Branche oder Stichwort" aria-label="Firma, Branche oder Stichwort"/>
@@ -119,10 +120,10 @@ export default async function HomePage({ searchParams }: {searchParams: Promise<
         <h2 id="market-offers">Firmen kaufen {listingCount>0&&<small>{listingCount}</small>}</h2>
         <div className="fm-controls"><Link className="fd-text-link" href="/listings">Alle Inserate <ArrowRight size={16} aria-hidden/></Link><MarketFilter/></div>
       </header>
-      {historical.length>0 && <p className="fd-home-archive-note">Bei Archivangeboten prüfen wir die Verfügbarkeit auf Anfrage.</p>}
+      {historical.length>0 && <p className="fd-home-archive-note">{companies.rows.length ? "Frühere Inserate folgen auf die aktuellen Angebote." : "Frühere Inserate. Verfügbarkeit auf Anfrage."}</p>}
       {(companies.error || archives.error) && <p role="status">Ein Teil der Inserate ist gerade nicht verfügbar.</p>}
       {listings.length ? <ListingShelf>
-        {listings.map(item=><BusinessCard key={item.id} item={item} tile/>)}
+        {listings.map(item=><BusinessCard key={item.id} item={item} tile homepage/>)}
       </ListingShelf> : <Link className="fd-text-link" href="/kaeufer">Kostenloses Kaufgesuch erstellen →</Link>}
     </section>
 
@@ -142,10 +143,10 @@ export default async function HomePage({ searchParams }: {searchParams: Promise<
       <SaleGuide/>
       <section className="fd-wrap fd-home-seller-package" id="inseratspreis" aria-labelledby="home-price">
         <div className="fd-home-seller-cta">
-          <h2 id="home-price">Ihr Inserat für ein Jahr</h2>
-          <p>Vor der Zahlung sehen Sie Ihr fertiges Inserat und wählen die Sichtbarkeit.</p>
+          <h2 id="home-price">Wer soll Ihr Inserat sehen?</h2>
+          <p>Wählen Sie einzelne Käufer aus oder lassen Sie Ihr Inserat nach Prüfung im Katalog veröffentlichen.</p>
           <div className="fd-actions">
-            <Link className="fd-button" href="/sell">Kostenlosen Entwurf starten <ArrowRight size={17} aria-hidden="true"/></Link>
+            <Link className="fd-button" href="/sell">Inserat kostenlos entwerfen <ArrowRight size={17} aria-hidden="true"/></Link>
             <Link className="fd-text-link" href="/pricing">Preis und Leistung <ArrowRight size={16} aria-hidden="true"/></Link>
           </div>
         </div>
@@ -167,7 +168,7 @@ export default async function HomePage({ searchParams }: {searchParams: Promise<
 
     <section className="fd-wrap fd-start-section fd-home-reading" id="ratgeber" aria-labelledby="home-guides">
       <header className="fd-start-section-head">
-        <h2 id="home-guides">Ratgeber zur Übergabe</h2>
+        <h2 id="home-guides">Praxiswissen zur Übergabe</h2>
         <div className="fd-actions">
           <Link className="fd-text-link" href="/nachfolge-ratgeber">Ratgeber <ArrowRight size={17} aria-hidden="true"/></Link>
           <Link className="fd-text-link" href="/blog">Zum Blog <ArrowRight size={17} aria-hidden="true"/></Link>
@@ -177,7 +178,7 @@ export default async function HomePage({ searchParams }: {searchParams: Promise<
         {posts.length > 0 ? posts.map(post=>{
           const topic = blogTopic(post.category, post.slug);
           return <Link key={post.slug} className="fd-card fd-home-reading-card" href={`/blog/${post.slug}`}>
-            <span>{topic ? blogTopics[topic].label : "Blog"}</span><h3>{post.title}</h3>
+            <span>{topic ? blogTopics[topic].label : "Nachfolge"}{post.reading_time_minutes > 0 && ` · ${post.reading_time_minutes} Min.`}</span><h3>{post.title}</h3>
             <ArrowRight size={17} aria-hidden="true"/>
           </Link>;
         }) : guides.map(guide=><Link key={guide.href} className="fd-card fd-home-reading-card" href={guide.href}>

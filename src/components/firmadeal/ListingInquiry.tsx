@@ -3,12 +3,13 @@
 import { beginInquiry, inquiryHeaders } from "@/lib/firmadeal-pixel";
 
 import Link from "next/link";
+import "./listing-inquiry.css";
 import { useEffect, useRef, useState, type FormEvent } from "react";
 
 type Suggestion = {value:string;sequence:number};
 
-export function ListingInquiry({id,archived,currency,isLease,email,suggestion,resumeToken}: {
-  id:string;archived:boolean;currency:string;isLease:boolean;email?:string;suggestion?:Suggestion;resumeToken?:string;
+export function ListingInquiry({id,archived,currency,isLease,email,suggestion,resumeToken,target="listing"}: {
+  target?:"listing"|"buyer"|"team";id:string;archived?:boolean;currency:string;isLease:boolean;email?:string;suggestion?:Suggestion;resumeToken?:string;
 }) {
   const messageField = useRef<HTMLTextAreaElement>(null);
   const [error,setError] = useState("");
@@ -21,6 +22,7 @@ export function ListingInquiry({id,archived,currency,isLease,email,suggestion,re
 
   useEffect(()=>{
     setReady(true);
+    if (target!=="listing") return;
     try {
       const key = `firmadeal:contact:${id}`;
       let draft = sessionStorage.getItem(key);
@@ -38,7 +40,7 @@ export function ListingInquiry({id,archived,currency,isLease,email,suggestion,re
       }
       if (draft && messageField.current && !messageField.current.value) messageField.current.value=draft.slice(0,2000);
     } catch { /* The form remains available when draft storage is disabled. */ }
-  },[id,resumeToken]);
+  },[id,resumeToken,target]);
 
   useEffect(()=>{
     if (!suggestion || suggestion.sequence<=applied.current || delivery) return;
@@ -64,7 +66,8 @@ export function ListingInquiry({id,archived,currency,isLease,email,suggestion,re
     busy.current=true;
     setPending(true);
     try {
-      const payload = {listing_id:id,sender_email,sender_phone,offer_amount,message,website:fields.get("website")};
+      const destination = target==="buyer" ? {successor_id:id} : target==="team" ? {example_id:id} : {listing_id:id};
+      const payload = {...destination,sender_email,sender_phone,offer_amount,message,website:fields.get("website")};
       const content = JSON.stringify(payload);
       const key = attempt.current?.content===content ? attempt.current.key : crypto.randomUUID();
       attempt.current={key,content};
@@ -77,8 +80,8 @@ export function ListingInquiry({id,archived,currency,isLease,email,suggestion,re
         setError(typeof result.error==="string"?result.error:"Die Anfrage konnte nicht gesendet werden. Bitte versuchen Sie es erneut.");
         return;
       }
-      try {sessionStorage.removeItem(`firmadeal:contact:${id}`);} catch {}
-      if (result.ok === true && (result.delivery === "active" || result.delivery === "archive")) recordLead(key,result.receipt);
+      if (target==="listing") try {sessionStorage.removeItem(`firmadeal:contact:${id}`);} catch {}
+      if (result.ok === true && (result.delivery === "active" || result.delivery === "archive" || result.delivery === "buyer")) recordLead(key,result.receipt);
       setDelivery(result.delivery);
     } catch {
       setError("Die Anfrage konnte nicht gesendet werden. Bitte versuchen Sie es erneut.");
@@ -87,13 +90,19 @@ export function ListingInquiry({id,archived,currency,isLease,email,suggestion,re
 
   if (delivery) return <div className="fd-listing-inquiry-sent" role="status" tabIndex={-1} ref={element=>element?.focus({preventScroll:true})}>
     <strong>Anfrage eingegangen</strong>
-    <p>{delivery==="archive"?"Das Firmadeal-Team prüft, ob der Betrieb noch verfügbar ist.":"Ihre Anfrage zum Betrieb wurde gespeichert. Der Anbieter erhält sie per E-Mail."}</p>
+    <p>{delivery==="buyer" ? "Ihre Nachricht liegt im Postfach der suchenden Person."
+      : delivery==="team" ? "Firmadeal hat Ihre Anfrage nach ähnlichen Kaufgesuchen erhalten."
+      : delivery==="archive"?"Das Firmadeal-Team prüft, ob der Betrieb noch verfügbar ist.":"Ihre Anfrage zum Betrieb wurde gespeichert. Der Anbieter erhält sie per E-Mail."}</p>
   </div>;
 
-  return <form method="post" data-clarity-mask="true" className="fd-form fd-listing-inquiry" onSubmit={(event)=>void submit(event)}>
-    <p>{archived?"Firmadeal prüft, ob der Betrieb noch verfügbar ist.":"Schreiben Sie dem Anbieter direkt. Ohne Anmeldung."}</p>
+  return <form method="post" data-clarity-mask="true" className="fd-form fd-listing-inquiry" onInput={()=>{if(error)setError("");}} onSubmit={(event)=>void submit(event)}>
+    <p>{target==="buyer" ? "Ihre Nachricht und Kontaktdaten gehen direkt an die suchende Person."
+      : target==="team" ? "Dieses Profil ist fiktiv. Fragen Sie das Firmadeal-Team nach passenden Käufern."
+      : archived?"Firmadeal prüft, ob der Betrieb noch verfügbar ist.":"Schreiben Sie dem Anbieter direkt. Ohne Anmeldung."}</p>
     <label>Nachricht <textarea name="message" ref={messageField} maxLength={2000}
-      placeholder={archived ? "Ist der Betrieb noch zu haben?" : "Was möchten Sie über den Betrieb wissen?"}/></label>
+      placeholder={target==="team" ? "Wer sucht einen Betrieb wie meinen?"
+        : target==="buyer" ? "Ich biete einen Betrieb in Ihrer Region an …"
+        : archived ? "Ist der Betrieb noch zu haben?" : "Was möchten Sie über den Betrieb wissen?"}/></label>
     <label>E-Mail <input type="email" name="email" autoComplete="email" maxLength={254} defaultValue={email} placeholder="name@beispiel.de"/></label>
     <div className="fd-inquiry-pair">
       <label>Telefon <input type="tel" name="phone" autoComplete="tel" maxLength={50} placeholder="+49 …"/></label>
@@ -102,7 +111,7 @@ export function ListingInquiry({id,archived,currency,isLease,email,suggestion,re
     </div>
     <div hidden><label>Website<input name="website" tabIndex={-1} autoComplete="off"/></label></div>
     {error&&<p className="fd-error" role="alert">{error}</p>}
-    <button className="fd-button" disabled={!ready || pending}>{pending?"Wird gesendet…":"Anfrage senden"}</button>
+    <button className="fd-button" disabled={!ready || pending}>{pending?"Wird gesendet…":target==="team"?"Firmadeal anfragen":"Anfrage senden"}</button>
     <p className="fd-inquiry-privacy">E-Mail oder Telefon genügt. <Link href="/datenschutz">Datenschutz</Link></p>
   </form>;
 }
