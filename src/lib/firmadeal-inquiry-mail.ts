@@ -1,3 +1,4 @@
+import { brandedMail, replyAction } from "@/lib/firmadeal-mail";
 import { Resend } from "resend";
 import type { privateDatabase } from "@/lib/firmadeal-db";
 import { money } from "@/lib/firmadeal-format";
@@ -21,21 +22,26 @@ export async function deliverListingInquiry(db:NonNullable<ReturnType<typeof pri
       if (account.user?.email_confirmed_at && !account.user.is_anonymous && account.user.email) to=account.user.email;
     }
     const archived = inquiry.inquiry_type==="archive_interest";
-    const text = [
-      listing.title,
-      "https://www.firmadeal.de/listings/"+inquiry.listing_id,
-      "",
+    const contacts = [
       inquiry.sender_name && "Name: "+inquiry.sender_name,
       inquiry.sender_email && "E-Mail: "+inquiry.sender_email,
       inquiry.sender_phone && "Telefon: "+inquiry.sender_phone,
-      inquiry.offer_amount && "Preisvorschlag: "+money(inquiry.offer_amount,inquiry.offer_currency??"EUR"),
-      inquiry.message && "\n"+inquiry.message,
-    ].filter(Boolean).join("\n");
+    ].filter(Boolean);
+    const offer = inquiry.offer_amount ? money(inquiry.offer_amount,inquiry.offer_currency??"EUR") : undefined;
+    const link = "https://www.firmadeal.de/listings/"+inquiry.listing_id;
+    const action = replyAction(inquiry.sender_email,inquiry.sender_phone);
+    const text = [listing.title,link,...contacts,offer && "Preisvorschlag: "+offer,
+      inquiry.message && "\n"+inquiry.message,action.note].filter(Boolean).join("\n");
+    const html = brandedMail({
+      heading: archived ? "Anfrage zum Archiv" : offer ? "Neuer Preisvorschlag" : "Neue Anfrage zum Inserat",
+      detail: listing.title, offer, contacts, message: inquiry.message, ...action,
+      listingUrl: link,
+    });
     const result = await new Resend(key).emails.send({
       from:"Firmadeal <noreply@firmadeal.de>",to,
       replyTo:inquiry.sender_email || undefined,
       subject:archived?"Firmadeal · Verfügbarkeit eines Archiveintrags prüfen":"Firmadeal · Neue Anfrage zum Inserat",
-      text,
+      text,html,
     },{idempotencyKey:notice.dedupe_key});
     if (result.error) return false;
     const {error:markError} = await db.from("firmadeal_mail_outbox").update({sent_at:new Date().toISOString()}).eq("id",notice.id);
