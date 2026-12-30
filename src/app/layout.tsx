@@ -18,6 +18,7 @@ export const viewport: Viewport = {
 const siteTitle = "Firmadeal – Marktplatz für Unternehmenskauf und Nachfolge";
 const siteDescription = "Unternehmenswert einschätzen, einen Verkauf vorbereiten oder einen Betrieb übernehmen. Firmadeal verbindet Inhaber und Kaufinteressenten im DACH-Raum.";
 
+import "./market-type.css";
 export const metadata: Metadata = {
   title: {
     default: siteTitle,

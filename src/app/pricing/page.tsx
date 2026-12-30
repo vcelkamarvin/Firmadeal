@@ -16,8 +16,8 @@ export default function PricingPage() {
     <section className="fd-sale-band fd-pricing-offer">
       <div className="fd-wrap fd-sale-split">
         <header className="fd-sale-heading">
-          <h1>Was kostet ein Inserat?</h1>
-          <p>Entwurf und Vorschau sind kostenlos. Erst beim Einreichen zahlen Sie einmalig 87 €.</p>
+          <h1>Was kostet <em>ein Inserat?</em></h1>
+          <p>Entwurf und Vorschau sind kostenlos. Sie zahlen erst beim Einreichen.</p>
           <Link className="fd-text-link" href="/unternehmen-verkaufen">So funktioniert der Verkauf <ArrowRight size={16} aria-hidden="true"/></Link>
         </header>
         <div className="fd-sale-offer">

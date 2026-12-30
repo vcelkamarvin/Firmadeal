@@ -145,15 +145,18 @@ export default async function Page({params,searchParams}: {
     <script type="application/ld+json" dangerouslySetInnerHTML={{__html:JSON.stringify(breadcrumbs).replace(/</g,"\\u003c")}}/>
     <div className="fd-wrap">
       <ListingToolbar id={id} title={title} archived={archived} canSave={!archived&&!contact.owner}/>
-      <header className="fd-listing-heading">
-        <h1>{title}</h1>
-        <p className="fd-listing-status">
-          <span>{archived ? "Archiv" : "Aktuelles Angebot"}</span><span>{item.category}</span>
-          {place&&<span className="fd-listing-location"><MapPin aria-hidden="true" size={15}/>{place}</span>}
-        </p>
-      </header>
       <div className="fd-listing-grid">
-        <ListingGallery photos={photos} title={title} archived={archived}/>
+        <div className="fd-listing-intro">
+          <header className="fd-listing-heading">
+            <h1>{title}</h1>
+            <p className="fd-listing-status">
+              <span>{archived ? "Archiv" : "Aktuelles Angebot"}</span>
+              <Link href={searchHref("/listings",{sector:item.category})}>{item.category}</Link>
+              {place&&<span className="fd-listing-location"><MapPin aria-hidden="true" size={15}/>{place}</span>}
+            </p>
+          </header>
+          <ListingGallery photos={photos} title={title} archived={archived}/>
+        </div>
         <ListingInteraction key={id} id={id} price={price} currency={currency} isLease={isLease} email={user?.email} archived={archived}
           owner={contact.owner} thread={contact.thread} resume={query.kontakt==="1" || query.suche==="1"}
           resumeToken={typeof query.entwurf==="string"&&uuid.test(query.entwurf)?query.entwurf:undefined}>

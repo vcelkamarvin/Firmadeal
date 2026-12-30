@@ -16,7 +16,7 @@ export default async function Page({params}: {params: Promise<{id:string}>}) {
   const item = buyerExamples.find(example=>example.id===id);
   if (!item) notFound();
 
-  return <div className="fd-page">
+  return <div className="fd-page fm-request">
     <header className="fd-wrap fd-page-head">
       <Link className="fd-crumb" href="/kaufgesuche#beispiele">← Alle {buyerExamples.length} Suchprofile</Link>
       <p className="fd-kicker">{roles[item.role]}</p>

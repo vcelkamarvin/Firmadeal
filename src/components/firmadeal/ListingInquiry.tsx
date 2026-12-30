@@ -95,9 +95,11 @@ export function ListingInquiry({id,archived,currency,isLease,email,suggestion,re
     <label>Nachricht <textarea name="message" ref={messageField} maxLength={2000}
       placeholder={archived ? "Ist der Betrieb noch zu haben?" : "Was möchten Sie über den Betrieb wissen?"}/></label>
     <label>E-Mail <input type="email" name="email" autoComplete="email" maxLength={254} defaultValue={email} placeholder="name@beispiel.de"/></label>
-    <label>Telefon <input type="tel" name="phone" autoComplete="tel" maxLength={50} placeholder="+49 …"/></label>
-    <label>{isLease?"Pachtvorschlag":"Preisvorschlag"} ({currency}) <input type="number" name="offer" inputMode="numeric"
-      min={1} max={1_000_000_000} step={1} placeholder="Optional"/></label>
+    <div className="fd-inquiry-pair">
+      <label>Telefon <input type="tel" name="phone" autoComplete="tel" maxLength={50} placeholder="+49 …"/></label>
+      <label>{isLease?"Pachtvorschlag":"Preisvorschlag"} ({currency}) <input type="number" name="offer" inputMode="numeric"
+        min={1} max={1_000_000_000} step={1} placeholder="Optional"/></label>
+    </div>
     <div hidden><label>Website<input name="website" tabIndex={-1} autoComplete="off"/></label></div>
     {error&&<p className="fd-error" role="alert">{error}</p>}
     <button className="fd-button" disabled={!ready || pending}>{pending?"Wird gesendet…":"Anfrage senden"}</button>
