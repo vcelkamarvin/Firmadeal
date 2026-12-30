@@ -5,6 +5,7 @@ import { LanguageProvider } from "@/context/LanguageContext";
 import Header from "@/components/firmadeal/Header";
 import "./firmadeal.css";
 import Footer from "@/components/Footer";
+import { socialProfiles } from "@/data/firmadeal/social-profiles";
 import CookieBanner from "@/components/CookieBanner";
 import { canIndexSite, seoJsonLd, siteOrigin, siteShareImage } from "@/lib/firmadeal-seo";
 
@@ -80,6 +81,7 @@ export default function RootLayout({
     name: "Firmadeal.de",
     url: siteOrigin,
     logo: `${siteOrigin}/firmadeal/logo.svg`,
+    sameAs: socialProfiles.map(profile => profile.href),
     description: "Marktplatz für Unternehmensnachfolge in DACH — Nachfolger finden, Unternehmen übergeben und übernehmen, ohne Provision.",
     contactPoint: {
       "@type": "ContactPoint",

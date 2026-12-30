@@ -172,6 +172,25 @@
 .fd-footer a:hover,
 .fd-footer-legal button:hover { text-decoration: underline; text-underline-offset: 4px; }
 
+.fd-footer-social {
+  display: grid;
+  grid-template-columns: repeat(2, max-content);
+  column-gap: 14px;
+  margin-top: 12px;
+}
+.fd-footer-social a {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  color: var(--fd-forest);
+  font-size: 13px;
+  font-weight: 600;
+  min-height: 36px;
+}
+@media (min-width: 761px) and (max-width: 1040px) {
+  .fd-footer-social { grid-template-columns: max-content; }
+}
+
 .fd-footer-legal {
   display: flex;
   align-items: center;
