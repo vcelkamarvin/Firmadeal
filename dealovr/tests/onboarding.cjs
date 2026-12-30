@@ -100,7 +100,10 @@ const assert = require("node:assert/strict");
       await click("Photos & price");
       await click("Save & exit");
       await p.waitForURL(base + "/");
-      await p.getByRole("link", { name: "Resume my draft" }).click();
+      await p
+        .locator("#listing-cost")
+        .getByRole("link", { name: "Resume my draft" })
+        .click();
       await p.waitForURL(/create-listing/);
       await checkPanel();
       await click("Estimate my price");

@@ -59,7 +59,10 @@ const assert = require("node:assert/strict");
       const price = p.getByLabel("Asking price ($)");
       await price.fill("420000");
       await go("/");
-      await p.getByRole("link", { name: "Resume my draft" }).click();
+      await p
+        .locator("#owner-calculator")
+        .getByRole("link", { name: "Resume my draft" })
+        .click();
       await p.waitForURL(/create-listing/);
       assert.equal(await price.inputValue(), "420000");
       await click("Estimate my price");
