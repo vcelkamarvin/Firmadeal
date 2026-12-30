@@ -8,6 +8,17 @@ import { filters,listBusinesses,searchHref } from "@/lib/firmadeal-catalog";
 import { DraftLink } from "@/components/firmadeal/DraftLink";
 import { SaveSearch } from "@/components/firmadeal/MarketActions";
 import { breadcrumbSchema, canIndexSite, seoJsonLd, siteOrigin, siteShareImage, validSeoDate } from "@/lib/firmadeal-seo";
+import { blogToolFor } from "@/data/firmadeal/blog-tools";
+import RestaurantCheck from "@/components/firmadeal/RestaurantCheck";
+import FitnessCheck from "@/components/firmadeal/FitnessCheck";
+import PhysioCheck from "@/components/firmadeal/PhysioCheck";
+import WorksheetLink from "@/components/firmadeal/WorksheetLink";
+
+const worksheets = {
+  "pacht-check": RestaurantCheck,
+  "mitglieder-check": FitnessCheck,
+  "praxis-check": PhysioCheck,
+};
 
 const revision=(slug:string)=>Object.hasOwn(blogRevisions,slug)?blogRevisions[slug]:undefined;
 type Props={params:Promise<{slug:string}>};
@@ -27,16 +38,18 @@ export async function generateMetadata({params}:Props):Promise<Metadata> {
   const {data:post}=await getBlogPost(slug);
   if (!post) return {title:"Artikel nicht verfügbar",robots:{index:false}};
   const url=blogArticleUrl(post.slug);
-  const description=revision(slug)?.answer??post.excerpt??undefined;
+  const tool=blogToolFor(slug);
+  const title=tool?.title??post.title;
+  const description=tool?.description??revision(slug)?.answer??post.excerpt??undefined;
   const image=articleImage(post.cover_image)??siteShareImage;
   return {
-    title:post.title,description,alternates:{canonical:url},
+    title,description,alternates:{canonical:url},
     robots:{index:canIndexSite(),follow:canIndexSite()},
     authors:post.author?[{name:post.author}]:undefined,
-    openGraph:{title:post.title,description,url,type:"article",siteName:"Firmadeal",locale:"de_DE",
+    openGraph:{title,description,url,type:"article",siteName:"Firmadeal",locale:"de_DE",
       publishedTime:validSeoDate(post.published_at),modifiedTime:blogLastModified(slug,post.updated_at,post.published_at),
-      images:[{url:image,alt:post.title}]},
-    twitter:{card:"summary_large_image",title:post.title,description,images:[image]},
+      images:[{url:image,alt:title}]},
+    twitter:{card:"summary_large_image",title,description,images:[image]},
   };
 }
 
@@ -71,6 +84,10 @@ export default async function BlogArticlePage({params}:Props) {
   if (error) throw new Error("Published article could not be loaded");
   if (!post) notFound();
   const edit=revision(slug);
+  const tool=blogToolFor(slug);
+  const Worksheet=tool && worksheets[tool.id];
+  const title=tool?.title??post.title;
+  const sellerCategory=tool?.sellerCategory??edit?.sellerCategory;
   const topic=blogTopic(post.category,slug);
   const next=topic?blogTopics[topic]:undefined;
   const buy=filters({aktuell:"1"});
@@ -83,13 +100,13 @@ export default async function BlogArticlePage({params}:Props) {
   const publisher={"@type":"Organization",name:"Firmadeal",url:siteOrigin};
   const structured={
     "@context":"https://schema.org","@graph":[
-      {"@type":"BlogPosting",headline:post.title,description:edit?.answer??post.excerpt??undefined,
+      {"@type":"BlogPosting",headline:title,description:tool?.description??edit?.answer??post.excerpt??undefined,
         image:cover,inLanguage:"de-DE",articleSection:next?.label??"Nachfolge",
         datePublished:validSeoDate(post.published_at),dateModified:lastChange,
         author:author?(/^Firmadeal(?:\s|$)/i.test(author)?{...publisher,name:author}:{"@type":"Person",name:author}):undefined,
         publisher,
         mainEntityOfPage:{"@type":"WebPage","@id":url}},
-      breadcrumbSchema([["Wissen & Ratgeber","/blog"],[post.title,url]]),
+      breadcrumbSchema([["Wissen & Ratgeber","/blog"],[title,url]]),
     ],
   };
 
@@ -97,15 +114,28 @@ export default async function BlogArticlePage({params}:Props) {
     <script type="application/ld+json" dangerouslySetInnerHTML={{__html:seoJsonLd(structured)}}/>
     <header className="fd-wrap fd-page-head">
       <nav aria-label="Brotkrumennavigation"><Link href="/blog" className="fd-crumb">← Wissen &amp; Ratgeber</Link></nav>
-      <h1>{post.title}</h1>
+      <h1>{title}</h1>
       <p className="fd-meta">{post.author&&<span>{post.author}</span>}{published&&<time dateTime={post.published_at}>{published}</time>}
         {post.reading_time_minutes>0&&<span>{post.reading_time_minutes} Min. Lesezeit</span>}</p>
       {lastChange && lastChange.slice(0,10)!==validSeoDate(post.published_at)?.slice(0,10)&&
         <p className="fd-meta">Aktualisiert am <time dateTime={lastChange}>{dateLabel(lastChange)}</time></p>}
+      {tool && <div className="fd-actions fd-worksheet-nav"><a className="fd-text-link" href={`#${tool.id}`}>{tool.label} ↓</a>
+        <a className="fd-text-link" href="#ratgeber">Direkt zum Ratgeber ↓</a></div>}
     </header>
+    {tool && Worksheet && <div className="fd-wrap fd-worksheet" data-clarity-mask="true">
+      <Worksheet/>
+      <WorksheetLink url={url+"#"+tool.id}/>
+      <div className="fd-print-source">Firmadeal.de · {tool.label}<br/>{url}#{tool.id}</div>
+    </div>}
     <div className="fd-wrap fd-detail fd-blog-article-layout">
-      <article className="fd-card fd-prose">
+      <article className="fd-card fd-prose" id="ratgeber">
+        {tool && <h2 className="fd-guide-title">{post.title}</h2>}
         {(edit?.answer||post.excerpt)&&<p className="fd-blog-lead">{edit?.answer??post.excerpt}</p>}
+        {tool?.id==="pacht-check" && <section className="fd-lease-note">
+          <h3>Welche Zahl gehört in den Rechner?</h3>
+          <p>Der Pacht-Check zeigt die Änderung des Jahresergebnisses. Im Beispiel unten wird mit bereinigtem Gewinn gerechnet. Der <Link href="/unternehmenswert">Unternehmenswertrechner</Link> benötigt dagegen das nachhaltige EBITDA, also das Ergebnis vor Zinsen, Steuern und Abschreibungen. Übernehmen Sie den Gewinn oder den Faktor aus dem Beispiel deshalb nicht ungeprüft. Die Faktoren sind Modellannahmen. Sie stammen nicht aus einer Auswertung bestätigter Verkaufspreise.</p>
+          <a href="https://www.ihk.de/osnabrueck/existenzgruendung-unternehmensfoerderung/nachfolge/kae-unternehmensbewertung-1073420">IHK Osnabrück · Kennzahlen beim Multiplikatorverfahren</a>
+        </section>}
         {edit&&<section aria-labelledby="praxisbeispiel">
           <h2 id="praxisbeispiel">Praxisbeispiel</h2><p>{edit.example}</p>
           <h2>Checkliste</h2><ul>{edit.checklist.map(item=><li key={item}>{item}</li>)}</ul>
@@ -117,7 +147,7 @@ export default async function BlogArticlePage({params}:Props) {
       </article>
       <aside className="fd-card fd-form" aria-label="Weitere Schritte">
         <h2 className="fd-small-title">Nächster Schritt</h2>
-        {edit?.sellerCategory ? <DraftLink category={edit.sellerCategory}>Entwurf für {edit.sellerCategory} starten</DraftLink>
+        {sellerCategory ? <DraftLink category={sellerCategory}>{tool ? "Kostenlosen Inseratsentwurf starten" : `Entwurf für ${sellerCategory} starten`}</DraftLink>
           : current?.count===0&&!current.error ? <SaveSearch href={searchHref("/listings",buy)} label="Suche nach aktiven Angeboten speichern"/>
           : <Link className="fd-button" href={next?.href??"/nachfolge-ratgeber"}>{next?.action??"Zur Checkliste für die Übergabe"}</Link>}
         {related.length>0&&<><h2 className="fd-small-title">Weitere Artikel</h2>
