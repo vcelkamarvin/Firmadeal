@@ -269,6 +269,7 @@
   background:
     linear-gradient(#197656, #197656) no-repeat left center,
     linear-gradient(#cfdfd5, #cfdfd5) no-repeat left center;
+  background-size: var(--filled) 5px, 100% 5px;
 }
 .reachExample input::-webkit-slider-thumb {
   appearance: none;

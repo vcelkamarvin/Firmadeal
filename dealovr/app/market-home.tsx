@@ -13,6 +13,7 @@ import {
 import { inventory, states, categoryUrl, cats, usd } from "../core/data";
 import { rates, provenance } from "../core/market";
 import { track } from "./analytics";
+import { Expectations, plans } from "./billing";
 import { Grid } from "./cards";
 import { PublicListings } from "./marketplace";
 import { draftFrom, lenders } from "./seller";
@@ -47,7 +48,7 @@ function Finder() {
       </h1>
       <p>
         Compare asking prices and earnings.{" "}
-        <a href="/sell">Sell with 0% commission.</a>
+        <a href="#listing-cost">See listing fees and estimated leads.</a>
       </p>
       <form className="searchbox mhFind" action="/businesses" role="search">
         <label>
@@ -112,14 +113,7 @@ function Slider({
       value={value}
       aria-label={name}
       onChange={(e) => change(Number(e.target.value))}
-      style={{
-        backgroundImage:
-          "linear-gradient(to right, var(--green) " +
-          pos +
-          "%, #e1ece7 " +
-          pos +
-          "%)",
-      }}
+      style={{ "--filled": pos + "%" } as React.CSSProperties}
     />
   );
 }
@@ -457,6 +451,45 @@ function Offers() {
     </section>
   );
 }
+function ListingCost() {
+  const {
+    data: { draft },
+  } = useUser();
+  const published = draft.step === "5";
+  return (
+    <section
+      className="wrap mhListingCost"
+      id="listing-cost"
+      aria-labelledby="listing-cost-title"
+    >
+      <div>
+        <h2 id="listing-cost-title">List your business</h2>
+        <div className="planPrice">
+          <strong>{usd(plans[0].price)}</strong> / month
+        </div>
+        <p>One listing. Direct buyer inquiries. No sales commission.</p>
+        <div className="mhPlanLinks">
+          <a
+            className="primary"
+            href={published ? "/dashboard/listings" : "/create-listing"}
+          >
+            {published
+              ? "My listing"
+              : draft.step
+                ? "Resume my draft"
+                : "Start a free draft"}{" "}
+            <ArrowRight size={16} aria-hidden="true" />
+          </a>
+          <a className="link" href="/pricing">
+            Compare plans
+          </a>
+        </div>
+      </div>
+      <Expectations compact industry={draft.industry} />
+    </section>
+  );
+}
+
 export function MarketHome() {
   return (
     <>
@@ -468,6 +501,7 @@ export function MarketHome() {
       </div>
       <BankStrip />
       <Offers />
+      <ListingCost />
     </>
   );
 }

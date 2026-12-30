@@ -21,6 +21,30 @@ const origin = process.env.BASE || "http://localhost:3187";
       const click = (name) =>
         page.getByRole("button", { name, exact: true }).click();
       await enter();
+      await page.locator('.mhIntro a[href="#listing-cost"]').click();
+      const estimate = page.locator(".expectations");
+      const numbers = estimate.locator(".reachNumbers strong");
+      for (const section of [".mhListingCost", "#plans"]) {
+        const price = page.locator(section + " .planPrice").first();
+        await price.waitFor();
+        assert.match(await price.innerText(), /\$79/);
+        assert.deepEqual(await numbers.allTextContents(), ["30,000", "3"]);
+        assert.ok(await numbers.last().isVisible());
+        await estimate.getByRole("slider").press("ArrowRight");
+        await estimate.getByText("4", { exact: true }).waitFor();
+        assert.deepEqual(await numbers.allTextContents(), ["40,000", "4"]);
+        if (section === ".mhListingCost") {
+          await page.locator('.mhPlanLinks a[href="/pricing"]').click();
+          await page.waitForURL("**/pricing");
+          await page.locator("#plans .tier button:enabled").first().waitFor();
+        } else {
+          assert.ok(
+            (await numbers.first().boundingBox()).y <
+              (await price.boundingBox()).y,
+          );
+        }
+      }
+      await enter();
       await click("Next lender");
       assert.equal(
         await page.locator(".bankLinks img").first().getAttribute("alt"),

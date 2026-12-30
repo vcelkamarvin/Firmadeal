@@ -447,7 +447,10 @@ export function Expectations({
   );
   const people = reach.toLocaleString("en-US");
   return (
-    <aside className="expectations" aria-label="Reach, leads and sale timing">
+    <aside
+      className={compact ? "expectations compactEstimate" : "expectations"}
+      aria-label="Reach, leads and sale timing"
+    >
       <div className="reachExample">
         <h2>Monthly estimate</h2>
         <div className="reachNumbers">
@@ -475,7 +478,9 @@ export function Expectations({
           aria-label="Monthly reach target"
           aria-valuetext={people + " people per month"}
           onChange={(e) => setReach(Number(e.target.value))}
-          style={{ backgroundSize: (reach / 60_000) * 100 + "% 5px, 100% 5px" }}
+          style={
+            { "--filled": (reach / 60_000) * 100 + "%" } as React.CSSProperties
+          }
         />
         <small>
           Model assumes 1 inquiry per {viewersPerLead.toLocaleString("en-US")}{" "}
@@ -528,6 +533,7 @@ export function Pricing({ industry }: { industry?: string }) {
   }
   return (
     <section id="plans" className="pricingPage">
+      <Expectations industry={industry || data.draft.industry} />
       <div className="tiers">
         {plans.map((p, i) => (
           <div className={"tier " + (i === 1 ? "bestValue" : "")} key={p.name}>
@@ -575,7 +581,6 @@ export function Pricing({ industry }: { industry?: string }) {
             : "Prices in USD plus applicable tax. Auto-renews until canceled."}{" "}
         Annual savings compared with 12 monthly payments.
       </small>
-      <Expectations industry={industry || data.draft.industry} />
       <ListingActivity />
     </section>
   );

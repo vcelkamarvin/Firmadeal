@@ -555,7 +555,7 @@ body .wrap.listingFlow .wizardMeta small {
 }
 .industryStart > button,
 .sellerTerms,
-.sellerSide .expectations,
+.expectations.compactEstimate,
 .sellerQuestions .selectPlan {
   border: 1px solid #d5e4db;
   border-radius: 17px;
@@ -630,29 +630,32 @@ body .wrap.listingFlow .wizardMeta small {
   font-weight: 650;
   color: var(--green);
 }
-body .sellerSide .expectations {
+body .expectations.compactEstimate {
   display: block;
   margin: 0;
   background: #edf5f0;
   padding: clamp(16px, 2vw, 23px);
   padding-bottom: 0;
 }
-.sellerSide .reachExample {
+.compactEstimate .reachExample {
   padding: 0;
 }
-.sellerSide .reachNumbers {
+.compactEstimate .reachNumbers {
   margin-top: 12px;
 }
-.sellerSide .reachNumbers strong {
+.compactEstimate .reachNumbers strong {
   color: #073f32;
 }
-.sellerSide .reachNumbers span {
+.compactEstimate .reachNumbers span {
   margin-top: 3px;
 }
-.sellerSide .reachExample input[type="range"] {
+.compactEstimate .reachExample input[type="range"] {
   height: 35px;
 }
 .sellerBenchmarks {
+  margin: 0;
+  padding: 0;
+  border-bottom: 0;
   border-top: 1px solid #cbded3;
   margin-top: 12px;
 }
@@ -680,19 +683,19 @@ body .sellerSide .expectations {
   .sellerSide .expectations {
     grid-row: 1;
   }
-  body .sellerSide .expectations {
+  body .expectations.compactEstimate {
     padding: 14px 16px 0;
   }
-  .sellerSide .reachNumbers {
+  .compactEstimate .reachNumbers {
     margin-top: 7px;
   }
-  .sellerSide .reachNumbers strong {
+  .compactEstimate .reachNumbers strong {
     font-size: 26px;
   }
-  .sellerSide .reachNumbers span {
+  .compactEstimate .reachNumbers span {
     font-size: 13px;
   }
-  .sellerSide .sellerBenchmarks {
+  .compactEstimate .sellerBenchmarks {
     margin-top: 9px;
   }
   .sellerBenchmarks > summary {
@@ -700,13 +703,13 @@ body .sellerSide .expectations {
   }
 }
 @media (max-width: 380px) {
-  .sellerSide .reachNumbers span {
+  .compactEstimate .reachNumbers span {
     font-size: 12px;
   }
-  .sellerSide .reachNumbers span svg {
+  .compactEstimate .reachNumbers span svg {
     display: none;
   }
-  .sellerSide .reachArrow {
+  .compactEstimate .reachArrow {
     width: 18px;
   }
 }

@@ -340,6 +340,11 @@
   display: block;
   margin: 3px 0 9px;
   border: 0;
+  background-image: linear-gradient(
+    to right,
+    var(--green) var(--filled),
+    #e1ece7 var(--filled)
+  );
   background-position: center;
   background-size: 100% 5px;
   background-repeat: no-repeat;
@@ -823,5 +828,44 @@
 @media (max-width: 375px) {
   .mhValue output {
     font-size: 29px;
+  }
+}
+
+.marketLanding .mhListingCost {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.05fr);
+  align-items: center;
+  gap: clamp(24px, 5vw, 72px);
+  padding-block: clamp(28px, 4vw, 48px);
+  margin-top: 24px;
+  scroll-margin-top: 76px;
+}
+.mhListingCost h2 {
+  font: 400 clamp(34px, 3.3vw, 46px) / 1.08 var(--market-serif);
+  letter-spacing: -0.03em;
+  margin: 0 0 14px;
+}
+.mhListingCost .planPrice {
+  color: var(--green);
+  font-weight: 600;
+}
+.mhListingCost p {
+  margin: 10px 0 22px;
+  color: var(--dim);
+}
+.mhPlanLinks {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px 20px;
+  align-items: center;
+  font-size: 15px;
+}
+@media (max-width: 800px) {
+  .marketLanding .mhListingCost {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 18px;
+  }
+  .mhListingCost p {
+    margin-bottom: 14px;
   }
 }
