@@ -1,3 +1,4 @@
+import { brandedMail } from "@/lib/firmadeal-mail";
 import { after } from "next/server";
 import { Resend } from "resend";
 import type { privateDatabase } from "@/lib/firmadeal-db";
@@ -24,6 +25,11 @@ export async function deliverThreadNotice(db: Database, key:string, notice:Notic
     const result = await new Resend(key).emails.send({
       from:"Firmadeal <noreply@firmadeal.de>",to:account.user.email,
       subject:kind==="reply" ? "Neue Antwort bei Firmadeal" : "Neue Nachricht bei Firmadeal",
+      html:brandedMail({
+        heading:kind==="reply" ? "Sie haben eine Antwort" : "Neue Nachricht",
+        detail:"Lesen und beantworten Sie die Nachricht in Ihrer privaten Unterhaltung.",
+        href:"https://www.firmadeal.de/konto/nachrichten/"+thread,action:"Unterhaltung öffnen",
+      }),
       text:"Sie haben eine neue Nachricht. Öffnen Sie Ihre Unterhaltung bei Firmadeal:\nhttps://www.firmadeal.de/konto/nachrichten/"+thread,
     },{idempotencyKey:notice.dedupe_key});
     if (result.error) return false;

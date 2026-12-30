@@ -1,3 +1,4 @@
+import { brandedMail, inboxUrl, replyAction } from "@/lib/firmadeal-mail";
 import { Resend } from "resend";
 import { buyerExamples, buyerExamplesPath } from "@/data/firmadeal/buyer-examples";
 import type { privateDatabase } from "@/lib/firmadeal-db";
@@ -19,6 +20,11 @@ export async function notifySuccessorInquiry(db:NonNullable<ReturnType<typeof pr
       if (!account.user?.email_confirmed_at || account.user.is_anonymous || !account.user.email) return false;
       const result = await resend.emails.send({
         from,to:account.user.email,subject:"Neue Anfrage zu Ihrem Kaufgesuch",
+        html:brandedMail({
+          heading:"Neue Anfrage zu Ihrem Kaufgesuch",
+          detail:"Die Nachricht und die Kontaktdaten finden Sie in Ihrem Firmadeal-Konto.",
+          action:"Anfrage lesen",href:inboxUrl,
+        }),
         text:"Sie haben eine Nachricht zu Ihrem Kaufgesuch erhalten. Lesen und beantworten Sie die Anfrage in Ihrem Konto unter https://www.firmadeal.de/konto?bereich=nachrichten",
       },options);
       if (result.error) return false;
@@ -28,6 +34,13 @@ export async function notifySuccessorInquiry(db:NonNullable<ReturnType<typeof pr
       const result = await resend.emails.send({
         from,to:"info@firmadeal.de",replyTo:row.sender_email || undefined,
         subject:"Firmadeal · Anfrage zu ähnlichen Kaufgesuchen",
+        html:brandedMail({
+          heading:"Anfrage zu ähnlichen Kaufgesuchen",detail:example.title,
+          contacts:[row.sender_email,row.sender_phone].filter(Boolean),
+          message:row.message, ...replyAction(row.sender_email,row.sender_phone),
+          offer:row.offer_amount ? money(row.offer_amount,row.currency) : undefined,
+          listingUrl:"https://www.firmadeal.de"+buyerExamplesPath+"/"+example.id,
+        }),
         text:[
           example.title,
           "https://www.firmadeal.de"+buyerExamplesPath+"/"+example.id,
