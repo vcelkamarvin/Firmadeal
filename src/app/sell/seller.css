@@ -167,7 +167,7 @@
   --seller-border:#d5e4db;
   --seller-muted:#52665e;
   --fd-rule:var(--seller-border);
-  background:radial-gradient(ellipse 75% 570px at 50% 0,#e6f5ee,transparent) no-repeat,white;
+  background:radial-gradient(ellipse 75% 570px at 50% 0,#e5eee9,transparent) no-repeat,white;
   min-height:calc(100svh - 76px);
   padding-bottom:0;
 }
@@ -254,7 +254,7 @@
 .fd-interview .fd-seller-form textarea {min-height:92px;}
 .fd-interview .fd-seller-preview-cover:not(:has(img)),.fd-interview .fd-seller-drop {
   color:var(--fd-forest);
-  background:linear-gradient(115deg,#eef8f3,#e0f3e8);
+  background:linear-gradient(115deg,#f1f5f3,#e0eae5);
   text-align:center;
   border-color:#9bbbac;
 }
@@ -318,4 +318,21 @@
   .fd-interview .fd-actions .fd-button {padding-inline:10px;font-size:14px;}
   .fd-interview[data-choosing] .fd-seller-head p span {display:inline;}
   .fd-interview .fd-seller-head .fd-seller-preview-toggle {align-self:center;}
+}
+.fd-interview .fd-checkout-price {display:flex;align-items:baseline;gap:9px;flex-wrap:wrap;font-size:14px;color:var(--seller-muted);}
+.fd-checkout-price strong {font-size:28px;line-height:1.1;letter-spacing:-.04em;color:var(--fd-forest);}
+.fd-order-card {background:#fff;border:1px solid var(--seller-border);border-radius:18px;padding:clamp(16px,2.4vw,27px);min-width:0;overflow-wrap:anywhere;}
+.fd-order-card>p {display:flex;align-items:center;gap:7px;color:var(--seller-muted);margin:0;font-size:14px;}
+.fd-interview .fd-order-card>h2 {font:600 21px/1.26 var(--font-sans);margin:10px 0;}
+.fd-order-card>a {font-size:14px;margin-bottom:20px;}
+.fd-order-card>details {border-top:1px solid var(--seller-border);}
+.fd-order-card>details>summary {display:flex;align-items:center;justify-content:space-between;font-weight:600;font-size:15px;cursor:pointer;min-height:50px;color:var(--fd-forest);list-style:none;}
+.fd-order-card>details>summary::-webkit-details-marker {display:none;}
+.fd-order-card>details>summary::after {content:"+";font-weight:400;font-size:22px;}
+.fd-order-card>details[open]>summary::after {content:"−";}
+.fd-order-card>details:last-child:not([open]) {margin-bottom:-10px;}
+.fd-order-card>details>*:not(summary) {margin:0 0 14px;}
+@media (min-width:901px) {
+  .fd-interview:has(.fd-seller-checkout) .fd-seller-shell {max-width:1010px;}
+  .fd-interview .fd-seller-layout.fd-seller-checkout {grid-template-columns:minmax(0,1.55fr) minmax(0,1fr);}
 }
