@@ -39,18 +39,18 @@ function Finder() {
     <div className="mhIntro">
       <a className="mhStatus" href="/locations">
         <i />
-        Explore business markets in all 50 states
+        U.S. business marketplace · All 50 states
       </a>
       <h1>
-        Buying a business?
+        Find a business.
         <br />
-        <em>Don’t overpay.</em>
+        <em>Find a buyer.</em>
       </h1>
       <p>
-        Enter owner earnings. Get a free valuation in seconds.
+        Browse businesses for sale by industry or location.
         <br />
         <a href="#listing-cost">
-          Selling? See fees and estimated leads
+          List your business
           <ArrowRight size={16} aria-hidden="true" />
         </a>
       </p>

@@ -46,14 +46,10 @@ export async function generateMetadata({ params, searchParams }: Props) {
       ? b.title + " in " + b.place
       : name
         ? name.replaceAll("-", " ").replace(/\b\w/g, (x) => x.toUpperCase())
-        : title ||
-          route?.replaceAll("-", " ") ||
-          "What’s your business worth? | Free business valuation",
+        : title || route?.replaceAll("-", " "),
     description: b
       ? b.operation
-      : !route
-        ? "Estimate your business value, check typical time on market and prepare a private listing draft. Explore the U.S. marketplace."
-        : "Explore illustrative U.S. business listings, asking prices and owner earnings on Dealovr.",
+      : "Explore illustrative U.S. business listings, asking prices and owner earnings on Dealovr.",
     alternates: { canonical: "https://dealovr.vercel.app/" + path.join("/") },
     openGraph: {
       images: ["https://dealovr.vercel.app" + (b?.photos[0] || "/social.png")],

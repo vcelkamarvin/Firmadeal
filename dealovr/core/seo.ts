@@ -6,8 +6,8 @@ export const publicPages = new Map<string, [string, string]>([
   [
     "/",
     [
-      "Free Business Valuation & US Business Marketplace",
-      "Estimate your business value from owner earnings, compare sales by industry and prepare a private listing. Dealovr charges no sales commission.",
+      "Buy and Sell Businesses Across the U.S.",
+      "Browse U.S. businesses for sale by industry or location. List your business on Dealovr to receive questions and offers directly from buyers.",
     ],
   ],
   [
