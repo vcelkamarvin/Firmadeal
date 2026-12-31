@@ -320,5 +320,14 @@
     "branche": "Gartenbau",
     "intent": "bewerten",
     "score": 7
+  },
+  {
+    "slug": "verbindliche-auftraege-offene-angebote-dachdeckerbetrieb-trennen",
+    "title": "Verbindliche Aufträge von offenen Angeboten im Dachdeckerbetrieb trennen",
+    "date": "2026-12-31T13:12:33.662554+00:00",
+    "topic_id": "8cb85b602248f060eacf",
+    "branche": "Dachdeckerbetrieb",
+    "intent": "ablauf",
+    "score": 8
   }
 ]
