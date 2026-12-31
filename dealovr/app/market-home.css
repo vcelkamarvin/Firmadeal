@@ -72,14 +72,7 @@
   letter-spacing: -0.03em;
 }
 .mhHero {
-  background:
-    radial-gradient(
-      ellipse 52% 95% at 79% 83%,
-      #86a99c 0%,
-      #dde9e2 50%,
-      transparent 100%
-    ),
-    linear-gradient(180deg, #fff 15%, #f6fbf9);
+  background: #fff;
 }
 .mhSplit {
   display: grid;
@@ -143,6 +136,12 @@
   letter-spacing: -0.018em;
   line-height: 1.52;
   margin: 0;
+}
+.mhIntro > p a {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  margin-top: 4px;
 }
 .mhIntro > p a,
 .mhChips a:first-child,
@@ -631,7 +630,8 @@
   }
   .mhIntro > p {
     font-size: 15px;
-    max-width: 32ch;
+    max-width: 36ch;
+    text-wrap: balance;
     margin-inline: auto;
     line-height: 1.45;
   }

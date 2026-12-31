@@ -42,13 +42,17 @@ function Finder() {
         Explore business markets in all 50 states
       </a>
       <h1>
-        Find a business.
+        Buying a business?
         <br />
-        <em>See what it’s worth.</em>
+        <em>Don’t overpay.</em>
       </h1>
       <p>
-        Compare asking prices and earnings.{" "}
-        <a href="#listing-cost">See listing fees and estimated leads.</a>
+        Enter owner earnings. Get a free valuation in seconds.
+        <br />
+        <a href="#listing-cost">
+          Selling? See fees and estimated leads
+          <ArrowRight size={16} aria-hidden="true" />
+        </a>
       </p>
       <form className="searchbox mhFind" action="/businesses" role="search">
         <label>
