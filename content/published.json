@@ -329,5 +329,14 @@
     "branche": "Dachdeckerbetrieb",
     "intent": "ablauf",
     "score": 8
+  },
+  {
+    "slug": "aufgaben-der-bauleiter-elektrobetrieb-uebergabe-dokumentieren",
+    "title": "Aufgaben der Bauleiter im Elektrobetrieb für die Übergabe dokumentieren",
+    "date": "2027-01-01T13:44:06.142315+00:00",
+    "topic_id": "f810ccb6dbb703b17305",
+    "branche": "Elektrobetrieb",
+    "intent": "nachfolge",
+    "score": 7
   }
 ]
