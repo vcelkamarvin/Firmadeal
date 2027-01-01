@@ -1,5 +1,9 @@
 /** @type {import('next').NextConfig} */
 const nextConfig = {
+  outputFileTracingIncludes: {
+    "/api/buch": ["./src/lib/de48.bin", "./src/lib/us48.bin"],
+    "/api/guide-test": ["./src/lib/de48.bin", "./src/lib/us48.bin"],
+  },
   images: {
     remotePatterns: [
       { protocol: "https", hostname: "dgfradkmlelexoaayqfg.supabase.co" },

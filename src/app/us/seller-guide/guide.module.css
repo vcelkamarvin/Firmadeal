@@ -1,0 +1,340 @@
+.root {
+  background: #faf8f2;
+  color: #123e32;
+  min-height: 100vh;
+  --green: #123e32;
+}
+.root header,
+.hero,
+.inside {
+  width: min(90%, 990px);
+  margin: auto;
+}
+.root header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 18px 0;
+  border-bottom: 1px solid #123e3229;
+}
+.root a {
+  color: inherit;
+  display: inline-block;
+  text-decoration: underline;
+  text-underline-offset: 4px;
+  padding-block: 12px;
+  font-weight: 600;
+}
+.root header a:first-child {
+  font: bold 26px Arial;
+  letter-spacing: -0.06em;
+  text-decoration: none;
+}
+.hero {
+  display: grid;
+  grid-template-columns: 1.2fr 1fr;
+  align-items: center;
+  padding: 64px 0;
+  gap: 40px;
+}
+.root h1,
+.root h2 {
+  color: inherit;
+  line-height: 1.02;
+  letter-spacing: -0.045em;
+  margin: 16px 0;
+}
+.root h1 {
+  font-size: clamp(38px, 5.6vw, 67px);
+}
+.root h2 {
+  font-size: clamp(27px, 4vw, 40px);
+  margin-top: 30px;
+}
+.root p,
+.root li {
+  font-size: 17px;
+  line-height: 1.5;
+  margin: 10px 0;
+}
+.stage {
+  display: grid;
+  justify-items: center;
+  gap: 16px;
+  margin: 0;
+  perspective: 1150px;
+}
+.book {
+  position: relative;
+  box-sizing: border-box;
+  width: min(85%, 325px);
+  aspect-ratio: 0.716;
+  container-type: inline-size;
+  background: #111a16;
+  color: #f0d7a4;
+  border-radius: 2px 6px 6px 2px;
+  transform: rotateY(-7deg) rotateZ(-1.5deg);
+  box-shadow:
+    2px 3px #dddccf,
+    4px 5px #f7f3e7,
+    9px 18px 34px #2b261b55;
+}
+.book img {
+  position: absolute;
+  inset: auto 0 0;
+  width: 100%;
+  height: 73%;
+  object-fit: cover;
+  object-position: 50% 12%;
+  mask-image: linear-gradient(transparent, #000 16%, #000 74%, transparent);
+  border-radius: inherit;
+}
+.ink {
+  position: absolute;
+  inset: 5% 6% auto;
+  text-align: center;
+}
+.ink strong {
+  display: block;
+  margin: 4% auto 2%;
+  font:
+    400 12cqw/0.98 Georgia,
+    serif;
+  text-wrap: balance;
+}
+.ink small {
+  color: #fff8e9;
+  font:
+    italic 4.5cqw Georgia,
+    serif;
+}
+.ink span,
+.book b {
+  font:
+    700 4cqw Arial,
+    sans-serif;
+  letter-spacing: 0.18em;
+}
+.book b {
+  position: absolute;
+  inset: auto 0 5%;
+  text-align: center;
+}
+.caption {
+  color: #545d50;
+  text-align: center;
+  font-size: 12px;
+}
+.eyebrow {
+  color: #76521e;
+  font-weight: 700;
+  letter-spacing: 0.09em;
+}
+.root h1 em {
+  color: #76521e;
+  font-weight: inherit;
+}
+.root .benefits {
+  display: grid;
+  gap: 8px;
+  margin: 14px 0;
+  padding: 0;
+  text-align: left;
+}
+.root .benefits li {
+  display: flex;
+  gap: 9px;
+  margin: 0;
+  font-size: 15px;
+}
+.benefits svg {
+  color: #76521e;
+  flex: none;
+  margin-top: 3px;
+}
+.inside {
+  max-width: 665px;
+  padding: 30px 0 70px;
+  border-top: 1px solid #becbc0;
+}
+.root table {
+  width: 100%;
+  margin: 24px 0;
+  border-collapse: collapse;
+  font-variant-numeric: tabular-nums;
+  font-size: clamp(13px, 3vw, 16px);
+}
+.root td,
+.root th {
+  text-align: right;
+  border-bottom: 1px solid #b8c5bb;
+  padding: 12px 4px;
+}
+.root th:first-child {
+  text-align: left;
+}
+.root tbody tr:last-child {
+  background: #e8f3cb;
+}
+.root details {
+  padding: 16px 0;
+  border-bottom: 1px solid #b8c5bb;
+}
+.root summary {
+  cursor: pointer;
+  font-weight: bold;
+}
+.root :focus-visible {
+  outline: 3px solid #a34a10;
+  outline-offset: 3px;
+}
+.offer {
+  max-width: 440px;
+  margin-top: 22px;
+}
+.root .offer strong {
+  font-size: 30px;
+  letter-spacing: -0.04em;
+}
+.offer input,
+.offer button {
+  display: block;
+  width: 100%;
+  border-radius: 8px;
+  min-height: 48px;
+  padding: 12px 14px;
+  font: inherit;
+  margin-top: 10px;
+}
+.offer input {
+  color: var(--green);
+  background: white;
+  border: 1px solid #718078;
+}
+.offer button {
+  background: #123e32;
+  color: white;
+  font-weight: 700;
+  cursor: pointer;
+}
+.offer button:disabled {
+  opacity: 0.6;
+}
+.root .offer small {
+  display: block;
+  margin: 10px 0 0;
+  font-size: 13px;
+}
+@media (max-width: 739px) {
+  .hero {
+    display: flex;
+    flex-direction: column;
+    gap: 13px;
+    text-align: center;
+    padding: 19px 0 30px;
+  }
+  .copy {
+    display: contents;
+  }
+  .root h1,
+  .hero p {
+    margin: 0;
+  }
+  .hero p {
+    font-size: 16px;
+  }
+  .stage {
+    order: 3;
+    width: 100%;
+  }
+  .book {
+    width: min(47vw, 22svh, 228px);
+    min-width: 146px;
+  }
+  .offer {
+    order: 1;
+    width: 100%;
+    margin-top: 0;
+  }
+  .copy > a {
+    order: 2;
+  }
+  .root header {
+    padding: 5px 0;
+  }
+}
+
+:global(body):has(.root) :global(.fd-header),
+:global(body):has(.root) :global(.fd-footer) {
+  display: none;
+}
+.root {
+  font-family: var(--font-geist-sans), Arial, sans-serif;
+  line-height: 1.4;
+}
+.root h1,
+.root h2 {
+  font:
+    400 clamp(27px, 4vw, 40px) / 1.04 Georgia,
+    serif;
+}
+.root h1 {
+  font-size: clamp(38px, 5.6vw, 67px);
+}
+.root p,
+.root li {
+  color: inherit;
+}
+.root li {
+  list-style: disc;
+  margin-left: 20px;
+}
+.root summary {
+  display: list-item;
+}
+.root .offer input {
+  display: block;
+  color: #123e32;
+}
+.root .offer button {
+  width: 100%;
+  min-height: 50px;
+}
+.root .offer button:hover {
+  background: #1b5948;
+}
+.root .offer a {
+  padding: 0;
+}
+.root .offer input[type="hidden"] {
+  display: none;
+}
+.root .offer input {
+  border: 1px solid #718078;
+}
+.root .offer button {
+  display: block;
+}
+.root .offer button[aria-haspopup="dialog"] {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+}
+
+/* The separate, US-only benefit list keeps the CTA above the cover on mobile. */
+.root .copy > ul {
+  padding: 0;
+  margin: 14px 0;
+  text-align: left;
+}
+.root .copy > ul > li {
+  font-size: 15px;
+  margin: 0;
+}
+@media (max-width: 739px) {
+  .root .copy > ul {
+    width: 100%;
+    margin: 0;
+  }
+}
