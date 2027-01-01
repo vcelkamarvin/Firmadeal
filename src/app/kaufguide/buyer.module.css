@@ -1,0 +1,286 @@
+:global(body):has(.wrap) :global(.fd-header),
+:global(body):has(.wrap) :global(.fd-footer) {
+  display: none;
+}
+.wrap {
+  --accent: #8b672b;
+  --paper: #faf8f2;
+  --ink: #1b1916;
+  --gold: #f3d9a5;
+  background: var(--paper);
+  color: var(--ink);
+  font:
+    16px/1.48 Arial,
+    sans-serif;
+  min-height: 100vh;
+}
+.wrap[data-market="us"] {
+  --ink: #133e33;
+  --accent: #587038;
+  --gold: #e5efaf;
+  --paper: #f8f7ed;
+}
+.wrap :is(h1, h2, figure, p, ul) {
+  margin: 0;
+  padding: 0;
+  color: inherit;
+}
+.wrap header,
+.wrap footer,
+.example,
+.hero {
+  width: min(1060px, calc(100% - 42px));
+  margin-inline: auto;
+}
+.wrap header,
+.wrap footer {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding-block: 16px;
+  border-bottom: 1px solid #16382929;
+}
+.wrap a {
+  color: inherit;
+  text-decoration: underline;
+  text-underline-offset: 4px;
+  font-weight: 600;
+  font-size: 14px;
+}
+.wrap header a:first-child {
+  margin-right: auto;
+  text-decoration: none;
+  font:
+    700 23px Georgia,
+    serif;
+}
+.wrap :is(button, input, a):focus-visible {
+  outline: 3px solid #2877b0;
+  outline-offset: 3px;
+}
+.hero {
+  display: grid;
+  grid-template-columns: minmax(0, 1.3fr) minmax(260px, 1fr);
+  column-gap: 7%;
+  padding-block: clamp(35px, 5vw, 70px);
+}
+.intro small,
+.example small {
+  font-weight: 700;
+  letter-spacing: 1.55px;
+  font-size: 12px;
+  color: var(--accent);
+  text-transform: uppercase;
+}
+.wrap h1,
+.wrap h2 {
+  font:
+    400 clamp(44px, 5vw, 68px)/1.04 Georgia,
+    serif;
+  letter-spacing: -0.043em;
+  margin-block: 14px 22px;
+  text-wrap: balance;
+}
+.wrap h1 em {
+  color: var(--accent);
+}
+.intro ul {
+  list-style: none;
+  display: grid;
+  gap: 10px;
+  font-size: 17px;
+}
+.intro li {
+  display: flex;
+  gap: 10px;
+}
+.intro svg {
+  flex: none;
+  color: var(--accent);
+  margin-top: 4px;
+}
+.wrap figure {
+  margin: auto;
+  grid-area: 1/2/3/3;
+  width: min(90%, 375px);
+}
+.cover {
+  color: var(--gold);
+  background: var(--ink);
+  display: flex;
+  flex-direction: column;
+  padding: 8% 8% 6%;
+  aspect-ratio: 0.72;
+  position: relative;
+  box-shadow:
+    3px 4px #f7f5ea,
+    6px 6px #c8c0ab,
+    15px 24px 34px #30291035;
+  border-radius: 3px 7px 7px 3px;
+  container-type: inline-size;
+}
+.cover:before {
+  content: "";
+  position: absolute;
+  inset: 0 auto 0 0;
+  width: 5%;
+  background: linear-gradient(90deg, #ffffff1a, #0002 70%, #0005);
+}
+.cover small {
+  font-size: 3.3cqw;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+.cover strong {
+  display: block;
+  font:
+    10.4cqw/1.08 Georgia,
+    serif;
+  letter-spacing: -0.026em;
+  margin-block: 8% 9%;
+}
+.cover div {
+  flex: 1;
+  background: center 27% / cover url("/ebook-de/inhaber.webp");
+  min-height: 50cqw;
+}
+.wrap figcaption {
+  text-align: center;
+  font-size: 12px;
+  opacity: 0.76;
+  margin-top: 24px;
+}
+.action {
+  margin-top: 22px;
+  max-width: 490px;
+}
+.price {
+  display: flex;
+  gap: 14px;
+  align-items: baseline;
+  margin-bottom: 12px;
+}
+.price b {
+  font:
+    500 36px Georgia,
+    serif;
+}
+.action input[type="email"],
+.action button {
+  width: 100%;
+  border-radius: 8px;
+  min-height: 52px;
+  padding: 12px;
+  box-sizing: border-box;
+  font: inherit;
+}
+.action input[type="email"] {
+  border: 1px solid #86877d;
+  background: white;
+  margin: 5px 0 9px;
+}
+.action label {
+  display: block;
+  font-size: 14px;
+}
+.action button {
+  display: flex;
+  gap: 10px;
+  justify-content: center;
+  align-items: center;
+  background: var(--ink);
+  color: var(--gold);
+  cursor: pointer;
+  font-weight: 700;
+}
+.action button:hover {
+  filter: brightness(1.25);
+}
+.action small {
+  display: block;
+  margin: 10px 0;
+  font-size: 13px;
+  text-align: center;
+}
+.action > a {
+  display: inline-block;
+  margin-top: 8px;
+}
+.example {
+  padding-block: 46px;
+  border-block: 1px solid #16382929;
+}
+.example h2 {
+  font-size: clamp(33px, 4vw, 47px);
+}
+.example p {
+  max-width: 730px;
+  margin-bottom: 18px;
+}
+.wrap footer {
+  font-size: 14px;
+  border: none;
+}
+.wrap footer span {
+  margin-right: auto;
+}
+@media (max-width: 720px) {
+  .hero {
+    grid-template-columns: minmax(0,1.8fr) minmax(0,1fr);
+    column-gap: 4%;
+    padding-block: 26px;
+  }
+  .intro {
+    display: contents;
+  }
+  .intro > small, .wrap h1, .action {
+    grid-column: 1/-1;
+  }
+  .wrap h1 {
+    font-size: clamp(34px, 8.5vw, 45px);
+    max-width: 520px;
+    margin: 12px 0 20px;
+  }
+  .wrap figure {
+    grid-area: 3/2/4/3;
+    width: 93%;
+    max-width: 150px;
+  }
+  .intro ul {
+    grid-area: 3/1/4/2;
+    font-size: 14px;
+    gap: 9px;
+    min-height: 188px;
+    align-content: center;
+  }
+  .intro li {
+    gap: 5px;
+  }
+  .intro svg {
+    width: 14px;
+    height: 14px;
+  }
+  .wrap figcaption {
+    font-size: 10px;
+    line-height: 1.25;
+    margin-top: 20px;
+  }
+  .action {
+    margin-top: 13px;
+    max-width: none;
+  }
+  .wrap header a:last-child {
+    font-size: 12px;
+  }
+}
+@media (max-width: 375px) {
+  .wrap header,
+  .wrap footer,
+  .hero,
+  .example {
+    width: calc(100% - 30px);
+  }
+  .wrap header a:first-child {
+    font-size: 20px;
+  }
+}
