@@ -5,7 +5,7 @@ import { data as usData } from "./buyer-us";
 
 // Encrypted PDF is bundled server-side. Do not expose plaintext, key or shared static URLs.
 export function buyerPDF(us: boolean) {
-  const key = process.env.FD_BUYER_GUIDES_V1;
+  const key = us ? process.env.FD_BUYER_US_V2 : process.env.FD_BUYER_GUIDES_V1;
   if (!key || !/^[0-9a-f]{64}$/.test(key))
     throw new Error("Book storage unavailable");
   const input = Buffer.from(us ? usData : deData, "base64");
@@ -14,11 +14,11 @@ export function buyerPDF(us: boolean) {
     Buffer.from(key, "hex"),
     input.subarray(0, 12),
   );
-  dec.setAAD(Buffer.from(us ? "buyer-v1:us" : "buyer-v1:de"));
+  dec.setAAD(Buffer.from(us ? "buyer-v2:us" : "buyer-v1:de"));
   dec.setAuthTag(input.subarray(12, 28));
   const pdf = Buffer.concat([dec.update(input.subarray(28)), dec.final()]);
   const digest = us
-    ? "abd8845187d13685d94a7936475dbb12ab245dd3c696f90b64070f677f444c70"
+    ? "56f97b3c22673b7a5d085650d952362d62ffc53620a94c8dbd01866f9551943b"
     : "494d8a7545f7325c55561e738e3ed37487e25d90fb15f57f4c7473b734480bb2";
   if (createHash("sha256").update(pdf).digest("hex") !== digest)
     throw new Error("Invalid edition");
