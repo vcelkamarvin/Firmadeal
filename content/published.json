@@ -338,5 +338,14 @@
     "branche": "Elektrobetrieb",
     "intent": "nachfolge",
     "score": 7
+  },
+  {
+    "slug": "bwa-jahresabschluss-metallbau-vergleich-vor-verkauf",
+    "title": "BWA und Jahresabschluss im Metallbau richtig abgleichen vor Verkauf",
+    "date": "2027-01-02T12:19:34.599145+00:00",
+    "topic_id": "06ab74301d1041c53ab2",
+    "branche": "Metallbau",
+    "intent": "ablauf",
+    "score": 7
   }
 ]

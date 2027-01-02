@@ -319,7 +319,7 @@
     "intent": "ablauf",
     "score": 91.5,
     "region": "Deutschland",
-    "published": false,
+    "published": true,
     "generated": true,
     "id": "06ab74301d1041c53ab2"
   },
